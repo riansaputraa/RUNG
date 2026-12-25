@@ -1,0 +1,13 @@
+# Local copies of reference books, intermediate files and backups
+/tmp/
+node_modules/
+
+# Local Sites workspace, its screenshots and hosting association
+/rung-site/.sites-checkout/
+/rung-site/check/
+/rung/.openai/
+
+# Local overrides
+.env
+.env.*
+!.env.example

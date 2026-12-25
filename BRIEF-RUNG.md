@@ -1,0 +1,178 @@
+# RUNG | Brief pengembangan website
+
+**Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
+
+**Cara mulai** — Pilih satu kode di bawah. Kamu bisa menulis **“Kerjakan R01”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R06”**. Urutan ini usulan awal. Fitur tambahan bisa menunggu sampai alur utama siap.
+
+**Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
+
+## Daftar kerja
+
+| Tahap | Urutan yang disarankan |
+| --- | --- |
+| 1 · Rapikan fondasi | [R01 Satukan website](#r01-satukan-website) → [R02 Tentukan jalur ujian](#r02-tentukan-jalur-ujian) → [R03 Periksa bank soal](#r03-periksa-bank-soal) → [R04 Uji sesi belajar](#r04-uji-sesi-belajar) |
+| 2 · Bantu pelajar memperbaiki kesalahan | [R05 Peta belajar](#r05-peta-belajar) → [R06 Buku kesalahan](#r06-buku-kesalahan) → [R07 Latihan listening](#r07-latihan-listening) |
+| 3 · Sesuaikan dengan kebutuhan pelajar | [R08 Tes awal](#r08-tes-awal) → [R09 Rekomendasi personal](#r09-rekomendasi-personal) → [R10 Rencana harian](#r10-rencana-harian) |
+| 4 · Siapkan pengalaman ujian | [R11 Akun dan sinkronisasi](#r11-akun-dan-sinkronisasi) → [R12 Simulasi ujian](#r12-simulasi-ujian) → [R13 Dasbor kemajuan](#r13-dasbor-kemajuan) |
+| 5 · Siapkan peluncuran | [R14 Pengelolaan konten](#r14-pengelolaan-konten) → [R15 Uji sebelum rilis](#r15-uji-sebelum-rilis) |
+| Opsional | [O01 Kosakata dari bacaan](#o01-kosakata-dari-bacaan) · [O02 Motivasi belajar](#o02-motivasi-belajar) · [O03 Tutor AI](#o03-tutor-ai) |
+
+**Cara mencatat progres** — Centang `[x]` hanya untuk langkah yang sudah terbukti. Satu brief selesai jika seluruh kotaknya tercentang, termasuk uji terakhir. Tulis hasil uji dan tanggal di bawah brief tersebut. Kalau ada kendala, tambahkan baris **Terhambat** diikuti alasan dan cara membukanya. Jalankan `node scripts/status-brief.mjs` untuk melihat rekap dari checklist ini.
+
+**Catatan awal · 25 Desember 2026** — Acuan desain berada di [Figma RUNG milikmu](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG). Data awal berasal dari folder [Basic English](https://drive.google.com/drive/folders/14Tb6ynJBuz6HXKJ1mlUoRjaEF48gCvz-), [Cara Vocab](https://drive.google.com/drive/folders/1Lnp7r8H_tWiLY7Ik1D4d2oNWJLNMR9Tm) dan [TOEFL–IELTS](https://drive.google.com/drive/folders/1saQydLQu1YPb3onE2UMjUbG84P-8tubS). Centang awal di bawah mencatat temuan dari berkas proyek. Pengujian pengalaman pengguna dicatat terpisah.
+
+## 1 · Rapikan fondasi
+
+### R01 Satukan website
+
+**Hasil yang dicari** — Ada satu versi yang bisa dipakai untuk melanjutkan pengembangan tanpa kehilangan hasil kerja dari percakapan lain.
+
+- [x] Kenali dua lokasi awal. Per 25 Desember 2026, `rung/dist` dan `rung-site/.sites-checkout/dist` sama-sama memuat modul latihan dan belajar. Saat diperiksa, isi `app.js`, `study.js`, `recall.js` dan beberapa berkas tampilan berbeda.
+- [x] Bandingkan perubahan terbaru di kedua lokasi. Tentukan folder utama, gabungkan fitur yang masih terpisah, lalu catat cara menjalankan website. Pertahankan salinan awal sampai hasilnya teruji.
+- [x] Atur pengabaian Git untuk berkas sementara, hasil ekstraksi buku, dan dependensi lokal. Periksa daftar file yang akan masuk repo, termasuk seluruh kode belajar yang dipakai.
+- [x] **Uji** — Dari satu alamat, buka Belajar, Flashcard, Review, Bank Soal, dan Progres. Selesaikan satu soal, muat ulang, lalu pastikan jawaban tetap ada. Pastikan folder `tmp/` tidak ikut dalam daftar perubahan Git.
+
+**25 Desember 2026** — Folder utama adalah [rung/dist](rung/dist/). [Panduan menjalankan website](README.md) memuat alamat lokal dan cara menguji. Kedua salinan awal tersimpan di `tmp/r01-20261225-212943/`. Pemeriksaan `git add --dry-run` mencakup seluruh kode dan aset utama serta mengecualikan berkas lokal. [Uji Chrome](tests/website.mjs) lulus pada lebar 390 dan 1366 piksel untuk lima menu, jawaban dan pembahasan setelah muat ulang, serta pemulihan data pelajaran IELTS setelah perubahan ID.
+
+### R02 Tentukan jalur ujian
+
+**Keputusan produk** — Usulan awalnya Bahasa Inggris Dasar untuk semua pengguna dan TOEFL ITP sebagai jalur simulasi pertama. Materi iBT dan IELTS tetap bisa dibaca di jalur masing-masing. Pilihan ujian pertama masih terbuka.
+
+- [ ] Catat siapa pengguna pertama, tujuan belajarnya, jenis ujian pertama, dan cakupan versi awal. Sediakan pilihan “Belajar umum” untuk pengguna tanpa target ujian.
+- [ ] Cocokkan alur di Figma dengan website. Tandai layar yang sudah berfungsi, masih berupa desain, atau perlu ditambahkan untuk belajar dan review.
+- [ ] **Uji** — Telusuri contoh pengguna yang belajar umum dan pengguna yang mengejar ujian. Keduanya mendapat titik awal yang jelas. Latihan iBT atau IELTS tidak dihitung sebagai hasil simulasi ITP.
+
+### R03 Periksa bank soal
+
+**Hasil yang dicari** — Setiap soal dapat ditelusuri ke topik, kunci, pembahasan, dan sumber yang tepat.
+
+- [x] Periksa struktur data awal di `library.js` dan `reading.js`. Ada 14 referensi dan 12 paket berisi 120 soal. Setiap soal punya pilihan yang ditunjuk kunci dan teks pembahasan.
+- [ ] Beri setiap soal ID tetap, label keterampilan, tingkat, jalur ujian, dan rujukan ke pelajaran yang relevan. Pertahankan kaitan dengan riwayat lama saat urutan soal berubah.
+- [ ] Tinjau ketepatan kunci dan penjelasan. Bedakan soal buatan sendiri, adaptasi, dan tautan sumber. Catat izin penggunaan dan pisahkan materi yang belum siap ditayangkan.
+- [ ] **Uji** — Periksa seluruh paket untuk ID ganda, kunci tidak valid, dan rujukan putus. Pindahkan satu soal di data uji dan pastikan pembahasan di riwayat masih cocok.
+
+### R04 Uji sesi belajar
+
+**Hasil yang dicari** — Pelajar bisa membaca materi, mengingat kosakata, berlatih, lalu kembali ke sesi yang tertunda.
+
+- [x] Inventarisasi 19 pelajaran dan 100 kartu dalam 10 kelompok di `lessons.js` dan `vocab.js`. Logika pengulangan di `recall.js` memakai jeda 1, 3, 7, 14, dan 30 hari.
+- [x] Periksa kaitan materi, kartu, dan latihan. Untuk materi tanpa paket yang cocok, sediakan langkah berikutnya yang relevan. Uji catatan, simpan materi, dan kartu buatan sendiri.
+- [x] **Uji** — Buka Simple Present, tulis catatan, tandai satu kata “Belum hafal” dan satu “Hafal”, lalu keluar di tengah latihan. Sesudah halaman dimuat ulang, periksa catatan, posisi soal, dan antrean review hari ini serta besok.
+
+**25 Desember 2026** — [Uji Chrome](tests/belajar.mjs) pada lebar 360 dan 1280 piksel berhasil memulihkan catatan Simple Present, soal kedua, dan posisi kartu ketiga. Saat tanggal dimajukan sehari, antrean berubah dari satu kata (borrow) menjadi dua (borrow dan lend). Tautan 19 pelajaran, 100 kartu, pembuatan dan penghapusan kartu pribadi, serta penghitungan skor 12 paket sudah diuji. Jalankan `npm test` saat server lokal aktif untuk mengulangi pemeriksaan data dan alur belajar.
+
+## 2 · Bantu pelajar memperbaiki kesalahan
+
+### R05 Peta belajar
+
+**Hasil yang dicari** — Pemula tahu harus mulai dari mana dan dapat melanjutkan tanpa memilih ulang materi setiap kali masuk.
+
+- [x] Susun pelajaran yang tersedia menjadi urutan bertahap. Contoh jalur awal adalah Parts of Speech → Noun Phrases → Simple Present → latihan kalimat.
+- [ ] Tampilkan tujuan, syarat penguasaan, posisi saat ini, dan tombol “Lanjut belajar”. Bedakan materi yang baru dibaca dari materi yang sudah dikuasai lewat latihan.
+- [x] **Uji** — Pengguna baru melihat langkah pertama. Setelah menyelesaikannya dan membuka ulang website, pengguna melihat langkah berikutnya dan tetap bisa mengulang materi sebelumnya.
+
+**25 Desember 2026** — Di Chrome, setelah Parts of Speech ditandai sudah paham dan beranda dimuat ulang, Noun Phrases ditawarkan sebagai pelajaran berikutnya. Parts of Speech tetap dapat dibuka. Status materi saat ini masih berdasarkan penilaian pelajar sendiri.
+
+### R06 Buku kesalahan
+
+**Hasil yang dicari** — Pelajar bisa memperbaiki soal yang salah tanpa mengulang seluruh paket.
+
+- [x] Temukan fungsi `mistakes()` di `study.js`. Bagian “Bahas lagi” sudah memilih percobaan terakhir tiap soal dari riwayat dan menampilkan pembahasan.
+- [ ] Tambahkan filter topik, jumlah percobaan, tautan ke materi yang sesuai, dan tombol “Latih yang salah”. Simpan hasil latihan ulang tanpa menimpa jawaban awal.
+- [ ] **Uji** — Salah dua kali pada soal yang sama menghasilkan satu entri. Setelah dijawab benar, soal keluar dari antrean aktif dan riwayatnya tetap bisa dibuka. Uji juga keadaan tanpa kesalahan.
+
+### R07 Latihan listening
+
+**Hasil yang dicari** — Pelajar dapat mendengar percakapan, menjawab soal, dan menemukan bagian audio yang menjelaskan jawabannya.
+
+- [ ] Siapkan satu paket percobaan dengan audio yang boleh digunakan, transkrip, soal, kunci, pembahasan, dan penanda waktu bagian penting.
+- [ ] Sediakan putar ulang, kontrol kecepatan, dan transkrip untuk latihan. Pisahkan aturan audio simulasi sesuai jalur ujian yang dipilih di R02.
+- [ ] **Uji** — Coba di HP dan laptop. Putar audio, jawab, lalu dengarkan ulang bagian terkait. Saat audio gagal dimuat, pengguna bisa mencoba lagi tanpa kehilangan jawaban.
+
+## 3 · Sesuaikan dengan kebutuhan pelajar
+
+### R08 Tes awal
+
+**Hasil yang dicari** — Pengguna memperoleh saran awal tanpa harus menjalani simulasi penuh.
+
+- [ ] Buat tes singkat yang dapat dilewati. Pilih soal dari beberapa keterampilan yang tersedia di jalur pengguna dan simpan hasil per keterampilan.
+- [ ] Tampilkan alasan saran awal serta bagian yang belum cukup diuji. Hubungkan hasilnya ke satu titik di peta belajar. Izinkan tes ulang.
+- [ ] **Uji** — Coba pengguna yang melewati tes, pengguna yang kesulitan grammar, dan pengguna yang kesulitan membaca. Periksa perbedaan langkah pertama. Hasil tes singkat tidak diberi label skor ujian resmi.
+
+### R09 Rekomendasi personal
+
+**Hasil yang dicari** — Seusai latihan, RUNG menawarkan satu tindakan yang relevan dan menjelaskan alasannya.
+
+- [ ] Gunakan hasil tes awal, kesalahan terbaru, dan jadwal review. Jika datanya belum cukup, gunakan peta belajar. Sediakan pilihan untuk mengganti rekomendasi.
+- [ ] Hubungkan saran ke pelajaran dan latihan yang tepat. Contoh untuk kesalahan “She study” adalah materi Simple Present dan latihan perubahan kata kerja untuk subjek tunggal.
+- [ ] **Uji** — Buat dua riwayat dengan nilai total sama dan kelemahan berbeda. Pastikan sarannya berbeda. Setelah pengguna memperbaiki kelemahannya, perbarui saran.
+
+### R10 Rencana harian
+
+**Hasil yang dicari** — Pengguna tahu kegiatan hari ini, durasinya, dan apa yang masih tersisa.
+
+- [x] Identifikasi target jumlah soal serta tantangan harian yang sudah tersedia di `app.js`.
+- [ ] Tambahkan pilihan waktu belajar, target skor sesuai jalur, dan tanggal ujian opsional. Susun agenda dari review yang jatuh tempo, materi, dan latihan prioritas.
+- [ ] Buat tombol untuk melanjutkan aktivitas. Sinkronkan centang dengan hasil aktual dan tampilkan hitung mundur bila tanggal diisi.
+- [ ] **Uji** — Untuk pilihan 15 menit, jumlah estimasi kegiatan maksimal 15 menit. Ubah menjadi 30 menit, pastikan pekerjaan yang sudah selesai tetap tercatat. Coba juga tanpa tanggal ujian.
+
+## 4 · Siapkan pengalaman ujian
+
+### R11 Akun dan sinkronisasi
+
+**Hasil yang dicari** — Pelajar bisa mencoba sebagai tamu, lalu membawa progres ke perangkat lain saat membuat akun.
+
+- [ ] Petakan data lokal `rung.learn.v1` dan `rung.study.v1`. Tentukan data akun, riwayat, kartu, catatan, dan target yang perlu disimpan.
+- [ ] Sediakan masuk, keluar, pemulihan akses, dan pilihan menggabungkan progres tamu. Jelaskan apa yang belum tersimpan saat koneksi terputus.
+- [ ] **Uji** — Buat catatan dan selesaikan latihan sebagai tamu. Masuk di dua perangkat dan cek data muncul sekali. Setelah berganti akun, data akun pertama tidak tampil.
+
+### R12 Simulasi ujian
+
+**Hasil yang dicari** — Pengguna bisa mengikuti simulasi sesuai jalur pilihannya dan memahami hasilnya.
+
+- [ ] Cocokkan bagian ujian, jumlah soal, waktu, navigasi, audio, dan metode penilaian dengan acuan resmi untuk format yang dipilih. Catat sumber dan tanggal pemeriksaan.
+- [ ] Bangun halaman petunjuk, timer per bagian, penyimpanan jawaban, penanda ragu, dan konfirmasi akhir sesuai aturan. Tampilkan pembahasan setelah sesi selesai.
+- [ ] **Uji** — Jalankan satu sesi hingga selesai. Uji juga muat ulang dan waktu habis. Waktu tidak bertambah, hasil hanya tercatat sekali, dan skor latihan dibedakan dari estimasi skor ujian.
+
+### R13 Dasbor kemajuan
+
+**Hasil yang dicari** — Pengguna tahu keterampilan yang berkembang dan topik yang masih perlu latihan.
+
+- [x] Temukan riwayat paket, rerata nilai, dan jumlah jawaban di fungsi `progress()` dalam `app.js`.
+- [ ] Tampilkan perubahan per keterampilan, jumlah soal yang mendasari persentase, target, dan tautan ke latihan berikutnya. Pisahkan latihan, tes awal, dan simulasi per format.
+- [ ] **Uji** — Untuk hasil 3 dari 5 lalu 4 dari 5 pada topik yang sama, tampilkan 60% lalu 80%. Topik tanpa data tampil sebagai “Belum diuji”. Cocokkan angka dengan riwayat.
+
+## 5 · Siapkan peluncuran
+
+### R14 Pengelolaan konten
+
+**Hasil yang dicari** — Pengelola dapat menambah materi dan soal tanpa menyunting kode website.
+
+- [ ] Sediakan akses pengelola, formulir soal dan audio, templat impor, pratinjau, serta status draf, terbit, dan arsip. Simpan sumber serta catatan peninjauan.
+- [ ] Tampilkan kesalahan impor per baris. Cegah ID ganda dan kunci kosong. Simpan versi soal yang dipakai pada percobaan sebelumnya.
+- [ ] **Uji** — Impor paket contoh yang berisi satu baris bermasalah. Perbaiki lewat pratinjau dan terbitkan ke lingkungan uji. Pastikan akun pelajar hanya melihat konten terbit dan tidak bisa menyuntingnya.
+
+### R15 Uji sebelum rilis
+
+**Hasil yang dicari** — Tersedia versi yang siap ditinjau dan catatan keputusan rilis.
+
+- [ ] Jalankan alur pertama kali masuk → belajar → salah menjawab → review → latihan ulang → progres di HP dan laptop. Periksa navigasi papan ketik, teks panjang, audio, serta keadaan kosong dan gagal memuat.
+- [ ] Tinjau daftar materi yang boleh ditayangkan, tautan Drive, informasi penyimpanan data, dan isi repo. Catat masalah yang masih menghalangi peluncuran.
+- [ ] **Uji** — Jalankan versi pratinjau dari salinan bersih, verifikasi alur utama, dan catat cara kembali ke versi sebelumnya. Simpan hasil pengujian dan keputusan siap atau tunda. Publikasi dilakukan terpisah.
+
+## Opsional · Setelah alur utama stabil
+
+### O01 Kosakata dari bacaan
+
+- [ ] Izinkan pelajar menyorot kata atau frasa, melihat arti sesuai konteks, menandai soal, dan menyimpan kutipan ke kartu pribadi beserta sumbernya.
+- [ ] **Uji** — Simpan “by heart” dua kali. Hanya satu kartu baru muncul. Buka kembali konteks asal dan pastikan posisi membaca tetap tersimpan.
+
+### O02 Motivasi belajar
+
+- [ ] Kembangkan catatan hari aktif yang sudah ada dengan pencapaian dan target mingguan. Jadikan papan peringkat serta pengingat untuk pelajar sebagai pilihan pribadi.
+- [ ] **Uji** — Mengulang pemuatan hasil tidak menambah poin. Pengguna yang tidak ikut peringkat tetap bisa mengakses semua materi dan tidak muncul di daftar publik.
+
+### O03 Tutor AI
+
+- [ ] Mulai dari satu fungsi “Jelaskan lagi” berdasarkan soal, kunci, dan sumber yang telah ditinjau. Jelaskan data yang dipakai. Catat speaking dan writing sebagai kemungkinan perluasan.
+- [ ] **Uji** — Bandingkan penjelasan dengan kunci yang telah diperiksa. Bila referensi kurang atau layanan gagal, pembahasan asli tetap tersedia dan nilai tidak berubah.

@@ -1,0 +1,29 @@
+# RUNG
+
+Website belajar bahasa Inggris dengan materi singkat, kartu kosakata, review terjadwal, dan latihan soal. Kode utama ada di [rung/dist](rung/dist/). HTML, CSS, JavaScript dan aset di folder ini langsung dijalankan oleh browser tanpa proses build.
+
+## Buka website di komputer
+
+Dari folder utama proyek, jalankan perintah berikut dengan Python 3.
+
+```powershell
+python -m http.server 4173 --bind 127.0.0.1 --directory rung/dist
+```
+
+Buka [RUNG lokal](http://127.0.0.1:4173/). Biarkan terminal berjalan selama website dipakai. Tekan Ctrl+C untuk berhenti. Jika sudah memasang Node.js dan npm, `npm start` menjalankan perintah Python yang sama.
+
+Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal review dari penyimpanan lokal terbaca kembali. Di HP, **Kartu** membuka flashcard dan **Soal** membuka bank soal. Buka **Progres** untuk melihat riwayat.
+
+## Lanjutkan pengembangan
+
+- Mulai dari [daftar brief](BRIEF-RUNG.md). Jalankan `node scripts/status-brief.mjs --daftar` untuk melihat progres.
+- Edit berkas di `rung/dist/`. Navigasi dan kuis ada di `app.js`. Belajar dan review ada di `study.js` dan `recall.js`. Data berasal dari `library.js`, `reading.js`, `lessons.js`, dan `vocab.js`.
+- Folder kerja Sites di `rung-site/.sites-checkout/` dan salinan sementara di `tmp/` tetap lokal. Periksa selisihnya sebelum membawa perubahan dari sesi lain. Hindari menimpa folder utama dengan seluruh isi salinan lama.
+
+## Periksa perubahan
+
+Pemeriksaan data belajar memakai Node.js 20 atau lebih baru. Jalankan `node --test scripts/test-belajar.mjs` dari folder utama.
+
+Untuk menguji website, biarkan server lokal berjalan dan buka terminal kedua di folder utama. Pasang dependensi pengujian dengan `npm ci` pada penyiapan pertama, kemudian jalankan `npm test`. Pengujian memakai Chrome dalam profil sementara dengan lebar layar 360, 390, 1280 dan 1366 piksel. Untuk Edge, atur `$env:QA_BROWSER = 'msedge'` sebelum menjalankan tes.
+
+Tes memeriksa menu, kategori IELTS, pemulihan catatan dan posisi latihan, serta kompatibilitas data IELTS versi awal. Tes belajar memajukan tanggal di browser uji untuk memeriksa jadwal pengulangan kartu pada hari berikutnya.
