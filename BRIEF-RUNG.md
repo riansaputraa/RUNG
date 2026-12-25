@@ -15,6 +15,7 @@
 | 3 · Sesuaikan dengan kebutuhan pelajar | [R08 Tes awal](#r08-tes-awal) → [R09 Rekomendasi personal](#r09-rekomendasi-personal) → [R10 Rencana harian](#r10-rencana-harian) |
 | 4 · Siapkan pengalaman ujian | [R11 Akun dan sinkronisasi](#r11-akun-dan-sinkronisasi) → [R12 Simulasi ujian](#r12-simulasi-ujian) → [R13 Dasbor kemajuan](#r13-dasbor-kemajuan) |
 | 5 · Siapkan peluncuran | [R14 Pengelolaan konten](#r14-pengelolaan-konten) → [R15 Uji sebelum rilis](#r15-uji-sebelum-rilis) |
+| Untuk nanti · Vocabulary | [R16 Hafalan kosakata bertingkat dan lembar cetak](#r16-hafalan-kosakata-bertingkat-dan-lembar-cetak) |
 | Opsional | [O01 Kosakata dari bacaan](#o01-kosakata-dari-bacaan) · [O02 Motivasi belajar](#o02-motivasi-belajar) · [O03 Tutor AI](#o03-tutor-ai) |
 
 **Cara mencatat progres** — Centang `[x]` hanya untuk langkah yang sudah terbukti. Satu brief selesai jika seluruh kotaknya tercentang, termasuk uji terakhir. Tulis hasil uji dan tanggal di bawah brief tersebut. Kalau ada kendala, tambahkan baris **Terhambat** diikuti alasan dan cara membukanya. Jalankan `node scripts/status-brief.mjs` untuk melihat rekap dari checklist ini.
@@ -159,6 +160,20 @@
 - [ ] Jalankan alur pertama kali masuk → belajar → salah menjawab → review → latihan ulang → progres di HP dan laptop. Periksa navigasi papan ketik, teks panjang, audio, serta keadaan kosong dan gagal memuat.
 - [ ] Tinjau daftar materi yang boleh ditayangkan, tautan Drive, informasi penyimpanan data, dan isi repo. Catat masalah yang masih menghalangi peluncuran.
 - [ ] **Uji** — Jalankan versi pratinjau dari salinan bersih, verifikasi alur utama, dan catat cara kembali ke versi sebelumnya. Simpan hasil pengujian dan keputusan siap atau tunda. Publikasi dilakukan terpisah.
+
+## Untuk nanti · Vocabulary
+
+### R16 Hafalan kosakata bertingkat dan lembar cetak
+
+**Hasil yang dicari** — Pelajar bisa melihat seluruh kosakata RUNG dari yang paling mudah sampai yang paling sulit, menghafal satu kata setiap kali, lalu melanjutkan di kertas dengan urutan yang sama.
+
+- [ ] **Semua kosakata** — Satukan kata dan frasa dari semua tema di halaman Vocabulary. Tampilkan tingkat kesulitan, arti bahasa Indonesia, dan jumlah kata per tingkat. Sediakan pilihan semua tingkat atau satu tingkat. Usulan awal memakai CEFR A1 hingga C2. Kata pribadi yang belum dinilai tetap terlihat di kelompok “Belum ditentukan”.
+- [ ] **Hafal satu per satu** — Mulai dari kata pilihan atau posisi terakhir. Tampilkan satu kata, sembunyikan artinya sampai pelajar siap, lalu buka arti dan contoh kalimat. Hubungkan “Sudah hafal” dan “Belum hafal” ke jadwal Review yang ada. Simpan posisi dan tampilkan progres per tingkat, misalnya “Kata 7 dari 30”.
+- [ ] **Cetak kosakata** — Sediakan pratinjau sebelum mencetak atau menyimpan PDF. Pelajar bisa memilih seluruh daftar, satu tingkat, atau hanya kata yang belum hafal. Pertahankan nomor dan urutan kata agar pelajar mudah berpindah antara layar dan kertas.
+- [ ] **Desain lembar hafalan** — Usulan awal berupa A4 tegak dengan judul tingkat, ruang tanggal, dan nomor halaman. Gunakan huruf yang jelas, aksen ungu khas RUNG yang hemat tinta, serta garis tipis antarkata. Letakkan kata Inggris di kiri dan arti di kanan agar kolom arti bisa ditutup atau dilipat saat menguji ingatan. Sediakan kotak centang “Hafal” dan ruang untuk menulis. Ulangi kepala tabel di tiap halaman dan jaga setiap entri tetap utuh.
+- [ ] **Uji** — Cocokkan jumlah kata di semua tingkat dengan seluruh koleksi. Berhenti di tengah sesi, buka kembali, lalu pastikan posisi dan status hafalan tersimpan. Coba cetak daftar beberapa halaman dalam warna dan hitam putih. Pastikan urutan sesuai pilihan, teks panjang tidak terpotong, dan kolom arti bisa ditutup tanpa menutupi kata Inggris.
+
+**25 Desember 2026** — Permintaan dicatat untuk dikerjakan nanti. Implementasi dan desain cetak belum dimulai.
 
 ## Opsional · Setelah alur utama stabil
 
