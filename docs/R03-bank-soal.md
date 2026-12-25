@@ -6,6 +6,10 @@ Buka **Bank Soal → Atur drilling** atau [langsung ke latihan lokal](http://127
 
 **Simpan & keluar** mempertahankan posisi, jawaban dan urutan soal. Kembali melalui **Lanjut drilling**. Memulai sesi baru saat ada draf memerlukan konfirmasi. Hasil masuk ke **Progres** dan kesalahan ke **Review**. Drilling ikut menghitung target harian dan rata-rata latihan. Jumlah paket selesai khusus untuk paket tetap.
 
+## Periksa semua soal
+
+Jalankan `node scripts/katalog-soal.mjs` dari akar proyek. Buka `tmp/Katalog-Soal-RUNG.html` di browser, pilih filter, lalu klik soal untuk melihat pilihan, kunci dan pembahasan. **Unduh CSV** mengekspor seluruh hasil filter. **Buat draf soal** menyimpan satu berkas JSON di komputer. Penerbitan soal melalui akun pengelola masih masuk R14.
+
 ## Cakupan pada 26 Desember 2026
 
 Bank drilling terdiri dari **10.000 variasi berbasis pola**. Ada 100 pola dan 100 konteks kegiatan dari 20 tempat, masing-masing berisi lima kegiatan. Sebagian soal kosakata memakai 100 kartu RUNG sebagai konteks. Pola yang sama bisa muncul lagi dengan kata kerja, objek, tugas, pengecoh atau bukti bacaan yang berbeda. Pengacakan pilihan tidak menghasilkan ID baru. Latihan ini tidak menghasilkan prediksi skor ujian.

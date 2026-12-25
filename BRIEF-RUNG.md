@@ -68,6 +68,8 @@
 
 **Bukti uji** — `npm test` lulus. [Uji data](scripts/test-drill.mjs) memeriksa kunci, rujukan, keunikan, pengurutan ulang dan dua sesi 100 soal tanpa pengulangan. [Uji Chrome](tests/drilling.mjs) pada 360 dan 1366 piksel meliputi simpan dan lanjut, sesi berikutnya, stok terbatas, ulang salah hingga benar dan tingkat bertahap. Uji tambahan mengonfirmasi riwayat dan draf lama setelah soal dipindah serta akses ke tujuh paket tanpa berkas adaptasi.
 
+**26 Desember 2026 · Pemeriksaan soal** — Salinan lokal `tmp/Katalog-Soal-RUNG.html` menampilkan soal, kunci, dan pembahasan. Di Chrome, ekspor penuh menghasilkan 10.000 ID unik dan ekspor terfilter menghasilkan 200 soal. Formulir lokal menolak kunci yang menunjuk pilihan kosong dan mengunduh draf JSON. Impor dan penerbitan melalui akun admin tetap terbuka di R14.
+
 ### R04 Uji sesi belajar
 
 **Hasil yang dicari** — Pelajar bisa membaca materi, mengingat kosakata, berlatih, lalu kembali ke sesi yang tertunda.

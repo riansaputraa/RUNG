@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rung · Katalog 10.000 soal</title>
+<style>
+@font-face{font-family:Jakarta;src:url(data:font/woff2;base64,__FONT__);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#f7f8fc;color:#161c39;font:500 15px/1.6 Jakarta,system-ui,sans-serif}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3.5vw,34px);letter-spacing:-1.1px}h2{font-size:21px}
+header,.box,dialog{background:white;border:1px solid #e1e4f0}header{border-width:0 0 1px}
+main,.bar{width:min(1140px,93%);margin:auto}.bar,.row,.actions,.meta,nav,.buttons,.choice{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar,.row,nav{justify-content:space-between}
+.bar{min-height:67px}.brand{display:flex;align-items:center;gap:8px;font-weight:850;font-size:24px;letter-spacing:-1px}.brand svg{width:36px}
+.intro{margin:27px 0 20px}.muted,small{color:#5b617b}small{font-size:13px}
+button,input,select,textarea{border-radius:10px;padding:10px 12px;border:1px solid #d9deed;font:inherit;color:inherit;background:white;min-width:0;max-width:100%}
+button,summary,select{cursor:pointer}button{font-weight:700;font-size:14px;color:#5738cc}button:hover{background:#f1edff}button:disabled{opacity:.4;cursor:default}
+.brand+span,.pill{border-radius:30px;background:#f1edff;color:#5d3ed0;font-size:12px;padding:4px 11px;font-weight:750}
+.primary{background:#6546dd;border-color:#6546dd;color:white}.primary:hover{background:#5130c5}
+.box,dialog{border-radius:18px}.filters,.grid{display:grid;gap:14px;grid-template-columns:1.35fr 1fr 1.24fr .92fr}
+.filters{padding:18px}.grid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}
+label{display:grid;gap:6px;font-size:13px;font-weight:750;min-width:0}input,select,textarea{font-size:14px;width:100%;font-weight:550}textarea{resize:vertical}
+nav{margin:18px 0}nav b{font-size:15px}nav select{width:auto}nav button{padding:8px 13px}#reset{border:0;background:none;text-decoration:underline}
+details+details{border-top:1px solid #e6e9f1}summary{list-style:none;padding:17px 22px;display:grid;grid-template-columns:48px minmax(0,1fr) 26px;gap:10px;align-items:center}summary::-webkit-details-marker{display:none}
+summary:after{content:'+';text-align:center;color:#6648d9;font-size:23px}details[open] summary:after{content:'−'}
+summary:hover{background:#f9f8ff}.box{overflow:hidden}.serial{color:#646b86;font-size:13px;font-weight:650}.meta{font-size:12px;color:#656d87;margin-bottom:7px}
+.inner{padding:0 55px 20px 80px}blockquote{margin:4px 0 12px;background:#f6f5fc;padding:12px 16px;border-left:3px solid #8067e2}
+.answer{gap:7px 14px;margin:10px 0}.option{padding:10px 14px;border-radius:10px;border:1px solid #e3e6ef;font-size:14px}
+.correct{color:#096347;background:#ecf9f3;border-color:#b5e4cf}.explain{margin:12px 0;padding:13px 16px;background:#f6f7fc;border-radius:10px;font-size:14px}
+code{font-size:12px;color:#606989;overflow-wrap:anywhere}footer{margin:30px 0 45px;color:#656d87;font-size:13px}
+dialog{width:min(650px,95vw);padding:22px;max-height:94dvh;color:inherit}dialog::backdrop{background:#12162d70}form>p{margin:8px 0 15px;font-size:14px}
+.buttons{justify-content:flex-end;margin-top:16px}#none{padding:35px 20px;text-align:center}
+@media(max-width:860px){.filters{grid-template-columns:1fr 1fr}.intro{margin-top:18px}.actions{margin-top:5px}}
+@media(max-width:600px){.filters{padding:14px;gap:10px}.filters label:first-child,.filters label:nth-child(3){grid-column:1/-1}.filters label:nth-child(4){grid-column:2;grid-row:2}.actions{width:100%}.actions button{flex:auto}summary{grid-template-columns:1fr 22px;padding:15px}.serial{display:none}.inner{padding:0 15px 16px}.grid{grid-template-columns:1fr}.meta{gap:6px}nav{justify-content:center}.bar{min-height:57px}.brand+span{font-size:11px}.brand{font-size:21px}dialog{padding:15px}body{font-size:14px}}
+</style>
+<header><div class="bar"><div class="brand">__LOGO__Rung</div><span>Salinan lokal · 26 Des 2026</span></div></header>
+<main>
+<div class="row intro"><div><h1>Katalog soal drilling</h1><p class="muted" id="stats"></p></div>
+<div class="actions"><button id="download">Unduh CSV</button><button id="new" class="primary">Buat draf soal</button></div></div>
+<div class="box filters">
+<label>Cari soal<input type="search" id="search" placeholder="Kata, bacaan, ID atau kunci"></label>
+<label>Jalur<select id="track"><option value="">Semua jalur</option></select></label>
+<label>Topik<select id="topic"><option value="">Semua topik</option></select></label>
+<label>Tingkat<select id="level"><option value="">Semua tingkat</option></select></label>
+</div>
+<nav><div><b aria-live="polite" id="count"></b> <button id="reset">Atur ulang</button></div>
+<div class="row"><button id="prev" aria-label="Sebelumnya">←</button><select id="page" aria-label="Pilih halaman"></select><button id="next" aria-label="Berikutnya">→</button></div></nav>
+<div class="box" id="results"></div>
+<div class="row" style="margin-top:16px"><small>Klik soal untuk membuka pilihan, kunci, dan pembahasan.</small><button id="top">Kembali ke atas ↑</button></div>
+<footer>Data drilling R03 · 123 soal paket lama terpisah. CSV mengikuti filter aktif. Katalog ini tidak mengubah progres atau menerbitkan soal ke RUNG.</footer>
+</main>
+<dialog id="draft"><form id="form">
+<div class="row"><h2>Buat draf soal</h2><button type="button" id="close" aria-label="Tutup">Tutup</button></div>
+<p class="muted">Isi satu soal dan unduh draf JSON untuk ditinjau. File ini belum terhubung ke RUNG. Isian hilang saat halaman dimuat ulang.</p>
+<div class="grid">
+<label>Topik<select name="topic" required></select></label><label>Tingkat<select name="level" required></select></label>
+<label>Jalur<select name="track" required></select></label><label>Sumber<input name="source" required placeholder="Misalnya, karya sendiri"></label>
+<label class="wide">Teks bacaan (opsional)<textarea rows="2" name="context"></textarea></label>
+<label class="wide">Pertanyaan<textarea name="prompt" rows="2" required></textarea></label>
+<label>Pilihan A<input name="A" required></label><label>Pilihan B<input name="B" required></label>
+<label>Pilihan C<input name="C" required></label><label>Pilihan D (opsional)<input name="D"></label>
+<label class="wide">Kunci jawaban<select name="key" required><option value="">Pilih jawaban</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+<label class="wide">Pembahasan<textarea rows="2" name="why" required></textarea></label></div>
+<p role="status" id="msg"></p><div class="buttons"><button type="reset">Kosongkan</button><button type="submit" class="primary">Unduh draf JSON</button></div>
+</form></dialog>
+<script>__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('id-ID');
+const {topics,levels}=drillBank, tracks={general:'Belajar umum',itp:'TOEFL ITP',ibt:'TOEFL iBT',ielts:'IELTS'};
+const rows=Array.from(drillBank.items.values()), label=q=>q.tracks.map(t=>tracks[t]).join(' · '), letters='ABCD';
+const normal=x=>x.toLowerCase().trim(), escapeText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const index=rows.map(q=>normal([q.id,q.context,q.prompt,q.why,q.options.join(' '),topics[q.topic],q.lesson].join(' ')));
+const form=$('form');
+for(const [k,list] of Object.entries({track:tracks,topic:topics,level:Object.fromEntries(levels.map((v,i)=>[i+1,v]))})){
+  for(const [key,val] of Object.entries(list))$(k).add(new Option(val,key));
+  form.elements.namedItem(k).innerHTML=$(k).innerHTML;
+  form.elements.namedItem(k).options[0].text='Pilih '+({topic:'topik',track:'jalur',level:'tingkat'})[k];
+}
+$('stats').textContent=fmt(rows.length)+' variasi · '+Object.keys(topics).length+' topik · '+levels.length+' tingkat';
+let page=0, hits=rows;
+const size=25;
+function show(n){
+  const pages=Math.ceil(hits.length/size);
+  page=Math.max(0,Math.min(n,pages-1));
+  const offset=page*size;
+  $('count').textContent=hits.length?fmt(offset+1)+'–'+fmt(Math.min(offset+size,hits.length))+' dari '+fmt(hits.length)+' soal':'0 soal';
+  $('prev').disabled=page===0;
+  $('next').disabled=page+1>=pages;
+  $('page').value=String(page);
+  $('page').disabled=$('download').disabled=!hits.length;
+  $('results').innerHTML=hits.slice(offset,offset+size).map((q,i)=>{
+    const opts=q.options.map((v,j)=>'<div class="option '+(q.answer===j?'correct':'')+'"><b>'+letters[j]+'.</b> '+escapeText(v)+'</div>').join('');
+    return '<details '+(i===0?'open':'')+'><summary><span class="serial">'+fmt(offset+i+1)+'</span><div><div class="meta"><span class="pill">'+topics[q.topic]+'</span> '+levels[q.level-1]+' · '+label(q)+'</div><strong>'+escapeText(q.prompt)+'</strong></div></summary><div class="inner">'+(q.context?'<blockquote>'+escapeText(q.context)+'</blockquote>':'')+'<div class="grid answer">'+opts+'</div><div class="explain"><b>Kunci '+letters[q.answer]+' · '+escapeText(q.options[q.answer])+'</b><br>'+escapeText(q.why)+'</div><div class="row"><code>'+escapeText(q.id)+'</code><small>Materi · '+escapeText(q.lesson)+'</small></div></div></details>';
+  }).join('')||'<div id="none">Tidak ada soal yang cocok. Coba kata lain atau atur ulang filter.</div>';
+}
+function search(){
+  const terms=normal($('search').value).split(/\s+/),track=$('track').value,topic=$('topic').value,level=Number($('level').value);
+  hits=rows.filter((q,i)=>(!track||q.tracks.includes(track))&&(!topic||topic===q.topic)&&(!level||q.level===level)&&terms.every(t=>index[i].includes(t)));
+  const pages=Math.ceil(hits.length/size);
+  $('page').innerHTML=Array.from({length:pages},(_,n)=>'<option value="'+n+'">Halaman '+(n+1)+' / '+pages+'</option>').join('');
+  show(0);
+}
+for(const k of ['track','topic','level','search'])$(k).oninput=search;
+$('page').onchange=()=>show(Number($('page').value));
+$('prev').onclick=()=>show(page-1);
+$('next').onclick=()=>show(page+1);
+$('top').onclick=()=>scrollTo(0,0);
+$('reset').onclick=()=>{for(const k of ['track','topic','level','search'])$(k).value='';search()};
+function save(name,type,text){
+  const a=document.createElement('a');a.download=name;
+  const url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+$('download').onclick=()=>{
+  const data=[['ID','Topik','Tingkat','Jalur','Bacaan','Soal','A','B','C','D','Kunci','Jawaban','Pembahasan','Materi','Sumber']];
+  for(const q of hits)data.push([q.id,topics[q.topic],levels[q.level-1],label(q),q.context,q.prompt,q.options[0],q.options[1],q.options[2],q.options[3]||'',letters[q.answer],q.options[q.answer],q.why,q.lesson,q.source]);
+  save('RUNG-'+hits.length+'-soal.csv','text/csv;charset=utf-8','\ufeff'+data.map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(',')).join('\r\n'));
+};
+$('new').onclick=()=>{
+  for(const k of ['track','topic','level'])if(!form.elements.namedItem(k).value)form.elements.namedItem(k).value=$(k).value;
+  $('draft').showModal();
+};
+$('close').onclick=()=>$('draft').close();
+form.onreset=()=>{$('msg').textContent=''};
+form.oninput=()=>{$('msg').textContent=''};
+form.onsubmit=e=>{
+  e.preventDefault();
+  const d=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
+  const msg=$('msg');
+  const options=[d.A,d.B,d.C,d.D].filter(Boolean);
+  if(!d.prompt||!d.source||!d.why||!d.A||!d.B||!d.C){msg.textContent='Isi semua kolom wajib dengan teks.';return}
+  if(!d[d.key]){msg.textContent='Pilihan untuk kunci tersebut masih kosong.';return}
+  if(new Set(options.map(normal)).size!==options.length){msg.textContent='Setiap pilihan harus berbeda.';return}
+  const file={status:'draft',topic:d.topic,level:Number(d.level),tracks:[d.track],context:d.context,prompt:d.prompt,options,answer:letters.indexOf(d.key),why:d.why,source:d.source};
+  save('Draf-RUNG-'+Date.now()+'.json','application/json',JSON.stringify(file,null,2));
+  msg.textContent='Draf siap diunduh. Soal belum masuk ke website.';
+};
+search();
+</script></html>
