@@ -1,0 +1,171 @@
+// Drilling has its own storage key. Older RUNG versions can continue to
+// read regular attempts without ever receiving a generated question ID.
+const drilling = (() => {
+  const key='rung.drill.v1';
+  const {levels,topics}=drillBank;
+  const number=n=>n.toLocaleString('id-ID');
+  const empty=()=>({history:[],draft:null});
+  function read(){
+    const stored=JSON.parse(localStorage.getItem(key)||'null');
+    if (!stored) return empty();
+    const valid=a=>a?.pack==='drill'&&Array.isArray(a.order)&&a.order.length&&
+      Array.isArray(a.answers)&&a.order.every(id=>typeof id==='string')&&
+      Number.isInteger(a.index)&&a.index>=0&&a.index<a.order.length;
+    if (!Array.isArray(stored.history)||!stored.history.every(valid)||(stored.draft&&!valid(stored.draft))) {
+      throw Error('Riwayat drilling tidak terbaca');
+    }
+    return stored;
+  }
+  let state, writable=true;
+  try {state=read()} catch {state=empty();writable=false}
+  function save(){
+    try {
+      if (!writable) throw Error();
+      localStorage.setItem(key,JSON.stringify(state));
+    } catch {toast('Progres drilling hanya tersimpan selama halaman ini terbuka.')}
+  }
+  function stats(history){
+    // History is newest first. A later correct answer clears an earlier mistake.
+    const latest=new Map();
+    for (const a of history) a.order.forEach((id,i)=>{
+      if(!latest.has(id))latest.set(id,a.answers[i]===drillBank.items.get(id)?.answer);
+    });
+    return latest;
+  }
+  function pool(config,latest){
+    return [...drillBank.items.values()].filter(q=>
+      (!config.track || q.tracks.includes(config.track)) &&
+      (!config.topic || q.topic===config.topic) &&
+      (!Number(config.level) || q.level===Number(config.level)) &&
+      (config.mode!=='wrong' || latest.get(q.id)===false));
+  }
+  function varied(items){
+    const copy=items.slice();
+    for(let i=copy.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [copy[i],copy[j]]=[copy[j],copy[i]];
+    }
+    // Alternate exercise types instead of repeating a template back to back.
+    const counts=new Map();
+    const ranked=copy.map(q=>{
+      const k=q.topic+'/'+q.code;
+      const rank=counts.get(k)||0;
+      counts.set(k,rank+1);
+      return {q,rank};
+    });
+    return ranked.sort((a,b)=>a.rank-b.rank).map(x=>x.q);
+  }
+  function select(config,latest) {
+    const choices=pool(config,latest);
+    const ordered=config.level==='up';
+    const count=Math.min(config.count,choices.length);
+    const seen=[], fresh=[];
+    for (const q of choices) (latest.has(q.id)?seen:fresh).push(q);
+    const pick=(items,n)=>{
+      const shuffled=varied(items);
+      if(!ordered) return shuffled.slice(0,n);
+      const groups=levels.map((_,i)=>shuffled.filter(q=>q.level===i+1).reverse());
+      const selected=[];
+      while(selected.length<n) {
+        for (const row of groups) if (row.length && selected.length<n) selected.push(row.pop());
+      }
+      return selected;
+    };
+    const questions=pick(fresh,Math.min(count,fresh.length));
+    if(questions.length<count)questions.push(...pick(seen,count-questions.length));
+    if(ordered)questions.sort((a,b)=>a.level-b.level);
+    return questions.map(q=>q.id);
+  }
+  const title=config=>topics[config?.topic] || 'Semua topik';
+  function banner(track=''){
+    const a=state.draft&&canReview(state.draft)?state.draft:null;
+    const count=track?pool({track},new Map()).length:drillBank.size;
+    return `<section class="drill-banner">
+      <span class="drill-symbol">${ico('target',28)}</span>
+      <div><h2>Drilling soal</h2><p>${a?`${title(a.config)} · ${a.answers.length} dari ${a.order.length} soal terjawab`:`${number(count)} variasi soal · ${levels.length} tingkat kesulitan`}</p></div>
+      <a class="btn primary" href="#${a?'latihan/drill':'drilling'+(track?'/'+track:'')}">${a?'Lanjut drilling':'Atur drilling'} ${ico('chevron-right',17)}</a>
+    </section>`;
+  }
+  function page(){
+    const a=state.draft;
+    const options=items=>items.map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+    return `<div class="narrow drill-page">
+      <a class="crumb" href="#bank">← Bank Soal</a>
+      ${pageHead('Drilling soal','Pilih fokus latihanmu. Progres setiap sesi disimpan di browser ini.')}
+      ${a?banner():''}
+      <form id="drill-settings" class="panel">
+        <div class="drill-fields">
+          <label>Jalur<select name="track"><option value="">Semua jalur</option>${options(tracks.map(t=>[t.id,t.name]))}</select></label>
+          <label>Topik<select name="topic"><option value="">Semua topik</option>${options(Object.entries(topics))}</select></label>
+          <label>Tingkat kesulitan<select name="level"><option value="up">Bertahap</option><option value="mix">Acak semua tingkat</option>${options(levels.map((name,i)=>[i+1,name]))}</select></label>
+          <label>Jumlah soal<input type="number" required name="count" min="1" max="100" step="1" value="10"></label>
+        </div>
+        <fieldset class="drill-modes"><legend>Jenis sesi</legend>
+          <label><input type="radio" name="mode" value="fresh" checked> Utamakan soal baru</label>
+          <label><input type="radio" name="mode" value="wrong"> Ulangi yang salah</label>
+        </fieldset>
+        <div id="drill-summary" role="status" aria-live="polite"></div>
+        <button class="btn primary" type="submit">Mulai drilling</button>
+        ${a?'<p class="drill-hint">Memulai sesi baru akan mengganti sesi yang belum selesai setelah kamu konfirmasi.</p>':''}
+      </form></div>`;
+  }
+  function config(form){
+    const result=Object.fromEntries(new FormData(form));
+    result.count=Number(result.count);
+    return result;
+  }
+  function summary(form){
+    const cfg=config(form), latest=stats(state.history);
+    const available=pool(cfg,latest);
+    const n=available.length, fresh=available.filter(q=>!latest.has(q.id)).length;
+    let msg=cfg.level==='up'?'Soal diurutkan dari tingkat termudah ke tersulit yang tersedia.':'';
+    if(!n)msg=cfg.mode==='wrong'?'Belum ada kesalahan drilling untuk pilihan ini. Coba topik lain atau kerjakan soal baru.':'Tidak ada soal yang cocok. Coba semua jalur atau ubah topik.';
+    else if(cfg.count>n)msg=`Hanya ${n} soal yang cocok. Sesi ini memakai ${n} soal tanpa duplikat.`;
+    else if(cfg.mode==='fresh'&&fresh<cfg.count)msg=`Semua soal baru diprioritaskan. ${cfg.count-fresh} soal lainnya diambil dari latihan sebelumnya.`;
+    const valid=Number.isInteger(cfg.count)&&cfg.count>=1&&cfg.count<=100;
+    if(!valid) msg='Pilih antara 1 dan 100 soal untuk satu sesi.';
+    form.querySelector('#drill-summary').innerHTML=`<strong>${number(n)} soal tersedia${cfg.mode==='fresh'?' · '+number(fresh)+' baru':''}</strong>${msg?'<p>'+msg+'</p>':''}`;
+    const button=form.querySelector('button[type=submit]');
+    button.disabled=!n||!valid;
+    button.textContent=n&&valid?'Mulai drilling · '+Math.min(n,cfg.count)+' soal':'Mulai drilling';
+  }
+  function setup(track){
+    const form=document.querySelector('#drill-settings');
+    const previous=tracks.some(t=>t.id===track)?{track}:state.draft?.config || state.history[0]?.config;
+    if(previous)for(const [k,v] of Object.entries(previous)){
+      if(form.elements.namedItem(k))form.elements.namedItem(k).value=v;
+    }
+    if(previous?.mode==='wrong'&&!state.draft&&!pool(previous,stats(state.history)).length){
+      form.elements.namedItem('mode').value='fresh';
+    }
+    summary(form);
+    form.addEventListener('input',()=>summary(form));
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const cfg=config(form);
+      const order=select(cfg,stats(state.history));
+      if(!order.length)return summary(form);
+      if(state.draft&&!confirm('Ganti sesi drilling yang belum selesai? Jawaban sesi tersebut akan hilang.'))return;
+      state.draft={pack:'drill',order,config:cfg,answers:[],index:0};
+      save();
+      if(location.hash==='#latihan/drill')render();
+      else location.hash='latihan/drill';
+    });
+  }
+  function at(a,i){
+    const q=drillBank.items.get(a.order[i]);
+    return [{cat:q.cat,level:levels[q.level-1],title:topics[q.topic],lesson:q.lesson,icon:'target'},q];
+  }
+  function finish(result){
+    state.history.unshift(result);
+    state.draft=null;
+    save();
+  }
+  window.addEventListener('storage',event=>{
+    if(event.key===key){
+      try {state=read();writable=true;render(true)}catch{writable=false;toast('Riwayat drilling tidak terbaca.')}
+    }
+  });
+  return {get history(){return state.history},get draft(){return state.draft},
+    stats,select,pool,at,banner,page,setup,save,finish,title};
+})();

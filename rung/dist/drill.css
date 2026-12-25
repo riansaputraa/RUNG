@@ -1,0 +1,48 @@
+.drill-banner {
+  display:flex; gap:18px; align-items:center; padding:21px 24px; margin-bottom:26px;
+  border-radius:20px; border:1px solid #ded6ff; background:linear-gradient(105deg,#f5f2ff,#e9e4ff)
+}
+.drill-banner h2 { font-size:1.2rem }
+.drill-banner p { color:#585473; margin-top:4px; font-size:.92rem }
+.drill-symbol { display:grid; place-items:center; background:white; color:var(--violet); width:54px; height:54px; flex-shrink:0; border-radius:16px }
+.drill-banner a { margin-left:auto }
+.drill-page .crumb { display:inline-block; color:var(--violet); font-weight:700; margin-bottom:8px }
+#drill-settings { display:grid; gap:24px; padding:30px }
+.drill-fields { display:grid; gap:19px 22px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.drill-fields label,.drill-modes legend { font-size:.94rem; font-weight:750 }
+.drill-fields select,.drill-fields input {
+  display:block; margin-top:8px; padding:12px; border-radius:12px; border:1px solid #dcddea;
+  background:white; color:var(--ink); width:100%; font:inherit; font-size:1rem; font-weight:550; min-height:48px
+}
+.drill-modes { display:flex; gap:12px; border:0; min-width:0 }
+.drill-modes legend { margin-bottom:9px }
+.drill-modes label {
+  flex:1; display:flex; align-items:center; gap:8px; border:1px solid var(--line); color:#53566d;
+  cursor:pointer; font-weight:650; padding:12px; font-size:.94rem; border-radius:12px
+}
+.drill-modes label:has(input:checked) { border-color:var(--accent); background:var(--soft); color:var(--violet) }
+.drill-modes input { accent-color:var(--violet); width:18px; height:18px; flex:none; margin:0 }
+#drill-summary { padding:16px 18px; background:#f4f6fb; border-radius:14px; font-size:.94rem }
+#drill-summary p,.drill-hint { margin-top:4px; font-size:.89rem; color:#575b73 }
+.drill-context { display:block; font-weight:500; color:#373953; line-height:1.7; font-size:1rem; border-left:3px solid #9984f8; margin:0 0 16px; padding:10px 14px; background:var(--soft); border-radius:0 9px 9px 0 }
+summary .drill-context { display:inline; margin:0; padding:0; background:none; font-size:inherit; border:none }
+summary .drill-context::after { content:' ' }
+.question .source small { display:block; font-size:.82rem; margin-top:3px }
+.drill-page .drill-hint { margin-top:-12px }
+@media(max-width:700px) {
+  .drill-banner { padding:16px; gap:12px; flex-wrap:wrap; margin-bottom:18px }
+  .drill-banner div { flex:1 1 150px }
+  .drill-symbol { width:43px; height:43px; border-radius:12px }
+  .drill-banner h2 { font-size:1.08rem }
+  .drill-banner p { font-size:.84rem }
+  .drill-banner a { width:100%; min-height:43px }
+  #drill-settings { padding:18px; gap:18px }
+  .drill-fields { grid-template-columns:minmax(0,1fr); gap:14px }
+  .drill-modes { flex-direction:column; gap:8px }
+  .drill-modes label { padding:11px }
+  .session-title { flex-wrap:wrap; gap:10px }
+  .session-title h1 { font-size:1.22rem }
+  .drill-context { font-size:.95rem; padding:10px 12px }
+  #drill-summary { padding:13px }
+  #drill-settings .btn { white-space:normal }
+}

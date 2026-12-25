@@ -132,7 +132,7 @@ const study = (() => {
     save();
     const source = books[l.source];
     const deck = decks().find(d => d.id === l.deck);
-    const pack = packs.find(p => p.id === packFor[l.id]);
+    const pack = availablePacks.find(p => p.id === packFor[l.id]);
     const sequence = path.includes(l) ? path : lessons.filter(item => item.topic === l.topic);
     const idx = sequence.indexOf(l);
     const next = sequence[idx+1];
@@ -405,9 +405,9 @@ const study = (() => {
   function mistakes() {
     const seen = new Set();
     const wrong = [];
-    for (const a of db.history) {
-      a.order.forEach(([pid, n], i) => {
-        const key = pid + '/' + n;
+    for (const a of allAttempts()) {
+      a.order.forEach((entry, i) => {
+        const key = a.pack==='drill'?entry:oldQuestionId(...entry);
         if (seen.has(key)) return;
         seen.add(key);
         if (!correct(a, i)) wrong.push([a, i]);
@@ -418,10 +418,10 @@ const study = (() => {
       <summary>${icon('notebook-pen')} Bahas lagi · ${wrong.length} soal yang belum tepat ${icon('chevron-down')}</summary>
       ${wrong.map(([a, i]) => {
         const [p, q] = at(a, i);
-        return `<details><summary>${q.prompt} ${icon('chevron-down')}</summary>
+        return `<details><summary><span>${questionText(q)}</span> ${icon('chevron-down')}</summary>
           <p>Jawabanmu <strong>${q.options[a.answers[i]]}</strong></p>
           <p>Jawaban tepat <strong>${q.options[q.answer]}</strong></p>
-          <p>${q.why}</p>${practiceLinks(p)}</details>`;
+          <p>${q.why}</p>${practiceLinks({...p,lesson:q.lesson})}</details>`;
       }).join('')}
     </details>`;
   }

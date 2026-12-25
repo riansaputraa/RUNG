@@ -31,13 +31,41 @@ const books = [
 }));
 
 const packs = [];
-// One row per question: prompt | choices (separated by /) | answer letter | explanation.
+// Keep the archive readable for saved attempts. Only local previews can
+// discover or start a pack whose republication permission is still pending.
+const localPreview=typeof location==='undefined' || location.protocol==='file:' ||
+  ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const availablePacks=[];
+// Permanent slot | prompt | choices | key | explanation. Never reuse a slot.
+// v1 saved [pack, zero-based slot]. Keep that representation for older clients.
+const legacyQuestions = new Map();
+const lessonsByPack = {
+  present:'present', 'daily-words':'daily-words', 'toefl-words':'context', parts:'parts',
+  tenses:['past','ongoing','past','past','past','future','past','future','past','future'],
+  idioms:'learning', affixes:'affixes', 'itp-structure':['present','past','passive'],
+  tourism:'truth', dinosaurs:'toefl-detail', mediterranean:'sequence', boredom:'headings', artists:'opinions'
+};
+function oldQuestionId(pack,slot) {
+  return pack+'-'+String(slot+1).padStart(2,'0');
+}
 function addPack(details, rows) {
   const questions = rows.trim().split('\n').map(line=>{
-    const [prompt, opts, key, why] = line.split('|');
-    return {prompt, options:opts.split('/'), answer:'ABCD'.indexOf(key), why};
+    const [serial, prompt, opts, key, why] = line.split('|');
+    const slot=Number(serial)-1;
+    const id=oldQuestionId(details.id,slot);
+    const mapping=lessonsByPack[details.id];
+    const lesson=Array.isArray(mapping)?mapping[slot]:mapping;
+    const question={id,slot,prompt,options:opts.split('/'),answer:'ABCD'.indexOf(key),why,lesson,
+      topic:details.title,level:details.level,skill:details.passage?'reading':details.mini?'structure':details.cat,
+        track:details.track || (details.cat==='ielts'?'ielts':details.cat==='toefl'?'ibt':'general'),
+      source:details.ref, publication:details.adapted?'review':'original'};
+    if(legacyQuestions.has(id))throw Error('ID soal ganda '+id);
+    legacyQuestions.set(id,question);
+    return question;
   });
-  packs.push({...details,questions});
+  const pack={...details,questions};
+  packs.push(pack);
+  if(!pack.adapted || localPreview)availablePacks.push(pack);
 }
 
 addPack({
@@ -49,16 +77,16 @@ addPack({
     ['Pertanyaan','Letakkan do atau does di depan subjek. Jika predikat memakai be, pindahkan am, is, atau are ke depan.','Does she play tennis? Is she ready?'],
   ]
 },`
-Maya ___ English every morning.|study/studies/studying/studied|B|Maya setara dengan she. Huruf y setelah konsonan pada study berubah menjadi -ies.
-My brothers ___ to school by bus every day.|goes/going/go/gone|C|My brothers adalah subjek jamak. Gunakan bentuk dasar go.
-___ your father work on Saturdays?|Is/Do/Has/Does|D|Your father setara dengan he. Gunakan Does di awal pertanyaan dengan kata kerja work.
-The library ___ at eight every weekday.|opens/open/opening/have opened|A|Jadwal tetap memakai simple present. The library adalah subjek tunggal.
-I ___ usually hungry after class.|am/is/are/be|A|Pasangan I dalam bentuk sekarang adalah am. Hungry merupakan kata sifat.
-She doesn’t ___ spicy food.|likes/liking/like/liked|C|Doesn’t sudah membawa penanda orang ketiga tunggal. Kata kerja berikutnya tetap like.
-Water ___ at zero degrees Celsius under normal conditions.|freeze/froze/freezing/freezes|D|Fakta umum memakai simple present. Water adalah nomina tak terhitung dan memakai verba tunggal.
-Where ___ you keep the keys?|does/do/are/is|B|Pertanyaan dengan you dan kata kerja keep menggunakan do.
-Our teacher always ___ the last answer on the board.|write/writing/writes/written|C|Our teacher merujuk pada satu orang. Tambahkan -s pada write.
-These shoes ___ too small for me.|are/am/is/be|A|These shoes berbentuk jamak sehingga pasangannya adalah are.
+01|Maya ___ English every morning.|study/studies/studying/studied|B|Maya setara dengan she. Huruf y setelah konsonan pada study berubah menjadi -ies.
+02|My brothers ___ to school by bus every day.|goes/going/go/gone|C|My brothers adalah subjek jamak. Gunakan bentuk dasar go.
+03|___ your father work on Saturdays?|Is/Do/Has/Does|D|Your father setara dengan he. Gunakan Does di awal pertanyaan dengan kata kerja work.
+04|The library ___ at eight every weekday.|opens/open/opening/have opened|A|Jadwal tetap memakai simple present. The library adalah subjek tunggal.
+05|I ___ usually hungry after class.|am/is/are/be|A|Pasangan I dalam bentuk sekarang adalah am. Hungry merupakan kata sifat.
+06|She doesn’t ___ spicy food.|likes/liking/like/liked|C|Doesn’t sudah membawa penanda orang ketiga tunggal. Kata kerja berikutnya tetap like.
+07|Water ___ at zero degrees Celsius under normal conditions.|freeze/froze/freezing/freezes|D|Fakta umum memakai simple present. Water adalah nomina tak terhitung dan memakai verba tunggal.
+08|Where ___ you keep the keys?|does/do/are/is|B|Pertanyaan dengan you dan kata kerja keep menggunakan do.
+09|Our teacher always ___ the last answer on the board.|write/writing/writes/written|C|Our teacher merujuk pada satu orang. Tambahkan -s pada write.
+10|These shoes ___ too small for me.|are/am/is/be|A|These shoes berbentuk jamak sehingga pasangannya adalah are.
 `);
 
 addPack({
@@ -70,38 +98,16 @@ addPack({
     ['Benda di rumah','Ingat benda lewat fungsinya. Fridge menjaga makanan tetap dingin, wardrobe menyimpan pakaian, dan mirror memantulkan bayangan.','I keep my jackets in the wardrobe.']
   ]
 },`
-My mother’s sister is my ___.|niece/aunt/cousin/grandmother|B|Aunt berarti bibi, yaitu saudara perempuan dari ayah atau ibu.
-I need a glass of water. I’m very ___.|hungry/angry/sleepy/thirsty|D|Kebutuhan akan air menunjukkan rasa haus, yaitu thirsty.
-Put the milk in the ___ to keep it cold.|fridge/sink/oven/cupboard|A|Fridge adalah lemari pendingin. Petunjuknya adalah keep it cold.
-My uncle’s son is my ___.|brother/nephew/cousin/father|C|Anak paman atau bibi disebut cousin, yaitu sepupu.
-What do you wear on your hands in cold weather?|Boots/Gloves/Socks/Scarves|B|Gloves adalah sarung tangan. Socks dipakai di kaki.
-I checked my hair in the ___ before leaving.|mirror/pillow/carpet/towel|A|Mirror berarti cermin untuk melihat bayangan diri.
-My head hurts. I have a ___.|cold/backache/toothache/headache|D|Kata head menunjukkan bagian tubuh dan ache berarti rasa sakit.
-Your friend has just passed an exam. What do you say?|Get well soon!/Sleep well!/Well done!/Excuse me!|C|Well done digunakan untuk memuji pencapaian seseorang.
-We need a ___ to cut this loaf of bread.|spoon/knife/cup/plate|B|Kata cut menunjukkan alat pemotong, yaitu knife.
-She hangs her dresses in a ___.|wardrobe/bathtub/stove/pillowcase|A|Wardrobe adalah lemari pakaian. Hang berarti menggantung.
-`);
-
-addPack({
-  id:'toefl-words',cat:'toefl',title:'TOEFL Vocabulary in Context',level:'Menengah',minutes:8,icon:'spell-check',
-  book:9,ref:'Practice Test 1 · hlm. 23–26',adapted:true,
-  intro:'Pilih sinonim yang menjaga arti kalimat. Gunakan petunjuk dari tindakan, sebab, dan akibat di sekitar kata.',
-  notes:[
-    ['Tentukan fungsi kata','Jika kata yang dicari menjelaskan nomina, uji pilihan yang juga dapat menjadi kata sifat.','A principal reason = a main reason.'],
-    ['Gunakan konteks','Carilah bagian kalimat yang menjelaskan akibat. Jika orang di belakang mendengar pembicara, suaranya audible.','Her voice was audible in the last row.'],
-    ['Uji penggantian','Baca ulang seluruh kalimat dengan sinonim pilihanmu. Pastikan makna dan bentuk gramatikalnya tetap cocok.','A brief synopsis = a short summary.']
-  ]
-},`
-Solar power is the island’s “principal” energy source. What does “principal” mean?|Most expensive/Main/Least reliable/Most recent|B|Principal di depan energy source berarti utama. Makna ini berbeda dari principal sebagai kepala sekolah.
-Few plants can “survive” in such dry soil. Choose the closest meaning.|Grow taller/Produce seeds/Move away/Stay alive|D|Survive berarti tetap hidup meskipun kondisi sulit.
-The editor asked for a “synopsis” of the novel.|Review/Summary/Translation/Sequel|B|Synopsis merangkum isi utama sebuah cerita tanpa menilainya.
-Trying to charge a phone without power is “futile”.|Useless/Brilliant/Costly/Challenging|A|Futile menggambarkan usaha yang tidak akan membuahkan hasil.
-The announcement was barely “audible” above the traffic.|Musical/Dramatic/Possible to hear/Easy to see|C|Audible berhubungan dengan pendengaran. Barely audible berarti hampir tidak terdengar.
-The lab will not “tolerate” careless behaviour.|Understand/Allow/Justify/Record|B|Will not tolerate berarti tidak membiarkan atau mengizinkan.
-Delays occur “frequently” during the rainy season.|Instantly/Once a year/Unexpectedly/Often|D|Frequently menyatakan seberapa sering sesuatu terjadi.
-The new policy ended the “segregation” of the two groups.|Integration/Education/Separation/Protection|C|Segregation berarti pemisahan kelompok.
-The scratch was “superficial” and needed no stitches.|Painful/Only on the surface/Deep/Infected|B|Tidak perlu dijahit menunjukkan bahwa lukanya hanya di permukaan.
-The mountain road closed because of a “blizzard”.|Severe snowstorm/Hurricane/Tornado/Heat wave|A|Blizzard adalah badai salju dengan angin kencang.
+01|My mother’s sister is my ___.|niece/aunt/cousin/grandmother|B|Aunt berarti bibi, yaitu saudara perempuan dari ayah atau ibu.
+02|I need a glass of water. I’m very ___.|hungry/angry/sleepy/thirsty|D|Kebutuhan akan air menunjukkan rasa haus, yaitu thirsty.
+03|Put the milk in the ___ to keep it cold.|fridge/sink/oven/cupboard|A|Fridge adalah lemari pendingin. Petunjuknya adalah keep it cold.
+04|My uncle’s son is my ___.|brother/nephew/cousin/father|C|Anak paman atau bibi disebut cousin, yaitu sepupu.
+05|What do you wear on your hands in cold weather?|Boots/Gloves/Socks/Scarves|B|Gloves adalah sarung tangan. Socks dipakai di kaki.
+06|I checked my hair in the ___ before leaving.|mirror/pillow/carpet/towel|A|Mirror berarti cermin untuk melihat bayangan diri.
+07|My head hurts. I have a ___.|cold/backache/toothache/headache|D|Kata head menunjukkan bagian tubuh dan ache berarti rasa sakit.
+08|Your friend has just passed an exam. What do you say?|Get well soon!/Sleep well!/Well done!/Excuse me!|C|Well done digunakan untuk memuji pencapaian seseorang.
+09|We need a ___ to cut this loaf of bread.|spoon/knife/cup/plate|B|Kata cut menunjukkan alat pemotong, yaitu knife.
+10|She hangs her dresses in a ___.|wardrobe/bathtub/stove/pillowcase|A|Wardrobe adalah lemari pakaian. Hang berarti menggantung.
 `);
 
 addPack({
@@ -113,16 +119,16 @@ addPack({
     ['Hubungan antarkata','Preposition seperti under menunjukkan hubungan tempat, waktu, atau arah. Conjunction seperti because menghubungkan bagian kalimat.','We sat under a tree because it was hot.']
   ]
 },`
-Which word is a noun in “Birds sing loudly”?|sing/loudly/Birds|C|Birds menamai hewan yang menjadi subjek kalimat.
-In “She knows Riko”, what is “She”?|Pronoun/Verb/Adjective/Adverb|A|She adalah kata ganti yang menggantikan nama seseorang.
-Which word describes the noun in “a narrow street”?|a/narrow/street|B|Narrow menjelaskan sifat street sehingga berfungsi sebagai adjective.
-Which word is the verb in “The children laugh together”?|The/children/together/laugh|D|Laugh menyatakan tindakan yang dilakukan children.
-“He spoke softly.” Which word is an adverb?|He/spoke/softly|C|Softly menjelaskan cara seseorang berbicara.
-The keys are “under” the chair. What is “under”?|Preposition/Noun/Pronoun/Verb|A|Under menunjukkan hubungan posisi antara kunci dan kursi.
-“Tea or coffee?” What is the role of “or”?|Adjective/Conjunction/Preposition/Noun|B|Or menghubungkan dua alternatif yang setara.
-“Wow! That is beautiful.” What is “Wow”?|Verb/Adverb/Noun/Interjection|D|Wow adalah seruan yang menunjukkan rasa kagum.
-In “They water the plants”, what is “water”?|Adjective/Noun/Verb/Pronoun|C|Di sini water berarti menyiram sehingga berfungsi sebagai verb.
-“An extremely cold day.” Which word modifies “cold”?|extremely/day/An|A|Extremely adalah adverb yang memperkuat arti kata sifat cold.
+01|Which word is a noun in “Birds sing loudly”?|sing/loudly/Birds|C|Birds menamai hewan yang menjadi subjek kalimat.
+02|In “She knows Riko”, what is “She”?|Pronoun/Verb/Adjective/Adverb|A|She adalah kata ganti yang menggantikan nama seseorang.
+03|Which word describes the noun in “a narrow street”?|a/narrow/street|B|Narrow menjelaskan sifat street sehingga berfungsi sebagai adjective.
+04|Which word is the verb in “The children laugh together”?|The/children/together/laugh|D|Laugh menyatakan tindakan yang dilakukan children.
+05|“He spoke softly.” Which word is an adverb?|He/spoke/softly|C|Softly menjelaskan cara seseorang berbicara.
+06|The keys are “under” the chair. What is “under”?|Preposition/Noun/Pronoun/Verb|A|Under menunjukkan hubungan posisi antara kunci dan kursi.
+07|“Tea or coffee?” What is the role of “or”?|Adjective/Conjunction/Preposition/Noun|B|Or menghubungkan dua alternatif yang setara.
+08|“Wow! That is beautiful.” What is “Wow”?|Verb/Adverb/Noun/Interjection|D|Wow adalah seruan yang menunjukkan rasa kagum.
+09|In “They water the plants”, what is “water”?|Adjective/Noun/Verb/Pronoun|C|Di sini water berarti menyiram sehingga berfungsi sebagai verb.
+10|“An extremely cold day.” Which word modifies “cold”?|extremely/day/An|A|Extremely adalah adverb yang memperkuat arti kata sifat cold.
 `);
 
 addPack({
@@ -134,16 +140,16 @@ addPack({
     ['Sebelum batas waktu','Have atau has + V3 menghubungkan masa lalu ke sekarang. Had + V3 menandai kejadian lebih awal di masa lalu, dan will have + V3 untuk kejadian yang akan selesai sebelum batas di masa depan.','By Friday, we will have finished the project.']
   ]
 },`
-Last night, we ___ a documentary.|watch/watched/are watching/will watch|B|Last night menandai kejadian selesai di masa lalu. Watch menjadi watched.
-Listen! Someone ___ at the door right now.|knocks/knocked/has knocked/is knocking|D|Right now menunjukkan aksi yang sedang terjadi. Someone memakai is.
-They ___ here since 2020 and still love it.|have lived/live/will live/are living|A|Since dan konteks masih tinggal di sini menunjukkan present perfect.
-When I arrived yesterday, the train ___ already ___.|will … leave/is … leaving/had … left/does … leave|C|Kereta berangkat sebelum saya datang. Gunakan had + V3.
-At eight last night, I ___ dinner when the lights went out.|am cooking/was cooking/cook/have cooked|B|Kegiatan yang sedang berlangsung saat terputus peristiwa lain memakai past continuous.
-I promise I ___ you tomorrow.|called/had called/am calling yesterday/will call|D|Will + bentuk dasar dapat dipakai untuk menyatakan janji masa depan.
-Did you ___ the email this morning?|send/sent/sending/sends|A|Sesudah did, kata kerja kembali ke bentuk dasar send.
-By this time next month, she ___ all six units.|finished/has finished/will have finished/finishes yesterday|C|Future perfect menandai kegiatan yang sudah selesai pada suatu batas waktu mendatang.
-We ___ for an hour and we are still waiting.|waited yesterday/have been waiting/will wait/had waited|B|Durasi yang masih berlanjut hingga sekarang cocok dengan have been + verb-ing.
-At this time tomorrow, I ___ over Bali on my way home.|flew/was flying/have flown/will be flying|D|Future continuous menunjukkan kegiatan yang sedang berlangsung pada waktu tertentu di masa depan.
+01|Last night, we ___ a documentary.|watch/watched/are watching/will watch|B|Last night menandai kejadian selesai di masa lalu. Watch menjadi watched.
+02|Listen! Someone ___ at the door right now.|knocks/knocked/has knocked/is knocking|D|Right now menunjukkan aksi yang sedang terjadi. Someone memakai is.
+03|They ___ here since 2020 and still love it.|have lived/live/will live/are living|A|Since dan konteks masih tinggal di sini menunjukkan present perfect.
+04|When I arrived yesterday, the train ___ already ___.|will … leave/is … leaving/had … left/does … leave|C|Kereta berangkat sebelum saya datang. Gunakan had + V3.
+05|At eight last night, I ___ dinner when the lights went out.|am cooking/was cooking/cook/have cooked|B|Kegiatan yang sedang berlangsung saat terputus peristiwa lain memakai past continuous.
+06|I promise I ___ you tomorrow.|called/had called/am calling yesterday/will call|D|Will + bentuk dasar dapat dipakai untuk menyatakan janji masa depan.
+07|Did you ___ the email this morning?|send/sent/sending/sends|A|Sesudah did, kata kerja kembali ke bentuk dasar send.
+08|By this time next month, she ___ all six units.|finished/has finished/will have finished/finishes yesterday|C|Future perfect menandai kegiatan yang sudah selesai pada suatu batas waktu mendatang.
+09|We ___ for an hour and we are still waiting.|waited yesterday/have been waiting/will wait/had waited|B|Durasi yang masih berlanjut hingga sekarang cocok dengan have been + verb-ing.
+10|At this time tomorrow, I ___ over Bali on my way home.|flew/was flying/have flown/will be flying|D|Future continuous menunjukkan kegiatan yang sedang berlangsung pada waktu tertentu di masa depan.
 `);
 
 addPack({
@@ -155,16 +161,16 @@ addPack({
     ['Mengingat sesuatu','Learn by heart berarti menghafal. Jog someone’s memory berarti membantu seseorang mengingat sesuatu.','The photo jogged my memory.']
   ]
 },`
-I’ve “set my sights on” a place at university. What have I done?|Forgotten a deadline/Chosen a goal/Changed schools/Completed a degree|B|Set your sights on berarti menetapkan sesuatu sebagai sasaran.
-The essay is not “up to scratch” yet. It is ___.|too long/already published/below the required standard/full of drawings|C|Not up to scratch berarti belum memenuhi standar yang diharapkan.
-She studies late and wakes up early. She is “burning the candle at both ends”. What does she lack?|Rest/Books/Interest/Teachers|A|Idiom ini menggambarkan aktivitas sampai larut dan mulai lagi pagi-pagi sehingga kurang istirahat.
-His English improved “in leaps and bounds”. How did it change?|By chance/Very slowly/Only slightly/Very rapidly|D|In leaps and bounds berarti berkembang dengan pesat.
-We’re “on track” to graduate in June. We are ___.|lost/likely to meet our goal/behind schedule/changing plans|B|On track berarti perkembangan sesuai rencana.
-After missing two weeks, I have “a lot of ground to make up”. I need to ___.|buy land/start teaching/catch up/take a holiday|C|Ground to make up merujuk pada ketertinggalan yang perlu dikejar.
-The team worked “round the clock”. How often did they work?|Day and night/Once a week/Only at noon/Every weekend|A|Round the clock bermakna sepanjang waktu.
-I know this poem “by heart”. I can ___.|draw it/translate it/sell it/recite it from memory|D|By heart berarti hafal tanpa melihat teks.
-Arif has “a memory like a sieve”. What is he like?|Curious/Forgetful/Confident/Patient|B|Sieve berarti saringan. Idiom ini menggambarkan orang yang mudah lupa.
-Can this picture “jog your memory”? Can it help you ___?|run faster/sleep better/remember something/write neatly|C|Jog your memory berarti memicu ingatan dengan bantuan petunjuk.
+01|I’ve “set my sights on” a place at university. What have I done?|Forgotten a deadline/Chosen a goal/Changed schools/Completed a degree|B|Set your sights on berarti menetapkan sesuatu sebagai sasaran.
+02|The essay is not “up to scratch” yet. It is ___.|too long/already published/below the required standard/full of drawings|C|Not up to scratch berarti belum memenuhi standar yang diharapkan.
+03|She studies late and wakes up early. She is “burning the candle at both ends”. What does she lack?|Rest/Books/Interest/Teachers|A|Idiom ini menggambarkan aktivitas sampai larut dan mulai lagi pagi-pagi sehingga kurang istirahat.
+04|His English improved “in leaps and bounds”. How did it change?|By chance/Very slowly/Only slightly/Very rapidly|D|In leaps and bounds berarti berkembang dengan pesat.
+05|We’re “on track” to graduate in June. We are ___.|lost/likely to meet our goal/behind schedule/changing plans|B|On track berarti perkembangan sesuai rencana.
+06|After missing two weeks, I have “a lot of ground to make up”. I need to ___.|buy land/start teaching/catch up/take a holiday|C|Ground to make up merujuk pada ketertinggalan yang perlu dikejar.
+07|The team worked “round the clock”. How often did they work?|Day and night/Once a week/Only at noon/Every weekend|A|Round the clock bermakna sepanjang waktu.
+08|I know this poem “by heart”. I can ___.|draw it/translate it/sell it/recite it from memory|D|By heart berarti hafal tanpa melihat teks.
+09|Arif has “a memory like a sieve”. What is he like?|Curious/Forgetful/Confident/Patient|B|Sieve berarti saringan. Idiom ini menggambarkan orang yang mudah lupa.
+10|Can this picture “jog your memory”? Can it help you ___?|run faster/sleep better/remember something/write neatly|C|Jog your memory berarti memicu ingatan dengan bantuan petunjuk.
 `);
 
 addPack({
@@ -177,16 +183,16 @@ addPack({
     ['Akhiran','-ness sering membentuk kata benda dan -less berarti tanpa. Akhiran -ly sering mengubah adjective menjadi adverb.','Kindness matters. Speak kindly.']
   ]
 },`
-Which word means “write again”?|Prewrite/Rewrite/Writer/Written|B|Awalan re- menunjukkan pengulangan.
-An “unfair” rule is ___.|not fair/very fair/fair again/always fair|A|Un- membalik arti fair.
-A “preview” lets you see something ___.|too late/incorrectly/before its release/twice a day|C|Pre- berarti sebelum.
-If you “misunderstand” a question, you understand it ___.|early/quickly/completely/incorrectly|D|Mis- menandakan adanya kesalahan.
-Which word is a noun formed from “kind”?|Kindly/Kindness/Kinder/Kindest|B|Akhiran -ness membentuk nomina abstrak dari kata sifat kind.
-A “careless” mistake shows a lack of ___.|care/time/luck/energy|A|Akhiran -less berarti tanpa atau kurang.
-Which word means “not possible”?|Unpossible/Dispossible/Impossible/Mispossible|C|Bentuk baku untuk lawan kata possible adalah impossible.
-They completed the work “quietly”. Which ending forms the adverb here?|-er/-ful/-ness/-ly|D|Penambahan -ly pada quiet menghasilkan adverb quietly.
-A “bilingual” speaker can use ___ languages.|one/two/three/four|B|Bi- dalam bilingual berarti dua.
-If two people “disagree”, they ___.|have different opinions/agree again/never speak/arrive early|A|Dis- membalik makna agree sehingga kedua orang berbeda pendapat.
+01|Which word means “write again”?|Prewrite/Rewrite/Writer/Written|B|Awalan re- menunjukkan pengulangan.
+02|An “unfair” rule is ___.|not fair/very fair/fair again/always fair|A|Un- membalik arti fair.
+03|A “preview” lets you see something ___.|too late/incorrectly/before its release/twice a day|C|Pre- berarti sebelum.
+04|If you “misunderstand” a question, you understand it ___.|early/quickly/completely/incorrectly|D|Mis- menandakan adanya kesalahan.
+05|Which word is a noun formed from “kind”?|Kindly/Kindness/Kinder/Kindest|B|Akhiran -ness membentuk nomina abstrak dari kata sifat kind.
+06|A “careless” mistake shows a lack of ___.|care/time/luck/energy|A|Akhiran -less berarti tanpa atau kurang.
+07|Which word means “not possible”?|Unpossible/Dispossible/Impossible/Mispossible|C|Bentuk baku untuk lawan kata possible adalah impossible.
+08|They completed the work “quietly”. Which ending forms the adverb here?|-er/-ful/-ness/-ly|D|Penambahan -ly pada quiet menghasilkan adverb quietly.
+09|A “bilingual” speaker can use ___ languages.|one/two/three/four|B|Bi- dalam bilingual berarti dua.
+10|If two people “disagree”, they ___.|have different opinions/agree again/never speak/arrive early|A|Dis- membalik makna agree sehingga kedua orang berbeda pendapat.
 `);
 
 addPack({
@@ -199,7 +205,7 @@ addPack({
     ['Kenali kalimat pasif','Jika subjek menerima tindakan, gunakan be dan past participle. Sesuaikan be dengan subjek dan waktu.','The reports are checked every Friday.'],
   ]
 },`
-The list of required textbooks ___ on the department website every semester.|appear/appears/appearing/to appear|B|Subjek utamanya the list, bentuk tunggal. Of required textbooks hanya menjelaskan isi daftar. Untuk kebiasaan tiap semester, gunakan appears.
-The research team ___ its final report to the dean last Friday.|submits/submitting/has submitted/submitted|D|Last Friday menunjukkan waktu lampau yang sudah selesai. Gunakan simple past, yaitu submitted.
-The laboratory windows ___ by the maintenance team every Monday.|are cleaned/cleans/is cleaning/cleaning|A|Windows berbentuk jamak dan menerima tindakan. Every Monday menandakan rutinitas, sehingga bentuk pasifnya are cleaned.
+01|The list of required textbooks ___ on the department website every semester.|appear/appears/appearing/to appear|B|Subjek utamanya the list, bentuk tunggal. Of required textbooks hanya menjelaskan isi daftar. Untuk kebiasaan tiap semester, gunakan appears.
+02|The research team ___ its final report to the dean last Friday.|submits/submitting/has submitted/submitted|D|Last Friday menunjukkan waktu lampau yang sudah selesai. Gunakan simple past, yaitu submitted.
+03|The laboratory windows ___ by the maintenance team every Monday.|are cleaned/cleans/is cleaning/cleaning|A|Windows berbentuk jamak dan menerima tindakan. Every Monday menandakan rutinitas, sehingga bentuk pasifnya are cleaned.
 `);

@@ -47,12 +47,24 @@
 
 ### R03 Periksa bank soal
 
-**Hasil yang dicari** — Setiap soal dapat ditelusuri ke topik, kunci, pembahasan, dan sumber yang tepat.
+**Hasil yang dicari** — Pelajar bisa berlatih berulang kali pada topik yang sama dengan soal yang bervariasi, mulai dari yang paling sederhana hingga sulit. Setiap soal dapat ditelusuri ke topik, kunci, pembahasan, dan sumber yang tepat.
+
+**Target jangka panjang** — Kembangkan koleksi secara bertahap dari **123 soal dalam 13 paket** setelah R02 hingga **10.000 soal unik dan terverifikasi** di seluruh jalur. Angka ini adalah target total bank soal. Tambahkan paket sesuai kebutuhan topik dan tingkat kesulitan.
 
 - [x] Periksa struktur data awal di `library.js` dan `reading.js`. Ada 14 referensi dan 12 paket berisi 120 soal. Setiap soal punya pilihan yang ditunjuk kunci dan teks pembahasan.
-- [ ] Beri setiap soal ID tetap, label keterampilan, tingkat, jalur ujian, dan rujukan ke pelajaran yang relevan. Pertahankan kaitan dengan riwayat lama saat urutan soal berubah.
-- [ ] Tinjau ketepatan kunci dan penjelasan. Bedakan soal buatan sendiri, adaptasi, dan tautan sumber. Catat izin penggunaan dan pisahkan materi yang belum siap ditayangkan.
-- [ ] **Uji** — Periksa seluruh paket untuk ID ganda, kunci tidak valid, dan rujukan putus. Pindahkan satu soal di data uji dan pastikan pembahasan di riwayat masih cocok.
+- [x] Beri setiap soal ID tetap, label keterampilan, tingkat, jalur ujian, dan rujukan ke pelajaran yang relevan. Pertahankan kaitan dengan riwayat lama saat urutan soal berubah.
+- [x] Tinjau ketepatan kunci dan penjelasan. Bedakan soal buatan sendiri, adaptasi, dan tautan sumber. Catat izin penggunaan dan pisahkan materi yang belum siap ditayangkan.
+- [x] **Variasi bertingkat** — Petakan jumlah soal per topik, jalur, dan tingkat. Mulai dengan mengenali satu kata atau pola sederhana, lanjutkan ke penerapan dalam kalimat dan paragraf, lalu gabungkan beberapa petunjuk untuk menarik kesimpulan atau menganalisis kesalahan. Prioritaskan bagian yang masih kekurangan variasi.
+- [x] **Perluasan bank soal** — Tambahkan soal per kelompok dengan konteks, bentuk pertanyaan, dan pilihan pengecoh yang beragam. Periksa kunci dan pembahasan sebelum menghitung soal ke target 10.000. Mengacak opsi atau sekadar mengganti nama dan angka tidak dihitung sebagai varian baru.
+- [x] **Mode drilling** — Pelajar bisa memilih topik, tingkat kesulitan, dan jumlah soal per sesi. Sediakan pilihan bertahan di satu tingkat atau naik bertahap. Dahulukan soal yang belum pernah dikerjakan dan sediakan pilihan mengulang soal yang salah.
+- [x] **Uji** — Periksa seluruh paket untuk ID ganda, kunci tidak valid, dan rujukan putus. Pindahkan satu soal di data uji dan pastikan pembahasan di riwayat masih cocok.
+- [x] **Uji drilling** — Jalankan dua sesi pada topik dan tingkat yang sama. Pastikan soal baru diprioritaskan selama persediaan cukup, tidak ada duplikat dalam satu sesi, dan pengguna diberi tahu bila jumlah soal tersedia kurang dari yang diminta.
+
+**25 Desember 2026** — Target 10.000 soal dan mode drilling dicatat untuk dikerjakan nanti.
+
+**26 Desember 2026** — [Bank soal dan drilling](docs/R03-bank-soal.md) memuat 10.000 variasi dari 100 pola dan 100 konteks, terbagi rata ke 10 topik dan 5 tingkat. Kunci dan pembahasan ditinjau per pola, dengan pemeriksaan otomatis untuk seluruh variasi. Belum ada penyuntingan manual satu per satu. Sebanyak 123 soal lama tetap cocok dengan versi R02. Enam paket adaptasi (60 soal) dipisahkan untuk pratinjau lokal sambil menunggu bukti izin publikasi.
+
+**Bukti uji** — `npm test` lulus. [Uji data](scripts/test-drill.mjs) memeriksa kunci, rujukan, keunikan, pengurutan ulang dan dua sesi 100 soal tanpa pengulangan. [Uji Chrome](tests/drilling.mjs) pada 360 dan 1366 piksel meliputi simpan dan lanjut, sesi berikutnya, stok terbatas, ulang salah hingga benar dan tingkat bertahap. Uji tambahan mengonfirmasi riwayat dan draf lama setelah soal dipindah serta akses ke tujuh paket tanpa berkas adaptasi.
 
 ### R04 Uji sesi belajar
 
