@@ -5,7 +5,7 @@ import {createContext,runInContext} from 'node:vm';
 
 function load(hostname){
   const ctx=createContext({location:{hostname},window:{addEventListener(){}},localStorage:{getItem(){return null}}});
-  for(const name of ['library','reading','lessons','vocab','scenarios','drill-bank','drill','lesson-checks','mistakes']){
+  for(const name of ['library','reading','lessons','vocab','scenarios','drill-bank','drill','lesson-checks','listening','mistakes']){
     const source=readFileSync(new URL('../rung/dist/'+name+'.js',import.meta.url),'utf8');
     runInContext(source,ctx,{filename:name+'.js'});
   }

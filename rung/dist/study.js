@@ -14,6 +14,7 @@ const study = (() => {
   const freshData = () => ({
     checks: { drafts:{}, history:[] },
     retries: { drafts:{}, history:[] },
+    listening: { drafts:{}, history:[] },
     memory: {}, notes: {}, custom: [], sessions: {}, saved: [], days: {},
     last: '', lastByTrack: {}, deck: 'daily', reverse: false
   });
@@ -174,7 +175,8 @@ const study = (() => {
       <p>${evidenceText(item)} ${rule}</p>${checkLink(l,true)}`;
   }
   function resultSummary(a,plan) {
-    const ids=[...new Set(a.order.map((_,i)=>at(a,i)[1].lesson))];
+    const ids=[...new Set(a.order.map((_,i)=>at(a,i)[1].lesson))].filter(id=>plan.results.has(id));
+    if(!ids.length)return '';
     const rows=ids.map(id=>{
       const l=byLesson(id),item=statusFor(l,plan);
       return `<p><strong>${l.title}</strong> · ${labelFor(item)} · ${evidenceText(item)}</p>`;
@@ -675,5 +677,5 @@ const study = (() => {
     }
   });
   return {page,activity,journey,pathSummary,resultSummary,dueCount,stats,savedRows,practiceLinks,search,studied,
-    get checks(){return data.checks},get retries(){return data.retries},savePractice:save};
+    get checks(){return data.checks},get retries(){return data.retries},get listening(){return data.listening},savePractice:save};
 })();

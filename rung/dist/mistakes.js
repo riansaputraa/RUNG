@@ -4,10 +4,12 @@ const mistakeBook = (() => {
   const id='ulang-salah';
   const pack={id,title:'Buku kesalahan',cat:'toefl',icon:'notebook-pen'};
   const pageSize=10;
-  const byLesson=new Map(lessons.map(l=>[l.id,l]));
+  const byLesson=new Map([...lessons,listening.topic].map(l=>[l.id,l]));
   const sources=new Map(availablePacks.flatMap(p=>p.questions.map(q=>[q.id,p])));
 
   function resolve(key) {
+    const audioQuestion=listening.resolve(key);
+    if(audioQuestion)return [listening.pack,audioQuestion];
     // Keep reading passages with their questions, including old daily attempts.
     // Never reopen a preview-only question on an installation without that pack.
     if(legacyQuestions.has(key)&&!sources.has(key))return null;
@@ -105,7 +107,9 @@ const mistakeBook = (() => {
         </div>
         <p class="mistake-why">${escapeHTML(q.why)}</p>
         <div class="study-actions">
-          <a class="study-btn" href="#belajar/${lesson.id}">${ico('book-open',17)} Pelajari ${lesson.title}</a>
+          ${q.lesson===listening.id
+            ? `<a class="study-btn" href="#hasil/${lastWrong.time}/${lastWrong.index+1}">${ico('headphones',17)} Audio dan pembahasan</a>`
+            : `<a class="study-btn" href="#belajar/${lesson.id}">${ico('book-open',17)} Pelajari ${lesson.title}</a>`}
           ${fixed?'':action(1,q.id)}
         </div>
         <section class="mistake-history"><h3>Riwayat jawaban</h3>
@@ -122,7 +126,7 @@ const mistakeBook = (() => {
     const list=entries(), pending=draft();
     const {topic,fixed,rows,active,corrected,page,pages}=view(list);
     const ids=new Set(list.map(r=>r.q.lesson));
-    const options=lessons.filter(l=>ids.has(l.id)||l.id===topic);
+    const options=[...byLesson.values()].filter(l=>ids.has(l.id)||l.id===topic);
     const emptyTitle=fixed?'Belum ada perbaikan':list.length?'Tidak ada kesalahan aktif':'Belum ada jawaban salah';
     const emptyText=fixed?'Soal yang kamu jawab benar setelah sempat salah akan muncul di sini.':
       topic?'Coba topik lain atau lihat soal yang sudah diperbaiki.':

@@ -112,9 +112,13 @@
 
 **Hasil yang dicari** — Pelajar dapat mendengar percakapan, menjawab soal, dan menemukan bagian audio yang menjelaskan jawabannya.
 
-- [ ] Siapkan satu paket percobaan dengan audio yang boleh digunakan, transkrip, soal, kunci, pembahasan, dan penanda waktu bagian penting.
-- [ ] Sediakan putar ulang, kontrol kecepatan, dan transkrip untuk latihan. Pisahkan aturan audio simulasi sesuai jalur ujian yang dipilih di R02.
-- [ ] **Uji** — Coba di HP dan laptop. Putar audio, jawab, lalu dengarkan ulang bagian terkait. Saat audio gagal dimuat, pengguna bisa mencoba lagi tanpa kehilangan jawaban.
+- [x] Siapkan satu paket percobaan dengan audio yang boleh digunakan, transkrip, soal, kunci, pembahasan, dan penanda waktu bagian penting.
+- [x] Sediakan putar ulang, kontrol kecepatan, dan transkrip untuk latihan. Pisahkan aturan audio simulasi sesuai jalur ujian yang dipilih di R02.
+- [x] **Uji** — Coba di HP dan laptop. Putar audio, jawab, lalu dengarkan ulang bagian terkait. Saat audio gagal dimuat, pengguna bisa mencoba lagi tanpa kehilangan jawaban.
+
+**26 Desember 2026** — [A Change of Plans](docs/R07-listening.md) tersedia dari Beranda dan Bank Soal. Rekaman orisinal sekitar 34 detik memiliki enam baris transkrip dan lima soal dengan cuplikan bukti. Keempat jalur memakai mode latihan. Aturan audio simulasi tiap ujian tetap terpisah dan menunggu verifikasi R12.
+
+**Bukti uji** — `npm test` lulus, termasuk 18 tes data. [Uji Chrome](tests/listening.mjs) pada emulasi HP 360 × 800 dan tampilan laptop 1280 × 850 memutar kelima cuplikan, memulihkan audio tanpa kehilangan pilihan atau pembahasan, dan mengulang jawaban salah tanpa mengubah skor awal 80%. Uji tambahan dari berkas lokal pada 390 piksel dengan jalur ITP aktif mencatat hasil sebagai latihan listening dan tidak mengubah penguasaan materi.
 
 ## 3 · Sesuaikan dengan kebutuhan pelajar
 

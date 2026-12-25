@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "start": "python -m http.server 4173 --bind 127.0.0.1 --directory rung/dist",
-    "test": "node --test scripts/test-belajar.mjs scripts/test-drill.mjs scripts/test-peta.mjs scripts/test-kesalahan.mjs && node tests/website.mjs && node tests/belajar.mjs && node tests/jalur.mjs && node tests/drilling.mjs && node tests/peta.mjs && node tests/kesalahan.mjs",
+    "test": "node --test scripts/test-belajar.mjs scripts/test-drill.mjs scripts/test-peta.mjs scripts/test-kesalahan.mjs scripts/test-listening.mjs && node tests/website.mjs && node tests/belajar.mjs && node tests/jalur.mjs && node tests/drilling.mjs && node tests/peta.mjs && node tests/kesalahan.mjs && node tests/listening.mjs",
     "brief": "node scripts/status-brief.mjs --daftar"
   },
   "devDependencies": {

@@ -1,0 +1,95 @@
+.practice-banners,.listening-session .work {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px
+}
+.practice-banners { margin-bottom:26px }
+.practice-banners .drill-banner,.listen-banner {
+  margin:0; display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:21px
+}
+.practice-banners section div { flex:1 1 195px }
+.practice-banners .btn { padding:10px 15px; font-size:.88rem }
+.listen-banner { border:1px solid #bfeae6; background:linear-gradient(110deg,#effcf8,#ddf6f4); border-radius:20px }
+.listen-banner>span {
+  display:grid; place-items:center; background:white; border-radius:16px;
+  color:#05776e; width:54px; height:54px; flex:none
+}
+.listen-banner h2 { font-size:1.2rem }
+.listen-banner p { font-size:.92rem; margin-top:4px; color:#3e6264 }
+.listen-banner a { margin-left:auto; background:#08766f; color:white }
+.listen-banner a:hover { background:#055d58 }
+.listening-session .work { align-items:start; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:22px }
+.listen-player {
+  --played:0%; padding:24px 26px 0; border-color:#dbd5f8;
+  background:linear-gradient(162deg,#f1edff,white 80%); overflow:hidden
+}
+.results .listen-player { margin-top:16px }
+.listen-top,.listen-controls,.listen-tools,.listen-tools button,.listen-script b,.listen-evidence {
+  display:flex; align-items:center; gap:9px
+}
+.listen-top { color:var(--violet) }
+.listen-top h2 { font-size:1.1rem; color:var(--ink) }
+.listen-top span { margin-left:auto; font-size:.81rem; color:#625985; font-weight:650 }
+.listen-controls { margin:21px 0 11px; gap:18px }
+.listen-toggle {
+  width:56px; height:56px; flex:none; display:grid; place-items:center; border-radius:50%;
+  color:white; background:var(--violet); box-shadow:0 5px 12px #603bda30
+}
+.listen-toggle:hover { background:#5030c8 }
+.listen-toggle .i-play { fill:currentColor; margin-left:3px }
+.listen-player button:disabled { opacity:.55 }
+.listen-wave { position:relative; flex:1; height:62px; min-width:0 }
+.listen-wave svg { width:100%; height:100% }
+.listen-wave .listened { fill:var(--violet); width:var(--played) }
+.listen-wave::after {
+  content:''; position:absolute; inset:4px auto 4px var(--played); border-left:2px solid var(--violet); pointer-events:none
+}
+.listen-wave input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+.listen-wave:focus-within { outline:3px solid #937aff; outline-offset:4px; border-radius:6px }
+.listen-tools { gap:14px; color:var(--violet); font-weight:750; font-size:.88rem }
+.listen-clock { margin-right:auto; font-size:.84rem; font-variant-numeric:tabular-nums; color:#51496f }
+.listen-tools button { min-height:42px; gap:6px }
+.listen-tools select { min-height:38px; padding:0 8px; border:1px solid #dad4f5; background:white; font:inherit; color:inherit; border-radius:11px; cursor:pointer }
+.listen-notice { margin-top:8px; font-size:.88rem; color:#813637 }
+.listen-notice button { margin-left:4px; font-weight:800; color:var(--violet); text-decoration:underline; min-height:40px }
+.listen-script { border-top:1px solid #e3dff4; margin-top:15px }
+.listen-script summary { color:#4a4268; padding:17px 0; font-size:.94rem }
+.listen-script[open] { padding-bottom:15px }
+.listen-script button {
+  display:flex; width:100%; text-align:left; padding:12px 10px; gap:12px;
+  color:#474360; font-size:.92rem; line-height:1.65; border-radius:11px
+}
+.listen-script button:hover,.listen-script button.speaking { background:#eee9ff }
+.listen-script b { color:var(--violet); font-size:.86rem; gap:5px; font-variant-numeric:tabular-nums }
+.listen-script strong { display:block; color:var(--ink); font-size:.89rem }
+.listen-evidence {
+  padding:8px 12px; min-height:42px; border:1px solid #dad4f5; background:white; border-radius:10px;
+  font-weight:750; font-size:.88rem; color:var(--violet); margin-top:12px; text-align:left
+}
+.listen-evidence:hover,.listen-evidence[aria-pressed=true] { background:var(--soft); border-color:var(--accent) }
+@media(max-width:1100px){
+  .practice-banners .btn { width:100% }
+}
+@media(max-width:860px){
+  .listening-session .work,.practice-banners { grid-template-columns:100%; gap:14px }
+  .practice-banners .btn { width:auto }
+}
+@media(max-width:700px){
+  .practice-banners { margin-bottom:18px }
+  .practice-banners .drill-banner,.listen-banner { padding:16px; gap:12px }
+  .practice-banners .btn { width:100%; min-height:43px }
+  .listen-banner>span { width:43px; height:43px; border-radius:12px }
+  .listen-banner h2 { font-size:1.08rem }
+  .listen-banner p { font-size:.84rem }
+  .listening-session .session-title h1 { font-size:1.1rem }
+  .listen-player { padding:16px 16px 0 }
+  .listen-top h2 { font-size:1rem }
+  .listen-top span { font-size:.74rem }
+  .listen-controls { gap:14px; margin:12px 0 6px }
+  .listen-toggle,.listen-wave { height:48px }
+  .listen-toggle { width:48px }
+  .listen-tools { font-size:.82rem; gap:9px; flex-wrap:wrap }
+  .listen-clock { font-size:.79rem }
+  .listen-tools select { padding:0 5px }
+  .listen-script { margin-top:7px }
+  .listen-script summary { padding:13px 0; font-size:.87rem }
+  .listen-script button { padding:10px 5px }
+}
