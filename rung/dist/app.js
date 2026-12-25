@@ -4,7 +4,7 @@ const modal = $('#modal');
 const escapeHTML = s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const ico = (name,size=20)=>`<svg aria-hidden="true" class="icon i-${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 const flame = `<svg aria-hidden="true" width="22" height="24" viewBox="0 0 24 26"><path fill="#ff812f" d="M12 1c2 6-4 8-6 11-1-1-1-3-1-4C-2 15 3 25 12 25c10 0 14-12 6-19 .3 2-.5 3-1 3C17 6 15 2 12 1Z"/><path fill="#ffcc38" d="M12 12c0 4-5 5-5 9 0 6 11 6 10-1 0-3-3-6-5-8"/></svg>`;
-const byId = id=>packs.find(p=>p.id===id);
+const byId = id=>packs.find(p=>p.id===id)||lessonChecks.get(id);
 const category = id=>categories.find(c=>c.id===id);
 const key = 'rung.learn.v1';
 let db = {name:'', track:'general', saved:[], target:10, history:[], dates:{}, drafts:{}};
@@ -38,6 +38,7 @@ function packLabel(p) {
   return tracks.find(t=>t.id===p.track)?.name || category(p.cat).name;
 }
 function practiceLabel(id) {
+  if(lessonChecks.get(id))return 'Cek penguasaan';
   if(id==='drill')return 'Drilling';
   return id==='daily' ? 'Latihan campuran' : 'Latihan '+packLabel(byId(id));
 }
@@ -71,7 +72,7 @@ function streak() {
 }
 function header(page) {
   const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['flashcard','layers','Flashcard'],['review','history','Review'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
-  const active=({baca:'belajar',materi:'belajar',drilling:'bank',latihan:'bank',hasil:'progres'})[page]||page;
+  const active=({baca:'belajar',materi:'belajar',peta:'belajar',drilling:'bank',latihan:'bank',hasil:'progres'})[page]||page;
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
     <nav aria-label="Utama">${links.map(([url,icon,label])=>`<a href="#${url}" ${active===url?'aria-current="page"':''} aria-label="${label}">${ico(icon,20)}<span>${label}</span>${url==='bank'||url==='flashcard'?`<span class="nav-short">${url==='bank'?'Soal':'Kartu'}</span>`:''}</a>`).join('')}</nav>
@@ -133,24 +134,23 @@ function goalPanel(){
 }
 function home(){
   const track=currentTrack();
-  const path=trackLessons();
-  const next=study.nextLesson();
+  const plan=study.journey();
+  const next=plan.target.lesson;
   const due=study.dueCount();
-  const read=study.studied().filter(l=>path.includes(l)).length;
   const didDaily=db.history.some(h=>h.pack==='daily'&&dateKey(0,h.time)===dateKey());
   const sorted=track.packs.map(byId).filter(p=>p&&!p.adapted).sort((a,b)=>priority(b)-priority(a));
   function priority(p){return db.drafts[p.id]?2:db.history.some(h=>h.pack===p.id)?0:1}
-  const mini=track.id==='itp' && (db.drafts['itp-structure'] || !db.history.some(h=>h.pack==='itp-structure'));
-  const action=mini ? (db.drafts['itp-structure']?'Lanjut tes mini':'Mulai tes mini') : read?'Lanjut belajar':'Mulai belajar';
+  const mini=track.id==='itp' && !plan.target.draft && (db.drafts['itp-structure'] || !db.history.some(h=>h.pack==='itp-structure'));
+  const action=mini ? (db.drafts['itp-structure']?'Lanjut tes mini':'Mulai tes mini') : plan.done&&!plan.practice?'Ulangi materi':plan.started?'Lanjut belajar':'Mulai belajar';
   const subtitle=mini ? '3 soal dengan pembahasan · Sekitar 2 menit' :
-    (read?'Berikutnya':'Mulai dari')+' · '+next.title;
+    (plan.practice?'Cek penguasaan':`Langkah ${plan.target.index+1} dari ${plan.steps.length}`)+' · '+next.title;
   return `<section class="hero">
     <div class="scene"></div>
     <div class="intro">
       ${trackButton()}
-      <h1>${mini?'Tes mini Structure':read?'Lanjut belajar hari ini?':track.id==='general'?'Siap belajar hari ini?':'Latihan '+track.name}</h1>
-      <p>${subtitle}</p>
-      <div class="ctas"><a class="btn primary" href="${mini?'#latihan/itp-structure':'#belajar/'+next.id}">${ico(mini?'pen-line':'book-open',18)}${action}</a>
+        <h1>${mini?'Tes mini Structure':plan.done?'Jalur sudah dikuasai!':plan.started?'Lanjut belajar hari ini?':track.id==='general'?'Siap belajar hari ini?':'Latihan '+track.name}</h1>
+        <p>${mini?subtitle:`<a class="home-position" href="#peta" aria-label="Peta belajar · ${subtitle}">${subtitle} ${ico('chevron-right',15)}</a>`}</p>
+        <div class="ctas"><a class="btn primary" href="#${mini?'latihan/itp-structure':plan.targetUrl}">${ico(mini?'pen-line':'book-open',18)}${action}</a>
         ${due?`<a class="btn hero-vocab" href="#review">${ico('history',18)}Review (${due})</a>`:
           `<a class="btn hero-vocab" href="#flashcard/${next.deck}">${ico('layers',18)}Hafal vocab</a>`}</div>
     </div>
@@ -163,10 +163,10 @@ function home(){
     }).join('')}</div>
   </section>
   <div class="columns">
-    <section class="featured"><div class="section-head"><h2>Belajar hari ini</h2><a href="#progres">Lihat progres</a></div>
+      <section class="featured"><div class="section-head"><h2>Belajar hari ini</h2><a href="#peta">Peta belajar</a></div>
       <div class="rows daily-path">
         ${[
-          ['belajar/'+next.id, track.color,'book-open-text', next.title, read+' dari '+path.length+' materi di jalur ini dipelajari', read?'Lanjut':'Baca'],
+            [plan.targetUrl,track.color,'book-open-text',next.title,`${plan.read} dibaca · ${plan.mastered} dari ${plan.steps.length} dikuasai`,plan.practice?'Latih':plan.started?'Lanjut':'Baca'],
           ['review','vocab','history','Review materi & vocab',due?due+' perlu diulang hari ini':'Ringkasan, catatan, dan jadwal ulang','Review'],
           ['latihan/daily','toefl','goal','Tantangan harian','10 soal campuran · ± 5 menit',db.drafts.daily?'Lanjut':didDaily?'Ulangi':'Mulai']
         ].map(([url,cat,icon,title,meta,action])=>`<article class="row">${tile({cat,icon})}<div class="grow"><div class="row-title"><a href="#${url}">${title}</a></div><div class="meta">${meta}</div></div><a class="btn soft" href="#${url}">${action}</a></article>`).join('')}
@@ -231,11 +231,12 @@ function lesson(p){
     </article></div>`;
 }
 function canReview(attempt){
+  if(lessonChecks.get(attempt.pack))return attempt.order.every(id=>lessonChecks.resolve(id)?.lesson===lessonChecks.get(attempt.pack).lesson);
   if(attempt.pack==='drill')return attempt.order.every(id=>drillBank.items.has(id));
   return attempt.order.every(([id,slot])=>availablePacks.includes(byId(id))&&legacyQuestions.has(oldQuestionId(id,slot)));
 }
 function allAttempts(){
-  return [...db.history,...drilling.history].filter(canReview).sort((a,b)=>b.time-a.time);
+  return [...db.history,...drilling.history,...study.checks.history].filter(canReview).sort((a,b)=>b.time-a.time);
 }
 function progress(){
   const attempts=allAttempts();
@@ -244,7 +245,8 @@ function progress(){
   const avg=attempts.length?Math.round(attempts.reduce((s,h)=>s+h.score,0)/attempts.length):null;
   const stats=[['Soal terjawab',answered,'list-checks'],['Paket selesai',finished+' / '+availablePacks.length,'circle-check'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
   return `${pageHead('Progres belajar',(db.name?'Hai, '+escapeHTML(db.name)+'! ':'')+'Rata-rata dihitung dari persentase jawaban benar tiap latihan di semua jalur. Simulasi ujian belum tersedia.')}
-    ${attempts.length<db.history.length+drilling.history.length?'<p class="drill-hint">Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>':''}
+    ${attempts.length<db.history.length+drilling.history.length+study.checks.history.length?'<p class="drill-hint">Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>':''}
+    ${study.pathSummary()}
     ${study.stats()}
     <div class="stats">${stats.map(([title,n,icon])=>`<div class="panel">${ico(icon,24)}<div>${title}<strong>${n}</strong></div></div>`).join('')}</div>
     <div class="columns progress"><section><div class="section-head"><h2>Riwayat latihan</h2></div>
@@ -271,6 +273,7 @@ function questionSet(id) {
 }
 const titleFor = (id,a)=>id==='drill'?drilling.title(a.config):id==='daily'?'Tantangan harian':byId(id).title;
 function at(attempt,i){
+  if(lessonChecks.get(attempt.pack))return [byId(attempt.pack),lessonChecks.resolve(attempt.order[i])];
   if(attempt.pack==='drill')return drilling.at(attempt,i);
   const [pid,n]=attempt.order[i];
   return [byId(pid),legacyQuestions.get(oldQuestionId(pid,n))];
@@ -283,13 +286,24 @@ function questionLesson(q){
   return `<a href="#belajar/${lesson.id}">Pelajari ${lesson.title}</a>`;
 }
 const correct=(attempt,i)=>at(attempt,i)[1].answer===attempt.answers[i];
+function draftFor(id){
+  if(id==='drill')return drilling.draft;
+  if(lessonChecks.get(id))return study.checks.drafts[id];
+  return db.drafts[id];
+}
+function saveDraft(id){
+  if(id==='drill')drilling.save();
+  else if(lessonChecks.get(id))study.saveChecks();
+  else save();
+}
 function workout(id){
-  const drill=id==='drill';
-  if(!drill && !db.drafts[id]) {
-    db.drafts[id]={pack:id,order:questionSet(id),answers:[],index:0};
-    save();
+  const drill=id==='drill', check=lessonChecks.get(id);
+  if(!draftFor(id)) {
+    const drafts=check?study.checks.drafts:db.drafts;
+    drafts[id]={pack:id,order:check?lessonChecks.pick(check.lesson):questionSet(id),answers:[],index:0,started:Date.now()};
+    saveDraft(id);
   }
-  const a=drill?drilling.draft:db.drafts[id];
+  const a=draftFor(id);
   if(!canReview(a))return empty('Soal belum tersedia di versi ini','Sesi tetap tersimpan. Buka versi yang memuat paket tersebut untuk melanjutkannya.','<a class="btn primary" href="#bank">Pilih latihan lain</a>');
   const i=a.index;
   const [p,q]=at(a,i);
@@ -298,11 +312,11 @@ function workout(id){
   const ok=correct(a,i);
   const text=p.passage?`<details class="panel passage" open><summary>${ico('book-open-text')} Teks bacaan ${ico('chevron-down',18)}</summary><div lang="en">${p.passage.map(s=>`<p>${s}</p>`).join('')}</div></details>`:'';
   return `<div class="session ${text?'reading':'narrow'}">
-    <div class="session-title"><div><span class="purple">${drill?'Drilling':packLabel(p)} · ${p.level}</span><h1>${drill?p.title:titleFor(id)}</h1></div>
-      <a class="btn soft" href="${drill?'#drilling':id==='daily'?'#beranda':'#bank/'+p.cat}">Simpan & keluar</a></div>
+    <div class="session-title"><div><span class="purple">${check?'Cek penguasaan':drill?'Drilling':packLabel(p)} · ${p.level}</span><h1>${drill?p.title:titleFor(id)}</h1></div>
+      <a class="btn soft" href="${check?'#belajar/'+check.lesson:drill?'#drilling':id==='daily'?'#beranda':'#bank/'+p.cat}">Simpan & keluar</a></div>
     <div class="meter"><span style="width:${a.answers.length*100/a.order.length}%"></span></div>
     <div class="work">${text}<article class="panel question">
-      <div class="section-head"><strong>Soal ${i+1} dari ${a.order.length}</strong>${drill?ico('target'):bookmark('p-'+p.id)}</div>
+      <div class="section-head"><strong>Soal ${i+1} dari ${a.order.length}</strong>${drill||check?ico('target'):bookmark('p-'+p.id)}</div>
       ${q.topic==='proof'?'<p class="drill-hint">Pilih True jika pernyataan sesuai bacaan, False jika bertentangan, atau Not Given jika informasinya tidak cukup.</p>':''}
       <form id="answer" data-question="${q.id}"><fieldset ${checked?'disabled':''}><legend lang="en">${questionText(q)}</legend>
         ${q.options.map((v,n)=>{
@@ -314,11 +328,11 @@ function workout(id){
       <div class="question-actions">
         <button type="submit" class="btn primary" ${checked?'':'disabled'}>${checked?(i+1===a.order.length?'Lihat hasil':'Soal berikutnya'):'Cek jawaban'}</button>
       </div></form>
-      ${checked?(drill?`<div class="source">${ico('book-open',18)}<div>${questionLesson(q)}<small>${q.source}</small></div></div>`:sourceLine(p)):`<a class="lesson-link" href="${drill?'#belajar/'+q.lesson:'#baca/'+p.id}">${ico('book-open',17)} Pelajari materi</a>`}
+      ${checked?(drill||check?`<div class="source">${ico('book-open',18)}<div>${questionLesson(q)}<small>${q.source}</small></div></div>`:sourceLine(p)):`<a class="lesson-link" href="${drill||check?'#belajar/'+q.lesson:'#baca/'+p.id}">${ico('book-open',17)} Pelajari materi</a>`}
     </article></div></div>`;
 }
 function respond(form) {
-  const id=route()[1], drill=id==='drill', a=drill?drilling.draft:db.drafts[id];
+  const id=route()[1], drill=id==='drill', a=draftFor(id);
   if(!a)return;
   const i=a.index;
   if(a.answers.length===i){
@@ -327,7 +341,7 @@ function respond(form) {
     a.answers.push(Number(n));
     const day=dateKey();
     db.dates[day]=(db.dates[day]||0)+1;
-    if(drill)drilling.save();
+    if(drill||lessonChecks.get(id))saveDraft(id);
     save();
     const scroller=$('.passage div');
     const pos=scroller?.scrollTop;
@@ -342,7 +356,7 @@ function respond(form) {
     $('#answer button').scrollIntoView({block:'nearest'});
   } else if(i+1<a.order.length){
     a.index++;
-    if(drill)drilling.save();else save();
+    saveDraft(id);
     render();
     if($('.passage')&&innerWidth<861){
       $('.passage').open=false;
@@ -353,23 +367,32 @@ function respond(form) {
     const result={...a,kind:'practice',score:Math.round(100*count/a.order.length),time:Date.now()};
     if(drill)drilling.finish(result);
     else {
-      db.history.unshift(result);
-      delete db.drafts[id];
-      save();
+      const store=lessonChecks.get(id)?study.checks:db;
+      store.history.unshift(result);
+      delete store.drafts[id];
+      saveDraft(id);
     }
     location.replace('#hasil/'+result.time);
   }
 }
 function results(a) {
   const count=a.answers.filter((_,n)=>correct(a,n)).length;
+  const plan=study.journey(), check=lessonChecks.get(a.pack);
+  const advance=check&&plan.results.get(check.lesson).mastered&&!plan.done;
+  const retry=`<a class="btn ${advance?'soft':'primary'}" href="#latihan/${a.pack}">${ico('rotate-ccw',17)} ${draftFor(a.pack)?'Lanjut':'Ulangi'} latihan</a>`;
+  const actions=check
+    ? (advance?`<a class="btn primary" href="#${plan.targetUrl}">Lanjut belajar ${ico('chevron-right',17)}</a>`+retry
+      :retry+`<a class="btn soft" href="#belajar/${check.lesson}">Baca materi</a>`)
+    :(a.pack==='drill'?'<a class="btn primary" href="#drilling">Atur sesi berikutnya</a>':retry)+'<a class="btn soft" href="#progres">Lihat progres</a>';
   return `<div class="narrow results"><section class="panel finish">
     <div class="ring" style="--pct:${a.score}%"><b>${a.score}%</b></div>
     <h1>${count===a.answers.length?'Sempurna!':'Latihan selesai!'}</h1>
     <p>${practiceLabel(a.pack)} · ${titleFor(a.pack,a)}</p>
     <p>${count} dari ${a.answers.length} jawaban benar</p>
-    <div class="ctas">${a.pack==='drill'?'<a class="btn primary" href="#drilling">Atur sesi berikutnya</a>':`<a class="btn primary" href="#latihan/${a.pack}">${ico('rotate-ccw',17)} ${db.drafts[a.pack]?'Lanjut':'Ulangi'} latihan</a>`}<a class="btn soft" href="#progres">Lihat progres</a></div>
+    <div class="ctas">${actions}</div>
   </section>
-  ${byId(a.pack)?study.practiceLinks(byId(a.pack)):''}
+  ${study.resultSummary(a,plan)}
+  ${byId(a.pack)&&!lessonChecks.get(a.pack)?study.practiceLinks(byId(a.pack)):''}
   <div class="study-actions"><a class="btn soft" href="#review">${ico('history')} Review materi & soal</a></div><h2>Pembahasan</h2>
   ${a.answers.map((selected,i)=>{
     const [p,q]=at(a,i);
@@ -426,7 +449,7 @@ function render(keep=false){
   const cat=category(param)?param:'';
   const h=page==='hasil'&&allAttempts().find(x=>String(x.time)===param);
   header(page);
-  if(['belajar','review','flashcard'].includes(page))main.innerHTML=study.page(page,param);
+  if(['belajar','review','flashcard','peta'].includes(page))main.innerHTML=study.page(page,param);
   else if(page==='drilling'||(page==='latihan'&&param==='drill'&&!drilling.draft)){
     main.innerHTML=drilling.page();
     drilling.setup(param);
@@ -434,7 +457,7 @@ function render(keep=false){
   else if(['bank','materi','tersimpan'].includes(page))main.innerHTML=catalog(page,cat);
   else if(page==='baca'&&availablePacks.includes(byId(param)))main.innerHTML=lesson(byId(param));
   else if(page==='progres')main.innerHTML=progress();
-  else if(page==='latihan'&&(param==='daily'||param==='drill'||availablePacks.includes(byId(param))))main.innerHTML=workout(param);
+  else if(page==='latihan'&&(param==='daily'||param==='drill'||lessonChecks.get(param)||availablePacks.includes(byId(param))))main.innerHTML=workout(param);
   else if(page==='hasil'&&h)main.innerHTML=results(h);
   else main.innerHTML=home();
   document.title=(page==='beranda'?'Belajar Bahasa Inggris':$('main h1')?.textContent||'Belajar Bahasa Inggris')+' · Rung';
@@ -488,7 +511,7 @@ document.addEventListener('submit',e=>{
     save();modal.close();
     // Reopening the old lesson here would overwrite the new track's resume point.
     if(oldTrack!==db.track && route()[0]==='belajar')location.hash='beranda';
-    else if(['beranda','progres'].includes(route()[0]))render(true);
+    else if(['beranda','progres','peta'].includes(route()[0]))render(true);
     if(canSave)toast('Perubahan tersimpan');
   }
 });

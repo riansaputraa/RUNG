@@ -34,6 +34,7 @@ const drilling = (() => {
   }
   function pool(config,latest){
     return [...drillBank.items.values()].filter(q=>
+      (!config.lesson || q.lesson===config.lesson) &&
       (!config.track || q.tracks.includes(config.track)) &&
       (!config.topic || q.topic===config.topic) &&
       (!Number(config.level) || q.level===Number(config.level)) &&

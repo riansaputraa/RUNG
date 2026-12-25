@@ -1,0 +1,84 @@
+// Short, original exercises for lessons without a varied standalone practice set.
+// Keep the slot and option order stable. Checks share IDs with the original
+// pack or drill when reusing one of its questions.
+const lessonChecks = (() => {
+  const extra = new Map();
+  function group(lesson,rows) {
+    for (const row of rows.trim().split('\n')) {
+      const [slot,prompt,choices,key,why,context='']=row.split('|');
+      const id='check/v1/'+lesson+'/'+slot;
+      if(extra.has(id))throw Error('ID ganda '+id);
+      extra.set(id,{id,lesson,prompt,options:choices.split('/'),answer:'ABCD'.indexOf(key),why,context,
+        source:'Soal orisinal RUNG'});
+    }
+  }
+
+  group('phrase',`
+01|In “three red bicycles”, which word is the head noun?|three/red/bicycles|C|Bicycles adalah benda yang dibicarakan. Three menyatakan jumlah dan red menyatakan warna.
+02|The key to the lockers ___ missing. Choose the simple present.|is/are/be|A|Inti subjeknya key, tunggal. Lockers berada setelah to sehingga tidak menentukan bentuk be.
+03|Choose the correct noun phrase.|a blue two bags/two blue bags/two bags blue|B|Jumlah mendahului kata sifat, lalu kata benda jamak. Urutannya two, blue, bags.
+04|Which phrase is the complete subject in “The woman by the stairs reads a book”?|The woman/by the stairs/The woman by the stairs|C|By the stairs menjelaskan woman dan termasuk dalam frasa subjek. Reads mengawali predikat.
+05|The photos in this album ___ old. Choose the simple present.|are/is/was|A|Photos adalah inti jamak sehingga memakai are. Album hanya melengkapi frasa in this album.
+`);
+  group('ongoing',`
+01|Listen! The baby ___ upstairs right now.|cry/is crying/are crying|B|Baby tunggal. Gunakan is dengan bentuk crying untuk tindakan yang sedang berlangsung.
+02|We ___ the kitchen at the moment. Use the present continuous.|are painting/painted/is painting|A|Subjek we membutuhkan are. At the moment menandai tindakan yang sedang berlangsung.
+03|Choose the present continuous question.|Do they waiting?/They are wait?/Are they waiting?|C|Pertanyaan menempatkan are sebelum they, lalu kata kerja berakhiran -ing.
+04|Which sentence describes a usual habit?|I am taking the bus right now./I take the bus every day./I took the bus yesterday.|B|Every day menunjukkan kebiasaan. Untuk rutinitas biasa gunakan simple present.
+05|My friends are not ___ today. Use the verb “swim”.|swimming/swim/swiming|A|Sesudah are not pakai bentuk -ing. Huruf m pada swim digandakan menjadi swimming.
+`);
+  group('idioms',`
+01|What does “put off” mean here?|start early/postpone/forget permanently|B|Until Monday menunjukkan penundaan. Put off berarti menunda.|We had to put off the picnic until Monday because of the rain.
+02|“We have run out of milk.” How much milk is left?|A full bottle/A little/None|C|Run out of berarti kehabisan persediaan.
+03|Which expression means “find information in a reference book”?|look up/come across/put off|A|Look up berarti mencari informasi tertentu. Come across berarti menemukan secara tidak sengaja.
+04|Why did the host tell a funny story?|To end the event/To help guests feel relaxed/To delay the meal|B|Break the ice berarti mencairkan suasana agar orang yang baru bertemu lebih nyaman.|The guests were quiet and nervous, so the host told a funny story to break the ice.
+05|What do the speakers agree about?|They need a new book./They have different plans./They share the same plan.|C|On the same page berarti sepaham tentang rencana atau gagasan.|“So we will all arrive at six?” “Yes, we are on the same page.”
+`);
+  group('toefl-purpose',`
+01|Why does the writer mention the school garden?|To give an example of reusing water/To compare two schools/To suggest buying more water|A|For instance memperkenalkan kebun sekolah sebagai contoh pemakaian ulang air.|Rainwater can serve many purposes. For instance, a local school collects it to water its garden.
+02|Why are the two travel times included?|To list ticket prices/To show a reduction in travel time/To describe a route closure|B|Perbandingan waktu sebelum dan sesudah menunjukkan perjalanan menjadi lebih singkat.|Before the bridge opened, the journey took an hour. It now takes fifteen minutes.
+03|What is the purpose of the last sentence?|To confirm the claim/To explain how to buy tickets/To challenge the claim with evidence|C|However memperkenalkan bukti yang bertentangan dengan klaim bahwa semua tiket terjual.|Organizers claimed that every ticket had been sold. However, the sales record showed fifty unsold tickets.
+04|Why does the author explain what insulation is?|To introduce a technical term/To reject a building plan/To advertise a product|A|Frasa setelah koma menjelaskan arti insulation sebelum fungsinya dibahas.|Insulation, a material that slows the transfer of heat, helps keep homes warm.
+05|Why does the author mention the size of the survey?|To demonstrate a national trend/To explain a limitation/To recommend the winning meal|B|Kata only dan peringatan di akhir menekankan keterbatasan sampel survei.|Most participants preferred the new menu. Only twelve people took part, so the result may not represent the whole campus.
+`);
+  group('headings',`
+01|Which heading best covers the paragraph?|One busy bus stop/Longer library hours/A new timetable for trains|B|Kedua kalimat membahas perpanjangan jam buka perpustakaan pada hari berbeda.|The library now opens earlier on weekdays. On Saturdays, it stays open until evening.
+02|Choose the best heading.|Ways to reduce food waste/The cost of rice/A shortage of kitchen staff|A|Mengurangi porsi awal dan menyimpan sisa makanan sama-sama mengurangi pemborosan.|The kitchen serves smaller portions first and lets diners ask for more. Leftover ingredients are used in soup the next day.
+03|Which heading best summarizes the paragraph?|New parking rules/Buying a bicycle/Benefits of cycling to work|C|Hemat ongkos dan olahraga adalah dua manfaat bersepeda ke tempat kerja.|People who cycle to work spend less on fuel. They also get regular exercise during their commute.
+04|Choose the most complete heading.|A leaking roof/Several causes of delays/Finishing the project early|B|Atap bocor, keterlambatan bahan, dan kekurangan pekerja adalah tiga penyebab penundaan.|A leaking roof stopped work on Monday. Late supplies and staff shortages caused further delays.
+05|Which heading fits the whole paragraph?|How a market changed over time/Opening a fish stall/The price of fresh fruit|A|Dulu, kemudian, dan kini menunjukkan perubahan jenis dagangan dari waktu ke waktu.|The market once sold only fish. Later, fruit sellers arrived. Today, visitors can also buy clothing and crafts.
+`);
+  group('opinions',`
+01|Which statement is an opinion?|The museum opened in May./It has six rooms./It is the finest museum in town.|C|Finest menyatakan penilaian pribadi. Bulan pembukaan dan jumlah ruangan dapat diperiksa.|The museum opened in May and has six rooms. I think it is the finest museum in town.
+02|Who considers the plan too costly?|The manager/The accountant/Both speakers|B|But memisahkan pendapat kedua pembicara. Too expensive adalah penilaian akuntan.|The manager supports the proposal, but the accountant says it is too expensive.
+03|Which detail can be checked against a schedule?|The train leaves at eight./The train is delightful./The seats are beautiful.|A|Jam keberangkatan bisa dicocokkan dengan jadwal. Delightful dan beautiful bersifat subjektif.
+04|Whose view is that online meetings save time?|Only Lia’s/Only Kim’s/Both Lia’s and Kim’s|C|Agrees menunjukkan Kim sependapat tentang penghematan waktu meskipun ia lebih menyukai pertemuan langsung.|Lia says online meetings save time. Kim agrees, although he prefers meeting in person.
+05|What is the writer’s position on the proposal?|The writer rejects it./The writer reports other views without taking a side./The writer fully supports it.|B|Teks menyebut penilaian dua kelompok tanpa menyatakan keberpihakan penulis.|Some residents call the proposal essential. Others believe it is unnecessary. The council will hear both groups on Tuesday.
+`);
+  group('charts',`
+01|Sales rose from 40 to 65 units. How large was the increase?|25 units/40 units/65 units|A|Besar kenaikan adalah selisih nilai akhir dan awal. 65 dikurangi 40 sama dengan 25.
+02|Attendance fell from 120 to 90. Complete “Attendance fell ___ 90.”|by/at/to|C|To memperkenalkan nilai akhir, yaitu 90. Gunakan by untuk selisih 30.
+03|Which description matches the data?|Sales fell steadily./Sales remained stable./Sales doubled.|B|Ketiga nilai sama sehingga remained stable paling tepat.|Units sold in April, May and June were 80, 80 and 80.
+04|When did visitor numbers peak?|March/February/April|A|Peak merujuk pada nilai tertinggi. Bulan Maret mencatat 320 kunjungan.|Visitors per month were 200 in January, 270 in February, 320 in March and 290 in April.
+05|Which description covers the entire period?|Prices rose steadily./Prices never changed./Prices fluctuated but ended higher than they began.|C|Nilainya naik, turun, lalu naik lagi. Angka terakhir 16 lebih tinggi daripada angka awal 12.|The average price in dollars over four weeks was 12, 15, 11 and 16 respectively.
+`);
+
+  const checks = new Map(lessons.map(l=>['cek-'+l.id,{
+    id:'cek-'+l.id, lesson:l.id, title:l.title, level:'5 soal', icon:'target',
+    cat:categories.find(c=>c.name===l.topic).id
+  }]));
+  const get = id=>checks.get(id);
+  const resolve = id=>extra.get(id)||legacyQuestions.get(id)||drillBank.items.get(id);
+  function pick(lesson) {
+    // Every lesson has either a dedicated check, a sufficiently large original
+    // pack, or a drilling pool mapped to precisely this lesson.
+    const own=[...extra.values()].filter(q=>q.lesson===lesson);
+    const existing=[...legacyQuestions.values()].filter(q=>q.lesson===lesson&&q.publication==='original');
+    const pool=own.length?own:existing;
+    if(pool.length<5)return drilling.select({lesson,count:5,level:'up'},new Map());
+    const order=[];
+    while(order.length<5)order.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id);
+    return order;
+  }
+  return {get,resolve,pick};
+})();

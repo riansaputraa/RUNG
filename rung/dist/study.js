@@ -12,6 +12,7 @@ const study = (() => {
   const byLesson = id => lessons.find(x => x.id === id);
   const category = lesson => categories.find(c => c.name === lesson.topic);
   const freshData = () => ({
+    checks: { drafts:{}, history:[] },
     memory: {}, notes: {}, custom: [], sessions: {}, saved: [], days: {},
     last: '', lastByTrack: {}, deck: 'daily', reverse: false
   });
@@ -71,12 +72,10 @@ const study = (() => {
   const dueLessons = () => lessons.filter(l => isDue(lessonKey(l)));
   const studied = () => lessons.filter(l => data.memory[lessonKey(l)]);
   const dueCount = () => dueWords().length + dueLessons().length;
-  const nextLesson = () => {
-    const path = trackLessons();
-    const last = byLesson(data.lastByTrack[currentTrack().id]);
-    return path.includes(last) && !data.memory[lessonKey(last)] ? last :
-      path.find(l => !data.memory[lessonKey(l)]) || path.find(l => isDue(lessonKey(l))) || path[0];
-  };
+  function journey() {
+    const results=mastery.evaluate(allAttempts(),(a,i)=>at(a,i)[1]);
+    return mastery.plan(trackLessons(),results,data.memory,data.checks.drafts,data.lastByTrack[currentTrack().id]);
+  }
   const date = day => new Date(day + 'T12:00:00').toLocaleDateString('id-ID', { day:'numeric', month:'short' });
   const progress = (n, total) => `<progress class="study-progress" max="${total || 1}" value="${n}" aria-label="${n} dari ${total}"></progress>`;
   const btn = (action, label, glyph = '', kind = '', attrs = '') => `<button type="button" class="study-btn ${kind}" data-study="${action}" ${attrs}>${glyph ? icon(glyph) : ''}${label}</button>`;
@@ -89,39 +88,134 @@ const study = (() => {
     return btn('pin/' + l.id, '', selected ? 'bookmark-check' : 'bookmark', 'study-square' + (selected ? ' marked' : ''),
       `aria-label="${title} · ${l.title}" title="${title}" aria-pressed="${selected}"`);
   }
-  function row(l) {
+  const rule=`Jawab benar minimal ${mastery.required} dari ${mastery.sample} soal berbeda terakhir untuk materi ini.`;
+  function labelFor(item) {
+    if(item.mastered)return 'Dikuasai';
+    if(item.count===mastery.sample)return 'Perlu latihan';
+    if(item.read)return 'Sudah dibaca';
+    if(item.draft)return 'Sedang berlatih';
+    if(item.count)return 'Mulai berlatih';
+    return item.opened?'Sedang dibaca':'Belum mulai';
+  }
+  function statusFor(l,plan) {
+    return {...plan.results.get(l.id),read:!!data.memory[lessonKey(l)],draft:data.checks.drafts['cek-'+l.id],
+      opened:Object.values(data.lastByTrack).includes(l.id)};
+  }
+  function checkLink(l,solid=false){
+    const draft=data.checks.drafts['cek-'+l.id];
+    return link('latihan/cek-'+l.id,draft?'Lanjut cek · '+draft.answers.length+'/5':'Cek penguasaan · 5 soal','target',solid?'solid':'');
+  }
+  function evidenceText(item) {
+    if(!item.count)return 'Belum ada hasil latihan.';
+    const left=mastery.sample-item.count;
+    return `${item.right} dari ${item.count} benar`+(left?` · Butuh ${left} soal berbeda lagi.`:'.');
+  }
+  function pathSummary() {
+    const plan=journey();
+    return `<section class="panel path-summary">
+      <div><strong>${currentTrack().name}</strong>
+      <p>${plan.read} materi dibaca · ${plan.mastered} dari ${plan.steps.length} dikuasai</p></div>
+      ${progress(plan.mastered,plan.steps.length)}
+      ${link('peta','Peta belajar','rows-3')}
+    </section>`;
+  }
+  function mapPage(){
+    const plan=journey();
+    const {steps,target,mastered,read}=plan;
+    const complete=plan.done&&!target.draft;
+    const focus=target.lesson;
+    const position=`Langkah ${target.index+1} dari ${steps.length}`;
+    const subtitle=complete?'Semua materi sudah dikuasai':target.draft?position+' · Lanjut cek':plan.practice?position+' · Latihan':position;
+    return `<div class="path-page">
+      <div class="study-head"><h1>Peta belajar</h1>${trackButton()}</div>
+      <section class="study-hero path-focus">
+        <div class="study-art ${category(focus).id}" aria-hidden="true"></div>
+        <div class="s-info"><small>${subtitle}</small><h2>${focus.title}</h2><p>${focus.summary}</p></div>
+        ${link(plan.targetUrl,complete?'Ulangi materi':'Lanjut belajar',plan.practice?'target':'book-open','solid')}
+      </section>
+      <div class="path-layout">
+        <aside class="s-panel path-progress">
+          <h2>Progres jalur</h2>
+          <div class="path-score">
+            <div class="ring" style="--pct:${mastered*100/steps.length}%"><b>${Math.round(mastered*100/steps.length)}%</b></div>
+            <div><strong>${mastered} dari ${steps.length} dikuasai</strong><p>${read} materi dibaca</p></div>
+          </div>
+          <p>Untuk menguasai materi, jawab benar minimal <b>${mastery.required} dari ${mastery.sample} soal berbeda terakhir</b>.</p>
+          <details><summary>Cara menghitung progres ${icon('chevron-down')}</summary>
+          <p>Pilih “Sudah paham” atau “Perlu diulang” setelah membaca. Keduanya menandai materi sebagai <b>sudah dibaca</b>.</p>
+          <p>Status <b>dikuasai</b> mengikuti hasil latihan yang sudah selesai. Jika soal diulang, hanya jawaban terakhir yang dihitung. Hasil baru bisa mengubah status.</p></details>
+        </aside>
+        <section class="s-panel path-list">
+          <h2>Urutan materi</h2>
+          <ol>${steps.map(s=>{
+            const l=s.lesson, current=s===target&&!complete;
+            return `<li class="path-step ${current?'current':''} ${s.mastered?'mastered':''}" data-lesson="${l.id}" ${current?'aria-current="step"':''}>
+              <span class="path-number">${s.mastered?icon('check'):s.index+1}</span>
+              <div class="path-info">
+                <a class="path-title" href="#belajar/${l.id}">${l.title} ${icon('chevron-right')}</a>
+                <p>${l.summary}</p>
+                <div class="path-meta">
+                  ${current?'<span class="path-here">Posisi kamu</span>':''}
+                  <span class="path-status">${labelFor(s)}</span>
+                  ${s.count?`<span>${s.right}/${s.count} benar</span>`:''}
+                  ${s.draft||s.read||s.count||current?`<a href="#latihan/cek-${l.id}">${s.draft?'Lanjut cek':s.mastered?'Uji lagi':'Cek penguasaan'}</a>`:''}
+                </div>
+              </div>
+            </li>`;
+          }).join('')}</ol>
+        </section>
+      </div></div>`;
+  }
+  function lessonStatus(l){
+    const item=statusFor(l,journey());
+    return `<h2>Penguasaan materi</h2>
+      <strong class="path-status ${item.mastered?'mastered':''}">${labelFor(item)}</strong>
+      <p>${evidenceText(item)} ${rule}</p>${checkLink(l,true)}`;
+  }
+  function resultSummary(a,plan) {
+    const ids=[...new Set(a.order.map((_,i)=>at(a,i)[1].lesson))];
+    const rows=ids.map(id=>{
+      const l=byLesson(id),item=statusFor(l,plan);
+      return `<p><strong>${l.title}</strong> · ${labelFor(item)} · ${evidenceText(item)}</p>`;
+    }).join('');
+    return `<section class="panel path-result"><h2>Penguasaan saat ini</h2>
+      ${ids.length>3?`<details><summary>Lihat hasil ${ids.length} materi</summary>${rows}</details>`:rows}
+      <div class="study-actions">${link('peta','Peta belajar','rows-3')}</div></section>`;
+  }
+  function row(l,plan) {
     const cat = category(l);
-    const done = data.memory[lessonKey(l)];
-    const badge = isDue(lessonKey(l)) ? 'Ulangi' : done ? 'Dipelajari' : '';
+    const item=statusFor(l,plan);
+    const badge=item.mastered||item.count||item.read||item.draft||item.opened?labelFor(item):'';
     return `<div class="lesson-row">
       <a href="#belajar/${l.id}">
-        <span class="s-chip ${cat.id}">${icon(done ? 'circle-check' : cat.icon)}</span>
+        <span class="s-chip ${cat.id}">${icon(item.mastered ? 'circle-check' : cat.icon)}</span>
         <span class="s-info"><strong>${l.title}</strong><small>${l.summary}</small></span>
-        ${badge ? `<span class="s-tag ${badge === 'Ulangi' ? 'warm' : ''}">${badge}</span>` : ''}
+        ${badge ? `<span class="s-tag ${item.mastered?'':item.count===5?'warm':'read'}">${badge}</span>` : ''}
       </a>${bookmark(l)}
     </div>`;
   }
   function catalog() {
     const list = lessons.filter(l => filter === 'all' || category(l).id === filter);
-    const next = nextLesson();
-    const target = list.includes(next) ? next : list.find(l => !data.memory[lessonKey(l)]) || list[0];
+    const plan=journey();
+    const next=plan.target.lesson;
+    const target = list.includes(next) ? next : list.find(l => !data.memory[lessonKey(l)]&&!plan.results.get(l.id).mastered) || list[0];
     const count = list.filter(l => data.memory[lessonKey(l)]).length;
     const selected = category(target);
     return heading('Belajar', 'Baca penjelasannya, lihat contoh, lalu coba ingat dengan bahasamu sendiri.',
-      link('materi', 'Pustaka & ringkasan', 'library-big')) + `
+      link('peta','Peta belajar','rows-3')+link('materi', 'Pustaka & ringkasan', 'library-big')) + `
       <section class="study-hero">
         <div class="study-art ${selected.id}"></div>
-        <div class="s-info"><small>${count ? 'Lanjut belajar' : 'Mulai belajar'} · ${selected.id==='toefl'?'TOEFL iBT':selected.name}</small><h2>${target.title}</h2>
+        <div class="s-info"><small>${target===next?`${currentTrack().name} · Langkah ${plan.target.index+1} dari ${plan.steps.length}`:selected.name}</small><h2>${target.title}</h2>
         <p>${target.summary}</p></div>
-        ${link('belajar/' + target.id, 'Buka materi', 'book-open', 'solid')}
+        ${link(target===next?plan.targetUrl:'belajar/'+target.id,target===next?'Lanjut belajar':'Buka materi','book-open','solid')}
       </section>
-      <div class="study-head"><h2>Daftar materi</h2><span class="s-muted">${count} dari ${list.length} dipelajari</span></div>
+      <div class="study-head"><h2>Daftar materi</h2><span class="s-muted">${count} dibaca · ${list.filter(l=>plan.results.get(l.id).mastered).length} dari ${list.length} dikuasai</span></div>
       <div class="study-tabs">${[{ id:'all', name:'Semua' }, ...categories].map(c =>
         link('belajar' + (c.id === 'all' ? '' : '/' + c.id), c.name, '', filter === c.id ? 'marked' : '')).join('')}</div>
       <div class="lesson-grid">${categories.map(c => {
         const items = list.filter(l => l.topic === c.name);
         return items.length ? `<section class="s-panel lesson-group"><div class="study-head"><h2>${c.name}</h2>${link('bank/'+c.id,'Latihan '+c.name,'notebook-pen','quiet')}</div>
-        ${items.map(l => row(l)).join('')}</section>` : '';
+        ${items.map(l => row(l,plan)).join('')}</section>` : '';
       }).join('')}</div>`;
   }
 
@@ -137,7 +231,7 @@ const study = (() => {
     const idx = sequence.indexOf(l);
     const next = sequence[idx+1];
     const rec = data.memory[lessonKey(l)];
-    return `<div class="study-line">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${bookmark(l)}</div>
+    return `<div class="study-line"><div class="study-actions">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${link('peta','Peta belajar','target','quiet')}</div>${bookmark(l)}</div>
       <div class="study-split">
       <article class="s-panel study-article">
         <strong class="s-topic">${l.topic==='TOEFL'?'TOEFL iBT':l.topic} · Materi ${idx + 1} dari ${sequence.length}</strong>
@@ -150,6 +244,7 @@ const study = (() => {
           <h2>Coba ingat</h2><p>${l.prompt}</p>
           <details><summary>Lihat pembahasan ${icon('chevron-down')}</summary>
           <strong>${l.answer}</strong><p>${l.why}</p></details>
+          <p class="path-note">Pilih salah satu untuk menandai materi sudah dibaca dan mengatur jadwal review.</p>
           <div class="study-actions">
             ${btn('rate-lesson/again', 'Perlu diulang', 'rotate-ccw')}
             ${btn('rate-lesson/known', 'Sudah paham', 'check', 'solid')}
@@ -159,6 +254,7 @@ const study = (() => {
         <a class="s-source" href="${source.url}" target="_blank" rel="noopener noreferrer">${icon('file-text')}<span>${source.title}<small>${l.section}</small></span></a>
       </article>
       <aside class="study-aside">
+        <div class="s-panel path-lesson" id="lesson-status">${lessonStatus(l)}</div>
         <div class="s-panel"><h2>Catatanku</h2>
           <textarea data-study-note="${l.id}" aria-label="Catatan ${l.title}" rows="5" maxlength="3000" placeholder="Tulis contohmu sendiri atau bagian yang ingin kamu ingat…">${esc(data.notes[l.id] || '')}</textarea>
           <small class="s-muted">Tersimpan otomatis di browser ini.</small>
@@ -173,7 +269,8 @@ const study = (() => {
   }
   function feedback(l) {
     const record = data.memory[lessonKey(l)];
-    return `<p>${isDue(lessonKey(l)) ? 'Masuk antrean review hari ini.' : 'Review berikutnya pada ' + date(record.due) + '.'}</p>
+    return `<p>Sudah dibaca. ${isDue(lessonKey(l)) ? 'Masuk antrean review hari ini.' : 'Review berikutnya pada ' + date(record.due) + '.'}</p>
+      ${checkLink(l)}
       ${link('review', 'Buka review', 'history', 'quiet')}`;
   }
   function reviewPage() {
@@ -407,7 +504,7 @@ const study = (() => {
     const wrong = [];
     for (const a of allAttempts()) {
       a.order.forEach((entry, i) => {
-        const key = a.pack==='drill'?entry:oldQuestionId(...entry);
+        const key = at(a,i)[1].id;
         if (seen.has(key)) return;
         seen.add(key);
         if (!correct(a, i)) wrong.push([a, i]);
@@ -436,8 +533,9 @@ const study = (() => {
     </div>`;
   }
   function savedRows(cat, q) {
+    const plan=journey();
     return lessons.filter(l => noteSaved(l.id) && (!cat || category(l).id === cat)
-      && matches(l.title + ' ' + l.summary + ' ' + l.topic, q)).map(l => row(l)).join('');
+      && matches(l.title + ' ' + l.summary + ' ' + l.topic, q)).map(l => row(l,plan)).join('');
   }
   function search(q) {
     if (!q.trim()) return '';
@@ -450,7 +548,7 @@ const study = (() => {
     const words = allWords();
     const known = words.filter(rememberedWord).length;
     const tiles = [
-      ['belajar', 'Materi dipelajari', studied().length + ' / ' + lessons.length, 'book-open'],
+      ['belajar', 'Materi dibaca', studied().length + ' / ' + lessons.length, 'book-open'],
       ['flashcard', 'Kata diingat', known + ' / ' + words.length, 'layers'],
       ['review', 'Review hari ini', dueCount(), 'history']
     ];
@@ -458,6 +556,7 @@ const study = (() => {
       `<a href="#${url}" class="panel">${ico(glyph,24)}<div>${title}<strong>${n}</strong></div></a>`).join('')}</div>`;
   }
   function content() {
+    if (section === 'peta') return mapPage();
     if (section === 'flashcard') return cardsPage();
     if (section === 'review') return reviewPage();
     const found = byLesson(detail);
@@ -503,6 +602,7 @@ const study = (() => {
     save();
     if (section === 'belajar') {
       document.querySelector('.lesson-feedback').innerHTML = feedback(l);
+      document.querySelector('#lesson-status').innerHTML = lessonStatus(l);
       header(section);
     } else {
       refresh();
@@ -590,5 +690,6 @@ const study = (() => {
       if (!document.activeElement.matches('[data-study-note], input')) render(true);
     }
   });
-  return { page, activity, nextLesson, dueCount, stats, savedRows, practiceLinks, search, studied };
+  return {page,activity,journey,pathSummary,resultSummary,dueCount,stats,savedRows,practiceLinks,search,studied,
+    get checks(){return data.checks},saveChecks:save};
 })();

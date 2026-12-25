@@ -87,10 +87,14 @@
 **Hasil yang dicari** — Pemula tahu harus mulai dari mana dan dapat melanjutkan tanpa memilih ulang materi setiap kali masuk.
 
 - [x] Susun pelajaran yang tersedia menjadi urutan bertahap. Contoh jalur awal adalah Parts of Speech → Noun Phrases → Simple Present → latihan kalimat.
-- [ ] Tampilkan tujuan, syarat penguasaan, posisi saat ini, dan tombol “Lanjut belajar”. Bedakan materi yang baru dibaca dari materi yang sudah dikuasai lewat latihan.
+- [x] Tampilkan tujuan, syarat penguasaan, posisi saat ini, dan tombol “Lanjut belajar”. Bedakan materi yang baru dibaca dari materi yang sudah dikuasai lewat latihan.
 - [x] **Uji** — Pengguna baru melihat langkah pertama. Setelah menyelesaikannya dan membuka ulang website, pengguna melihat langkah berikutnya dan tetap bisa mengulang materi sebelumnya.
 
-**25 Desember 2026** — Di Chrome, setelah Parts of Speech ditandai sudah paham dan beranda dimuat ulang, Noun Phrases ditawarkan sebagai pelajaran berikutnya. Parts of Speech tetap dapat dibuka. Status materi saat ini masih berdasarkan penilaian pelajar sendiri.
+**25 Desember 2026** — Di Chrome, setelah Parts of Speech ditandai sudah paham dan beranda dimuat ulang, Noun Phrases ditawarkan sebagai pelajaran berikutnya. Parts of Speech tetap dapat dibuka. Saat itu status materi masih berdasarkan penilaian pelajar sendiri.
+
+**26 Desember 2026** — [Peta belajar](docs/R05-peta-belajar.md) menampilkan tujuan, posisi dan tombol “Lanjut belajar” untuk empat jalur. Ada 19 materi dengan cek lima soal. Penilaian diri mencatat bacaan. Penguasaan memerlukan minimal 4 jawaban benar dari 5 soal berbeda terakhir pada materi yang sama dalam sesi selesai.
+
+**Bukti uji** — `npm test` lulus, termasuk 12 tes data. [Uji Chrome](tests/peta.mjs) pada 360 dan 1280 piksel membedakan hasil 3/5 dan 4/5, memulihkan cek tertunda setelah berganti jalur dan memuat ulang, serta membuka ulang materi dengan catatan tetap utuh. Riwayat tantangan harian dan drilling lama mengisi peta tanpa mengubah status baca. [Uji data](scripts/test-peta.mjs) memastikan semua materi bisa diuji tanpa paket adaptasi.
 
 ### R06 Buku kesalahan
 
