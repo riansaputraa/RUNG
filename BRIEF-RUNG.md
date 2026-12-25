@@ -43,7 +43,9 @@
 - [x] Cocokkan alur di Figma dengan website. Tandai layar yang sudah berfungsi, masih berupa desain, atau perlu ditambahkan untuk belajar dan review.
 - [x] **Uji** — Telusuri contoh pengguna yang belajar umum dan pengguna yang mengejar ujian. Keduanya mendapat titik awal yang jelas. Latihan iBT atau IELTS tidak dihitung sebagai hasil simulasi ITP.
 
-**25 Desember 2026** — [Panduan empat jalur dan perbandingan 25 layar desktop dan HP](docs/R02-jalur-belajar.md). [Uji jalur](tests/jalur.mjs) di Chrome pada lebar 390 dan 1366 piksel berhasil memulihkan tes mini dari soal kedua dan catatan Belajar umum setelah pindah jalur. Uji di 390 piksel juga memeriksa label riwayat ITP, iBT dan IELTS saat target ITP aktif. Tiga soal Structure baru menambah koleksi menjadi 13 paket dengan 123 soal.
+**25 Desember 2026** — [Panduan empat jalur](docs/R02-jalur-belajar.md). [Uji jalur](tests/jalur.mjs) di Chrome pada lebar 390 dan 1366 piksel berhasil memulihkan tes mini dari soal kedua dan catatan Belajar umum setelah pindah jalur. Uji di 390 piksel juga memeriksa label riwayat ITP, iBT dan IELTS saat target ITP aktif. Tiga soal Structure baru menambah koleksi menjadi 13 paket dengan 123 soal.
+
+**26 Desember 2026** — [Desain website RUNG di Figma](docs/R02-jalur-belajar.md#desain-website-di-figma) mengikuti tampilan penguin dengan 35 layar per ukuran (757, 1280 dan 390 px). Pemeriksaan Figma memastikan 105 layar tidak saling bertumpuk, 1.561 tautan prototipe mengarah ke layar tujuan dan rancangan lama sudah dihapus dari kanvas. Beranda tiap ukuran memuat Noun phrases dan Review (1). Versi tersimpan di riwayat Figma dengan judul “RUNG • Website belajar dengan penguin”.
 
 ### R03 Periksa bank soal
 

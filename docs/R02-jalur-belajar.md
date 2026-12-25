@@ -17,28 +17,24 @@ Pilih nama jalur di bagian atas beranda atau buka **Profil belajar → Jalur bel
 
 **Cara membaca nilai** — Nilai adalah persentase jawaban benar per latihan. Setiap hasil baru bertipe `practice`. Label riwayat mengacu pada paket yang dikerjakan, termasuk untuk hasil lama. Contohnya, saat target aktif TOEFL ITP, menyelesaikan *Tourism New Zealand* menghasilkan entri **Latihan IELTS**. Rata-rata di Progres mencakup semua latihan. Belum ada konversi skor ujian atau hasil simulasi.
 
-## Perbandingan dengan Figma
+## Desain website di Figma
 
-Pemeriksaan mencakup 25 layar [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=5-3) dan 25 layar [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=5-4). Nomor layar sama di kedua halaman. Tabel ini membandingkan fungsi dan alur. Desain aslinya tetap utuh.
+Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=42-72), pilih ukuran layar untuk membuka beranda. Ketiga halaman memakai nomor layar yang sama.
 
-| Layar Figma | Status website | Bukti atau pekerjaan lanjutan |
+- [Tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-72) menampilkan dua baris navigasi dan dua kolom kategori seperti gambar acuan.
+- [Desktop 1280 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-2103) menampilkan empat kategori dalam satu baris.
+- [HP 390 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-1009) menempatkan navigasi di bagian bawah layar.
+
+| Alur | Nomor layar di setiap ukuran | Cara melihat contoh |
 | --- | --- | --- |
-| 01 Beranda | Berfungsi | `#beranda` menawarkan empat jalur. Tes mini tampil di jalur ITP. |
-| 02–03 Materi dan detail | Berfungsi | `#belajar`, `#belajar/parts`, dan `#materi` memuat pelajaran, ringkasan, dan rujukan. |
-| 04 Pilih latihan | Sebagian | `#bank` menyediakan latihan mandiri. Listening dan simulasi lengkap menyusul di R07 dan R12. |
-| 05–07 Tes mini, 08 Hasil, 09 Pembahasan | Berfungsi | `#latihan/itp-structure` memuat tiga soal tanpa login, hasil, serta pembahasan. |
-| 10–15 Simulasi, Listening, Structure, Reading, tinjau jawaban, hasil | Desain | R07 dan R12 mencakup audio, waktu per bagian, peninjauan, dan penilaian simulasi. Latihan mandiri tetap terpisah. |
-| 16–17 Masuk dan daftar | Desain | R11 mencakup akun dan sinkronisasi. |
-| 18–20 Dasbor, riwayat, profil | Sebagian | `#progres` dan Profil belajar menyimpan data lokal. Target mingguan, akun, dan analisis per keterampilan masih perlu dilengkapi. |
-| 21–23 Bank soal admin, editor, pengguna | Desain | `#bank` saat ini untuk pelajar. Pengelolaan konten dan akses admin masuk R14. |
-| 24 FAQ | Desain | Siapkan bantuan tentang jalur, penyimpanan, dan arti hasil latihan sebelum rilis. |
-| 25 Menu navigasi | Berfungsi | Menu desktop dan bilah bawah HP menghubungkan enam bagian utama. |
+| Beranda dan jalur | 01, 02, 16–18, 25 | Layar 01 melanjutkan Noun phrases dengan satu review. Layar 25 menunjukkan kunjungan pertama. Pilih jalur di 02. |
+| Belajar | 03–05, 32–34 | Buka daftar materi, pustaka, atau contoh pelajaran umum, TOEFL iBT, dan IELTS. |
+| Flashcard dan Review | 06–10, 30, 35 | Buka arti kata, daftar kata dan kartu pribadi. Dari Review, buka kartu yang perlu diulang. |
+| Bank soal | 11, 12, 19, 31 | Lihat daftar paket, ringkasan Structure, bacaan IELTS dan pengaturan drilling. |
+| Tes mini TOEFL ITP | 13 → 14 → 26 → 27 → 28 → 29 → 15 | Pilih **Cek jawaban**, lalu **Soal berikutnya** atau **Lihat hasil**. Contoh ini menunjukkan dua jawaban benar dari tiga soal. |
+| Progres dan pengaturan | 20–24 | Lihat riwayat, pencarian, simpanan, profil dan target harian. |
 
-## Yang perlu ditambahkan ke rancangan
-
-- **Beranda dan profil** — Pemilih empat jalur, tombol melanjutkan tes mini, dan contoh hasil dari jalur lain.
-- **Belajar** — Langkah berikutnya per jalur, catatan, penanda materi, dan tautan ke kartu serta soal terkait. R05 akan membedakan status dibaca dan dikuasai.
-- **Flashcard dan Review** — Sesi dua arah, kartu pribadi, daftar pengulangan hari ini dan keadaan kosong. R06 akan menambahkan latihan ulang khusus soal yang salah.
+Prototipe memperagakan contoh navigasi dengan data tetap. Gunakan website untuk menguji perhitungan nilai, jawaban yang berbeda dan pemulihan progres. Latihan listening (R07), akun (R11), simulasi penuh (R12) dan pengelolaan konten (R14) tetap tercatat terpisah di [brief](../BRIEF-RUNG.md).
 
 ## Cara memeriksa ulang
 
