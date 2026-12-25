@@ -100,9 +100,13 @@
 
 **Hasil yang dicari** — Pelajar bisa memperbaiki soal yang salah tanpa mengulang seluruh paket.
 
-- [x] Temukan fungsi `mistakes()` di `study.js`. Bagian “Bahas lagi” sudah memilih percobaan terakhir tiap soal dari riwayat dan menampilkan pembahasan.
-- [ ] Tambahkan filter topik, jumlah percobaan, tautan ke materi yang sesuai, dan tombol “Latih yang salah”. Simpan hasil latihan ulang tanpa menimpa jawaban awal.
-- [ ] **Uji** — Salah dua kali pada soal yang sama menghasilkan satu entri. Setelah dijawab benar, soal keluar dari antrean aktif dan riwayatnya tetap bisa dibuka. Uji juga keadaan tanpa kesalahan.
+- [x] Periksa cara “Bahas lagi” memilih percobaan terakhir di `study.js`. Pengelompokan menurut ID soal dan riwayat percobaan kini ada di `mistakes.js`.
+- [x] Tambahkan filter topik, jumlah percobaan, tautan ke materi yang sesuai, dan tombol “Latih yang salah”. Simpan hasil latihan ulang tanpa menimpa jawaban awal.
+- [x] **Uji** — Salah dua kali pada soal yang sama menghasilkan satu entri. Setelah dijawab benar, soal keluar dari antrean aktif dan riwayatnya tetap bisa dibuka. Uji juga keadaan tanpa kesalahan.
+
+**26 Desember 2026** — [Buku kesalahan](docs/R06-buku-kesalahan.md) bisa dibuka dari Review dan Progres. Pelajar bisa mengulang satu soal atau hingga 10 soal di halaman yang dipilih. Hasil masuk ke riwayat, peta belajar, dan antrean drilling yang sesuai.
+
+**Bukti uji** — `npm test` lulus, termasuk 16 tes data. [Uji Chrome](tests/kesalahan.mjs) pada 360 dan 1280 piksel mengonfirmasi dua jawaban salah menjadi satu entri. Jawaban benar ketiga memindahkannya ke “Sudah diperbaiki” dan skor awal 50% tetap terbaca setelah muat ulang. Uji tambahan mencakup keadaan kosong, sesi campuran dengan bacaan, serta 21 soal dalam tiga halaman dan draf yang tetap utuh saat pergantian sesi dibatalkan.
 
 ### R07 Latihan listening
 

@@ -24,12 +24,18 @@ const drilling = (() => {
       localStorage.setItem(key,JSON.stringify(state));
     } catch {toast('Progres drilling hanya tersimpan selama halaman ini terbuka.')}
   }
-  function stats(history){
-    // History is newest first. A later correct answer clears an earlier mistake.
+  function stats(history=allAttempts()){
+    // An ID can also be answered in a lesson check or the mistake book.
     const latest=new Map();
-    for (const a of history) a.order.forEach((id,i)=>{
-      if(!latest.has(id))latest.set(id,a.answers[i]===drillBank.items.get(id)?.answer);
-    });
+    for(const a of history){
+      if(a.answers.length!==a.order.length)continue;
+      for(let i=a.order.length-1;i>=0;i--){
+        const id=a.order[i];
+        if(typeof id!=='string'||latest.has(id))continue;
+        const q=drillBank.items.get(id);
+        if(q)latest.set(id,a.answers[i]===q.answer);
+      }
+    }
     return latest;
   }
   function pool(config,latest){
@@ -116,7 +122,7 @@ const drilling = (() => {
     return result;
   }
   function summary(form){
-    const cfg=config(form), latest=stats(state.history);
+    const cfg=config(form), latest=stats();
     const available=pool(cfg,latest);
     const n=available.length, fresh=available.filter(q=>!latest.has(q.id)).length;
     let msg=cfg.level==='up'?'Soal diurutkan dari tingkat termudah ke tersulit yang tersedia.':'';
@@ -136,7 +142,7 @@ const drilling = (() => {
     if(previous)for(const [k,v] of Object.entries(previous)){
       if(form.elements.namedItem(k))form.elements.namedItem(k).value=v;
     }
-    if(previous?.mode==='wrong'&&!state.draft&&!pool(previous,stats(state.history)).length){
+    if(previous?.mode==='wrong'&&!state.draft&&!pool(previous,stats()).length){
       form.elements.namedItem('mode').value='fresh';
     }
     summary(form);
@@ -144,7 +150,7 @@ const drilling = (() => {
     form.addEventListener('submit',e=>{
       e.preventDefault();
       const cfg=config(form);
-      const order=select(cfg,stats(state.history));
+      const order=select(cfg,stats());
       if(!order.length)return summary(form);
       if(state.draft&&!confirm('Ganti sesi drilling yang belum selesai? Jawaban sesi tersebut akan hilang.'))return;
       state.draft={pack:'drill',order,config:cfg,answers:[],index:0};

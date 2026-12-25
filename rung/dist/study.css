@@ -78,10 +78,6 @@ nav a { gap:6px }
 .study-note { padding:14px 16px; background:#fffaea; border-radius:10px; margin:12px 0; overflow-wrap:anywhere }
 .study-note p { white-space:pre-wrap; margin:4px 0 }
 .review-card .study-head { margin-bottom:8px }
-.study-page details.s-mistakes { margin:0 0 28px; padding:4px 20px }
-.study-page .s-mistakes details { margin:0; border-bottom:0 }
-.s-mistakes details p { margin-bottom:9px }
-.s-mistakes details summary { color:var(--ink) }
 .s-decks,.s-session { padding:24px }
 .s-decks { display:grid; gap:3px }
 .s-decks h2 { margin:0 10px 10px }

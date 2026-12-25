@@ -13,6 +13,7 @@ const study = (() => {
   const category = lesson => categories.find(c => c.name === lesson.topic);
   const freshData = () => ({
     checks: { drafts:{}, history:[] },
+    retries: { drafts:{}, history:[] },
     memory: {}, notes: {}, custom: [], sessions: {}, saved: [], days: {},
     last: '', lastByTrack: {}, deck: 'daily', reverse: false
   });
@@ -294,7 +295,7 @@ const study = (() => {
         ${ready.length ? btn('review-filter/due','Ulangi materi','history','solid') : ''}
         ${link(words ? 'flashcard/due' : 'flashcard', words ? 'Ulangi kata' : 'Hafalkan kata', 'layers', ready.length ? '' : 'solid')}
         </div></section>
-      ${mistakes()}
+      ${mistakeBook.summary()}
       <div class="study-head" id="saved-lessons"><h2>Review materi</h2></div>
       <div class="study-tabs">${filters.map(([id, label, items]) =>
         btn('review-filter/' + id, label + ' · ' + items.length, '', reviewFilter === id ? 'marked' : '', `aria-pressed="${reviewFilter === id}"`)).join('')}</div>
@@ -499,29 +500,6 @@ const study = (() => {
   function activity(day) {
     return data.days[day]?.length || 0;
   }
-  function mistakes() {
-    const seen = new Set();
-    const wrong = [];
-    for (const a of allAttempts()) {
-      a.order.forEach((entry, i) => {
-        const key = at(a,i)[1].id;
-        if (seen.has(key)) return;
-        seen.add(key);
-        if (!correct(a, i)) wrong.push([a, i]);
-      });
-    }
-    if (!wrong.length) return '';
-    return `<details class="s-panel s-mistakes">
-      <summary>${icon('notebook-pen')} Bahas lagi · ${wrong.length} soal yang belum tepat ${icon('chevron-down')}</summary>
-      ${wrong.map(([a, i]) => {
-        const [p, q] = at(a, i);
-        return `<details><summary><span>${questionText(q)}</span> ${icon('chevron-down')}</summary>
-          <p>Jawabanmu <strong>${q.options[a.answers[i]]}</strong></p>
-          <p>Jawaban tepat <strong>${q.options[q.answer]}</strong></p>
-          <p>${q.why}</p>${practiceLinks({...p,lesson:q.lesson})}</details>`;
-      }).join('')}
-    </details>`;
-  }
   function practiceLinks(p) {
     const mainLesson = p.lesson || { idioms:'learning', tenses:'past' }[p.id] || p.id;
     const lesson = byLesson(mainLesson) || lessons.find(l => packFor[l.id] === p.id);
@@ -556,6 +534,7 @@ const study = (() => {
       `<a href="#${url}" class="panel">${ico(glyph,24)}<div>${title}<strong>${n}</strong></div></a>`).join('')}</div>`;
   }
   function content() {
+    if (section === 'kesalahan') return mistakeBook.page();
     if (section === 'peta') return mapPage();
     if (section === 'flashcard') return cardsPage();
     if (section === 'review') return reviewPage();
@@ -669,8 +648,13 @@ const study = (() => {
     }
   }
   document.addEventListener('click', e => {
+    const retry=e.target.closest('[data-retry]');
+    if(retry)mistakeBook.start(retry.dataset.retry);
     const button = e.target.closest('[data-study]');
     if (button) handle(button);
+  });
+  document.addEventListener('change',e=>{
+    if(e.target.id==='mistake-topic')location.hash=mistakeBook.url(detail==='selesai',e.target.value);
   });
   document.addEventListener('input', e => {
     const id = e.target.dataset.studyNote;
@@ -691,5 +675,5 @@ const study = (() => {
     }
   });
   return {page,activity,journey,pathSummary,resultSummary,dueCount,stats,savedRows,practiceLinks,search,studied,
-    get checks(){return data.checks},saveChecks:save};
+    get checks(){return data.checks},get retries(){return data.retries},savePractice:save};
 })();
