@@ -13,13 +13,18 @@ const study = (() => {
   const category = lesson => categories.find(c => c.name === lesson.topic);
   const freshData = () => ({
     memory: {}, notes: {}, custom: [], sessions: {}, saved: [], days: {},
-    last: '', deck: 'daily', reverse: false
+    last: '', lastByTrack: {}, deck: 'daily', reverse: false
   });
   function readData() {
     try {
       const state = { ...freshData(), ...JSON.parse(localStorage.getItem(key)) };
       // The first IELTS lesson used to share its ID with the whole category.
       if (state.last === 'ielts') state.last = 'truth';
+      if (state.last && !Object.keys(state.lastByTrack).length) {
+        const previous = byLesson(state.last);
+        const track = {TOEFL:'ibt', IELTS:'ielts'}[previous?.topic] || 'general';
+        state.lastByTrack[track] = state.last;
+      }
       if (state.saved.includes('ielts')) {
         state.saved = [...new Set(state.saved.map(id => id === 'ielts' ? 'truth' : id))];
       }
@@ -67,9 +72,10 @@ const study = (() => {
   const studied = () => lessons.filter(l => data.memory[lessonKey(l)]);
   const dueCount = () => dueWords().length + dueLessons().length;
   const nextLesson = () => {
-    const last = byLesson(data.last);
-    return last && !data.memory[lessonKey(last)] ? last :
-      lessons.find(l => !data.memory[lessonKey(l)]) || dueLessons()[0] || last || lessons[0];
+    const path = trackLessons();
+    const last = byLesson(data.lastByTrack[currentTrack().id]);
+    return path.includes(last) && !data.memory[lessonKey(last)] ? last :
+      path.find(l => !data.memory[lessonKey(l)]) || path.find(l => isDue(lessonKey(l))) || path[0];
   };
   const date = day => new Date(day + 'T12:00:00').toLocaleDateString('id-ID', { day:'numeric', month:'short' });
   const progress = (n, total) => `<progress class="study-progress" max="${total || 1}" value="${n}" aria-label="${n} dari ${total}"></progress>`;
@@ -105,7 +111,7 @@ const study = (() => {
       link('materi', 'Pustaka & ringkasan', 'library-big')) + `
       <section class="study-hero">
         <div class="study-art ${selected.id}"></div>
-        <div class="s-info"><small>${count ? 'Lanjut belajar' : 'Mulai belajar'} · ${selected.name}</small><h2>${target.title}</h2>
+        <div class="s-info"><small>${count ? 'Lanjut belajar' : 'Mulai belajar'} · ${selected.id==='toefl'?'TOEFL iBT':selected.name}</small><h2>${target.title}</h2>
         <p>${target.summary}</p></div>
         ${link('belajar/' + target.id, 'Buka materi', 'book-open', 'solid')}
       </section>
@@ -120,18 +126,21 @@ const study = (() => {
   }
 
   function lessonPage(l) {
+    const path = trackLessons();
     data.last = l.id;
+    if (path.includes(l)) data.lastByTrack[currentTrack().id] = l.id;
     save();
     const source = books[l.source];
     const deck = decks().find(d => d.id === l.deck);
     const pack = packs.find(p => p.id === packFor[l.id]);
-    const idx = lessons.indexOf(l);
-    const next = lessons[idx+1];
+    const sequence = path.includes(l) ? path : lessons.filter(item => item.topic === l.topic);
+    const idx = sequence.indexOf(l);
+    const next = sequence[idx+1];
     const rec = data.memory[lessonKey(l)];
     return `<div class="study-line">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${bookmark(l)}</div>
       <div class="study-split">
       <article class="s-panel study-article">
-        <strong class="s-topic">${l.topic} · Materi ${idx + 1} dari ${lessons.length}</strong>
+        <strong class="s-topic">${l.topic==='TOEFL'?'TOEFL iBT':l.topic} · Materi ${idx + 1} dari ${sequence.length}</strong>
         <h1>${l.title}</h1><p>${l.intro}</p>
         <div class="s-highlight"><strong>${icon('lightbulb')} Inti materi</strong><p>${l.rule}</p></div>
         <h2>Contoh pemakaian</h2>
@@ -417,7 +426,7 @@ const study = (() => {
     </details>`;
   }
   function practiceLinks(p) {
-    const mainLesson = { idioms:'learning', tenses:'past' }[p.id] || p.id;
+    const mainLesson = p.lesson || { idioms:'learning', tenses:'past' }[p.id] || p.id;
     const lesson = byLesson(mainLesson) || lessons.find(l => packFor[l.id] === p.id);
     if (!lesson) return '';
     const deck = decks().find(d => d.id === lesson.deck);

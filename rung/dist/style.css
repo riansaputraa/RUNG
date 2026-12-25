@@ -51,6 +51,8 @@ main.wrap{padding:32px 0 60px;min-height:80vh}
 .scene{position:absolute;inset:0;z-index:-1;background:url('./assets/london.webp') no-repeat right bottom;background-size:auto 100%;mask-image:linear-gradient(to right,transparent 24%,#000 44%)}
 .intro{padding:34px 0 36px 44px}
 .daily-tag{width:fit-content;font-weight:750;font-size:.84rem;color:#5839c2;gap:6px;background:#ffffffbc;border-radius:30px;padding:5px 13px 5px 10px}
+.track-switch{min-height:36px;border:1px solid #d6ccff;gap:8px}
+.track-switch:hover{background:white;border-color:#ad99fa}
 .hero h1{font-size:clamp(2.1rem,3.1vw,2.75rem);letter-spacing:-.038em;line-height:1.22;margin:13px 0 8px;color:#211d42}
 .hero p{max-width:48%}
 .hero p{font-size:1.03rem;letter-spacing:-.01em;color:#575674}
@@ -129,7 +131,7 @@ main.wrap{padding:32px 0 60px;min-height:80vh}
 .filters a{padding:9px 17px;border-radius:24px;border:1px solid var(--line);font-size:.9rem;font-weight:650;background:#fff;color:var(--muted)}
 .filters a:hover{color:var(--accent)}
 .filters a[aria-current]{background:var(--accent);color:white;border-color:var(--accent)}
-.search,#settings input{padding:11px 16px;border:1px solid #dfdfeb;border-radius:13px;background:white;width:100%}
+.search,#settings input,#settings select{padding:11px 16px;border:1px solid #dfdfeb;border-radius:13px;background:white;width:100%}
 .search{color:var(--muted);gap:10px;max-width:330px}
 .search:focus-within{box-shadow:0 0 0 2px #c9beff}
 .search input{border:none;outline:none;width:100%;font-size:.925rem;background:transparent;color:var(--ink)}
@@ -211,8 +213,15 @@ dialog .search{max-width:none}
 .nothing{padding:18px 0}
 #settings{display:grid;gap:18px}
 #settings label{font-size:.94rem;font-weight:700}
-#settings input{margin-top:7px;font-size:1rem;font-weight:500}
+#settings input,#settings select{margin-top:7px;font:inherit;font-size:1rem;font-weight:500;color:var(--ink)}
 #settings p{font-size:.9rem}
+.track-help{font-size:.925rem;margin:-8px 0 18px}
+.track-list{display:grid;gap:10px}
+.track-list button{display:flex;align-items:center;gap:14px;text-align:left;padding:15px;border-radius:16px;border:1px solid var(--line)}
+.track-list button:hover{background:#f9f8ff;border-color:#cabeff}
+.track-list button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.track-list button>svg{margin-left:auto;color:var(--violet)}
+.track-list small{display:block;font-size:.86rem;line-height:1.5;color:var(--muted);margin-top:3px}
 #toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);max-width:94%;width:max-content;padding:12px 20px;background:var(--ink);color:white;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:12;font-size:.92rem}
 #toast.visible{opacity:1;transform:translate(-50%,0)}
 @media(max-width:1160px){
@@ -366,6 +375,10 @@ dialog .search{max-width:none}
   .lesson-link{margin:14px auto 0}
   .finish .ctas{align-items:stretch}
   dialog{padding:18px}
+  .track-list button{gap:10px;padding:12px}
+  .track-list .tile{width:38px;height:38px;border-radius:11px}
+  .track-list .tile svg{width:21px;height:21px}
+  .track-list small{font-size:.8rem}
   .hit{gap:11px;font-size:.85rem}
   .hit a{font-size:.825rem}
   .hit .tile{display:none}

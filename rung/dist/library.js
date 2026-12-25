@@ -188,3 +188,18 @@ They completed the work “quietly”. Which ending forms the adverb here?|-er/-
 A “bilingual” speaker can use ___ languages.|one/two/three/four|B|Bi- dalam bilingual berarti dua.
 If two people “disagree”, they ___.|have different opinions/agree again/never speak/arrive early|A|Dis- membalik makna agree sehingga kedua orang berbeda pendapat.
 `);
+
+addPack({
+  id:'itp-structure', track:'itp', mini:true, cat:'toefl', title:'Tes mini Structure',
+  level:'Menengah', minutes:2, icon:'pen-line', lesson:'present',
+  ref:'Soal orisinal RUNG', intro:'Pilih bentuk kata kerja yang melengkapi kalimat. Coba tiga soal sebelum lanjut belajar grammar.',
+  notes:[
+    ['Temukan subjek utama','Abaikan sejenak frasa yang diawali of. Kata sebelum frasa itu menentukan bentuk kata kerja.','The price of the tickets includes lunch.'],
+    ['Cari penanda waktu','Yesterday atau last week menunjukkan kejadian yang sudah selesai. Gunakan bentuk lampau.','The class ended early yesterday.'],
+    ['Kenali kalimat pasif','Jika subjek menerima tindakan, gunakan be dan past participle. Sesuaikan be dengan subjek dan waktu.','The reports are checked every Friday.'],
+  ]
+},`
+The list of required textbooks ___ on the department website every semester.|appear/appears/appearing/to appear|B|Subjek utamanya the list, bentuk tunggal. Of required textbooks hanya menjelaskan isi daftar. Untuk kebiasaan tiap semester, gunakan appears.
+The research team ___ its final report to the dean last Friday.|submits/submitting/has submitted/submitted|D|Last Friday menunjukkan waktu lampau yang sudah selesai. Gunakan simple past, yaitu submitted.
+The laboratory windows ___ by the maintenance team every Monday.|are cleaned/cleans/is cleaning/cleaning|A|Windows berbentuk jamak dan menerima tindakan. Every Monday menandakan rutinitas, sehingga bentuk pasifnya are cleaned.
+`);

@@ -37,11 +37,13 @@
 
 ### R02 Tentukan jalur ujian
 
-**Keputusan produk** — Usulan awalnya Bahasa Inggris Dasar untuk semua pengguna dan TOEFL ITP sebagai jalur simulasi pertama. Materi iBT dan IELTS tetap bisa dibaca di jalur masing-masing. Pilihan ujian pertama masih terbuka.
+**Keputusan produk** — Pelajar dan mahasiswa bisa mulai dari Belajar umum tanpa target ujian. TOEFL ITP menjadi prioritas simulasi pertama sesuai Figma. Jalur persiapannya dimulai dengan tes mini Structure. TOEFL iBT dan IELTS menyediakan materi dan latihan tersendiri. Simulasi penuh masuk R12.
 
-- [ ] Catat siapa pengguna pertama, tujuan belajarnya, jenis ujian pertama, dan cakupan versi awal. Sediakan pilihan “Belajar umum” untuk pengguna tanpa target ujian.
-- [ ] Cocokkan alur di Figma dengan website. Tandai layar yang sudah berfungsi, masih berupa desain, atau perlu ditambahkan untuk belajar dan review.
-- [ ] **Uji** — Telusuri contoh pengguna yang belajar umum dan pengguna yang mengejar ujian. Keduanya mendapat titik awal yang jelas. Latihan iBT atau IELTS tidak dihitung sebagai hasil simulasi ITP.
+- [x] Catat siapa pengguna pertama, tujuan belajarnya, jenis ujian pertama, dan cakupan versi awal. Sediakan pilihan “Belajar umum” untuk pengguna tanpa target ujian.
+- [x] Cocokkan alur di Figma dengan website. Tandai layar yang sudah berfungsi, masih berupa desain, atau perlu ditambahkan untuk belajar dan review.
+- [x] **Uji** — Telusuri contoh pengguna yang belajar umum dan pengguna yang mengejar ujian. Keduanya mendapat titik awal yang jelas. Latihan iBT atau IELTS tidak dihitung sebagai hasil simulasi ITP.
+
+**25 Desember 2026** — [Panduan empat jalur dan perbandingan 25 layar desktop dan HP](docs/R02-jalur-belajar.md). [Uji jalur](tests/jalur.mjs) di Chrome pada lebar 390 dan 1366 piksel berhasil memulihkan tes mini dari soal kedua dan catatan Belajar umum setelah pindah jalur. Uji di 390 piksel juga memeriksa label riwayat ITP, iBT dan IELTS saat target ITP aktif. Tiga soal Structure baru menambah koleksi menjadi 13 paket dengan 123 soal.
 
 ### R03 Periksa bank soal
 

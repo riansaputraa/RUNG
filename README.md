@@ -17,6 +17,7 @@ Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal 
 ## Lanjutkan pengembangan
 
 - Mulai dari [daftar brief](BRIEF-RUNG.md). Jalankan `node scripts/status-brief.mjs --daftar` untuk melihat progres.
+- [Panduan jalur belajar](docs/R02-jalur-belajar.md) mencakup Belajar umum, TOEFL ITP, TOEFL iBT, dan IELTS serta perbandingan 25 layar Figma dengan website. Ganti jalur lewat tombol di beranda atau Profil belajar.
 - Edit berkas di `rung/dist/`. Navigasi dan kuis ada di `app.js`. Belajar dan review ada di `study.js` dan `recall.js`. Data berasal dari `library.js`, `reading.js`, `lessons.js`, dan `vocab.js`.
 - Folder kerja Sites di `rung-site/.sites-checkout/` dan salinan sementara di `tmp/` tetap lokal. Periksa selisihnya sebelum membawa perubahan dari sesi lain. Hindari menimpa folder utama dengan seluruh isi salinan lama.
 

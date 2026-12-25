@@ -27,7 +27,7 @@ Many tourists enjoyed participating in local cultural activities.|True/False/Not
 `);
 
 addPack({
-  id:'dinosaurs',cat:'toefl',title:'Reading: Extinction of the Dinosaurs',level:'Menengah',minutes:12,icon:'book-open-text',
+  id:'dinosaurs',track:'ibt',cat:'toefl',title:'Reading: Extinction of the Dinosaurs',level:'Menengah',minutes:12,icon:'book-open-text',
   book:13,ref:'Reading Practice Set 1 · hlm. 4–9, 34',adapted:true,
   intro:'Ikuti cara penulis menguji dua dugaan tentang kepunahan dinosaurus melalui bukti geologis.',
   notes:[
@@ -55,7 +55,7 @@ The asteroid hypothesis mentions all of these EXCEPT ___.|blocked sunlight/rapid
 `);
 
 addPack({
-  id:'mediterranean',cat:'toefl',title:'Reading: The Mediterranean',level:'Lanjutan',minutes:12,icon:'layers',
+  id:'mediterranean',track:'ibt',cat:'toefl',title:'Reading: The Mediterranean',level:'Lanjutan',minutes:12,icon:'layers',
   book:13,ref:'Reading Practice Set 2 · hlm. 10–14, 34',adapted:true,
   intro:'Baca laporan ekspedisi dan hubungkan tiap temuan dengan penjelasan tentang sejarah Laut Tengah.',
   notes:[
