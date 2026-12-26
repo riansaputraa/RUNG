@@ -1,5 +1,6 @@
 # Local copies of reference books, intermediate files and backups
 /tmp/
+/output/pdf/RUNG-Vocabulary-*.pdf
 node_modules/
 /build/
 

@@ -14,6 +14,10 @@ Buka [RUNG lokal](http://127.0.0.1:4173/). Biarkan terminal berjalan selama webs
 
 Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal review dari penyimpanan lokal terbaca kembali. Di HP, **Kartu** membuka flashcard dan **Soal** membuka bank soal. Buka **Progres** untuk melihat riwayat.
 
+## Hafalan dan cetak kosakata
+
+Buka **Flashcard → [Vocabulary](http://127.0.0.1:4173/#vocabulary)**. Pilih tingkat atau cari kata untuk mulai menghafal. Gunakan **Cetak / PDF** untuk membuat lembar A4 dengan urutan yang sama. Lihat [panduan R16](docs/R16-hafalan-kosakata.md) untuk mengatur filter dan melanjutkan hafalan.
+
 ## Pratinjau sebelum rilis
 
 Jalankan `npm run preview`, lalu buka [pratinjau tamu](http://127.0.0.1:4175/#beranda). Versi ini memisahkan enam paket adaptasi dan tautan Drive dari berkas yang ditinjau. Data browser di port 4175 terpisah dari versi pengembangan.

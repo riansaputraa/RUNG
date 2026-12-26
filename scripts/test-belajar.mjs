@@ -13,7 +13,7 @@ class TestDate extends Date {
   }
 }
 const context = createContext({ Date: TestDate });
-for (const file of ['icons', 'library', 'drive-links', 'reading', 'lessons', 'vocab', 'recall']) {
+for (const file of ['icons', 'library', 'drive-links', 'reading', 'lessons', 'vocab', 'recall', 'vocabulary']) {
   runInContext(readFileSync(new URL(file + '.js', folder), 'utf8'), context, { filename: file + '.js' });
 }
 const { categories, lessons, vocabDecks, books, icons, recall } =
@@ -40,7 +40,8 @@ test('Kartu memiliki kunci unik dan contoh dua bahasa', () => {
     paths.add(deck.id);
     const keys = new Set();
     for (const card of deck.cards) {
-      assert.ok(card.length === 5 && card.every(Boolean), card[0]);
+      assert.ok(card.length === 6 && card.every(Boolean), card[0]);
+      assert.match(card[5], /^[ABC][12]$/);
       const key = card[0].toLowerCase();
       assert.ok(!keys.has(key), key);
       keys.add(key);
@@ -62,6 +63,41 @@ test('Jeda mengikuti tanggal lokal, melewati tahun baru dan tidak berlipat pada 
   assert.equal(missed.level, 0);
   assert.equal(missed.due, clock.day);
   assert.equal(recall.rate(missed, true).due, '2027-03-21');
+});
+
+const vocabulary = runInContext('vocabulary',context);
+const entries = vocabDecks.flatMap(d=>d.cards.map(([en,,id,,,level])=>({en,id,level,key:d.id+'/'+en})));
+test('Setiap kartu muncul sekali dan nomor cetak sama pada semua filter', () => {
+  const remembered = w=>w.en.startsWith('a');
+  const all = vocabulary.collection(entries,'semua',{},remembered);
+  assert.deepEqual(Array.from(all.sections,g=>g.code),['A1','A2','B1','B2','C1','C2']);
+  assert.equal(all.words.length,entries.length);
+  assert.deepEqual(new Set(all.words.map(w=>w.key)),new Set(entries.map(w=>w.key)));
+  for (const group of all.groups) {
+    const book = vocabulary.collection(entries,group.code,{},remembered);
+    for (const pending of [false,true]) {
+      const pages = vocabulary.pages(book.sections,pending);
+      const printed = pages.flatMap(p=>p.words.map(({word})=>word));
+      assert.deepEqual(printed,group.words.filter(w=>!pending||!remembered(w)));
+      for (const w of printed) assert.equal(w.key,all.words[w.number-1].key);
+      for (const p of pages) assert.ok(p.words.length>0 && p.words.length<=15);
+    }
+  }
+  assert.equal(vocabulary.pages(vocabulary.collection(entries,'A1',{},()=>true).sections,true).length,0);
+});
+
+test('Posisi hafalan mengikuti kunci kata pribadi saat isi koleksi berubah', () => {
+  const sessions = {};
+  const mine = (...keys)=>vocabulary.collection([...entries,...keys.map(key=>({key,en:key,id:key}))],'mine',sessions,()=>false);
+  const first=mine('newer','older');
+  sessions[first.id]=vocabulary.position(first.words,1);
+  const changed=mine('added','newer');
+  assert.equal(changed.words[changed.index].key,'newer');
+  sessions[first.id]=vocabulary.position(changed.words,changed.words.length);
+  assert.equal(mine('added','newer').index,2);
+  assert.equal(mine('final','added','newer').words[2].key,'final');
+  assert.equal(mine('newer').index,0);
+  assert.equal(mine().words.length,0);
 });
 
 test('Review mendahulukan kata yang sulit dan hanya memuat kartu yang sudah waktunya', () => {

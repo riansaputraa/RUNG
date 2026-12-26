@@ -88,7 +88,7 @@ function streak() {
 }
 function header(page) {
   const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['flashcard','layers','Flashcard'],['review','history','Review'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
-  const active=({baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',simulasi:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres',rencana:'progres'})[page]||page;
+  const active=({vocabulary:'flashcard',baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',simulasi:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres',rencana:'progres'})[page]||page;
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
     <nav aria-label="Utama">${links.map(([url,icon,label])=>`<a href="#${url}" ${active===url?'aria-current="page"':''} aria-label="${label}">${ico(icon,20)}<span>${label}</span>${url==='bank'||url==='flashcard'?`<span class="nav-short">${url==='bank'?'Soal':'Kartu'}</span>`:''}</a>`).join('')}</nav>
@@ -623,7 +623,7 @@ function render(keep=false){
       <a class="data-link" href="#data">Cara RUNG menyimpan data</a></section>`;
     if(account)account.mount($('#account-view'));
   }
-  else if(['belajar','review','flashcard','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
+  else if(['belajar','review','flashcard','vocabulary','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
   else if(page==='tes-awal')main.innerHTML=placementView.page(param);
   else if(page==='rencana')main.innerHTML=dailyPlanView.page();
   else if(page==='simulasi')main.innerHTML=itpView.page(param);
@@ -721,7 +721,7 @@ document.addEventListener('input',e=>{
   if(e.target.name==='exam-answer')return itpView.choose(e.target);
   if(e.target.form?.id==='placement-answer')return placementView.choose(e.target);
   if(e.target.closest('#answer'))$('#answer [type=submit]').disabled=false;
-  if(e.target.type!=='search')return;
+  if(e.target.type!=='search'||!e.target.closest('label.search'))return;
   if(modal.open)$('#hits').innerHTML=searchResults(e.target.value);
   else {const [page,cat]=route();$('#listings').innerHTML=listings(page,cat,e.target.value)}
 });

@@ -1,4 +1,5 @@
 const icons = {
+  "printer": "<path d=\"M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1\"/>",
   "headphones": "<path d=\"M3 15v-3a9 9 0 0 1 18 0v3\"/><rect x=\"3\" y=\"12\" width=\"5\" height=\"9\" rx=\"2\"/><rect x=\"16\" y=\"12\" width=\"5\" height=\"9\" rx=\"2\"/>",
   "pause": "<path d=\"M8 5v14M16 5v14\" stroke-width=\"4\"/>",
   "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",

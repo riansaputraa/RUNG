@@ -60,6 +60,11 @@ export async function verify(site,url,mail){
     await laptop.locator('input[type=email]').waitFor();
     await note(laptop,'');
     await laptop.fill('[data-study-note]','Catatan dari tamu');
+    await go(laptop,'vocabulary/B1');
+    await laptop.locator('.v-row').nth(2).click();
+    await laptop.click('[data-study=flip]');
+    await laptop.click('[data-study=remember]');
+    const nextWord=await laptop.locator('.study-term h2').innerText();
     await go(laptop,'latihan/itp-structure');
     for(const i of [1,3,0]){
       await laptop.locator('.answer').nth(i).click();
@@ -86,6 +91,12 @@ export async function verify(site,url,mail){
     await laptop.waitForFunction(()=>localStorage.getItem('rung.learn.v1')===null);
     await history(laptop,1);
     await login(mobile,first,true);
+    await go(mobile,'vocabulary/B1');
+    await mobile.locator('.v-row.is-current').waitFor();
+    assert.equal(await mobile.locator('.v-checked').count(),1);
+    await mobile.click('.v-focus button');
+    assert.equal(await mobile.locator('.study-term h2').innerText(),nextWord);
+    assert.match(await mobile.locator('.card-status').innerText(),/Kata 4 dari/);
     await history(mobile,1);
     await note(mobile,'Catatan dari tamu');
     await mobile.context().setOffline(true);
@@ -127,6 +138,9 @@ export async function verify(site,url,mail){
     await note(mobile,'');
     await login(mobile,second);
     await btn(mobile,'Tetap pisahkan').click();
+    await go(mobile,'vocabulary/B1');
+    await mobile.locator('.v-focus').waitFor();
+    assert.equal(await mobile.locator('.is-current,.v-checked').count(),0);
     await history(mobile,0);
     assert.equal(await mobile.evaluate(()=>db.itpExam),undefined);
     await note(mobile,'');
@@ -141,7 +155,7 @@ export async function verify(site,url,mail){
     await note(laptop,'Suntingan saat luring');
     await history(laptop,1);
     assert.deepEqual(errors,[]);
-    console.log('Lulus — tamu, masuk, gabung, pemulihan, dua perangkat, luring, keluar, pisahkan dan ganti akun.');
+    console.log('Lulus — tamu, masuk, gabung, pemulihan, dua perangkat, hafalan, luring, keluar, pisahkan dan ganti akun.');
     await go(laptop,'akun');
     await synced(laptop);
     await verifyContent({admin:laptop,student:mobile,go,btn,fit,synced});

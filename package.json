@@ -14,7 +14,8 @@
     "demo:account": "node tests/local-account.mjs --demo",
     "demo:content": "node tests/local-account.mjs --demo --content",
     "start": "python -m http.server 4173 --bind 127.0.0.1 --directory rung/dist",
-    "test": "node --test scripts/test-belajar.mjs scripts/test-drill.mjs scripts/test-peta.mjs scripts/test-kesalahan.mjs scripts/test-listening.mjs scripts/test-placement.mjs scripts/test-recommendations.mjs scripts/test-rencana.mjs scripts/test-account.mjs scripts/test-itp.mjs scripts/test-dashboard.mjs scripts/test-content.mjs && node tests/website.mjs && node tests/belajar.mjs && node tests/jalur.mjs && node tests/drilling.mjs && node tests/peta.mjs && node tests/kesalahan.mjs && node tests/listening.mjs && node tests/placement.mjs && node tests/recommendations.mjs && node tests/rencana.mjs && node tests/itp.mjs && node tests/dashboard.mjs",
+    "test:vocabulary": "node tests/vocabulary.mjs",
+    "test": "node --test scripts/test-belajar.mjs scripts/test-drill.mjs scripts/test-peta.mjs scripts/test-kesalahan.mjs scripts/test-listening.mjs scripts/test-placement.mjs scripts/test-recommendations.mjs scripts/test-rencana.mjs scripts/test-account.mjs scripts/test-itp.mjs scripts/test-dashboard.mjs scripts/test-content.mjs && node tests/website.mjs && node tests/belajar.mjs && node tests/jalur.mjs && node tests/drilling.mjs && node tests/peta.mjs && node tests/kesalahan.mjs && node tests/listening.mjs && node tests/placement.mjs && node tests/recommendations.mjs && node tests/rencana.mjs && node tests/itp.mjs && node tests/dashboard.mjs && node tests/vocabulary.mjs",
     "brief": "node scripts/status-brief.mjs --daftar"
   },
   "devDependencies": {
