@@ -40,8 +40,7 @@ const tracks = [
 function currentTrack() {
   return tracks.find(t=>t.id===db.track) || tracks[0];
 }
-function trackLessons() {
-  const track=currentTrack();
+function trackLessons(track=currentTrack()) {
   return track.lessons ? track.lessons.map(id=>lessons.find(l=>l.id===id)) :
     lessons.filter(l=>track.topics.includes(l.topic));
 }
@@ -264,25 +263,28 @@ function histories(){
 function allAttempts(){
   return histories().flat().filter(canReview).sort((a,b)=>b.time-a.time);
 }
-function progress(){
-  const attempts=allAttempts();
+function progress(attempts){
   const answered=Object.values(db.dates).reduce((sum,n)=>sum+n,0);
   const finished=new Set(attempts.map(h=>h.pack).filter(id=>fixedPacks.includes(byId(id)))).size;
   const avg=attempts.length?Math.round(attempts.reduce((s,h)=>s+h.score,0)/attempts.length):null;
   const stats=[['Soal terjawab',answered,'list-checks'],['Paket selesai',finished+' / '+fixedPacks.length,'circle-check'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
-  return `${pageHead('Progres belajar',(db.name?'Hai, '+escapeHTML(db.name)+'! ':'')+'Rata-rata dihitung dari persentase jawaban benar tiap latihan di semua jalur. Hasil simulasi dihitung terpisah.')}
+  return `${pageHead('Progres belajar',(db.name?'Hai, '+escapeHTML(db.name)+'! ':'')+'Bandingkan akurasi tiap keterampilan dan pilih topik untuk latihan berikutnya.')}
     ${attempts.length<histories().reduce((n,list)=>n+list.length,0)?'<p class="drill-hint">Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>':''}
+    <section id="dashboard" aria-label="Perkembangan per keterampilan"></section>
+    <h2 class="progress-heading">Agenda dan jalur belajar</h2>
     ${dailyPlanView.banner()}
     ${db.itpExam?.draft?itpView.banner():''}
-    ${itpView.records()}
     ${study.pathSummary()}
     ${placementView.banner()}
+    ${itpView.records()}
+    <h2 class="progress-heading">Ringkasan semua jalur</h2>
+    <p class="progress-hint">Rata-rata dihitung dari ${attempts.length} sesi latihan selesai. Tes awal dan simulasi dihitung terpisah.</p>
     ${study.stats()}
     <div class="stats">${stats.map(([title,n,icon])=>`<div class="panel">${ico(icon,24)}<div>${title}<strong>${n}</strong></div></div>`).join('')}</div>
     <div class="columns progress"><section><div class="section-head"><h2>Riwayat latihan</h2><a href="#kesalahan">Buku kesalahan</a></div>
     <div class="rows">${attempts.map(h=>`<a class="row" href="#hasil/${h.time}">
       ${tile(h.pack==='drill'?{cat:'vocab',icon:'target'}:h.pack==='daily'?{cat:'grammar',icon:'goal'}:byId(h.pack))}
-      <div class="grow"><div class="row-title">${titleFor(h.pack,h)}</div><div class="meta"><span>${practiceLabel(h.pack)}</span><span>${new Date(h.time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</span></div></div>
+      <div class="grow"><div class="row-title">${titleFor(h.pack,h)}</div><div class="meta"><span>${practiceLabel(h.pack)}</span><span>${h.answers.filter((_,i)=>correct(h,i)).length}/${h.order.length} benar</span><span>${new Date(h.time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</span></div></div>
       <strong class="score">${h.score}%</strong>${ico('chevron-right')}</a>`).join('')||empty('Belum ada latihan selesai','Selesaikan satu paket untuk melihat skor dan pembahasannya.','<a href="#bank" class="btn primary">Pilih latihan</a>')}</div>
     </section>${goalPanel()}</div>`;
 }
@@ -349,6 +351,12 @@ function workout(id){
   if(!draftFor(id)) {
     const drafts=practiceStore(id).drafts;
     drafts[id]={pack:id,order:check?lessonChecks.pick(check.lesson):questionSet(id),answers:[],index:0,started:Date.now()};
+    if(check||id===listening.id){
+      const format=location.hash.split('/')[2];
+      const fromPath=check&&trackLessons().some(l=>l.id===check.lesson);
+      if(tracks.some(t=>t.id===format))drafts[id].track=format;
+      else if(fromPath)drafts[id].track=currentTrack().id;
+    }
     saveDraft(id);
   }
   const a=draftFor(id);
@@ -549,7 +557,11 @@ function render(keep=false){
   }
   else if(['bank','materi','tersimpan'].includes(page))main.innerHTML=catalog(page,cat);
   else if(page==='baca'&&availablePacks.includes(byId(param)))main.innerHTML=lesson(byId(param));
-  else if(page==='progres')main.innerHTML=progress();
+  else if(page==='progres'){
+    const attempts=allAttempts();
+    main.innerHTML=progress(attempts);
+    dashboardView.mount(attempts);
+  }
   else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||recommendations.get(param)||lessonChecks.get(param)||fixedPacks.includes(byId(param))))main.innerHTML=workout(param);
   else if(page==='hasil'&&h)main.innerHTML=results(h);
   else main.innerHTML=home();

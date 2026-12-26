@@ -25,13 +25,14 @@ Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal 
 - Buka [Rencana harian](docs/R10-rencana-harian.md) dari Beranda atau Progres untuk mengatur waktu, target, dan tanggal ujian, lalu melanjutkan kegiatan yang tersisa.
 - Coba [Akun dan sinkronisasi](docs/R11-akun-dan-sinkronisasi.md) untuk membawa progres tamu ke akun. Setelah menyiapkan server uji Windows, jalankan `npm run demo:account` untuk membuka [demo lokal](http://127.0.0.1:57451/#akun).
 - Buka [Simulasi TOEFL ITP Level 1](http://127.0.0.1:4173/#simulasi) dari Bank Soal atau Beranda jalur ITP. [Panduan simulasi](docs/R12-simulasi-itp.md) menjelaskan 140 soal, audio sekali putar, waktu 115 menit dan cara membaca hasil.
+- Buka [Progres](http://127.0.0.1:4173/#progres) untuk membandingkan lima sesi terakhir per keterampilan atau topik. [Panduan dasbor](docs/R13-dasbor-kemajuan.md) menjelaskan perubahan akurasi, target, latihan berikutnya dan cara memeriksa riwayat.
 - [Panduan jalur belajar](docs/R02-jalur-belajar.md) mencakup Belajar umum, TOEFL ITP, TOEFL iBT, dan IELTS serta [35 layar Figma per ukuran](docs/R02-jalur-belajar.md#desain-website-di-figma) untuk tablet, desktop dan HP. Ganti jalur lewat tombol di beranda atau Profil belajar.
 - Edit berkas di `rung/dist/`. Navigasi dan kuis ada di `app.js`. Belajar dan review ada di `study.js` dan `recall.js`. Data berasal dari `library.js`, `reading.js`, `lessons.js`, dan `vocab.js`.
 - Folder kerja Sites di `rung-site/.sites-checkout/` dan salinan sementara di `tmp/` tetap lokal. Periksa selisihnya sebelum membawa perubahan dari sesi lain. Hindari menimpa folder utama dengan seluruh isi salinan lama.
 
 ## Periksa perubahan
 
-Pemeriksaan data belajar memakai Node.js 20 atau lebih baru. Jalankan `node --test scripts/test-belajar.mjs scripts/test-drill.mjs scripts/test-peta.mjs scripts/test-kesalahan.mjs scripts/test-listening.mjs scripts/test-placement.mjs scripts/test-recommendations.mjs scripts/test-rencana.mjs scripts/test-account.mjs scripts/test-itp.mjs` dari folder utama. Untuk build dan tes integrasi akun, gunakan Node.js 24 dan ikuti [penyiapan server uji](docs/R11-akun-dan-sinkronisasi.md#menyiapkan-ulang-pengujian).
+Pemeriksaan data belajar memakai Node.js 20 atau lebih baru. Jalankan `node --test scripts/test-belajar.mjs scripts/test-drill.mjs scripts/test-peta.mjs scripts/test-kesalahan.mjs scripts/test-listening.mjs scripts/test-placement.mjs scripts/test-recommendations.mjs scripts/test-rencana.mjs scripts/test-account.mjs scripts/test-itp.mjs scripts/test-dashboard.mjs` dari folder utama. Untuk build dan tes integrasi akun, gunakan Node.js 24 dan ikuti [penyiapan server uji](docs/R11-akun-dan-sinkronisasi.md#menyiapkan-ulang-pengujian).
 
 Untuk menguji website, biarkan server lokal berjalan dan buka terminal kedua di folder utama. Pasang dependensi pengujian dengan `npm ci` pada penyiapan pertama, kemudian jalankan `npm test`. Pengujian memakai Chrome dalam profil sementara dengan lebar layar 360, 390, 1280 dan 1366 piksel. Untuk Edge, atur `$env:QA_BROWSER = 'msedge'` sebelum menjalankan tes.
 

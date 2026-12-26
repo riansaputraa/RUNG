@@ -190,8 +190,12 @@
 **Hasil yang dicari** — Pengguna tahu keterampilan yang berkembang dan topik yang masih perlu latihan.
 
 - [x] Temukan riwayat paket, rerata nilai, dan jumlah jawaban di fungsi `progress()` dalam `app.js`.
-- [ ] Tampilkan perubahan per keterampilan, jumlah soal yang mendasari persentase, target, dan tautan ke latihan berikutnya. Pisahkan latihan, tes awal, dan simulasi per format.
-- [ ] **Uji** — Untuk hasil 3 dari 5 lalu 4 dari 5 pada topik yang sama, tampilkan 60% lalu 80%. Topik tanpa data tampil sebagai “Belum diuji”. Cocokkan angka dengan riwayat.
+- [x] Tampilkan perubahan per keterampilan, jumlah soal yang mendasari persentase, target, dan tautan ke latihan berikutnya. Pisahkan latihan, tes awal, dan simulasi per format.
+- [x] **Uji** — Untuk hasil 3 dari 5 lalu 4 dari 5 pada topik yang sama, tampilkan 60% lalu 80%. Topik tanpa data tampil sebagai “Belum diuji”. Cocokkan angka dengan riwayat.
+
+**26 Desember 2026** — [Dasbor kemajuan](docs/R13-dasbor-kemajuan.md) di Progres menampilkan hingga lima sesi terakhir per keterampilan atau topik, jumlah benar, perubahan akurasi, target dan latihan berikutnya. Latihan dan tes awal dapat difilter per jalur. Simulasi TOEFL ITP menampilkan hasil per bagian tanpa konversi ke skor ujian.
+
+**Bukti uji** — [Uji Chrome](tests/dashboard.mjs) di 360 dan 1280 piksel mencocokkan dua sesi Parts of speech dengan riwayat setelah muat ulang. Grafik menampilkan 3/5 lalu 4/5, 60% lalu 80%, kenaikan 20 poin dan target 80% tercapai. Topik kosong menampilkan “Belum diuji”. `npm test` dan `npm run test:account` lulus. Uji ulang 44 tes data mencakup [cek penguasaan lama dengan soal dari dua paket](scripts/test-dashboard.mjs). Tampilan diperiksa pada 11 lebar layar dari 320 sampai 1366 piksel.
 
 ## 5 · Siapkan peluncuran
 
