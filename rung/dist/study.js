@@ -15,6 +15,7 @@ const study = (() => {
     checks: { drafts:{}, history:[] },
     retries: { drafts:{}, history:[] },
     listening: { drafts:{}, history:[] },
+    placement: {},
     memory: {}, notes: {}, custom: [], sessions: {}, saved: [], days: {},
     last: '', lastByTrack: {}, deck: 'daily', reverse: false
   });
@@ -74,9 +75,11 @@ const study = (() => {
   const dueLessons = () => lessons.filter(l => isDue(lessonKey(l)));
   const studied = () => lessons.filter(l => data.memory[lessonKey(l)]);
   const dueCount = () => dueWords().length + dueLessons().length;
-  function journey() {
+  function journey(usePlacement=true) {
     const results=mastery.evaluate(allAttempts(),(a,i)=>at(a,i)[1]);
-    return mastery.plan(trackLessons(),results,data.memory,data.checks.drafts,data.lastByTrack[currentTrack().id]);
+    const track=currentTrack().id;
+    const start=usePlacement?data.placement[track]?.history[0]?.target:undefined;
+    return mastery.plan(trackLessons(),results,data.memory,data.checks.drafts,data.lastByTrack[track],start);
   }
   const date = day => new Date(day + 'T12:00:00').toLocaleDateString('id-ID', { day:'numeric', month:'short' });
   const progress = (n, total) => `<progress class="study-progress" max="${total || 1}" value="${n}" aria-label="${n} dari ${total}"></progress>`;
@@ -123,6 +126,7 @@ const study = (() => {
   }
   function mapPage(){
     const plan=journey();
+    const suggestion=placementView.latest()?.target;
     const {steps,target,mastered,read}=plan;
     const complete=plan.done&&!target.draft;
     const focus=target.lesson;
@@ -146,6 +150,7 @@ const study = (() => {
           <details><summary>Cara menghitung progres ${icon('chevron-down')}</summary>
           <p>Pilih “Sudah paham” atau “Perlu diulang” setelah membaca. Keduanya menandai materi sebagai <b>sudah dibaca</b>.</p>
           <p>Status <b>dikuasai</b> mengikuti hasil latihan yang sudah selesai. Jika soal diulang, hanya jawaban terakhir yang dihitung. Hasil baru bisa mengubah status.</p></details>
+          ${placementView.mapLink()}
         </aside>
         <section class="s-panel path-list">
           <h2>Urutan materi</h2>
@@ -158,6 +163,7 @@ const study = (() => {
                 <p>${l.summary}</p>
                 <div class="path-meta">
                   ${current?'<span class="path-here">Posisi kamu</span>':''}
+                  ${l.id===suggestion?'<a class="placement-tip" href="#tes-awal">Saran tes awal</a>':''}
                   <span class="path-status">${labelFor(s)}</span>
                   ${s.count?`<span>${s.right}/${s.count} benar</span>`:''}
                   ${s.draft||s.read||s.count||current?`<a href="#latihan/cek-${l.id}">${s.draft?'Lanjut cek':s.mastered?'Uji lagi':'Cek penguasaan'}</a>`:''}
@@ -677,5 +683,6 @@ const study = (() => {
     }
   });
   return {page,activity,journey,pathSummary,resultSummary,dueCount,stats,savedRows,practiceLinks,search,studied,
-    get checks(){return data.checks},get retries(){return data.retries},get listening(){return data.listening},savePractice:save};
+    get checks(){return data.checks},get retries(){return data.retries},get listening(){return data.listening},
+    get placement(){return data.placement},savePractice:save};
 })();

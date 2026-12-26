@@ -21,7 +21,7 @@ const mastery = (() => {
       return [l.id,{count,right,mastered:count===sample&&right>=required}];
     }));
   }
-  function plan(path,results,memory,drafts,last) {
+  function plan(path,results,memory,drafts,last,start) {
     const steps=path.map((lesson,index)=>({
       lesson,index,read:!!memory['lesson/'+lesson.id],opened:lesson.id===last,
       draft:drafts['cek-'+lesson.id],...results.get(lesson.id)
@@ -29,7 +29,10 @@ const mastery = (() => {
     const pending=steps.filter(s=>s.draft).sort((a,b)=>b.draft.started-a.draft.started)[0];
     const unread=steps.filter(s=>!s.read&&!s.mastered);
     const review=steps.find(s=>!s.mastered);
-    const target=pending||unread.find(s=>s.lesson.id===last)||unread[0]||review||
+    // Placement guides the first visit only. Never override ongoing study
+    // or treat an initial suggestion as an opened or mastered lesson.
+    const first=!last&&unread.find(s=>s.lesson.id===start);
+    const target=pending||unread.find(s=>s.lesson.id===last)||first||unread[0]||review||
       steps.find(s=>['again','due'].includes(recall.status(memory['lesson/'+s.lesson.id])))||steps[0];
     const practice=!!pending||(!unread.length&&!!review);
     const targetUrl=(practice?'latihan/cek-':'belajar/')+target.lesson.id;

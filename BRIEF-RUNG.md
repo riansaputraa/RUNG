@@ -126,9 +126,13 @@
 
 **Hasil yang dicari** — Pengguna memperoleh saran awal tanpa harus menjalani simulasi penuh.
 
-- [ ] Buat tes singkat yang dapat dilewati. Pilih soal dari beberapa keterampilan yang tersedia di jalur pengguna dan simpan hasil per keterampilan.
-- [ ] Tampilkan alasan saran awal serta bagian yang belum cukup diuji. Hubungkan hasilnya ke satu titik di peta belajar. Izinkan tes ulang.
-- [ ] **Uji** — Coba pengguna yang melewati tes, pengguna yang kesulitan grammar, dan pengguna yang kesulitan membaca. Periksa perbedaan langkah pertama. Hasil tes singkat tidak diberi label skor ujian resmi.
+- [x] Buat tes singkat yang dapat dilewati. Pilih soal dari beberapa keterampilan yang tersedia di jalur pengguna dan simpan hasil per keterampilan.
+- [x] Tampilkan alasan saran awal serta bagian yang belum cukup diuji. Hubungkan hasilnya ke satu titik di peta belajar. Izinkan tes ulang.
+- [x] **Uji** — Coba pengguna yang melewati tes, pengguna yang kesulitan grammar, dan pengguna yang kesulitan membaca. Periksa perbedaan langkah pertama. Hasil tes singkat tidak diberi label skor ujian resmi.
+
+**26 Desember 2026** — [Tes awal](docs/R08-tes-awal.md) menyediakan dua versi berisi enam soal untuk tiap jalur. Hasil menjelaskan satu saran materi di peta, mencatat jawaban per keterampilan dan menandai bagian yang kurang diuji. Draf dan riwayat tes tersimpan terpisah per jalur tanpa mengubah penguasaan materi.
+
+**Bukti uji** — `npm test` lulus, termasuk 22 tes data. [Uji Chrome](tests/placement.mjs) pada emulasi HP 360 piksel dan tampilan laptop 1280 piksel memeriksa empat jalur, pemulihan draf dan tes ulang. Di Belajar umum, melewati tes mempertahankan Parts of speech. Dua hasil 4 dari 6 mengarah ke Simple present untuk kesulitan grammar dan Words in context untuk kesulitan membaca. Uji tambahan di 320 piksel memakai papan ketik untuk menyelesaikan tes IELTS tanpa paket adaptasi, dengan semua jawaban benar lalu semua soal dilewati.
 
 ### R09 Rekomendasi personal
 

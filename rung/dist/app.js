@@ -79,7 +79,7 @@ function streak() {
 }
 function header(page) {
   const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['flashcard','layers','Flashcard'],['review','history','Review'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
-  const active=({baca:'belajar',materi:'belajar',peta:'belajar',kesalahan:'review',drilling:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres'})[page]||page;
+  const active=({baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres'})[page]||page;
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
     <nav aria-label="Utama">${links.map(([url,icon,label])=>`<a href="#${url}" ${active===url?'aria-current="page"':''} aria-label="${label}">${ico(icon,20)}<span>${label}</span>${url==='bank'||url==='flashcard'?`<span class="nav-short">${url==='bank'?'Soal':'Kartu'}</span>`:''}</a>`).join('')}</nav>
@@ -147,7 +147,7 @@ function home(){
   const didDaily=db.history.some(h=>h.pack==='daily'&&dateKey(0,h.time)===dateKey());
   const sorted=track.packs.map(byId).filter(p=>p&&!p.adapted).sort((a,b)=>priority(b)-priority(a));
   function priority(p){return db.drafts[p.id]?2:db.history.some(h=>h.pack===p.id)?0:1}
-  const mini=track.id==='itp' && !plan.target.draft && (db.drafts['itp-structure'] || !db.history.some(h=>h.pack==='itp-structure'));
+  const mini=track.id==='itp' && !plan.target.draft && (db.drafts['itp-structure'] || (!placementView.latest()&&!db.history.some(h=>h.pack==='itp-structure')));
   const action=mini ? (db.drafts['itp-structure']?'Lanjut tes mini':'Mulai tes mini') : plan.done&&!plan.practice?'Ulangi materi':plan.started?'Lanjut belajar':'Mulai belajar';
   const subtitle=mini ? '3 soal dengan pembahasan · Sekitar 2 menit' :
     (plan.practice?'Cek penguasaan':`Langkah ${plan.target.index+1} dari ${plan.steps.length}`)+' · '+next.title;
@@ -162,6 +162,7 @@ function home(){
           `<a class="btn hero-vocab" href="#flashcard/${next.deck}">${ico('layers',18)}Hafal vocab</a>`}</div>
     </div>
   </section>
+  ${placementView.banner(true)}
   <section class="categories">
     <div class="section-head"><h2>Kategori belajar</h2><a href="#materi">Pustaka materi</a></div>
     <div class="cat-grid">${categories.map(c=>{
@@ -261,6 +262,7 @@ function progress(){
   return `${pageHead('Progres belajar',(db.name?'Hai, '+escapeHTML(db.name)+'! ':'')+'Rata-rata dihitung dari persentase jawaban benar tiap latihan di semua jalur. Simulasi ujian belum tersedia.')}
     ${attempts.length<histories().reduce((n,list)=>n+list.length,0)?'<p class="drill-hint">Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>':''}
     ${study.pathSummary()}
+    ${placementView.banner()}
     ${study.stats()}
     <div class="stats">${stats.map(([title,n,icon])=>`<div class="panel">${ico(icon,24)}<div>${title}<strong>${n}</strong></div></div>`).join('')}</div>
     <div class="columns progress"><section><div class="section-head"><h2>Riwayat latihan</h2><a href="#kesalahan">Buku kesalahan</a></div>
@@ -498,6 +500,7 @@ function render(keep=false){
   const h=page==='hasil'&&allAttempts().find(x=>String(x.time)===param);
   header(page);
   if(['belajar','review','flashcard','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
+  else if(page==='tes-awal')main.innerHTML=placementView.page(param);
   else if(page==='drilling'||(page==='latihan'&&param==='drill'&&!drilling.draft)){
     main.innerHTML=drilling.page();
     drilling.setup(param);
@@ -511,6 +514,11 @@ function render(keep=false){
   listeningPlayer.mount();
   document.title=(page==='beranda'?'Belajar Bahasa Inggris':$('main h1')?.textContent||'Belajar Bahasa Inggris')+' · Rung';
   if(!keep){main.focus({preventScroll:true});window.scrollTo(0,0)}
+  if(page==='peta'&&!keep&&param&&param===placementView.latest()?.target){
+    const step=main.querySelector('.placement-tip')?.closest('.path-step');
+    step?.querySelector('.path-title').focus({preventScroll:true});
+    step?.scrollIntoView({block:'center'});
+  }
   if(h&&!keep){
     const number=Number(location.hash.split('/')[2]);
     const review=main.querySelector(`.review[data-number="${number}"]`);
@@ -529,6 +537,7 @@ document.addEventListener('click',e=>{
   }
   if(modal.open&&e.target.closest('a'))modal.close();
   if(!button)return;
+  if(button.dataset.placement)return placementView.handle(button);
   if(button.dataset.track){
     db.track=button.dataset.track;
     save();
@@ -552,6 +561,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('input',e=>{
+  if(e.target.form?.id==='placement-answer')return placementView.choose(e.target);
   if(e.target.closest('#answer'))$('#answer [type=submit]').disabled=false;
   if(e.target.type!=='search')return;
   if(modal.open)$('#hits').innerHTML=searchResults(e.target.value);
@@ -559,6 +569,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
+  if(e.target.id==='placement-answer')return placementView.advance(e.target);
   if(e.target.id==='answer')respond(e.target);
   if(e.target.id==='settings'){
     const data=new FormData(e.target);
@@ -569,7 +580,7 @@ document.addEventListener('submit',e=>{
     save();modal.close();
     // Reopening the old lesson here would overwrite the new track's resume point.
     if(oldTrack!==db.track && route()[0]==='belajar')location.hash='beranda';
-    else if(['beranda','progres','peta'].includes(route()[0]))render(true);
+    else if(['beranda','progres','peta','tes-awal'].includes(route()[0]))render(true);
     if(canSave)toast('Perubahan tersimpan');
   }
 });

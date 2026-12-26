@@ -1,6 +1,6 @@
 .home-position { color:#514777; font-weight:620 }
 .home-position:hover { color:var(--violet); text-decoration:underline }
-.home-position svg { vertical-align:middle }
+.home-position svg { display:inline-block; vertical-align:middle }
 .path-page .study-head { margin:6px 0 24px }
 .path-page .track-switch { background:white; min-height:41px; padding:8px 14px }
 .path-focus { padding:22px 30px; margin-bottom:24px }
