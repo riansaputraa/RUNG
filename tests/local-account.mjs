@@ -10,7 +10,7 @@ import {SMTPServer} from 'smtp-server';
 import {buildAccount} from '../scripts/build-account.mjs';
 
 const demo=process.argv.includes('--demo');
-const port=demo?57451:57441,host='127.0.0.1',url='http://'+host+':'+port;
+const port=demo?(process.argv.includes('--content')?57461:57451):57441,host='127.0.0.1',url='http://'+host+':'+port;
 const scratch=mkdtempSync(join(tmpdir(),'rung-test-'));
 const site=join(scratch,'site');
 const bin=process.env.RUNG_TEST_BIN||'tmp/r11-server';
@@ -114,6 +114,12 @@ try{
     GOTRUE_MAILER_TEMPLATES_MAGIC_LINK:url+'/template'
   },'/auth/v1/health');
   sql(readFileSync('supabase/migrations/202612260001_r11_progress.sql','utf8'));
+  sql(readFileSync('supabase/migrations/202612260002_r14_content.sql','utf8'));
+  // Fixtures only. No email-based grants in the deployed migration.
+  sql(`create function rung_private.test_editor() returns trigger language plpgsql as $$
+       begin insert into rung_private.editors(user_id) values(new.id); return new; end $$;
+       create trigger test_editor after insert on auth.users for each row
+       when (new.email='satu@example.test') execute function rung_private.test_editor();`);
   await start(rest,{PGRST_DB_URI:uri('authenticator'),PGRST_DB_SCHEMAS:'public',PGRST_DB_ANON_ROLE:'anon',
     PGRST_JWT_SECRET:secret,PGRST_SERVER_HOST:host,PGRST_SERVER_PORT:String(port+3)},'/rest/v1/');
   console.log('PostgreSQL, Supabase Auth dan PostgREST siap untuk uji lokal.');
@@ -122,7 +128,7 @@ try{
     const index=join(site,'index.html');
     writeFileSync(index,readFileSync(index,'utf8').replace('<body>',`<body>
       <div style="padding:12px 5%;text-align:center;color:#463185;background:#eeeaff;font-size:.88rem">
-        <strong>Demo lokal</strong> · Data sementara dan dibagikan untuk uji. Pakai <b>satu@example.test</b> atau <b>dua@example.test</b>.
+        <strong>Demo lokal</strong> · Data sementara. Pengelola <b>satu@example.test</b> · Pelajar <b>dua@example.test</b>.
         <a style="font-weight:800;text-decoration:underline" target="_blank" rel="noopener" href="/kotak-uji">Buka kotak masuk uji</a>
       </div>`));
     console.log('Demo siap di '+url+'/#akun. Tekan Ctrl+C untuk mengakhiri demo dan menghapus basis data sementara.');

@@ -8,6 +8,7 @@ const mistakeBook = (() => {
   const sources=new Map(availablePacks.flatMap(p=>p.questions.map(q=>[q.id,p])));
 
   function resolve(key) {
+    if(typeof key==='string'&&key.startsWith('ed_'))return globalThis.rungAccount?.content.resolve(key);
     const audioQuestion=listening.resolve(key);
     if(audioQuestion)return [listening.pack,audioQuestion];
     // Keep reading passages with their questions, including old daily attempts.

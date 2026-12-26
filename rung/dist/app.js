@@ -6,6 +6,7 @@ const ico = (name,size=20)=>`<svg aria-hidden="true" class="icon i-${name}" widt
 const flame = `<svg aria-hidden="true" width="22" height="24" viewBox="0 0 24 26"><path fill="#ff812f" d="M12 1c2 6-4 8-6 11-1-1-1-3-1-4C-2 15 3 25 12 25c10 0 14-12 6-19 .3 2-.5 3-1 3C17 6 15 2 12 1Z"/><path fill="#ffcc38" d="M12 12c0 4-5 5-5 9 0 6 11 6 10-1 0-3-3-6-5-8"/></svg>`;
 const fixedPacks=[...availablePacks,listening.pack];
 function byId(id){
+  if(id?.startsWith('ed_'))return editorial?.get(id);
   if(id===mistakeBook.id)return mistakeBook.pack;
   if(id===listening.id)return listening.pack;
   return packs.find(p=>p.id===id)||lessonChecks.get(id)||recommendations.get(id);
@@ -13,12 +14,14 @@ function byId(id){
 const category = id=>categories.find(c=>c.id===id);
 const key = 'rung.learn.v1';
 const account=globalThis.rungAccount;
+const editorial=account?.content;
 const freshLearn=()=>({name:'', track:'general', saved:[], target:10, history:[], dates:{}, drafts:{}});
 let db = freshLearn();
 let canSave = true;
 function loadLearn(){
   db=freshLearn();
   try {Object.assign(db,JSON.parse((account?.store??localStorage).getItem(key)||'{}'));} catch {canSave=false}
+  editorial?.restore(db.contentVersions);
 }
 loadLearn();
 
@@ -108,7 +111,7 @@ function packRow(p) {
   const last=db.history.find(x=>x.pack===p.id);
   return `<article class="row">
     ${tile(p)}
-    <div class="grow"><div class="row-title"><a href="#latihan/${p.id}">${p.title}</a>${badge(p)}</div>
+    <div class="grow"><div class="row-title"><a href="#latihan/${p.id}">${escapeHTML(p.title)}</a>${badge(p)}</div>
       <div class="meta"><span>${packLabel(p)}</span><span>${p.questions.length} soal</span><span>${p.minutes} menit</span>${draft?`<span class="purple">${draft.answers.length} terjawab</span>`:last?`<span class="purple">Akurasi ${last.score}%</span>`:''}</div>
     </div>
     ${bookmark('p-'+p.id)}
@@ -117,7 +120,7 @@ function packRow(p) {
 }
 function lessonRow(p) {
   return `<article class="row">${tile(p)}<div class="grow">
-    <div class="row-title"><a href="#baca/${p.id}">${p.title}</a></div>
+    <div class="row-title"><a href="#baca/${p.id}">${escapeHTML(p.title)}</a></div>
     <div class="meta"><span>${packLabel(p)}</span><span>${p.level}</span></div>
     </div>${bookmark('m-'+p.id)}<a class="btn soft" href="#baca/${p.id}">Baca</a></article>`;
 }
@@ -202,6 +205,12 @@ const matches=(s,q)=>s.toLowerCase().includes(q.trim().toLowerCase());
 function block(title,html){
   return html?`<section class="list-block"><div class="section-head"><h2>${title}</h2></div><div class="rows">${html}</div></section>`:'';
 }
+function catalogPacks(){
+  return fixedPacks.concat(editorial?.published.filter(p=>p.questions.length)||[]);
+}
+function activeVersion(id){
+  return !!db.drafts[id]||editorial?.published.some(p=>p.id===id);
+}
 function listings(page,cat,q='') {
   const saved=page==='tersimpan';
   const canShow=(id)=>!saved||db.saved.includes(id);
@@ -212,6 +221,15 @@ function listings(page,cat,q='') {
   const volumes=books.filter(test).filter(b=>canShow('b-'+b.index)).map(bookRow).join('');
   const catLink=cat?`/${cat}`:'';
   let html=saved?block('Materi belajar',study.savedRows(cat,q)):'';
+  if(editorial){
+    const live=editorial.published.filter(test);
+    if(page==='bank'){
+      const resumed=Object.keys(db.drafts).map(id=>editorial.get(id)).filter(p=>p&&test(p)&&!editorial.published.some(x=>x.id===p.id));
+      html+=block('Lanjutkan versi sebelumnya',resumed.map(packRow).join(''));
+    }
+    if(page!=='materi')html+=block('Paket dari pengelola',live.filter(p=>p.questions.length&&canShow('p-'+p.id)).map(packRow).join(''));
+    if(page!=='bank')html+=block('Materi dari pengelola',live.filter(p=>canShow('m-'+p.id)).map(lessonRow).join(''));
+  }
   if(page==='bank'&&!cat&&q.trim())html+=block('Latihan listening',listening.search(q));
   if(page!=='materi') {
     html+=block('Paket latihan',quizzes.filter(p=>!p.adapted).map(packRow).join(''));
@@ -227,18 +245,35 @@ function listings(page,cat,q='') {
 }
 function catalog(page,cat){
   const [title,body]={
-    bank:['Bank Soal',`Pilih dari ${fixedPacks.length} paket latihan dengan pembahasan di setiap soal.`],
+    bank:['Bank Soal',`Pilih dari ${catalogPacks().length} paket latihan dengan pembahasan di setiap soal.`],
     materi:['Pustaka materi','Baca ringkasan atau buka salah satu dari 14 dokumen di Google Drive.'],
     tersimpan:['Tersimpan','Temukan kembali latihan, materi, dan dokumen pilihanmu.']
   }[page];
-  return `<div class="catalog">${pageHead(title,body)}${page==='bank'?`${itpView.banner()}<div class="practice-banners">${drilling.banner()}${listening.banner()}</div>`:''}<div class="controls">${filters(cat,page)}${searchBar()}</div><div id="listings">${listings(page,cat)}</div></div>`;
+  const manage=account?.signedIn()?`<div class="ed-row ed-actions">
+    ${editorial.editor?'<a class="btn soft" href="#admin">Kelola konten</a>':''}
+    <button class="ed-link" data-reload-catalog>Perbarui katalog</button>
+    ${editorial.failed?'<p role="alert">Katalog pengelola belum bisa dimuat. Periksa koneksi lalu coba lagi.</p>':''}</div>`:'';
+  return `<div class="catalog">${pageHead(title,body)}${manage}${page==='bank'?`${itpView.banner()}<div class="practice-banners">${drilling.banner()}${listening.banner()}</div>`:''}<div class="controls">${filters(cat,page)}${searchBar()}</div><div id="listings">${listings(page,cat)}</div></div>`;
 }
 function sourceLine(p){
+  if(p.record)return `<div class="source">${ico('book-open',19)}<span>Sumber · ${escapeHTML(p.ref)} · v${p.record.revision}</span></div>`;
   if(p.mini) return `<div class="source">${ico('pen-line',19)}<strong>${p.ref} · Latihan ${packLabel(p)}</strong></div>`;
   const b=books[p.book];
   return `<div class="source">${ico('book-open',19)}<div><strong>${p.adapted?'Adaptasi · izin publikasi belum dikonfirmasi':'Soal RUNG · rujukan materi'}</strong><a href="${b.url}" target="_blank" rel="noopener">${b.title} · ${p.ref}</a></div></div>`
 }
+function contentAudio(p,showTranscript){
+  const doc=p.record?.document;
+  if(!doc?.audio)return '';
+  return `<div class="ed-audio"><audio controls preload="none" aria-label="Audio materi" src="${escapeHTML(doc.audio)}"></audio>
+    ${showTranscript?`<details><summary>Transkrip</summary><p>${escapeHTML(doc.transcript)}</p></details>`:''}</div>`;
+}
 function lesson(p){
+  if(p.record)return `<div class="narrow"><article class="panel lesson">
+    <div class="section-head">${tile(p)}${bookmark('m-'+p.id)}</div>
+    <h1>${escapeHTML(p.title)}</h1><p class="ed-copy">${escapeHTML(p.intro)}</p>
+    ${contentAudio(p,true)}${sourceLine(p)}${study.practiceLinks(p)}
+    ${p.questions.length?`<a class="btn primary" href="#latihan/${p.id}">${db.drafts[p.id]?'Lanjut':'Mulai'} latihan</a>`:''}
+    </article></div>`;
   return `<div class="narrow"><div class="crumb"><a href="#materi/${p.cat}">Materi</a> / ${packLabel(p)}</div>
     <article class="panel lesson"><div class="section-head">${tile(p)}${bookmark('m-'+p.id)}</div>
     ${pageHead(p.title,p.intro)}
@@ -249,6 +284,7 @@ function lesson(p){
     </article></div>`;
 }
 function canReview(attempt){
+  if(attempt.pack?.startsWith('ed_'))return attempt.order.length>0&&attempt.order.every(key=>editorial?.resolve(key)?.[0].id===attempt.pack);
   const focus=recommendations.get(attempt.pack);
   if(focus)return attempt.order.length>0&&attempt.order.every(key=>mistakeBook.resolve(key)?.[1].lesson===focus.lesson);
   if(attempt.pack===listening.id)return attempt.order.length>0&&attempt.order.every(listening.resolve);
@@ -265,9 +301,10 @@ function allAttempts(){
 }
 function progress(attempts){
   const answered=Object.values(db.dates).reduce((sum,n)=>sum+n,0);
-  const finished=new Set(attempts.map(h=>h.pack).filter(id=>fixedPacks.includes(byId(id)))).size;
+  const offered=new Set(catalogPacks().map(p=>p.id));
+  const finished=new Set(attempts.map(h=>h.pack).filter(id=>offered.has(id))).size;
   const avg=attempts.length?Math.round(attempts.reduce((s,h)=>s+h.score,0)/attempts.length):null;
-  const stats=[['Soal terjawab',answered,'list-checks'],['Paket selesai',finished+' / '+fixedPacks.length,'circle-check'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
+  const stats=[['Soal terjawab',answered,'list-checks'],['Paket selesai',finished+' / '+offered.size,'circle-check'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
   return `${pageHead('Progres belajar',(db.name?'Hai, '+escapeHTML(db.name)+'! ':'')+'Bandingkan akurasi tiap keterampilan dan pilih topik untuk latihan berikutnya.')}
     ${attempts.length<histories().reduce((n,list)=>n+list.length,0)?'<p class="drill-hint">Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>':''}
     <section id="dashboard" aria-label="Perkembangan per keterampilan"></section>
@@ -284,13 +321,14 @@ function progress(attempts){
     <div class="columns progress"><section><div class="section-head"><h2>Riwayat latihan</h2><a href="#kesalahan">Buku kesalahan</a></div>
     <div class="rows">${attempts.map(h=>`<a class="row" href="#hasil/${h.time}">
       ${tile(h.pack==='drill'?{cat:'vocab',icon:'target'}:h.pack==='daily'?{cat:'grammar',icon:'goal'}:byId(h.pack))}
-      <div class="grow"><div class="row-title">${titleFor(h.pack,h)}</div><div class="meta"><span>${practiceLabel(h.pack)}</span><span>${h.answers.filter((_,i)=>correct(h,i)).length}/${h.order.length} benar</span><span>${new Date(h.time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</span></div></div>
+      <div class="grow"><div class="row-title">${escapeHTML(titleFor(h.pack,h))}</div><div class="meta"><span>${practiceLabel(h.pack)}</span><span>${h.answers.filter((_,i)=>correct(h,i)).length}/${h.order.length} benar</span><span>${new Date(h.time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</span></div></div>
       <strong class="score">${h.score}%</strong>${ico('chevron-right')}</a>`).join('')||empty('Belum ada latihan selesai','Selesaikan satu paket untuk melihat skor dan pembahasannya.','<a href="#bank" class="btn primary">Pilih latihan</a>')}</div>
     </section>${goalPanel()}</div>`;
 }
 
 // Keep the question order with each attempt so a daily session can resume on a later day.
 function questionSet(id) {
+  if(editorial?.get(id))return editorial.get(id).questions.map(q=>q.id);
   if(id===listening.id)return listening.pack.questions.map(q=>q.id);
   const from = p=>p.questions.map(q=>[p.id,q.slot]);
   if(id!=='daily')return from(byId(id));
@@ -310,6 +348,7 @@ function titleFor(id,a){
   return id==='daily'?'Tantangan harian':byId(id).title;
 }
 function at(attempt,i){
+  if(attempt.pack.startsWith('ed_'))return editorial.resolve(attempt.order[i]);
   if(attempt.pack===listening.id)return [listening.pack,listening.resolve(attempt.order[i])];
   if(attempt.pack===mistakeBook.id||recommendations.get(attempt.pack))return mistakeBook.resolve(attempt.order[i]);
   if(lessonChecks.get(attempt.pack))return [byId(attempt.pack),lessonChecks.resolve(attempt.order[i])];
@@ -326,6 +365,7 @@ function questionLesson(q){
 }
 function practiceSource(p,q,targeted,checked){
   if(p.id===listening.id)return '';
+  if(p.record&&checked)return sourceLine(p);
   if(!checked)return `<a class="lesson-link" href="${targeted?'#belajar/'+q.lesson:'#baca/'+p.id}">${ico('book-open',17)} Pelajari materi</a>`;
   if(!targeted)return sourceLine(p);
   return `<div class="source">${ico('book-open',18)}<div>${questionLesson(q)}<small>${q.source}</small></div></div>`;
@@ -350,6 +390,10 @@ function workout(id){
   const targeted=drill||check||retry||focus||id===listening.id;
   if(!draftFor(id)) {
     const drafts=practiceStore(id).drafts;
+    if(editorial?.get(id)){
+      (db.contentVersions??={})[id]=editorial.get(id).record;
+      editorial.restore(db.contentVersions);
+    }
     drafts[id]={pack:id,order:check?lessonChecks.pick(check.lesson):questionSet(id),answers:[],index:0,started:Date.now()};
     if(check||id===listening.id){
       const format=location.hash.split('/')[2];
@@ -380,14 +424,15 @@ function workout(id){
     <div class="meter"><span style="width:${a.answers.length*100/a.order.length}%"></span></div>
     <div class="work">${audio?listening.player(a):text}<article class="panel question">
       <div class="section-head"><strong>Soal ${i+1} dari ${a.order.length}</strong>${targeted?ico('target'):bookmark('p-'+p.id)}</div>
+      ${contentAudio(p,checked)}
       ${q.topic==='proof'?'<p class="drill-hint">Pilih True jika pernyataan sesuai bacaan, False jika bertentangan, atau Not Given jika informasinya tidak cukup.</p>':''}
       <form id="answer" data-question="${q.id}"><fieldset ${checked?'disabled':''}><legend lang="en">${questionText(q)}</legend>
         ${q.options.map((v,n)=>{
           const state=checked?(n===q.answer?'right':n===chosen?'wrong':''):'';
-          return `<label class="answer ${state}"><input type="radio" name="option" value="${n}" required ${chosen===n?'checked':''}><b>${'ABCD'[n]}</b><span lang="en">${v}</span>${state?ico(state==='right'?'circle-check':'circle-x'):''}</label>`
+          return `<label class="answer ${state}"><input type="radio" name="option" value="${n}" required ${chosen===n?'checked':''}><b>${'ABCD'[n]}</b><span lang="en">${escapeHTML(v)}</span>${state?ico(state==='right'?'circle-check':'circle-x'):''}</label>`
         }).join('')}
       </fieldset>
-      ${checked?`<div class="feedback ${ok?'right':'wrong'}" role="status"><strong>${ok?'Jawabanmu benar!':'Jawaban yang tepat adalah '+ 'ABCD'[q.answer]+'.'}</strong><p>${q.why}</p>${audio?listening.evidence(q):''}</div>`:''}
+      ${checked?`<div class="feedback ${ok?'right':'wrong'}" role="status"><strong>${ok?'Jawabanmu benar!':'Jawaban yang tepat adalah '+ 'ABCD'[q.answer]+'.'}</strong><p>${escapeHTML(q.why)}</p>${audio?listening.evidence(q):''}</div>`:''}
       <div class="question-actions">
         <button type="submit" class="btn primary" ${checked?'':'disabled'}>${checked?(i+1===a.order.length?'Lihat hasil':'Soal berikutnya'):'Cek jawaban'}</button>
       </div></form>
@@ -453,7 +498,9 @@ function results(a) {
   const count=a.answers.filter((_,n)=>correct(a,n)).length;
   const plan=study.journey(), check=lessonChecks.get(a.pack);
   const advance=check&&plan.results.get(check.lesson).mastered&&!plan.done;
-  const retry=`<a class="btn ${advance?'soft':'primary'}" href="#latihan/${a.pack}">${ico('rotate-ccw',17)} ${draftFor(a.pack)?'Lanjut':'Ulangi'} latihan</a>`;
+  const record=editorial?.get(a.pack)?.record;
+  const retry=record&&!activeVersion(a.pack)?'<a class="btn primary" href="#bank">Pilih latihan terbaru</a>':
+    `<a class="btn ${advance?'soft':'primary'}" href="#latihan/${a.pack}">${ico('rotate-ccw',17)} ${draftFor(a.pack)?'Lanjut':'Ulangi'} latihan</a>`;
   const actions=a.pack===mistakeBook.id||recommendations.get(a.pack)
     ? `<a class="btn primary" href="${mistakeBook.back(a)}">Buku kesalahan</a><a class="btn soft" href="#progres">Lihat progres</a>`
     :check
@@ -463,7 +510,7 @@ function results(a) {
   return `<div class="narrow results"><section class="panel finish">
     <div class="ring" style="--pct:${a.score}%"><b>${a.score}%</b></div>
     <h1>${count===a.answers.length?'Sempurna!':'Latihan selesai!'}</h1>
-    <p>${practiceLabel(a.pack)} · ${titleFor(a.pack,a)}</p>
+    <p>${practiceLabel(a.pack)} · ${escapeHTML(titleFor(a.pack,a))}${record?' · v'+record.revision:''}</p>
     <p>${count} dari ${a.answers.length} jawaban benar</p>
     <div class="ctas">${actions}</div>
   </section>
@@ -477,9 +524,10 @@ function results(a) {
     const [p,q]=at(a,i);
     const good=correct(a,i);
     return `<details class="panel review" data-number="${i+1}" ${good?'':'open'}><summary>${ico(good?'circle-check':'circle-x')}<span>${i+1}. ${questionText(q)}</span>${ico('chevron-down',17)}</summary>
-      ${good?'':`<p>Jawabanmu <strong>${q.options[selected]}</strong></p>`}
-      <p>Jawaban benar <strong>${q.options[q.answer]}</strong></p>
-      <p>${q.why}</p>${p.id===listening.id?listening.evidence(q):questionLesson(q)}</details>`
+      ${contentAudio(p,true)}
+      ${good?'':`<p>Jawabanmu <strong>${escapeHTML(q.options[selected])}</strong></p>`}
+      <p>Jawaban benar <strong>${escapeHTML(q.options[q.answer])}</strong></p>
+      <p>${escapeHTML(q.why)}</p>${p.id===listening.id?listening.evidence(q):questionLesson(q)}</details>`
   }).join('')}</div>`;
 }
 function searchResults(q) {
@@ -540,7 +588,14 @@ function render(keep=false){
   const cat=category(param)?param:'';
   const h=page==='hasil'&&allAttempts().find(x=>String(x.time)===param);
   header(page);
-  if(page==='akun'){
+  if(page==='admin'){
+    const intro=pageHead('Kelola konten','Siapkan materi dan soal, periksa jawaban, lalu terbitkan ke katalog pelajar.');
+    main.innerHTML=editorial?.editor?intro+'<div id="editor-view"></div>':
+      empty('Akses pengelola diperlukan',account?'Masuk dengan akun pengelola untuk menyunting konten.':'Pengelolaan konten tersedia di RUNG versi akun.',
+        account?'<a class="btn primary" href="#akun">Buka akun</a>':'<a class="btn primary" href="#bank">Bank Soal</a>');
+    if(editorial?.editor)account.edit($('#editor-view'),lessons);
+  }
+  else if(page==='akun'){
     main.innerHTML=`<section class="account-page"><h1>Akun dan sinkronisasi</h1>
       <div id="account-view">${account?'':`<div class="panel account-box"><h2>Mode tamu</h2>
         <p>Sinkronisasi belum diaktifkan di versi ini. Progres tetap tersimpan di browser ini.</p>
@@ -556,13 +611,17 @@ function render(keep=false){
     drilling.setup(param);
   }
   else if(['bank','materi','tersimpan'].includes(page))main.innerHTML=catalog(page,cat);
-  else if(page==='baca'&&availablePacks.includes(byId(param)))main.innerHTML=lesson(byId(param));
+  else if(['baca','latihan'].includes(page)&&param.startsWith('ed_')&&!activeVersion(param)){
+    main.innerHTML=empty('Versi ini tidak lagi tersedia','Kamu tetap bisa membaca pembahasan latihan yang sudah selesai di Progres.',
+      '<a class="btn primary" href="#bank">Lihat Bank Soal</a>');
+  }
+  else if(page==='baca'&&(availablePacks.includes(byId(param))||editorial?.get(param)))main.innerHTML=lesson(byId(param));
   else if(page==='progres'){
     const attempts=allAttempts();
     main.innerHTML=progress(attempts);
     dashboardView.mount(attempts);
   }
-  else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||recommendations.get(param)||lessonChecks.get(param)||fixedPacks.includes(byId(param))))main.innerHTML=workout(param);
+  else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||recommendations.get(param)||lessonChecks.get(param)||fixedPacks.includes(byId(param))||editorial?.get(param)?.questions.length))main.innerHTML=workout(param);
   else if(page==='hasil'&&h)main.innerHTML=results(h);
   else main.innerHTML=home();
   listeningPlayer.mount();
@@ -600,6 +659,11 @@ document.addEventListener('click',e=>{
   }
   if(modal.open&&e.target.closest('a'))modal.close();
   if(!button)return;
+  if(button.hasAttribute('data-reload-catalog')){
+    button.disabled=true;
+    editorial.refresh().then(()=>{if(button.isConnected)render(true)});
+    return;
+  }
   if(button.dataset.exam)return itpView.handle(button);
   if(button.matches('[data-plan-next],[data-plan-edit],[data-activity]'))return dailyPlanView.handle(button);
   if(button.dataset.suggest)return recommendationView.handle(button);
@@ -663,16 +727,22 @@ async function startRung(){
     try{
       await account.init(()=>{
         loadProgress();
-        if(!['akun','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
+        if(!['akun','admin','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
           !document.activeElement.matches('input,textarea,select'))render(true);
-      });
+      },lessons);
       loadProgress();
     }catch{
       main.innerHTML='<p>Progres belum bisa dimuat. Periksa penyimpanan browser dan koneksi, lalu muat ulang.</p>';
       return;
     }
   }
-  window.addEventListener('hashchange',()=>render());
+  window.addEventListener('hashchange',()=>{
+    if($('#editor-view [data-dirty="true"]')&&!confirm('Tinggalkan suntingan yang belum disimpan?')){
+      history.replaceState(null,'','#admin');
+      return;
+    }
+    render();
+  });
   window.addEventListener('storage',e=>{
     if(e.key===key&&e.newValue&&!account?.signedIn()){loadLearn();render(true)}
   });

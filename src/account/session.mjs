@@ -1,4 +1,5 @@
 import {createClient} from '@supabase/supabase-js';
+import {contentCatalog} from '../content/catalog.mjs';
 import {empty,guestData,hasGuest,keys,exchange,mergeProgress,same} from './progress.mjs';
 
 export function session(url,key){
@@ -132,7 +133,7 @@ export function session(url,key){
     if(!dirty()&&!state.transfer)localStorage.removeItem(cacheKey);
     switchIdentity();
   }
-  return {store,init,sync,transfer,snapshot,logout,
+  return {store,init,sync,transfer,snapshot,logout,content:contentCatalog(client),
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     request:(email,recovery)=>client.auth.signInWithOtp({email,options:{shouldCreateUser:!recovery}}),
     verify:(email,token)=>client.auth.verifyOtp({email,token,type:'email'})};

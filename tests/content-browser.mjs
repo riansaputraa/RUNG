@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+
+export async function verifyContent({admin,student,go,btn,fit,synced}){
+  const edit=selector=>admin.locator('#editor-view '+selector);
+  const message=text=>edit('[role=status]').filter({hasText:text}).waitFor();
+  const see=async(page,route)=>{
+    await go(page,route);
+    await page.locator('#listings').waitFor();
+    await page.click('[data-reload-catalog]');
+    await page.locator('[data-reload-catalog]:enabled').waitFor();
+  };
+  const listed=student.locator('#listings a[href^="#latihan/ed_"]').filter({hasText:'Daily routines'});
+  const launch=()=>admin.click('a[href="#admin"]');
+  const choose=async(n,right=true)=>{
+    await student.locator('.answer').nth(n).click();
+    await student.click('#answer button');
+    await student.locator('.feedback.'+(right?'right':'wrong')).waitFor();
+    await student.click('#answer button');
+  };
+  await launch();
+  await edit('.ed-empty').waitFor();
+  const download=admin.waitForEvent('download');
+  await edit('[download]').click();
+  const doc=JSON.parse(await readFile(await (await download).path(),'utf8'));
+  doc.audio='./assets/a-change-of-plans.mp3';
+  doc.transcript='Mia and Ben make plans.';
+  doc.questions[1].answer=null;
+  const input=edit('input[type=file]');
+  await input.setInputFiles({name:'contoh.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))});
+  assert.match(await edit('.ed-errors').innerText(),/Baris 2.*kunci/);
+  assert.equal(await btn(admin,'Terbitkan').isDisabled(),true);
+  await edit('.ed-errors button').click();
+  if(process.env.QA_CONTENT_SHOTS)await admin.screenshot({path:'tmp/r14-import.png',fullPage:true});
+  await edit('[name=answer]').selectOption('0');
+  await edit('[name=question-id]').fill('pagi-01');
+  assert.match(await edit('.ed-errors').innerText(),/Baris 2.*sudah digunakan/);
+  await edit('[name=question-id]').fill('pagi-02');
+  assert.equal(await edit('.ed-errors').count(),0);
+  assert.match(await edit('.ed-correct').innerText(),/arrive/);
+  await admin.evaluate(async()=>{await document.querySelector('.ed-preview audio').play()});
+  await admin.waitForFunction(()=>document.querySelector('.ed-preview audio').currentTime>0);
+  await admin.evaluate(()=>document.querySelector('.ed-preview audio').pause());
+  await fit(admin);
+  await btn(admin,'Simpan draf').click();
+  await message('Draf tersimpan');
+  await admin.reload();
+  await btn(admin,'Sunting').click();
+  assert.equal(await edit('[name=audio]').inputValue(),doc.audio);
+  assert.equal(await btn(admin,'Terbitkan').isDisabled(),true);
+  await see(student,'bank');
+  assert.equal(await listed.count(),0);
+  await go(student,'admin');
+  await student.getByText('Akses pengelola diperlukan').waitFor();
+  assert.equal(await student.locator('#editor-view').count(),0);
+  const denied=await student.evaluate(async record=>{
+    const api=globalThis.rungAccount.content;
+    const errors=[];
+    for(const operation of [()=>api.list(),()=>api.save(record,'test',1,'published')]){
+      try{await operation()}catch(e){errors.push(e.message)}
+    }
+    return errors;
+  },doc);
+  assert.deepEqual(denied,['EDITOR_ONLY','EDITOR_ONLY']);
+  const reject=async(doc,rev=1)=>admin.evaluate(async({doc,rev})=>{
+    try{await globalThis.rungAccount.content.save(doc,'Uji',rev,'published');return 'accepted'}
+    catch(e){return e.message}
+  },{doc,rev});
+  assert.match(await reject(doc),/INVALID_ROW 2/);
+  doc.questions[1].answer=0;
+  assert.match(await reject({...doc,id:'duplikat'},0),/DUPLICATE_ROW 1/);
+  assert.match(await reject(doc,0),/STALE_REVISION/);
+  await edit('[name=notes]').fill('Catatan internal QA');
+  await btn(admin,'Terbitkan').click();
+  await message('Versi 2 sudah terbit');
+  await see(student,'materi');
+  await student.locator('a[href^="#baca/ed_"]').first().click();
+  await student.locator('.lesson .ed-audio audio').waitFor();
+  assert.match(await student.locator('.ed-copy').innerText(),/simple present/);
+  assert.equal(await student.evaluate(()=>JSON.stringify(globalThis.rungAccount.content.published).includes('Catatan internal QA')),false);
+  await fit(student);
+  await see(student,'bank');
+  assert.equal(await listed.count(),1);
+  await listed.click();
+  await student.locator('#answer').waitFor();
+  await choose(0,false);
+  await student.locator('legend').filter({hasText:'friends'}).waitFor();
+  await choose(0);
+  await student.locator('.finish').waitFor();
+  assert.match(await student.locator('.finish').innerText(),/50%/);
+  await go(student,'akun');await synced(student);
+  await btn(admin,'Soal (2)').click();
+  await edit('[name=prompt]').fill('They ___ to school together.');
+  await edit('[name=answer]').selectOption('0');
+  await edit('[name=why]').fill('They menggunakan walk.');
+  await btn(admin,'Simpan draf').click();
+  await message('Draf tersimpan');
+  await see(student,'bank');
+  assert.match(await listed.getAttribute('href'),/_2$/);
+  await btn(admin,'Terbitkan').click();
+  await message('Versi 4 sudah terbit');
+  await see(student,'bank');
+  assert.match(await listed.getAttribute('href'),/_4$/);
+  await listed.click();
+  await student.getByText('They ___ to school together.').waitFor();
+  await choose(0);
+  await student.locator('legend').filter({hasText:'friends'}).waitFor();
+  await go(student,'akun');await synced(student);
+  await btn(admin,'Arsipkan').click();
+  await btn(admin,'Ya, arsipkan').click();
+  await message('diarsipkan');
+  await student.reload();
+  await synced(student);
+  await see(student,'bank');
+  assert.equal(await student.locator('#listings h2').filter({hasText:'Paket dari pengelola'}).count(),0);
+  await student.getByText('Lanjutkan versi sebelumnya').waitFor();
+  await listed.click();
+  await student.locator('legend').filter({hasText:'friends'}).waitFor();
+  await choose(0);
+  await student.locator('.finish').waitFor();
+  assert.match(await student.locator('.finish').innerText(),/100%/);
+  await see(student,'bank');
+  assert.equal(await listed.count(),0);
+  await go(student,'progres');
+  await student.locator('.progress a[href^="#hasil/"]').last().click();
+  assert.match(await student.locator('.finish').innerText(),/50%[\s\S]*v2/);
+  assert.match(await student.locator('.review').first().innerText(),/Mia ___ to school every day[\s\S]*Jawaban benar walks/);
+  await fit(student);
+  await go(student,'kesalahan');
+  await student.locator('[data-mistake^="ed_"]').waitFor();
+  await go(student,'latihan/ed_rutinitas_2');
+  await student.getByText('Versi ini tidak lagi tersedia').waitFor();
+  await admin.setViewportSize({width:360,height:820});
+  await btn(admin,'← Daftar paket').click();
+  await btn(admin,'+ Paket baru').click();
+  await edit('[name=title]').fill('Belajar pagi');
+  await edit('[name=id]').fill('pagi');
+  await edit('[name=source]').fill('RUNG');
+  await edit('[name=material]').fill('My morning routine. Kalimat pendek untuk memulai hari.');
+  await edit('[name=notes]').fill('Materi sudah ditinjau');
+  await fit(admin);
+  if(process.env.QA_CONTENT_SHOTS){
+    await admin.evaluate(()=>window.scrollTo(0,0));
+    await admin.screenshot({path:'tmp/r14-mobile.png',fullPage:true});
+  }
+  await btn(admin,'Terbitkan').click();
+  await message('Versi 1 sudah terbit');
+  await see(student,'bank');
+  assert.equal(await student.getByText('Belajar pagi').count(),0);
+  await see(student,'materi');
+  await student.getByText('Belajar pagi').click();
+  await student.locator('.ed-copy').filter({hasText:'My morning routine.'}).waitFor();
+  assert.equal(await student.locator('.lesson a[href^="#latihan/"]').count(),0);
+  await fit(student);
+  console.log('Lulus R14 — formulir pengelola seluler dan materi bacaan mandiri di pustaka.');
+  console.log('Lulus R14 — impor, baris 2, audio, draf, izin dua akun, konflik, terbit, revisi, arsip, lanjut dan tinjau versi lama.');
+}

@@ -1,0 +1,68 @@
+#editor-view,.ed-copy,.ed-audio,.lesson,.review,.question,.row-title{overflow-wrap:anywhere}
+.ed-row,.ed-list,.ed-tabs,.ed-example>div{display:flex;align-items:center;gap:12px}
+.ed-row,.ed-list{flex-wrap:wrap}
+.ed-actions{margin-bottom:24px}
+.ed-actions small,.ed-list small,.ed-preview small,.ed-example p{color:var(--muted)}
+.ed-row .btn,#editor-view .btn{padding:10px 18px;font-size:.91rem}
+.ed-row button:disabled,#editor-view button:disabled{opacity:.46;cursor:default}
+.ed-link,.ed-remove{font-size:.9rem;font-weight:750;color:var(--violet);min-height:38px;display:inline-flex;align-items:center}
+.ed-link:hover,.ed-remove:hover{text-decoration:underline}
+.ed-remove,#editor-view [role=alert]{color:#ab3930}
+#editor-view [role=status]{color:#077458;font-weight:650}
+.ed-upload{position:relative;cursor:pointer;overflow:hidden}
+.ed-upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.ed-upload:focus-within{outline:3px solid #937aff;outline-offset:3px}
+.ed-empty{text-align:center;padding:54px 20px}
+.ed-empty p{margin:12px 0 20px}
+.ed-list{padding:20px 24px}
+.ed-list>div{flex:1 1 240px;min-width:0}
+.ed-list h3{margin-top:4px}
+.ed-status{background:#fef3d9;color:#855105;font-size:.82rem;border-radius:20px;padding:6px 13px;font-weight:750}
+.ed-status.published{background:#e0f7ef;color:#11674c}
+.ed-status.archived{background:#edeef4;color:#525674}
+.ed-edit{border:0;min-width:0}
+.ed-layout,.ed-form,.ed-side,.ed-pair,.ed-preview{display:grid;gap:16px;min-width:0}
+.ed-layout{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-items:start;gap:24px}
+.ed-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ed-box,.ed-preview{padding:24px}
+.ed-tabs{background:#f1effa;padding:4px;gap:4px;margin-bottom:22px;border-radius:13px}
+.ed-tabs button,.ed-numbers button[aria-pressed]{color:#5b5f78;font-weight:750;font-size:.9rem;padding:10px;border-radius:10px;flex:1}
+.ed-tabs button[aria-pressed=true]{background:white;color:var(--violet);box-shadow:0 2px 6px #302b6015}
+.ed-form h2,.ed-preview h2{font-size:1.2rem}
+.ed-form label{display:grid;gap:7px;min-width:0;font-size:.9rem;font-weight:700}
+.ed-form input,.ed-form textarea,.ed-form select{display:block;min-width:0;width:100%;font:inherit;font-weight:500;border:1px solid #dcddea;background:white;color:var(--ink);padding:11px 12px;border-radius:11px;resize:vertical}
+.ed-form input:disabled{background:#f8f9fb;color:var(--muted)}
+.ed-form .ed-option{grid-template-columns:24px minmax(0,1fr);align-items:center}
+.ed-form .ed-remove{justify-self:start}
+.ed-numbers{gap:7px;margin-bottom:16px;max-height:162px;overflow:auto;padding:4px}
+.ed-numbers button[aria-pressed]{flex:none;min-width:40px;background:var(--soft)}
+.ed-numbers button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--violet)}
+.ed-errors,.ed-issue,.ed-numbers button.ed-issue{background:#fff2e9;color:#9c3c12;border-radius:12px;text-align:left}
+.ed-errors,.ed-form .ed-issue{padding:11px 14px;font-size:.84rem;font-weight:650;max-height:148px;overflow:auto}
+.ed-errors button{display:block;text-align:left;margin-top:5px;text-decoration:underline}
+.ed-preview{gap:10px}
+.ed-kicker{font-size:.83rem;font-weight:800;color:var(--violet)}
+.ed-example{border-top:1px solid var(--line);padding-top:14px;margin:6px 0}
+.ed-example>*{margin-top:9px}
+.ed-example>div{padding:10px 14px;border:1px solid var(--line);border-radius:11px}
+.ed-example .ed-correct{background:#edfbf5;border-color:#9edec4;color:#11674c}
+.ed-correct strong{margin-left:auto;white-space:nowrap}
+.ed-preview p,.ed-example>div{font-size:.91rem}
+.ed-copy,.ed-audio p,.ed-preview p{white-space:pre-wrap}
+.ed-audio{margin:16px 0}
+.ed-audio audio,.ed-preview audio{display:block;width:100%;min-width:0;max-width:100%}
+.ed-audio summary,.ed-preview summary{color:var(--violet);cursor:pointer;margin:8px 0;font-weight:700}
+@media(max-width:800px){
+  .ed-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+  .ed-box,.ed-preview,.ed-list{padding:16px}
+  .ed-pair{gap:8px}
+  .ed-form label{font-size:.92rem}
+  .ed-form input,.ed-form select,.ed-form textarea{font-size:1rem}
+  .ed-row .btn,#editor-view .btn{padding:10px 12px;font-size:.85rem}
+  .ed-tabs button{padding-inline:3px}
+  .ed-row{gap:9px}
+  .ed-list button{margin-left:auto}
+}
+@media(max-width:480px){
+  .ed-pair{grid-template-columns:100%;gap:16px}
+}

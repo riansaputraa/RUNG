@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
 import {resolve,sep} from 'node:path';
+import {verifyContent} from './content-browser.mjs';
 
 export async function verify(site,url,mail){
   const browser=await chromium.launch({channel:process.env.QA_BROWSER||'chrome'});
@@ -134,5 +135,9 @@ export async function verify(site,url,mail){
     await history(laptop,1);
     assert.deepEqual(errors,[]);
     console.log('Lulus — tamu, masuk, gabung, pemulihan, dua perangkat, luring, keluar, pisahkan dan ganti akun.');
+    await go(laptop,'akun');
+    await synced(laptop);
+    await verifyContent({admin:laptop,student:mobile,go,btn,fit,synced});
+    assert.deepEqual(errors,[]);
   }finally{await browser.close()}
 }

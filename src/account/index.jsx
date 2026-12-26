@@ -1,9 +1,10 @@
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {session} from './session.mjs';
+import {Editor} from '../content/Editor.jsx';
 
 const account=session(SUPABASE_URL,SUPABASE_KEY);
-let root;
+let root,editorRoot;
 function Access(){
   const [email,emailSet]=useState('');
   const [sent,setSent]=useState(false);
@@ -56,6 +57,7 @@ function Panel({state}){
   return <div className="account-grid">
     {user?<section className="panel account-box">
       <h2>{user.email}</h2>
+      {account.content.editor&&<a className="btn primary" href="#admin">Kelola konten</a>}
       <p role="status">{status}</p>
       {dirty&&<p>Perubahan masih di perangkat ini. Buka RUNG dengan akun yang sama saat kembali online.</p>}
       {guest&&<div className="guest-choice">
@@ -86,8 +88,16 @@ function update(state){
 }
 globalThis.rungAccount={
   store:account.store,
-  init:reload=>account.init(reload,update),
+  content:account.content,
+  async init(reload,lessons){
+    await account.init(reload,update);
+    if(account.snapshot().user)await account.content.init(lessons);
+  },
   signedIn:()=>!!account.snapshot().user,
-  unmount(){root?.unmount();root=undefined},
+  unmount(){root?.unmount();root=undefined;editorRoot?.unmount();editorRoot=undefined},
+  edit(node,lessons){
+    editorRoot=createRoot(node);
+    editorRoot.render(<Editor api={account.content} lessons={lessons}/>);
+  },
   mount(node){root=createRoot(node);update(account.snapshot())}
 };

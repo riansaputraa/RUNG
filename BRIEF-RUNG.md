@@ -203,9 +203,13 @@
 
 **Hasil yang dicari** — Pengelola dapat menambah materi dan soal tanpa menyunting kode website.
 
-- [ ] Sediakan akses pengelola, formulir soal dan audio, templat impor, pratinjau, serta status draf, terbit, dan arsip. Simpan sumber serta catatan peninjauan.
-- [ ] Tampilkan kesalahan impor per baris. Cegah ID ganda dan kunci kosong. Simpan versi soal yang dipakai pada percobaan sebelumnya.
-- [ ] **Uji** — Impor paket contoh yang berisi satu baris bermasalah. Perbaiki lewat pratinjau dan terbitkan ke lingkungan uji. Pastikan akun pelajar hanya melihat konten terbit dan tidak bisa menyuntingnya.
+- [x] Sediakan akses pengelola, formulir soal dan audio, templat impor, pratinjau, serta status draf, terbit, dan arsip. Simpan sumber serta catatan peninjauan.
+- [x] Tampilkan kesalahan impor per baris. Cegah ID ganda dan kunci kosong. Simpan versi soal yang dipakai pada percobaan sebelumnya.
+- [x] **Uji** — Impor paket contoh yang berisi satu baris bermasalah. Perbaiki lewat pratinjau dan terbitkan ke lingkungan uji. Pastikan akun pelajar hanya melihat konten terbit dan tidak bisa menyuntingnya.
+
+**26 Desember 2026** — [Kelola konten](docs/R14-pengelolaan-konten.md) tersedia di versi akun melalui React dan Supabase. Pengelola bisa membuat bacaan atau paket soal, menambahkan alamat audio dan transkrip, mengimpor JSON, memeriksa pratinjau, menerbitkan dan mengarsipkan. Sesi menyimpan salinan versi saat dimulai. Demo lokal dijalankan dengan `npm run demo:content`. Penerapan ke proyek daring dilakukan terpisah.
+
+**Bukti uji** — `npm test` lulus dengan 48 tes data dan seluruh uji Chrome. `npm run test:account` lulus di PostgreSQL, Supabase Auth dan PostgREST lokal. [Uji dua akun](tests/content-browser.mjs) di 1280 dan 360 piksel memperbaiki kunci kosong baris kedua, memutar audio, menerbitkan paket dan bacaan mandiri, serta memeriksa penolakan ID ganda dan revisi kedaluwarsa. Server menolak akses draf dan penyuntingan oleh pelajar. Setelah pengarsipan, sesi v4 dapat diselesaikan dengan nilai 100% dan pembahasan v2 tetap menunjukkan 50%.
 
 ### R15 Uji sebelum rilis
 
