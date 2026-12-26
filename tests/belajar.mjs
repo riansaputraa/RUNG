@@ -52,7 +52,8 @@ async function checkLearning(width) {
   await open('flashcard/daily');
   assert.match(await page.locator('.card-status').innerText(), /3 dari 10/);
   await open('progres');
-  assert.match(await page.locator('main').innerText(), /1 \/ 100/);
+  const total=await page.evaluate(()=>vocabDecks.flatMap(d=>d.cards).length+workbook.extraWords.length);
+  assert.equal(await page.locator('.stats a[href="#vocabulary"] strong').innerText(),'1 / '+total);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(`Lulus ${width}px — catatan, posisi sesi dan review dua hari.`);

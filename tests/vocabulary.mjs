@@ -48,12 +48,13 @@ async function check(width) {
 
   await go('belajar/vocab');
   await page.click('.vocab-entry');
+  await page.click('.wb-tabs a[href="#vocabulary/semua"]');
   await rows.first().waitFor();
   const words=await rows.evaluateAll(list=>list.map(b=>[b.children[0].textContent,b.children[1].textContent,b.children[2].textContent]));
   assert.equal(words.length,await page.evaluate(()=>vocabDecks.flatMap(d=>d.cards).length));
   assert.ok(words.every(([n],i)=>Number(n)===i+1));
   await fit();
-  await page.click('a[href="#vocabulary/semua/cetak"]');
+  await page.click('a[href="#vocabulary/semua/cetak/daftar"]');
   await find('.v-sheet').first().waitFor();
   assert.deepEqual(await printed(),words);
   await inspect('warna');
@@ -67,6 +68,7 @@ async function check(width) {
 
   await go('flashcard');
   await page.click('a[href="#vocabulary"]');
+  await page.click('.wb-tabs a[href="#vocabulary/semua"]');
   await page.click('.v-levels a[href="#vocabulary/A2"]');
   await find('.v-levels a[href="#vocabulary/A2"][aria-current]').waitFor();
   const english=await find('.v-english').allTextContents();
@@ -96,7 +98,7 @@ async function check(width) {
   await go('review');
   await page.click('a[href="#flashcard/due"]');
   assert.equal(await term.innerText(),english[at+1]);
-  await go('vocabulary');
+  await go('vocabulary/semua');
   await page.click('.v-resume');
   assert.equal(await term.innerText(),english[at+2]);
   await page.click('a[href="#vocabulary/A2/cetak"]');
@@ -116,6 +118,7 @@ async function check(width) {
   await page.fill('[name=example]','An example.');
   await page.click('#study-create button');
   await page.click('a[href="#vocabulary"]');
+  await page.click('.wb-tabs a[href="#vocabulary/semua"]');
   await page.click('.v-levels a[href="#vocabulary/mine"]');
   await find('.v-levels [href="#vocabulary/mine"][aria-current]').waitFor();
   assert.equal(await rows.count(),1);

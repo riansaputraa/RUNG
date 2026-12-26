@@ -16,7 +16,7 @@ Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal 
 
 ## Hafalan dan cetak kosakata
 
-Buka **Flashcard → [Vocabulary](http://127.0.0.1:4173/#vocabulary)**. Pilih tingkat atau cari kata untuk mulai menghafal. Gunakan **Cetak / PDF** untuk membuat lembar A4 dengan urutan yang sama. Lihat [panduan R16](docs/R16-hafalan-kosakata.md) untuk mengatur filter dan melanjutkan hafalan.
+Buka **Flashcard → [Vocabulary](http://127.0.0.1:4173/#vocabulary)** untuk belajar dari 50 bab tematik atau daftar A1–C2. Tiap lembar tematik memuat Verb, Noun, Adjective dan Adverb beserta arti dan pelafalan. Cari padanan Inggris–Indonesia di **Kamus** untuk membuat kartu pribadi. Lihat [panduan R16](docs/R16-hafalan-kosakata.md) untuk mengatur cetak A4, melanjutkan hafalan dan memeriksa sumber data.
 
 ## Pratinjau sebelum rilis
 

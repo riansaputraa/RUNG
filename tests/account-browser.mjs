@@ -65,6 +65,10 @@ export async function verify(site,url,mail){
     await laptop.click('[data-study=flip]');
     await laptop.click('[data-study=remember]');
     const nextWord=await laptop.locator('.study-term h2').innerText();
+    await go(laptop,'vocabulary/bab/1');
+    await laptop.click('.wb-toolbar button');
+    await laptop.click('[data-study=flip]');
+    await laptop.click('[data-study=remember]');
     await go(laptop,'latihan/itp-structure');
     for(const i of [1,3,0]){
       await laptop.locator('.answer').nth(i).click();
@@ -97,6 +101,8 @@ export async function verify(site,url,mail){
     await mobile.click('.v-focus button');
     assert.equal(await mobile.locator('.study-term h2').innerText(),nextWord);
     assert.match(await mobile.locator('.card-status').innerText(),/Kata 4 dari/);
+    await go(mobile,'vocabulary/bab/1/hafal');
+    assert.equal(await mobile.locator('.study-term h2').innerText(),'brush teeth');
     await history(mobile,1);
     await note(mobile,'Catatan dari tamu');
     await mobile.context().setOffline(true);

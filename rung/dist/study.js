@@ -71,7 +71,8 @@ const study = (() => {
   // A scheduled review doesn't erase the last successful recall.
   const rememberedWord = word => data.memory[word.key]?.level > 0;
   const isDue = key => ['again', 'due'].includes(stateOf(key));
-  const dueWords = () => allWords().filter(w => isDue(w.key));
+  const reviewPool = () => allWords().concat(workbook.extraWords);
+  const dueWords = () => reviewPool().filter(w => isDue(w.key));
   const dueLessons = () => lessons.filter(l => isDue(lessonKey(l)));
   const studied = () => lessons.filter(l => data.memory[lessonKey(l)]);
   const dueCount = () => dueWords().length + dueLessons().length;
@@ -80,7 +81,7 @@ const study = (() => {
     return {lessons:keys.map(key=>key.slice('lesson/'.length)),words:dueWords().length};
   }
   function dueWordKeys(){
-    const queue=recall.queue(allWords().map(w=>w.key),data.memory,'due');
+    const queue=recall.queue(reviewPool().map(w=>w.key),data.memory,'due');
     const session=data.sessions.due;
     if(session?.day!==recall.dateKey())return queue;
     const pending=session.order.slice(session.index).filter(k=>queue.includes(k));
@@ -344,7 +345,8 @@ const study = (() => {
   }
 
   function currentDeck() {
-    if (section === 'vocabulary') return vocabulary.collection(allWords(), detail, data.sessions, rememberedWord);
+    if (section === 'vocabulary') return workbook.deck(detail,data.sessions,rememberedWord) ||
+      vocabulary.collection(allWords(), detail, data.sessions, rememberedWord);
     const choices = decks();
     return detail === 'due' ? { id: 'due', name: 'Review hari ini', icon: 'history' } :
       choices.find(d => d.id === detail) || choices.find(d => d.id === data.deck) || choices[0];
@@ -360,7 +362,7 @@ const study = (() => {
   function activeSession(deck) {
     if (deck.ordered) return { order:deck.words.map(w=>w.key), index:deck.index };
     const id = deck.id;
-    const words = allWords();
+    const words = id==='due'?reviewPool():allWords();
     const keys = words.filter(w => id === 'due' || id === w.deck.id).map(w => w.key);
     const session = data.sessions[id];
     if (!session || session.order.some(k => !keys.includes(k))) {
@@ -406,7 +408,7 @@ const study = (() => {
   function workbench(deck) {
     const session = activeSession(deck);
     const { order, index } = session;
-    const word = allWords().find(w => w.key === order[index]);
+    const word = deck.ordered?deck.words[index]:reviewPool().find(w => w.key === order[index]);
     const back = undo ? btn('undo', 'Batalkan penilaian', 'rotate-ccw', 'quiet') : '';
     if (!word) {
       if (deck.ordered) return vocabulary.finished(deck, back);
@@ -436,6 +438,7 @@ const study = (() => {
     <div class="study-card ${revealed ? 'is-open' : ''}" aria-live="polite">
       <span class="s-kicker">${esc(word.type)}</span>
       <div class="study-term"><h2 lang="${reverse ? 'id' : 'en'}">${esc(reverse ? word.id : word.en)}</h2>${speak}</div>
+      ${word.forms && (!reverse || revealed) ? workbook.pronunciation(word,revealed) : ''}
       ${revealed ? `<h3 lang="${reverse ? 'en' : 'id'}">${esc(reverse ? word.en : word.id)}</h3>
         ${word.example ? `<div class="study-sample"><strong lang="en">${esc(word.example)}</strong><p>${esc(word.translation)}</p></div>` : ''}` :
         `<p>${reverse ? 'Apa bahasa Inggrisnya?' : 'Masih ingat artinya?'}</p>${btn('flip', reverse ? 'Lihat jawaban' : 'Lihat arti', 'layers', 'solid')}`}
@@ -449,7 +452,7 @@ const study = (() => {
         btn('shuffle', 'Acak sisa kartu', 'refresh-cw', 'quiet', order.length - index <= 1 ? 'disabled' : '')}</div>`;
   }
   function listWords(deck) {
-    const words = allWords().filter(w => deck.id === 'due' ? isDue(w.key) : w.deck.id === deck.id);
+    const words = deck.id === 'due' ? dueWords() : allWords().filter(w => w.deck.id === deck.id);
     return `<div class="s-words">${words.map((w, i) => `
       <div class="s-word${String(i) === location.hash.split('/')[2] ? ' s-found' : ''}">
         <div><strong lang="en">${esc(w.en)}</strong><p>${esc(w.id)}</p>
@@ -523,7 +526,7 @@ const study = (() => {
   }
   function pronounce() {
     const s = activeSession(currentDeck());
-    const w = allWords().find(w => w.key === s.order[s.index]);
+    const w = reviewPool().find(w => w.key === s.order[s.index]);
     if (!w) return;
     const voice = new SpeechSynthesisUtterance(w.en);
     voice.lang = 'en-US';
@@ -566,18 +569,21 @@ const study = (() => {
       + words.map(w => `<a class="hit" href="#flashcard/${w.deck.id}/${w.deck.cards.findIndex(c => c[0] === w.en)}">${icon('layers')}<div class="grow"><strong>${esc(w.en)}</strong><p>Flashcard · ${esc(w.id)}</p></div></a>`).join('');
   }
   function stats() {
-    const words = allWords();
+    const words = reviewPool();
     const known = words.filter(rememberedWord).length;
     const tiles = [
       ['belajar', 'Materi dibaca', studied().length + ' / ' + lessons.length, 'book-open'],
-      ['flashcard', 'Kata diingat', known + ' / ' + words.length, 'layers'],
+      ['vocabulary', 'Kata diingat', known + ' / ' + words.length, 'layers'],
       ['review', 'Review hari ini', dueCount(), 'history']
     ];
     return `<div class="stats">${tiles.map(([url, title, n, glyph]) =>
       `<a href="#${url}" class="panel">${ico(glyph,24)}<div>${title}<strong>${n}</strong></div></a>`).join('')}</div>`;
   }
   function content() {
-    if (section === 'vocabulary') return vocabulary.page(currentDeck(), workbench);
+    if (section === 'vocabulary') {
+      const deck=currentDeck();
+      return deck.chapter ? workbook.page(deck,workbench,rememberedWord) : vocabulary.page(deck,workbench);
+    }
     if (section === 'kesalahan') return mistakeBook.page();
     if (section === 'peta') return mapPage();
     if (section === 'flashcard') return cardsPage();
@@ -695,7 +701,7 @@ const study = (() => {
       case 'shuffle': shuffle(); break;
       case 'restart': {
         const deck = currentDeck();
-        const keys = allWords().filter(w => deck.id === 'due' || w.deck.id === deck.id).map(w => w.key);
+        const keys = reviewPool().filter(w => deck.id === 'due' || w.deck.id === deck.id).map(w => w.key);
         startSession(deck, keys, value);
         if (value === 'all') shuffle();
         else refresh('flip');
@@ -710,7 +716,7 @@ const study = (() => {
     if (button) handle(button);
   });
   document.addEventListener('change',e=>{
-    if (e.target.closest('.v-options')) vocabulary.changeOptions(e.target.form);
+    if (e.target.closest('.v-preview .v-options')) vocabulary.changeOptions(e.target.form);
     if(e.target.id==='mistake-topic')location.hash=mistakeBook.url(detail==='selesai',e.target.value);
   });
   document.addEventListener('input', e => {

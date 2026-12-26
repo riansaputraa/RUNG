@@ -1,0 +1,299 @@
+In the bathroom|Di kamar mandi
+brush:menyikat|brush teeth:menyikat gigi|wash:mencuci|wash hair:keramas|wash up:membersihkan diri|rinse:membilas|drain:menguras|take a bath:mandi berendam|get dressed:berpakaian|dry off:mengeringkan badan
+toothbrush:sikat gigi|soap:sabun|towel:handuk|bathtub:bak mandi|mirror:cermin
+clean:bersih|dirty:kotor|wet:basah|dry:kering|empty:kosong
+now:sekarang|today:hari ini|yesterday:kemarin|tomorrow:besok|tonight:malam ini
+
+In the bedroom|Di kamar tidur
+wake up:bangun tidur|get up:beranjak bangun|sleep:tidur|dream:bermimpi|stretch:meregangkan badan|yawn:menguap|fold:melipat|make the bed:merapikan kasur|lie down:berbaring|rest:beristirahat
+pillow:bantal|blanket:selimut|sheet:seprai|bed:tempat tidur|lamp:lampu
+sleepy:mengantuk|awake:terjaga|soft:lembut|dark:gelap|quiet:tenang
+early:lebih awal|late:terlambat|soon:segera|already:sudah|still:masih
+
+At breakfast|Saat sarapan
+eat:makan|drink:minum|pour:menuang|spread:mengoleskan|bite:menggigit|chew:mengunyah|taste:mencicipi|finish:menghabiskan|share:berbagi|serve:menyajikan
+bread:roti|butter:mentega|milk:susu|egg:telur|rice:nasi
+hungry:lapar|thirsty:haus|full:kenyang|hot:panas|cold:dingin
+first:pertama-tama|then:kemudian|again:lagi|together:bersama-sama|slowly:perlahan
+
+In the kitchen|Di dapur
+cook:memasak|cut:memotong|chop:mencincang|peel:mengupas|boil:merebus|fry:menggoreng|bake:memanggang|stir:mengaduk|mix:mencampur|add:menambahkan
+knife:pisau|pan:wajan|stove:kompor|bowl:mangkuk|spoon:sendok
+sharp:tajam|round:bulat|sweet:manis|salty:asin|fresh:segar
+carefully:dengan hati-hati|quickly:dengan cepat|well:dengan baik|gently:dengan lembut|evenly:secara merata
+
+Getting dressed|Memilih pakaian
+wear:mengenakan|put on:memakai|take off:melepas|choose:memilih|try on:mencoba pakaian|fit:pas di badan|tie:mengikat|button:mengancingkan|hang up:menggantung|change:berganti
+shirt:kemeja|skirt:rok|dress:gaun|sock:kaus kaki|shoe:sepatu
+big:besar|small:kecil|long:panjang|short:pendek|new:baru
+too:terlalu|very:sangat|quite:cukup|almost:hampir|just:tepat
+
+Around the house|Di sekitar rumah
+open:membuka|close:menutup|lock:mengunci|knock:mengetuk|enter:masuk|leave:meninggalkan|sit:duduk|stand:berdiri|turn on:menyalakan|turn off:mematikan
+door:pintu|window:jendela|wall:dinding|floor:lantai|roof:atap
+wide:lebar|narrow:sempit|bright:terang|large:besar|safe:aman
+here:di sini|there:di sana|upstairs:di lantai atas|downstairs:di lantai bawah|outside:di luar
+
+My family|Keluargaku
+love:mencintai|hug:memeluk|kiss:mencium|help:membantu|call:menelepon|visit:mengunjungi|meet:bertemu|talk:berbicara|smile:tersenyum|laugh:tertawa
+parent:orang tua|brother:saudara laki-laki|sister:saudara perempuan|aunt:bibi|cousin:sepupu
+young:muda|old:tua|kind:baik hati|happy:bahagia|funny:lucu
+always:selalu|often:sering|sometimes:kadang-kadang|usually:biasanya|never:tidak pernah
+
+In the classroom|Di ruang kelas
+read:membaca|write:menulis|listen:mendengarkan|speak:berbicara|ask:bertanya|answer:menjawab|draw:menggambar|count:menghitung|learn:belajar|teach:mengajar
+teacher:guru|student:murid|book:buku|pencil:pensil|desk:meja belajar
+easy:mudah|hard:sulit|right:benar|wrong:salah|smart:cerdas
+aloud:dengan suara lantang|clearly:dengan jelas|correctly:dengan benar|quietly:dengan tenang|once:sekali
+
+At the park|Di taman
+walk:berjalan|run:berlari|jump:melompat|play:bermain|ride:mengendarai|throw:melempar|catch:menangkap|kick:menendang|climb:memanjat|fall:jatuh
+tree:pohon|grass:rumput|flower:bunga|bench:bangku|ball:bola
+green:hijau|tall:tinggi|fast:cepat|slow:lambat|sunny:cerah
+away:menjauh|back:kembali|around:berkeliling|nearby:di dekat sini|freely:dengan bebas
+
+At the market|Di pasar
+buy:membeli|sell:menjual|pay:membayar|give:memberi|take:mengambil|bring:membawa|pick:memilih|weigh:menimbang|cost:berharga|carry:menenteng
+money:uang|price:harga|bag:tas|fruit:buah|vegetable:sayuran
+cheap:murah|expensive:mahal|heavy:berat|light:ringan|ripe:matang
+how much:berapa banyak|more:lebih banyak|less:lebih sedikit|enough:secukupnya|exactly:tepat sekali
+
+Doing chores|Pekerjaan rumah
+sweep:menyapu|mop:mengepel|wipe:mengelap|dust:mengelap debu|vacuum:menyedot debu|scrub:menggosok|iron:menyetrika|tidy up:merapikan|put away:menyimpan|take out:mengeluarkan
+broom:sapu|bucket:ember|laundry:cucian|detergent:deterjen|sponge:spons
+messy:berantakan|tidy:rapi|dusty:berdebu|neat:tertata|spotless:sangat bersih
+daily:setiap hari|weekly:setiap minggu|regularly:secara teratur|thoroughly:secara menyeluruh|afterward:sesudahnya
+
+On the road|Di jalan
+drive:mengemudi|stop:berhenti|turn:berbelok|cross:menyeberang|pass:melewati|follow:mengikuti|wait:menunggu|park:memarkir|slow down:melambat|speed up:mempercepat
+traffic:lalu lintas|bicycle:sepeda|helmet:helm|bridge:jembatan|sidewalk:trotoar
+busy:sibuk|crowded:ramai|straight:lurus|dangerous:berbahaya|slippery:licin
+left:ke kiri|right:ke kanan|ahead:di depan|safely:dengan aman|straight:lurus
+
+Public transport|Transportasi umum
+travel:bepergian|arrive:tiba|depart:berangkat|board:naik kendaraan|get off:turun kendaraan|miss:ketinggalan|book:memesan|check:memeriksa|reach:mencapai|return:kembali
+ticket:tiket|station:stasiun|passenger:penumpang|platform:peron|fare:ongkos
+local:lokal|public:umum|direct:langsung|available:tersedia|late:terlambat
+aboard:di dalam kendaraan|soon:sebentar lagi|finally:akhirnya|far:jauh|on time:tepat waktu
+
+Eating out|Makan di luar
+order:memesan|recommend:merekomendasikan|prefer:lebih menyukai|request:meminta|offer:menawarkan|enjoy:menikmati|reserve:memesan tempat|refuse:menolak|split:membagi|tip:memberi tip
+menu:daftar hidangan|waiter:pramusaji|dish:hidangan|bill:tagihan|dessert:hidangan penutup
+delicious:lezat|spicy:pedas|sour:asam|bitter:pahit|tasty:enak
+politely:dengan sopan|separately:secara terpisah|especially:khususnya|really:benar-benar|rather:agak
+
+Weather and seasons|Cuaca dan musim
+rain:turun hujan|snow:turun salju|shine:bersinar|blow:bertiup|freeze:membeku|melt:mencair|rise:naik|drop:turun|clear up:menjadi cerah|warm up:menghangat
+cloud:awan|storm:badai|wind:angin|umbrella:payung|rainbow:pelangi
+cloudy:berawan|windy:berangin|rainy:hujan|cool:sejuk|warm:hangat
+heavily:dengan lebat|lightly:dengan ringan|suddenly:tiba-tiba|mostly:sebagian besar|rarely:jarang
+
+At the clinic|Di klinik
+cough:batuk|sneeze:bersin|hurt:terasa sakit|feel:merasakan|recover:pulih|breathe:bernapas|examine:memeriksa|treat:merawat|measure:mengukur|swallow:menelan
+doctor:dokter|nurse:perawat|fever:demam|headache:sakit kepala|medicine:obat
+sick:sakit|healthy:sehat|tired:lelah|weak:lemah|dizzy:pusing
+better:lebih baik|worse:lebih buruk|twice:dua kali|deeply:dalam-dalam|normally:secara normal
+
+At the beach|Di pantai
+swim:berenang|dive:menyelam|float:mengapung|splash:memercikkan|build:membangun|dig:menggali|collect:mengumpulkan|sail:berlayar|surf:berselancar|relax:bersantai
+sand:pasir|wave:ombak|shell:kerang|sea:laut|boat:perahu
+sandy:berpasir|deep:dalam|shallow:dangkal|calm:tenang|beautiful:indah
+closely:dengan saksama|outdoors:di luar ruangan|near:di dekat|happily:dengan gembira|underwater:di bawah air
+
+In the garden|Di kebun
+plant:menanam|grow:tumbuh|water:menyiram|feed:memberi makan|trim:memangkas|pull:menarik|cover:menutupi|harvest:memanen|lift:mengangkat|fill:mengisi
+seed:benih|soil:tanah|root:akar|leaf:daun|branch:cabang
+wild:liar|alive:hidup|dead:mati|natural:alami|tiny:sangat kecil
+everywhere:di mana-mana|gradually:secara bertahap|upward:ke atas|downward:ke bawah|naturally:secara alami
+
+Plans and invitations|Rencana dan undangan
+plan:merencanakan|invite:mengundang|accept:menerima|agree:setuju|decide:memutuskan|join:bergabung|cancel:membatalkan|attend:menghadiri|remind:mengingatkan|promise:berjanji
+party:pesta|guest:tamu|gift:hadiah|invitation:undangan|weekend:akhir pekan
+free:luang|ready:siap|special:istimewa|excited:bersemangat|sure:yakin
+maybe:mungkin|probably:kemungkinan besar|certainly:tentu saja|later:nanti|instead:sebagai gantinya
+
+On the phone|Bertelepon
+ring:berdering|dial:memutar nomor|text:mengirim pesan|reply:membalas|send:mengirim|receive:menerima|hear:mendengar|repeat:mengulangi|hang up:menutup telepon|call back:menelepon kembali
+message:pesan|number:nomor|voice:suara|screen:layar|signal:sinyal
+loud:keras|clear:jelas|silent:senyap|private:pribadi|urgent:mendesak
+loudly:dengan keras|directly:secara langsung|immediately:segera|recently:baru-baru ini|later on:nanti
+
+At the airport|Di bandara
+pack:berkemas|check in:lapor masuk|weigh:menimbang|declare:melaporkan barang|scan:memindai|queue:mengantre|fly:terbang|land:mendarat|take off:lepas landas|delay:menunda
+flight:penerbangan|luggage:bagasi|passport:paspor|gate:gerbang|boarding pass:kartu naik pesawat
+international:internasional|domestic:domestik|valid:berlaku|delayed:tertunda|lost:hilang
+abroad:ke luar negeri|locally:di daerah setempat|shortly:sebentar lagi|eventually:pada akhirnya|smoothly:dengan lancar
+
+Staying at a hotel|Menginap di hotel
+stay:menginap|rent:menyewa|confirm:mengonfirmasi|sign:menandatangani|unpack:membongkar bawaan|complain:mengeluh|fix:memperbaiki|replace:mengganti|check out:lapor keluar|extend:memperpanjang
+reception:meja penerima tamu|key:kunci|room:kamar|reservation:pemesanan|elevator:lift
+comfortable:nyaman|double:ganda|single:tunggal|noisy:bising|affordable:terjangkau
+overnight:semalaman|in advance:sebelumnya|properly:sebagaimana mestinya|impatiently:dengan tidak sabar|elsewhere:di tempat lain
+
+Shopping for clothes|Belanja pakaian
+compare:membandingkan|match:mencocokkan|suit:cocok untuk|select:memilih|exchange:menukar|refund:mengembalikan uang|afford:mampu membeli|spend:membelanjakan|save:menghemat|wrap:membungkus
+size:ukuran|fabric:kain|receipt:struk|discount:potongan harga|brand:merek
+loose:longgar|tight:ketat|plain:polos|striped:bergaris|fashionable:modis
+less:lebih sedikit|equally:sama besarnya|slightly:sedikit|perfectly:dengan sempurna|personally:secara pribadi
+
+At the bank|Di bank
+deposit:menyetor|withdraw:menarik uang|transfer:mentransfer|borrow:meminjam|lend:meminjamkan|owe:berutang|repay:membayar kembali|charge:mengenakan biaya|earn:menghasilkan uang|invest:berinvestasi
+account:rekening|balance:saldo|cash:uang tunai|loan:pinjaman|interest:bunga
+financial:keuangan|monthly:bulanan|annual:tahunan|fixed:tetap|secure:aman
+monthly:setiap bulan|annually:setiap tahun|automatically:secara otomatis|online:secara daring|wisely:dengan bijak
+
+In the library|Di perpustakaan
+search:mencari|look up:mencari informasi|find:menemukan|browse:melihat-lihat|renew:memperpanjang|copy:menyalin|print:mencetak|mark:menandai|underline:menggarisbawahi|summarize:meringkas
+shelf:rak|novel:novel|dictionary:kamus|chapter:bab|author:penulis
+interesting:menarik|useful:berguna|popular:populer|rare:langka|overdue:lewat jatuh tempo
+silently:tanpa suara|alphabetically:menurut abjad|briefly:secara singkat|carefully:dengan hati-hati|independently:secara mandiri
+
+On campus|Di kampus
+enroll:mendaftar|study:belajar|discuss:mendiskusikan|explain:menjelaskan|revise:merevisi|submit:mengumpulkan|present:mempresentasikan|graduate:lulus|prepare:mempersiapkan|join:bergabung
+lecture:kuliah|assignment:tugas|scholarship:beasiswa|tuition:biaya kuliah|deadline:tenggat waktu
+academic:akademis|optional:pilihan|required:wajib|final:terakhir|practical:praktis
+actively:secara aktif|individually:secara perorangan|successfully:dengan sukses|properly:dengan benar|fully:sepenuhnya
+
+Playing sports|Berolahraga
+train:berlatih|compete:bertanding|win:menang|lose:kalah|score:mencetak angka|beat:mengalahkan|defend:bertahan|attack:menyerang|practice:berlatih|lead:memimpin
+coach:pelatih|team:tim|player:pemain|match:pertandingan|goal:gol
+strong:kuat|fit:bugar|active:aktif|fair:adil|proud:bangga
+hard:dengan giat|fast:dengan cepat|fairly:secara adil|badly:dengan buruk|easily:dengan mudah
+
+Music and dance|Musik dan tari
+sing:bernyanyi|dance:menari|perform:tampil|clap:bertepuk tangan|compose:menggubah|record:merekam|rehearse:berlatih pentas|play music:memainkan musik|hum:bersenandung|move:bergerak
+song:lagu|stage:panggung|guitar:gitar|audience:penonton|rhythm:irama
+musical:musikal|lively:meriah|gentle:lembut|traditional:tradisional|modern:modern
+softly:dengan lembut|beautifully:dengan indah|gracefully:dengan anggun|together:bersama-sama|perfectly:dengan sempurna
+
+Emotions|Perasaan
+hope:berharap|worry:khawatir|cry:menangis|fear:takut akan|miss:merindukan|trust:memercayai|regret:menyesali|forgive:memaafkan|cheer up:menghibur|calm down:menenangkan diri
+joy:kegembiraan|anger:kemarahan|sadness:kesedihan|surprise:kejutan|mood:suasana hati
+angry:marah|sad:sedih|nervous:gugup|lonely:kesepian|grateful:bersyukur
+angrily:dengan marah|sadly:dengan sedih|nervously:dengan gugup|honestly:sejujurnya|luckily:untungnya
+
+Animals and pets|Hewan peliharaan
+bark:menggonggong|hunt:berburu|chase:mengejar|hide:bersembunyi|scratch:mencakar|lick:menjilat|bite:menggigit|escape:melarikan diri|adopt:mengadopsi|look after:merawat
+puppy:anak anjing|kitten:anak kucing|cage:kandang|tail:ekor|wing:sayap
+friendly:ramah|cute:lucu|fierce:galak|loyal:setia|playful:suka bermain
+wildly:dengan liar|patiently:dengan sabar|playfully:sambil bermain|lazily:dengan malas|suddenly:tiba-tiba
+
+Job interviews|Wawancara kerja
+apply:melamar|hire:merekrut|introduce:memperkenalkan|describe:menggambarkan|mention:menyebutkan|impress:mengesankan|qualify:memenuhi syarat|reject:menolak|negotiate:merundingkan|succeed:berhasil
+applicant:pelamar|position:jabatan|salary:gaji|experience:pengalaman|skill:keterampilan
+confident:percaya diri|reliable:dapat diandalkan|capable:cakap|polite:sopan|professional:profesional
+confidently:dengan percaya diri|formally:secara resmi|positively:secara positif|previously:sebelumnya|accurately:secara akurat
+
+In the office|Di kantor
+manage:mengelola|organize:mengatur|schedule:menjadwalkan|arrange:menata|assign:menugaskan|report:melaporkan|approve:menyetujui|assist:membantu|handle:menangani|complete:menyelesaikan
+colleague:rekan kerja|manager:manajer|document:dokumen|task:tugas|department:departemen
+efficient:efisien|productive:produktif|flexible:luwes|responsible:bertanggung jawab|routine:rutin
+efficiently:secara efisien|promptly:dengan segera|currently:saat ini|mainly:terutama|professionally:secara profesional
+
+In a meeting|Dalam rapat
+propose:mengusulkan|suggest:menyarankan|argue:berpendapat|disagree:tidak setuju|interrupt:menyela|clarify:memperjelas|vote:memberi suara|postpone:menunda|conclude:menyimpulkan|raise:mengemukakan
+agenda:agenda|proposal:usulan|decision:keputusan|opinion:pendapat|agreement:kesepakatan
+formal:resmi|relevant:berkaitan|brief:singkat|essential:sangat penting|specific:khusus
+openly:secara terbuka|respectfully:dengan hormat|strongly:dengan tegas|unanimously:dengan suara bulat|initially:pada awalnya
+
+Using a computer|Menggunakan komputer
+type:mengetik|click:mengeklik|drag:menyeret|install:memasang|update:memperbarui|download:mengunduh|upload:mengunggah|delete:menghapus|save:menyimpan|restart:memulai ulang
+keyboard:papan ketik|mouse:tetikus|file:berkas|folder:folder|software:perangkat lunak
+digital:digital|wireless:nirkabel|portable:portabel|electronic:elektronik|compatible:kompatibel
+manually:secara manual|instantly:seketika|digitally:secara digital|permanently:secara permanen|temporarily:untuk sementara
+
+News and media|Berita dan media
+publish:menerbitkan|broadcast:menyiarkan|interview:mewawancarai|quote:mengutip|cover:meliput|announce:mengumumkan|edit:menyunting|verify:memeriksa kebenaran|inform:memberi tahu|subscribe:berlangganan
+headline:judul berita|article:artikel|source:sumber|journalist:wartawan|channel:saluran
+current:terkini|accurate:akurat|public:umum|false:palsu|recent:baru-baru ini
+publicly:di depan umum|officially:secara resmi|widely:secara luas|reportedly:menurut laporan|apparently:tampaknya
+
+Art and photography|Seni dan fotografi
+paint:melukis|sketch:membuat sketsa|design:merancang|create:menciptakan|capture:mengabadikan|focus:memusatkan perhatian|frame:membingkai|display:memamerkan|exhibit:memamerkan|illustrate:mengilustrasikan
+portrait:potret|landscape:pemandangan|canvas:kanvas|shadow:bayangan|gallery:galeri
+creative:kreatif|colorful:berwarna-warni|abstract:abstrak|realistic:realistis|original:asli
+creatively:secara kreatif|visually:secara visual|vividly:dengan jelas|originally:pada mulanya|beautifully:dengan indah
+
+Tools and repairs|Peralatan dan perbaikan
+repair:memperbaiki|tighten:mengencangkan|loosen:melonggarkan|bend:membengkokkan|break:mematahkan|attach:memasang|remove:melepas|adjust:menyesuaikan|connect:menghubungkan|test:menguji
+hammer:palu|nail:paku|screw:sekrup|ladder:tangga|tool:alat
+broken:rusak|flat:datar|solid:padat|rough:kasar|smooth:halus
+firmly:dengan kuat|tightly:dengan kencang|loosely:dengan longgar|securely:dengan aman|precisely:dengan tepat
+
+Cooking techniques|Teknik memasak
+slice:mengiris|grate:memarut|roast:memanggang|steam:mengukus|blend:menghaluskan|season:membumbui|squeeze:memeras|crush:meremukkan|beat:mengocok|heat:memanaskan
+ingredient:bahan|recipe:resep|flour:tepung|dough:adonan|sauce:saus
+raw:mentah|thick:kental|thin:encer|crispy:renyah|tender:empuk
+finely:hingga halus|roughly:secara kasar|thinly:tipis-tipis|gradually:sedikit demi sedikit|continuously:terus-menerus
+
+Community life|Kehidupan bermasyarakat
+volunteer:menjadi relawan|support:mendukung|donate:menyumbang|participate:berpartisipasi|contribute:berkontribusi|cooperate:bekerja sama|gather:berkumpul|welcome:menyambut|celebrate:merayakan|encourage:menyemangati
+neighbor:tetangga|community:masyarakat|charity:amal|event:acara|member:anggota
+social:sosial|helpful:suka menolong|generous:murah hati|diverse:beragam|equal:setara
+voluntarily:secara sukarela|generously:dengan murah hati|jointly:bersama-sama|equally:secara setara|locally:secara lokal
+
+Environmental action|Menjaga lingkungan
+reduce:mengurangi|reuse:menggunakan kembali|recycle:mendaur ulang|protect:melindungi|conserve:melestarikan|pollute:mencemari|waste:memboroskan|preserve:menjaga|prevent:mencegah|restore:memulihkan
+waste:limbah|pollution:pencemaran|energy:energi|forest:hutan|resource:sumber daya
+renewable:terbarukan|sustainable:berkelanjutan|harmful:berbahaya|global:global|environmental:terkait lingkungan
+globally:secara global|responsibly:dengan tanggung jawab|significantly:secara signifikan|effectively:secara efektif|rapidly:dengan pesat
+
+Science in the lab|Sains di laboratorium
+observe:mengamati|experiment:bereksperimen|predict:memprediksi|discover:menemukan|react:bereaksi|separate:memisahkan|dissolve:melarutkan|combine:menggabungkan|identify:mengidentifikasi|analyze:menganalisis
+sample:sampel|substance:zat|liquid:cairan|equipment:peralatan|reaction:reaksi
+chemical:kimiawi|physical:fisik|experimental:eksperimental|visible:terlihat|stable:stabil
+scientifically:secara ilmiah|chemically:secara kimiawi|repeatedly:berulang kali|underneath:di bawahnya|consistently:secara konsisten
+
+Data and trends|Data dan tren
+increase:meningkat|decrease:menurun|fluctuate:berfluktuasi|decline:merosot|peak:mencapai puncak|double:menjadi dua kali lipat|vary:bervariasi|remain:tetap|exceed:melampaui|estimate:memperkirakan
+graph:grafik|trend:tren|average:rata-rata|percentage:persentase|proportion:proporsi
+steady:stabil|dramatic:drastis|slight:kecil|overall:menyeluruh|constant:konstan
+sharply:secara tajam|steadily:secara stabil|dramatically:secara drastis|approximately:kira-kira|considerably:cukup besar
+
+Business and trade|Bisnis dan perdagangan
+produce:memproduksi|supply:memasok|deliver:mengirimkan|distribute:mendistribusikan|import:mengimpor|export:mengekspor|expand:memperluas|purchase:membeli|promote:mempromosikan|launch:meluncurkan
+profit:laba|loss:kerugian|demand:permintaan|customer:pelanggan|product:produk
+profitable:menguntungkan|competitive:kompetitif|commercial:komersial|industrial:industri|economic:ekonomi
+commercially:secara komersial|internationally:secara internasional|strategically:secara strategis|economically:secara ekonomi|worldwide:di seluruh dunia
+
+Cities and housing|Kota dan hunian
+construct:membangun|renovate:merenovasi|demolish:merobohkan|occupy:menempati|settle:menetap|relocate:pindah lokasi|maintain:memelihara|accommodate:menampung|develop:mengembangkan|improve:meningkatkan
+resident:penduduk|district:kawasan|housing:perumahan|building:bangunan|facility:fasilitas
+urban:perkotaan|rural:pedesaan|residential:permukiman|spacious:luas|accessible:mudah dijangkau
+densely:secara padat|centrally:di pusat|nearby:di sekitar|formerly:dahulu|increasingly:semakin
+
+Wildlife and habitats|Satwa liar dan habitat
+survive:bertahan hidup|adapt:beradaptasi|migrate:bermigrasi|breed:berkembang biak|threaten:mengancam|disappear:menghilang|evolve:berevolusi|inhabit:mendiami|flourish:tumbuh subur|depend on:bergantung pada
+habitat:habitat|species:spesies|predator:pemangsa|prey:mangsa|extinction:kepunahan
+endangered:terancam punah|native:asli setempat|tropical:tropis|marine:kelautan|vulnerable:rentan
+seasonally:menurut musim|naturally:secara alami|largely:sebagian besar|primarily:terutama|rapidly:dengan cepat
+
+History and heritage|Sejarah dan warisan
+establish:mendirikan|rule:memerintah|conquer:menaklukkan|invade:menyerbu|defeat:mengalahkan|unite:menyatukan|rebuild:membangun kembali|remember:mengingat|inherit:mewarisi|date back:berasal dari masa lalu
+empire:kekaisaran|kingdom:kerajaan|century:abad|monument:monumen|tradition:tradisi
+ancient:kuno|historical:bersejarah|medieval:abad pertengahan|cultural:budaya|former:terdahulu
+historically:secara historis|originally:semula|subsequently:selanjutnya|previously:sebelumnya|long ago:dahulu kala
+
+Law and society|Hukum dan masyarakat
+allow:mengizinkan|forbid:melarang|protect:melindungi|enforce:menegakkan|violate:melanggar|accuse:menuduh|defend:membela|appeal:mengajukan banding|punish:menghukum|obey:mematuhi
+law:hukum|court:pengadilan|judge:hakim|witness:saksi|evidence:bukti
+legal:sah menurut hukum|illegal:melanggar hukum|guilty:bersalah|innocent:tidak bersalah|civil:perdata
+legally:secara sah|illegally:secara ilegal|strictly:secara ketat|fairly:secara adil|allegedly:diduga
+
+Debate and persuasion|Debat dan persuasi
+claim:menyatakan|persuade:membujuk|convince:meyakinkan|justify:membenarkan|oppose:menentang|challenge:mempertanyakan|admit:mengakui|deny:menyangkal|emphasize:menekankan|respond:menanggapi
+argument:argumen|statement:pernyataan|debate:debat|reason:alasan|viewpoint:sudut pandang
+convincing:meyakinkan|logical:logis|reasonable:masuk akal|controversial:kontroversial|biased:berpihak
+arguably:bisa dikatakan|clearly:dengan jelas|nevertheless:meskipun demikian|therefore:oleh karena itu|however:namun
+
+Research methods|Metode penelitian
+investigate:menyelidiki|conduct:melaksanakan|evaluate:mengevaluasi|assess:menilai|define:mendefinisikan|classify:mengelompokkan|interpret:menafsirkan|demonstrate:menunjukkan|determine:menentukan|indicate:mengindikasikan
+hypothesis:hipotesis|method:metode|variable:variabel|survey:survei|finding:temuan
+qualitative:kualitatif|quantitative:kuantitatif|objective:objektif|theoretical:teoretis|significant:signifikan
+systematically:secara sistematis|objectively:secara objektif|statistically:secara statistik|relatively:relatif|potentially:berpotensi
+
+Academic writing|Penulisan akademik
+cite:mengutip|paraphrase:mengungkapkan ulang|refer:merujuk|outline:membuat kerangka|contrast:membandingkan perbedaan|imply:menyiratkan|infer:menyimpulkan|highlight:menyoroti|illustrate:memberi contoh|acknowledge:mengakui
+thesis:tesis|paragraph:paragraf|reference:rujukan|summary:ringkasan|conclusion:kesimpulan
+coherent:runtut|concise:ringkas|explicit:tersurat|implicit:tersirat|consistent:konsisten
+furthermore:lebih lanjut|moreover:selain itu|consequently:akibatnya|similarly:demikian pula|conversely:sebaliknya

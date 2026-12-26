@@ -36,7 +36,7 @@ const vocabulary = (() => {
   }
 
   const listUrl = scope => '#vocabulary/'+scope;
-  const printLink = scope => `<a class="study-btn" href="${listUrl(scope)}/cetak" title="Cetak / PDF">${ico('printer',18)}Cetak / PDF</a>`;
+  const printLink = scope => `<a class="study-btn" href="${listUrl(scope)}/cetak${scope==='semua'?'/daftar':''}" title="Cetak / PDF">${ico('printer',18)}Cetak / PDF</a>`;
   const backLink = (href,text) => `<a class="v-back" href="${href}">${ico('chevron-right',16)}${text}</a>`;
   const levelName = code => code==='mine' ? labels.mine : code;
   const tally = group => `Sudah hafal ${group.count} dari ${group.words.length} kata`;
@@ -71,6 +71,7 @@ const vocabulary = (() => {
         <div>${backLink('#flashcard','Flashcard')}<h1>Vocabulary</h1></div>
         <div class="study-actions"><a class="study-btn" href="#flashcard/mine" title="Tambah kata">${ico('pencil',17)}Tambah kata</a>${printLink(scope)}</div>
       </div>
+      ${workbook.navigation('daftar')}
       <div class="v-layout">${picker(book)}
         <div class="v-main">
           <section class="v-focus">
@@ -188,6 +189,7 @@ const vocabulary = (() => {
       <div class="study-head"><div>${backLink(listUrl(book.scope),'Vocabulary')}<h1>Pratinjau cetak</h1></div>
         <button class="study-btn solid" data-study="print-words" ${count?'':'disabled'}>${ico('printer',18)}Cetak / Simpan PDF</button>
       </div>
+      ${workbook.printTabs(false)}
       <form class="s-panel v-options">
         <label>Tingkat<select name="scope">${book.groups.map(g=>`<option value="${g.code}" ${g.code===book.scope?'selected':''}>${g.title}</option>`).join('')}</select></label>
         <label><input type="checkbox" name="pending" ${pending?'checked':''}>Hanya yang belum hafal</label>
@@ -200,7 +202,7 @@ const vocabulary = (() => {
   function changeOptions(form) {
     const {scope,pending,mono}=form.elements;
     const focus=document.activeElement.name;
-    history.replaceState(null,'',listUrl(scope.value)+'/cetak/'+(pending.checked?'belum':'semua')+(mono.checked?'/mono':''));
+    history.replaceState(null,'',listUrl(scope.value)+'/cetak/'+(pending.checked?'belum':'daftar')+(mono.checked?'/mono':''));
     render(true);
     document.querySelector('.v-options').elements.namedItem(focus)?.focus({preventScroll:true});
   }

@@ -237,7 +237,11 @@
 - [x] **Desain lembar hafalan** — Usulan awal berupa A4 tegak dengan judul tingkat, ruang tanggal, dan nomor halaman. Gunakan huruf yang jelas, aksen ungu khas RUNG yang hemat tinta, serta garis tipis antarkata. Letakkan kata Inggris di kiri dan arti di kanan agar kolom arti bisa ditutup atau dilipat saat menguji ingatan. Sediakan kotak centang “Hafal” dan ruang untuk menulis. Ulangi kepala tabel di tiap halaman dan jaga setiap entri tetap utuh.
 - [x] **Uji** — Cocokkan jumlah kata di semua tingkat dengan seluruh koleksi. Berhenti di tengah sesi, buka kembali, lalu pastikan posisi dan status hafalan tersimpan. Coba cetak daftar beberapa halaman dalam warna dan hitam putih. Pastikan urutan sesuai pilihan, teks panjang tidak terpotong, dan kolom arti bisa ditutup tanpa menutupi kata Inggris.
 
+- [x] **Lembar per tema dan kamus** — Gabungkan Verb (V1, V2, V3, V-ing), Noun, Adjective dan Adverb pada satu lembar per bab. Tampilkan arti dan pelafalan, perluas sumber Inggris–Indonesia dan pertahankan pilihan daftar bertingkat.
+
 **26 Desember 2026** — [Hafalan kosakata dan lembar cetak](docs/R16-hafalan-kosakata.md) tersedia dari Flashcard dan Belajar. Ada 100 kartu dari 10 tema dengan perkiraan tingkat RUNG dari A1 sampai C2. Kata pribadi berada di “Belum ditentukan”. Penilaian terhubung ke Review, posisi tersimpan per pilihan tingkat.
+
+**Tambahan 26 Desember 2026** — 50 bab, 1.250 entri tematik, 1.208 bentuk Inggris berbeda dan 2.750 pelafalan. Kamus menghubungkan 38.085 kelompok makna Inggris–Indonesia. `npm run test:workbook -- --pdf` lulus pada 360 dan 1280 piksel. Kedua PDF memuat 50 halaman A4 mendatar, masing-masing dengan empat kelompok kata lengkap. Uji akun lokal melanjutkan hafalan bab pertama di perangkat kedua.
 
 **Bukti uji** — `npm test` lulus dengan 50 tes data dan rangkaian Chrome. Pada lebar 360 dan 1280 piksel, `npm run test:vocabulary` memeriksa pencarian, posisi terakhir, penilaian, Review dan filter cetak. `npm run test:account` memverifikasi kelanjutan sesi di perangkat kedua pada Supabase lokal. Dua PDF A4 masing-masing 9 halaman, warna dan hitam putih, cocok dengan semua nomor, kata dan arti. Garis lipat memisahkan kedua kolom. Uji kartu pribadi 70 dan 100 karakter lulus. Pengujian cetak memakai PDF, tanpa printer fisik.
 
