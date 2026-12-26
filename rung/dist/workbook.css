@@ -83,8 +83,31 @@
 .wb-result a { gap:3px; margin-top:6px }
 .wb-result p { font-size:.88rem; margin-top:4px }
 .wb-result button { flex-shrink:0 }
+.wb-info,.wb-variants,.wb-save { display:flex; flex-wrap:wrap; gap:8px }
+.wb-info { align-items:baseline; justify-content:space-between; line-height:1.65; color:var(--muted) }
+.wb-info b { color:var(--text) }
+.wb-info details { margin:0; border:0; padding:0 }
+.wb-info details[open] { flex:1 1 100% }
+.wb-info details summary { padding:0 }
+.wb-info summary,.wb-match b { color:var(--violet); font-weight:700; cursor:pointer }
+.wb-suggest:empty { display:none }
+.wb-save { flex-shrink:0; flex-direction:column; align-self:flex-start }
+.wb-variants { margin:10px 0; gap:6px 16px }
+.wb-variants span { display:flex; flex-direction:column; font-size:.9rem }
+.wb-variants i { font-size:.85rem }
+.wb-match { margin-bottom:4px }
+.wb-example { margin:10px 0 0; padding:3px 0 5px 12px; border-left:3px solid var(--line) }
+.wb-example p:last-of-type,.wb-example small { color:var(--muted) }
+.wb-example small { font-size:.72rem; font-weight:500 }
 .wb-results .study-actions { justify-content:center; padding:16px }
 @media screen and (max-width:640px) {
+  .wb-info,.wb-samples,.wb-dict [role=status] { margin:10px 0; font-size:.8rem }
+  .wb-info { gap:2px 8px }
+  .wb-samples { gap:5px }
+  .wb-samples button { padding:4px 8px; font-size:.78rem }
+  .wb-result { padding:15px }
+  .wb-save { flex-direction:row }
+  .wb-save .study-btn { font-size:.82rem; padding:8px 10px }
   .wb-query,.wb-result { flex-direction:column; align-items:stretch }
   .wb-result button { align-self:flex-start }
 }

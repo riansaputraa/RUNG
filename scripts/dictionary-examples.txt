@@ -1,0 +1,33 @@
+go|pergi|We went to the library yesterday.|Kami pergi ke perpustakaan kemarin.
+be|adalah|She is my older sister.|Dia kakak perempuan saya.
+be|berada|The books are on the table.|Buku-buku itu ada di atas meja.
+be|menjadi|I want to be a teacher.|Aku ingin menjadi guru.
+have|memiliki|They have two cats.|Mereka punya dua kucing.
+do|melakukan|What did you do after class?|Apa yang kamu lakukan setelah kelas selesai?
+hello|halo|Hello, can you hear me?|Halo, kamu bisa dengar suaraku?
+I|saya|I live near the station.|Saya tinggal di dekat stasiun.
+you|kamu|Are you ready to leave?|Kamu sudah siap berangkat?
+we|kami|We sent you a message.|Kami mengirim pesan kepadamu.
+we|kita|We can go together if you like.|Kalau kamu mau, kita bisa pergi bersama.
+because|karena|I stayed home because it was raining.|Aku tetap di rumah karena hujan.
+smartphone|ponsel pintar|She bought a new smartphone.|Dia membeli ponsel pintar baru.
+toothbrush|sikat gigi|I packed my toothbrush and towel.|Aku memasukkan sikat gigi dan handuk ke dalam tas.
+towel|handuk|Could I have a clean towel?|Boleh minta handuk bersih?
+towel|mengelap dengan handuk|He toweled his wet hair.|Dia mengelap rambutnya yang basah dengan handuk.
+wash|mencuci|Wash your hands before lunch.|Cuci tanganmu sebelum makan siang.
+take a bath|mandi berendam|I took a bath after work.|Aku mandi berendam sepulang kerja.
+child|anak|The children are playing outside.|Anak-anak sedang bermain di luar.
+eat|makan|We ate rice for breakfast.|Kami makan nasi saat sarapan.
+write|menulis|He wrote down my address.|Dia menulis alamatku.
+read|membaca|I read two chapters last night.|Aku membaca dua bab tadi malam.
+study|belajar|She studies English every morning.|Dia belajar bahasa Inggris setiap pagi.
+learn|belajar|I learned to cook at home.|Aku belajar memasak di rumah.
+run|berlari|He ran all the way home.|Dia berlari sepanjang jalan pulang.
+receive|menerima|Have you received my email?|Kamu sudah menerima surelku?
+water|air|Please drink some water.|Silakan minum air.
+air|udara|The air feels cooler today.|Udara terasa lebih sejuk hari ini.
+good|baik|This is a good time to start.|Ini waktu yang baik untuk mulai.
+good morning|selamat pagi|Good morning, everyone!|Selamat pagi semuanya!
+classmate|teman sekelas|I lent my classmate a pen.|Aku meminjamkan pulpen kepada teman sekelasku.
+go to bed|pergi tidur|I went to bed early last night.|Aku tidur lebih awal tadi malam.
+thank you|terima kasih|Thank you for helping me.|Terima kasih sudah membantuku.

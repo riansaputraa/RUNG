@@ -4,17 +4,28 @@ Buka **Flashcard → Vocabulary** atau **Belajar → Vocabulary → Hafalan bert
 
 ## Buku per tema
 
-Mulai dari [kamar mandi](http://127.0.0.1:4173/#vocabulary/bab/1) atau pilih salah satu dari 50 bab. Tiap bab memuat 10 kata kerja dengan bentuk dasar, lampau, past participle dan bentuk -ing, serta masing-masing 5 kata benda, kata sifat dan kata keterangan. Setiap bentuk Inggris disertai pelafalan. Totalnya 1.250 entri, dengan 1.208 kata dan frasa Inggris berbeda. Misalnya, *take off* berarti melepas pakaian pada bab 5 dan lepas landas pada bab 21.
+Mulai dari [kamar mandi](http://127.0.0.1:4173/#vocabulary/bab/1) atau pilih salah satu dari 200 bab. Tiap lembar memuat 10 kata kerja dengan bentuk dasar, lampau, past participle dan bentuk -ing, serta masing-masing 5 kata benda, kata sifat dan kata keterangan. Ada 5.000 baris latihan, 2.420 kata dan frasa Inggris berbeda serta 11.000 pelafalan. Kata yang sama bisa dipakai lagi dalam situasi lain. Misalnya, *take off* berarti melepas pakaian pada bab 5 dan lepas landas pada bab 21.
+
+Panah dan hasil cetak mengikuti urutan belajar. Nomor bab tetap agar tautan dan sesi lama bisa dipakai. Setiap seri dimulai dengan 10 bab lama lalu 30 bab tambahan.
+
+| Seri | Nomor bab | Contoh bab tambahan |
+| --- | --- | --- |
+| Pre-basic | 1–10, 51–80 | [At the sink](http://127.0.0.1:4173/#vocabulary/bab/51) |
+| Basic | 11–20, 81–110 | [Doing laundry](http://127.0.0.1:4173/#vocabulary/bab/81) |
+| Intermediate | 21–30, 111–140 | [Packing luggage](http://127.0.0.1:4173/#vocabulary/bab/111) |
+| Upper-intermediate | 31–40, 141–170 | [Job applications](http://127.0.0.1:4173/#vocabulary/bab/141) |
+| Advanced | 41–50, 171–200 | [Publication ethics](http://127.0.0.1:4173/#vocabulary/bab/200) |
 
 Pilih **Sembunyikan arti** untuk menguji ingatan di tabel. Pilih V1 atau kata Inggris untuk memulai hafalan dari baris itu. **Lanjut hafalan** membuka posisi terakhir di bab tersebut. Kartu bertema ikut dalam Review. Posisi per bab tersimpan terpisah dari daftar bertingkat.
 
-Buka [Cetak / PDF](http://127.0.0.1:4173/#vocabulary/cetak) dan pilih **Lembar per tema**. Cetak satu bab, satu seri berisi 10 bab, atau seluruh buku. Setiap bab menempati satu lembar A4 mendatar. Gunakan pengaturan A4 mendatar pada dialog cetak dan matikan kepala serta kaki halaman tambahan dari browser. Mode hitam putih tersedia untuk semua pilihan.
+Buka [Cetak / PDF](http://127.0.0.1:4173/#vocabulary/cetak) dan pilih **Lembar per tema**. Cetak satu bab, satu seri berisi 40 bab, atau seluruh buku. Setiap bab menempati satu lembar A4 mendatar. Gunakan pengaturan A4 mendatar pada dialog cetak dan matikan kepala serta kaki halaman tambahan dari browser. Mode hitam putih tersedia untuk semua pilihan.
 
 ## Kamus dan sumber
 
 Di [Kamus](http://127.0.0.1:4173/#vocabulary/kamus), cari kata Inggris atau Indonesia dan pilih kelas kata. Hasil dari bab RUNG terhubung ke lembar belajarnya. Pilih **Buat kartu** untuk meninjau kata dan satu arti, menyuntingnya atau menambahkan contoh sebelum menyimpan. Kartu pribadi muncul di **Daftar A1–C2 → Belum ditentukan**.
 
-- [Isi 50 bab](../scripts/vocabulary-chapters.txt) disusun khusus untuk RUNG. Empat bentuk verba mengikuti pola ejaan dan tabel pengecualian di [pembuat bab](../scripts/build-workbook.py). Rujukan bentuk tidak beraturan tersedia di [British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/irregular-verbs).
+- Kamus mengindeks seluruh bab, kartu, kata dan frasa tugas dari skenario latihan serta contoh pelajaran. Coba *went*, *sikat gigi* dan *ran out of*. Pilih **Lihat hasil lain** untuk membandingkan sumber. Baca [cakupan, penyaringan dan cara membangun ulang kamus](R16-kamus.md).
+- [50 bab awal](../scripts/vocabulary-chapters.txt) dan [150 bab tambahan](../scripts/vocabulary-extension.txt) disusun khusus untuk RUNG. Empat bentuk verba mengikuti pola ejaan dan tabel pengecualian di [pembuat bab](../scripts/build-workbook.py). Rujukan bentuk tidak beraturan tersedia di [British Council](https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/irregular-verbs).
 - Pelafalan menggunakan [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), diubah dari ARPAbet menjadi IPA luas untuk bahasa Inggris Amerika. Ada penyesuaian manual untuk bentuk seperti *read* dan kata bermakna ganda. Pelafalan per kata dalam frasa dapat berbeda dari tuturan spontan.
 - [Wordnet Bahasa](https://wn-msa.sourceforge.net/eng/index.html) bagian Indonesia dipasangkan dengan [Princeton WordNet 3.0](https://wordnet.princeton.edu/) berdasarkan nomor kelompok makna dan kelas kata. Ada 38.085 kelompok makna yang mencakup 50.673 bentuk Inggris berbeda tanpa membedakan huruf besar dan kecil. Ini mencakup frasa dan sinonim. Kamus dimuat dari server RUNG saat tab Kamus dibuka. Periksa kecocokan arti dengan konteks, terutama untuk istilah teknis.
 - [Pemberitahuan sumber dan lisensi](../rung/dist/assets/vocabulary-LICENSE.txt) ikut dalam paket tamu. Data hasil olahan sudah ada di repo. Untuk membuat ulang, jalankan `python scripts/build-lexicon.py` lalu `python scripts/build-workbook.py` dari akar repo. Sumber mentah tersimpan di `tmp/r16-sources/`. Versi yang diunduh diperiksa memakai SHA-256 sebelum diproses.
@@ -42,6 +53,11 @@ Tingkat merupakan perkiraan RUNG untuk arti dan contoh yang dipakai di [100 kart
 2. Aktifkan **Hanya yang belum hafal** jika ingin mencetak kata baru dan kata yang ditandai belum hafal. Nomor tetap mengikuti daftar lengkap. Kata yang pernah dihafal dan sudah waktunya diulas tetap tersedia di Review.
 3. Pilih **Hitam putih** jika perlu. Periksa jumlah halaman, lalu pilih **Cetak / Simpan PDF**. Gunakan kertas A4 tegak. Untuk membuat berkas, pilih tujuan **Simpan sebagai PDF** di dialog cetak.
 4. Lipat bagian kanan ke belakang mengikuti garis putus-putus. Sebutkan artinya sebelum melihat jawaban, centang kata yang sudah hafal, lalu tulis contoh kalimat di bawah tabel. Tanda di kertas perlu dicatat kembali di RUNG bila ingin mengubah jadwal Review.
+
+## Hasil uji 27 Desember 2026
+
+- Pada lebar 360 dan 1280 piksel, [uji buku dan kamus](../tests/workbook.mjs) memeriksa 200 bab, navigasi antarbab lama dan baru, 40 bab per tingkat, bentuk kata, contoh dan pencarian. Semua 15.238 pemeriksaan pencarian materi lulus pada setiap ukuran.
+- PDF warna dan hitam putih dari pratinjau tamu masing-masing berisi 200 lembar A4 mendatar. Pemeriksaan teks tiap PDF mencocokkan 28.400 judul, label, arti, bentuk dan IPA dengan data sumber sesuai urutan belajar. Seluruh batas teks berada di dalam halaman. Belum dicetak di printer fisik.
 
 ## Hasil uji 26 Desember 2026
 

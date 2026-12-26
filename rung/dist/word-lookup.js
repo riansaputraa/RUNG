@@ -1,93 +1,289 @@
-// Load the bilingual index only when the learner opens Kamus.
+// Only open and index the two large dictionaries on the Kamus tab.
 const wordLookup = (() => {
   const labels={v:'Verb',n:'Noun',a:'Adjective',r:'Adverb'};
+  const norm=s=>s.trim().toLowerCase().replaceAll('’',"'").replace(/\s+/g,' ');
   const esc=s=>escapeHTML(s);
+  const count=n=>n.toLocaleString('id-ID');
+  const title=s=>s.replace(/^\w/,c=>c.toUpperCase());
+  const verbType=pos=>['Verb','Phrasal verb','Verb phrase'].includes(pos);
   let loading;
-  function index() {
-    if (!loading) loading=fetch('./assets/wordnet-ind.json').then(response=>{
-      if(!response.ok)throw Error('Kamus belum tersedia');
-      return response.json();
-    }).then(data=>{
-      const entries=workbook.chapters.flatMap(c=>c.words.map(w=>({
-        pos:w.type,en:[w.en],id:[w.id],forms:w.forms,chapter:c
-      })));
-      for(const [key,en,id,gloss] of data)entries.push({pos:labels[key.slice(-1)],en,id,gloss});
-      return entries.map(item=>({...item,terms:[...item.en,...item.id,...(item.forms||[]).slice(1).map(f=>f[0])]
-        .map(t=>t.toLowerCase())}));
-    }).catch(e=>{ loading=null; throw e; });
+  async function read(name){
+    const response=await fetch('./assets/'+name+'.json');
+    if(!response.ok)throw Error('Kamus belum tersedia');
+    return response.json();
+  }
+  function rungWords(){
+    const rows=new Map();
+    function add(en,pos,id,more={}){
+      const key=norm(en)+'|'+pos+'|'+norm(id);
+      const row=rows.get(key)||{en:[en],pos,id:[id],source:'RUNG'};
+      if(!row.chapter||more.aliases)Object.assign(row,more);
+      rows.set(key,row);
+    }
+    for(const deck of vocabDecks)for(const [en,type,id,example,translation,level] of deck.cards)
+      add(en,title(type),id,{example,translation,level});
+    for(const chapter of workbook.chapters)for(const w of chapter.words)
+      add(w.en,w.type,w.id,{chapter,forms:w.forms});
+    for(const {events} of drillScenes)for(const {role,verb,object,who,meaning,what} of events){
+      add(role,'Noun',who);
+      add(verb,'Verb',meaning);
+      add(object.replace(/^(a|an|the) /,''),'Noun',what,{aliases:[object]});
+      add(verb+' '+object,'Verb phrase',meaning+' '+what);
+    }
+    for(const lesson of lessons)for(const [en,id] of lesson.examples)
+      add(en,'Contoh kalimat',id);
+    return [...rows.values()];
+  }
+  // Only inflect the head verb. Expressions such as "run out of" keep their particles.
+  function variants({forms},en,pos){
+    const [head,...tail]=en.split(' ');
+    if(verbType(pos)||pos==='Idiom'){
+      const verb=forms.Verb[head];
+      if(!verb||pos==='Idiom'&&!/^(break|set|make|burn|jog|hit|spill|call|learn|have|cost)$/.test(head))return [];
+      return tail.length?verb.map(v=>[v,...tail].join(' ')):verb;
+    }
+    if(pos==='Noun'||pos==='Adjective')return forms[pos][en]||[];
+    return [];
+  }
+  function build([data,wn]){
+    const rows=rungWords(), core=[],other=[];
+    const identity=r=>norm(r.en[0])+'|'+r.pos+'|'+r.id.map(norm).join('|');
+    const originals=new Map(rows.map(row=>[identity(row),row]));
+    for(const [en,pos,id,source,gloss] of data.entries){
+      const row={en:[en],pos,id,source,gloss};
+      if(source==='RUNG')core.push(originals.get(identity(row))||row);
+      else other.push(row);
+    }
+    const net=wn.map(([key,en,id,gloss])=>({pos:labels[key.slice(-1)],en,id,gloss,source:'WordNet'}));
+    const all=[...new Set([...core,...rows]),...other.filter(w=>w.source==='WikDict'),...net,
+      ...other.filter(w=>w.source!=='WikDict')];
+    const terms=new Map(),headwords=new Set(),translated=new Set(),inflections=new Set(),classes=new Set();
+    const link=(term,row)=>{
+      if(!term)return;
+      const bucket=terms.get(term);
+      if(!bucket)terms.set(term,[row]);
+      else if(bucket.at(-1)!==row)bucket.push(row);
+    };
+    for(const row of all){
+      if(row.pos)classes.add(row.pos);
+      for(const en of row.en){
+        const key=norm(en);
+        link(key,row);
+        if(row.pos!=='Contoh kalimat')headwords.add(key);
+        for(const form of variants(data,key,row.pos)){
+          link(form,row);
+          inflections.add(form);
+        }
+      }
+      for(const [en] of row.forms||[]){
+        link(norm(en),row);
+        inflections.add(norm(en));
+      }
+      for(const alias of row.aliases||[])link(norm(alias),row);
+      for(const meaning of row.id){
+        const key=norm(meaning);
+        link(key,row);
+        if(row.pos!=='Contoh kalimat')translated.add(key);
+      }
+    }
+    for(const word of headwords)inflections.delete(word);
+    const keys=[...terms.keys()].sort();
+    const stats={english:headwords.size,phrases:[...headwords].filter(w=>w.includes(' ')).length,
+      indonesian:translated.size,forms:inflections.size};
+    const matches=(row,q)=>row.en.find(en=>norm(en)===q)||
+      row.en.find(en=>variants(data,norm(en),row.pos).includes(q))||
+      row.en.find(en=>norm(en).startsWith(q))||row.en[0];
+
+    // Prefix lookup uses a sorted vocabulary. Do not fall through to substrings in names.
+    function search(input,pos,personal=[],onlyExact=false){
+      const q=norm(input);
+      const hits=[],seen=new Set();
+      function append(row,key){
+        if(pos&&row.pos!==pos)return;
+        const best=matches(row,key);
+        const signature=norm(best)+'|'+row.pos+'|'+row.id.map(norm).join('|')+'|'+(row.source==='Pribadi');
+        if(seen.has(signature))return;
+        seen.add(signature);
+        hits.push({row,best});
+      }
+      const mine=personal.map(({en,id,example})=>({en:[en],pos:'Kata buatanku',id:[id],example,source:'Pribadi'}));
+      const own=(row,test)=>[...row.en,...row.id].some(s=>test(norm(s)));
+      if(!q){
+        for(const row of [...mine,...rows,...core])append(row,'');
+        if(pos)for(const row of all)append(row,'');
+        return {hits,exact:hits.length};
+      }
+      for(const row of mine)if(own(row,t=>t===q))append(row,q);
+      for(const row of terms.get(q)||[])append(row,q);
+      const exact=hits.length;
+      if(onlyExact)return {hits,exact};
+      for(const row of mine)if(own(row,t=>t.startsWith(q)))append(row,q);
+      let lo=0,hi=keys.length;
+      while(lo<hi){
+        const mid=(lo+hi)>>1;
+        if(keys[mid]<q)lo=mid+1;
+        else hi=mid;
+      }
+      for(let i=lo;i<keys.length&&keys[i].startsWith(q);i++){
+        if(keys[i]!==q)for(const row of terms.get(keys[i]))append(row,keys[i]);
+      }
+      return {hits,exact};
+    }
+    function suggest(q,pos){
+      const found=new Set();
+      if(q.length<3||q.length>40)return [];
+      const check=s=>{
+        if(s!==q&&terms.get(s)?.some(r=>!pos||pos===r.pos))found.add(s);
+      };
+      for(let i=0;i<=q.length;i++){
+        const a=q.slice(0,i),b=q.slice(i);
+        if(b.length>1)check(a+b[1]+b[0]+b.slice(2));
+        check(a+b.slice(1));
+        for(const c of "abcdefghijklmnopqrstuvwxyz '-"){
+          check(a+c+b);
+          if(b)check(a+c+b.slice(1));
+        }
+      }
+      const rank=s=>Number(!terms.get(s).some(w=>w.source==='RUNG'))+Number(!s.startsWith(q.slice(0,2)))+
+        Number(!s.endsWith(q.slice(-1)));
+      return [...found].sort((a,b)=>rank(a)-rank(b)||terms.get(b).length-terms.get(a).length).slice(0,4);
+    }
+    return {data,stats,search,suggest,classes:[...classes].sort()};
+  }
+  function index(){
+    if(!loading)loading=Promise.all([read('dictionary'),read('wordnet-ind')])
+      .then(build).catch(e=>{loading=null;throw e});
     return loading;
   }
-  function result(item,q) {
-    const {en,id,gloss,pos,chapter,forms}=item;
-    const best=en.find(w=>w.toLowerCase()===q)||en.find(w=>w.toLowerCase().startsWith(q))||en[0];
-    const meaning=id.find(w=>w.toLowerCase()===q)||id[0];
-    const aliases=en.filter(w=>w!==best);
+
+  function result({row,best},q,data){
+    const {id,gloss,pos,chapter,source}=row;
+    const key=norm(best),meaning=id.find(w=>norm(w)===q)||id[0];
+    const aliases=row.en.filter(w=>w!==best);
+    const conjugated=variants(data,key,pos);
+    const level=row.level||data.levels[key+'|'+pos];
+    function pronunciation(en,i){
+      if(row.forms)return row.forms[i][1];
+      const sounds=norm(en).split(' ').map((w,j)=>{
+        if(!j&&w==='read'&&(i===1||i===2))return 'ɹɛd';
+        if(!j&&pos==='Verb'&&w==='lead')return 'lid';
+        if(!j&&pos==='Noun'&&w==='use')return 'jus';
+        return Object.hasOwn(data.ipa,w)?data.ipa[w]:'';
+      });
+      return sounds.every(Boolean)?sounds.join(' '):'';
+    }
+    const ipa=pronunciation(best,0);
+    const example=row.example?[row.example,row.translation]:data.examples[key+'|'+norm(meaning)];
+    const verbs=row.forms?.length===4?row.forms.map(([w])=>w):
+      conjugated.length>=3&&(verbType(pos)||pos==='Idiom')?[best,...conjugated.slice(0,3)]:null;
+    const display=verbs||[best,...conjugated];
+    if(verbs&&key==='be')display[1]='was / were';
+    const found=q!==key&&conjugated.includes(q);
+    const say=found?q:best;
     return `<article class="wb-result">
-      <div><small>${pos} · ${chapter?'RUNG':'WordNet'}</small>
-        <h3 lang="en">${esc(best)} ${forms?`<i>/${forms[0][1]}/</i>`:''}</h3>
+      <div><small>${[pos||'Padanan',level,source].filter(Boolean).map(esc).join(' · ')}</small>
+        <h3 lang="en">${esc(best)} ${ipa?`<i>/${esc(ipa)}/</i>`:''}</h3>
+        ${found?`<p class="wb-match">Bentuk yang dicari <b>${esc(q)}</b></p>`:''}
         <strong>${id.map(esc).join(', ')}</strong>
+        ${display.length>1?`<div class="wb-variants">${display.map((v,i)=>
+          `<span>${verbs?`<small>${['V1','V2','V3','V-ing'][i]}</small> `:''}<b lang="en">${esc(v)}</b>
+          ${verbs&&pronunciation(v,i)?` <i>/${esc(pronunciation(v,i))}/</i>`:''}</span>`).join('')}</div>`:''}
         ${aliases.length?`<p lang="en">${aliases.map(esc).join(', ')}</p>`:''}
-        ${chapter?`<a href="${linkTo(chapter)}">Bab ${chapter.number} · ${chapter.title} ${ico('chevron-right',15)}</a>`:
-          `<p lang="en">${esc(gloss)}</p>`}
+        ${gloss?`<p lang="en">${esc(gloss)}</p>`:''}
+        ${example?`<div class="wb-example"><p lang="en">${esc(example[0])}</p>
+          ${example[1]?`<p>${esc(example[1])}</p>`:''}
+          ${example[2]?`<small>Tatoeba · ${esc(example[2])} · CC BY 2.0 FR</small>`:''}</div>`:''}
+        ${chapter?`<a href="#vocabulary/bab/${chapter.number}">Bab ${chapter.number} · ${esc(chapter.title)} ${ico('chevron-right',15)}</a>`:''}
       </div>
-      <button type="button" class="study-btn" data-term="${esc(best)}" data-meaning="${esc(meaning)}">${ico('pencil',16)}Buat kartu</button>
+      <div class="wb-save">
+        ${'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window?
+          `<button type="button" class="study-btn" data-say="${esc(say)}" aria-label="Dengarkan ${esc(say)}">${ico('audio-lines',16)}Dengar</button>`:''}
+        ${source!=='Pribadi'?`<button type="button" class="study-btn" data-term="${esc(best)}" data-meaning="${esc(meaning)}"
+          data-sample="${esc(example&&!example[2]?example[0]:'')}">${ico('pencil',16)}Buat kartu</button>`:''}
+      </div>
     </article>`;
   }
-  const linkTo=chapter=>'#vocabulary/bab/'+chapter.number;
-  async function mount() {
+
+  async function mount(){
     const root=document.querySelector('.wb-dict');
     if(!root)return;
-    const search=root.querySelector('input'), select=root.querySelector('select');
-    const info=root.querySelector('[role=status]'), output=root.querySelector('.wb-results');
+    const search=root.querySelector('input'),select=root.querySelector('select');
+    const info=root.querySelector('[role=status]'),output=root.querySelector('.wb-results');
+    const suggestions=root.querySelector('.wb-suggest');
     let words;
-    try {
+    try{
       words=await index();
-    } catch {
-      info.textContent='Kamus gagal dimuat.';
+    }catch{
+      info.textContent='Kamus gagal dimuat. Periksa koneksi lalu coba lagi.';
       output.innerHTML='<button class="study-btn">Coba lagi</button>';
       output.firstChild.onclick=()=>render(true);
       return;
     }
     if(!root.isConnected)return;
+    const {english,phrases,indonesian,forms}=words.stats;
+    const mine=study.personalWords();
+    for(const pos of [...words.classes,...(mine.length?['Kata buatanku']:[])])select.add(new Option(pos,pos));
+    root.querySelector('.wb-stats').innerHTML=`<b>${count(english)} kata dan frasa Inggris</b>`;
+    root.querySelector('.wb-counts').textContent=`Termasuk ${count(phrases)} frasa. Tersedia juga ${count(indonesian)} padanan Indonesia dan ${count(forms)} bentuk tambahan.`;
     const form=root.querySelector('.wb-query');
-    let hits=[],page=0,query='';
-    function show() {
-      const start=page*20;
-      const part=hits.slice(start,start+20);
-      info.textContent=hits.length?`${start+1}–${start+part.length} dari ${hits.length.toLocaleString('id-ID')} hasil`:
+    let hits=[],page=0,query='',timer,more=[];
+    function show(){
+      const start=page*20,part=hits.slice(start,start+20);
+      info.textContent=hits.length?`${start+1}–${start+part.length} dari ${count(hits.length)} ${query||select.value?'hasil':'entri RUNG'}`:
         'Tidak ada hasil. Coba kata dasar atau kelas kata lain.';
-      output.innerHTML=part.map(entry=>result(entry,query)).join('')+
+      output.innerHTML=part.map(entry=>result(entry,query,words.data)).join('')+
+        (more.length&&start+20>=hits.length?`<div class="study-actions"><button class="study-btn" data-more>
+          Lihat ${count(more.length)} hasil lain</button></div>`:'')+
         (hits.length>20?`<div class="study-actions">
           <button class="study-btn" data-step="-1" ${page?'':'disabled'}>Sebelumnya</button>
           <button class="study-btn" data-step="1" ${start+20<hits.length?'':'disabled'}>Berikutnya</button>
         </div>`:'');
     }
-    function lookup() {
+    function lookup(){
+      clearTimeout(timer);
       page=0;
-      query=search.value.toLowerCase().trim();
-      const groups=[[],[],[]];
-      for(const item of words) {
-        if(select.value && select.value!==item.pos)continue;
-        if(!query||item.terms.includes(query))groups[0].push(item);
-        else if(item.terms.some(t=>t.startsWith(query)))groups[1].push(item);
-        else if(item.terms.some(t=>t.includes(query)))groups[2].push(item);
+      query=norm(search.value);
+      const found=words.search(query,select.value,mine);
+      hits=found.hits;
+      more=[];
+      if(query&&found.exact){
+        const preferred=hits.slice(0,found.exact).filter(({row})=>['RUNG','Pribadi'].includes(row.source));
+        const limit=preferred.length||found.exact;
+        more=hits.slice(limit);
+        hits=hits.slice(0,limit);
       }
-      hits=groups.flat();
+      const tips=found.exact?[]:words.suggest(query,select.value);
+      suggestions.innerHTML=tips.length?'Maksudmu '+tips.map(w=>`<button data-fix="${esc(w)}">${esc(w)}</button>`).join(''):'';
       show();
     }
-    let timer;
     search.oninput=()=>{clearTimeout(timer);timer=setTimeout(lookup,130)};
     select.onchange=lookup;
     form.onsubmit=e=>{e.preventDefault();lookup()};
     root.onclick=e=>{
       const button=e.target.closest('button');
       if(!button)return;
-      const {example,term,meaning,step}=button.dataset;
-      if(example){
-        select.value='';
-        search.value=example;
+      if(button.hasAttribute('data-more')){
+        hits=hits.concat(more);
+        more=[];
+        show();
+        return;
+      }
+      const {example,fix,term,meaning,step,say,sample}=button.dataset;
+      if(example||fix){
+        if(example)select.value='';
+        search.value=example||fix;
         lookup();
         search.focus();
+      }
+      if(say){
+        const voice=new SpeechSynthesisUtterance(say);
+        voice.lang='en-US';
+        voice.rate=.85;
+        voice.onerror=e=>{
+          if(!['canceled','interrupted'].includes(e.error))toast('Suara bahasa Inggris belum tersedia di perangkat ini.');
+        };
+        speechSynthesis.cancel();
+        speechSynthesis.speak(voice);
       }
       if(step){
         page+=Number(step);
@@ -101,6 +297,7 @@ const wordLookup = (() => {
           target.closest('details').open=true;
           target.elements.en.value=term.slice(0,70);
           target.elements.meaning.value=meaning.slice(0,100);
+          target.elements.example.value=sample.slice(0,180);
           target.elements.meaning.focus();
         },{once:true});
         location.hash='flashcard/mine';
@@ -108,22 +305,30 @@ const wordLookup = (() => {
     };
     lookup();
   }
-  function page() {
+  function page(){
     queueMicrotask(mount);
     return `<div class="wb-dict">
       <div class="study-head"><div>${workbook.back('#flashcard','Flashcard')}<h1>Vocabulary</h1></div></div>
       ${workbook.navigation('kamus')}
       <form class="wb-query">
-        <label>${ico('search',19)}<input type="search" aria-label="Cari di kamus" placeholder="Kata Inggris atau Indonesia" maxlength="90"></label>
-        <select aria-label="Kelas kata"><option value="">Semua kelas kata</option>
-          ${Object.values(labels).map(pos=>`<option>${pos}</option>`).join('')}</select>
+        <label>${ico('search',19)}<input type="search" aria-label="Cari di kamus" placeholder="Kata atau frasa Inggris / Indonesia" maxlength="90"></label>
+        <select aria-label="Kelas kata"><option value="">Semua kelas kata</option></select>
       </form>
-      <div class="wb-samples">Coba ${['towel','sikat gigi','learn','cepat'].map(w=>`<button data-example="${w}">${w}</button>`).join('')}</div>
-      <p class="wb-info">Pilih arti sesuai konteks. Padanan <a href="https://wn-msa.sourceforge.net/eng/index.html" target="_blank" rel="noopener">Wordnet Bahasa</a> dikelompokkan berdasarkan makna dari <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">Princeton WordNet</a>.
-        Periksa artinya sebelum menyimpan kartu. <a href="./assets/vocabulary-LICENSE.txt" target="_blank" rel="noopener">Lisensi</a></p>
+      <div class="wb-samples">Coba ${['went','sikat gigi','break the ice','towel','cepat'].map(w=>`<button data-example="${w}">${w}</button>`).join('')}</div>
+      <div class="wb-info"><div class="wb-stats"></div>
+        <details><summary>Rincian &amp; sumber</summary>
+          <p class="wb-counts"></p>
+          <p>Hasil persis muncul lebih dulu. Periksa kelas kata dan konteks sebelum menyimpan kartu.
+          Padanan dari sumber terbuka belum semuanya ditinjau satu per satu. Bentuk turunan dan contoh kalimat dihitung terpisah dari kata dan frasa Inggris.
+          Tingkat A1–C2, IPA Amerika dan contoh tampil jika tersedia.</p>
+          <a href="./assets/dictionary-LICENSE.txt" target="_blank" rel="noopener">Sumber kamus dan contoh</a> ·
+          <a href="./assets/vocabulary-LICENSE.txt" target="_blank" rel="noopener">WordNet dan CMUdict</a>
+        </details>
+      </div>
+      <div class="wb-samples wb-suggest"></div>
       <p role="status">Memuat kamus…</p>
       <div class="wb-results"></div>
     </div>`;
   }
-  return {page};
+  return {page,index};
 })();

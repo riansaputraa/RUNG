@@ -7,7 +7,7 @@ const root=fileURLToPath(new URL('../rung/dist/',import.meta.url));
 export const previewDir=fileURLToPath(new URL('../tmp/rung-preview/',import.meta.url));
 const assets=['a-change-of-plans.mp3','itp-01.mp3','itp-check.mp3','jakarta.woff2','jakarta-LICENSE.txt',
   'lucide-LICENSE.txt','london.webp','profile.svg','rung.svg','topics.webp',
-  'wordnet-ind.json','vocabulary-LICENSE.txt'];
+  'wordnet-ind.json','vocabulary-LICENSE.txt','dictionary.json','dictionary-LICENSE.txt'];
 
 // Export just the browser entry points and reviewed assets, never the project directory.
 export function buildPreview(out=previewDir,{account=false}={}){

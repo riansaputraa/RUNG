@@ -84,12 +84,41 @@ bend bent bent
 break broke broken
 rebuild rebuilt rebuilt
 forbid forbade forbidden
+do did done
+go went gone
+have had had
+set set set
+see saw seen
+keep kept kept
+hold held held
+let let let
+come came come
+tell told told
+say said said
+light lit lit
+shake shook shaken
+show showed shown
+lay laid laid
+seek sought sought
+deal dealt dealt
+think thought thought
+cast cast cast
+tear tore torn
+bind bound bound
+weave wove woven
+strike struck struck
+slide slid slid
+bear bore borne
+stick stuck stuck
+spit spat spat
+shoot shot shot
+forecast forecast forecast
 """.strip().splitlines())}
-DOUBLE = set('run get sit put swim dig mop stop drop plan tip trim regret hum win submit wrap drag admit refer infer split chop clap cut fit forbid hug prefer scan scrub stir'.split())
+DOUBLE = set('run get sit put swim dig mop stop drop plan tip trim regret hum win submit wrap drag admit refer infer split chop clap cut fit forbid hug prefer scan scrub stir ban map plot set spit spot'.split())
 
 def forms(phrase):
     base, space, tail = phrase.partition(' ')
-    stem = base + (base[-1] if base in DOUBLE else '')
+    stem = base + (base[-1] if base in DOUBLE or base=='wag' else '')
     past = (base[:-1]+'ied' if re.search('[^aeiou]y$',base) else
             stem+('d' if base.endswith('e') else 'ed'))
     ing = base[:-2]+'ying' if base.endswith('ie') else (stem[:-1] if stem.endswith('e') and not stem.endswith('ee') else stem)+'ing'
@@ -118,10 +147,12 @@ def convert(phones):
     return ''.join(result)
 
 OVERRIDES = {
+    'close-knit':'ˌkloʊsˈnɪt', 'fizzy':'ˈfɪzi', 'sustainably':'səˈsteɪnəbli', 'walkable':'ˈwɔkəbəl',
+    'TV':'ˌtiˈvi', 'kneaded':'ˈnidɪd', 'sourced':'sɔɹst',
     'wind':'wɪnd', 'close':'kloʊz', 'lead':'lid', 'present':'pɹɪˈzɛnt', 'record':'ɹɪˈkɔɹd',
     'produce':'pɹəˈdus', 'import':'ɪmˈpɔɹt', 'export':'ɪkˈspɔɹt', 'contrast':'kənˈtɹæst',
     'estimate':'ˈɛstəˌmeɪt', 'dove':'doʊv', 'refund':'ɹiˈfʌnd','online':'ˈɑnˌlaɪn',
-    'tomorrow':'təˈmɑɹoʊ', 'live':'lɪv', 'use':'juz', 'rehearse':'ɹɪˈhɝs',
+    'tomorrow':'təˈmɑɹoʊ', 'live':'laɪv', 'use':'juz', 'rehearse':'ɹɪˈhɝs',
     'buttoning':'ˈbʌtənɪŋ', 'hummed':'hʌmd', 'paraphrased':'ˈpæɹəˌfɹeɪzd',
     'queued':'kjud', 'rinsed':'ɹɪnst', 'tidied':'ˈtaɪdid', 'tidying':'ˈtaɪdiɪŋ',
     'abstract':'ˈæbˌstɹækt', 'combine':'kəmˈbaɪn', 'conduct':'kənˈdʌkt',
@@ -142,25 +173,55 @@ def phonetic(form, column):
             missing.add(w)
     return ' '.join(result)
 
-lines=(ROOT/'scripts/vocabulary-chapters.txt').read_text(encoding='utf8').strip().split('\n\n')
-chapters=[]
-for num, raw in enumerate(lines,1):
-    heading,*parts=raw.splitlines()
-    section=[heading.split('|')]
-    assert [len(part.split('|')) for part in parts]==[10,5,5,5], num
-    for n,part in enumerate(parts):
-        items=[]
-        for pair in part.split('|'):
-            en,meaning=pair.split(':')
-            variants=forms(en) if n==0 else [en]
-            items.append([meaning,*[[v,phonetic(v,i)] for i,v in enumerate(variants)]])
-        section.append(items)
-    chapters.append(section)
-if missing:
-    raise SystemExit('Perlu dicek: '+', '.join(sorted(missing)))
-with (ROOT/'rung/dist/chapter-data.js').open('w',encoding='utf8',newline='\n') as out:
-    out.write('// Generated from scripts/vocabulary-chapters.txt by scripts/build-workbook.py.\n')
-    out.write('const chapterData = [\n')
-    out.write(',\n'.join(json.dumps(c, ensure_ascii=False,separators=(',',':')) for c in chapters))
-    out.write('\n];\n')
-print(len(chapters),'bab')
+def extension(base):
+    # Each topic has five nouns, three actions and topic-specific modifiers.
+    # Revisit verbs by chapter and position (0 = tenth verb), then modifiers.
+    for line in (ROOT/'scripts/vocabulary-extension.txt').read_text('utf8').splitlines():
+        if not line or line.startswith('#'):
+            continue
+        title,nouns,actions,review,modifiers,adjectives,adverbs=line.split('|')
+        verbs=actions.split(',')
+        for part in review.split():
+            chapter,indexes=part.split('.')
+            source=base[int(chapter)-1].splitlines()[1].split('|')
+            verbs.extend(source[int(i)-1] for i in indexes)
+        first,second=[base[int(n)-1].splitlines() for n in modifiers.split()]
+        def mix(n,local):
+            left,right=first[n].split('|'),second[n].split('|')
+            pairs=dict(p.split(':') for p in local.split(','))
+            for group in zip(left,right):
+                for p in group:
+                    word,meaning=p.split(':')
+                    pairs.setdefault(word,meaning)
+            return '|'.join(k+':'+v for k,v in list(pairs.items())[:5])
+        assert len(set(v.split(':')[0] for v in verbs))==10, title
+        yield '\n'.join([title.replace(':','|'),'|'.join(verbs),nouns.replace(',','|'),mix(3,adjectives),mix(4,adverbs)])
+
+
+def build():
+    lines=(ROOT/'scripts/vocabulary-chapters.txt').read_text(encoding='utf8').strip().split('\n\n')
+    lines+=list(extension(lines))
+    chapters=[]
+    for num, raw in enumerate(lines,1):
+        heading,*parts=raw.splitlines()
+        section=[heading.split('|')]
+        assert [len(part.split('|')) for part in parts]==[10,5,5,5], num
+        for n,part in enumerate(parts):
+            items=[]
+            for pair in part.split('|'):
+                en,meaning=pair.split(':')
+                variants=forms(en) if n==0 else [en]
+                items.append([meaning,*[[v,phonetic(v,i)] for i,v in enumerate(variants)]])
+            section.append(items)
+        chapters.append(section)
+    if missing:
+        raise SystemExit('Perlu dicek: '+', '.join(sorted(missing)))
+    with (ROOT/'rung/dist/chapter-data.js').open('w',encoding='utf8',newline='\n') as out:
+        out.write('// Generated from scripts/vocabulary-{chapters,extension}.txt by scripts/build-workbook.py.\n')
+        out.write('const chapterData = [\n')
+        out.write(',\n'.join(json.dumps(c, ensure_ascii=False,separators=(',',':')) for c in chapters))
+        out.write('\n];\n')
+    print(len(chapters),'bab')
+
+if __name__ == "__main__":
+    build()

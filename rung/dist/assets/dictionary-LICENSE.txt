@@ -1,0 +1,85 @@
+RUNG · Kamus Inggris–Indonesia
+
+Materi RUNG
+Lembar tema, kartu, contoh, pilihan kata dan padanan tambahan disusun untuk RUNG.
+Kartu pribadi tetap berada dalam data belajar pemiliknya.
+Data dari sumber terbuka disaring, dinormalisasi dan digabung saat pencarian.
+Lisensi di bawah ini berlaku untuk bagian data masing-masing. Tidak ada dukungan
+atau verifikasi atas hasil RUNG oleh penyedia data.
+
+WikDict dan Wiktionary
+Bagian data terjemahan turunan WikDict dan Wiktionary di dictionary.json
+dibagikan dengan Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+Kontributor Wiktionary, https://en.wiktionary.org/
+Entri dapat ditelusuri melalui halaman kata asal dan riwayat penyuntingannya.
+WikDict · English-Bahasa Indonesia FreeDict+WikDict, edisi 2026.11.26
+Karl Bartel, WikDict, bersumber dari Wiktionary melalui DBnary.
+https://www.wikdict.com/page/download
+https://download.wikdict.com/dictionaries/tei/recommended/eng-ind.tei
+https://kaiko.getalp.org/about-dbnary/
+RUNG mengambil bentuk dasar, kelas kata, padanan per makna dan penjelasan singkat.
+Wiktionary · Indonesian dictionary, ekstraksi 2026-10-30 dari dump 2026-10-01
+https://kaikki.org/dictionary/Indonesian/
+Tatu Ylonen, Wiktextract: Wiktionary as Machine-Readable Structured Data, LREC 2022.
+https://aclanthology.org/2022.lrec-1.140/
+RUNG membalik glos Inggris pendek dari lema bahasa Indonesia dan menyaring label pemakaian.
+
+PanLex dan Wikidata · CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+PanLex, The Long Now Foundation, https://panlex.org/
+Ekspor oleh cointegrated, https://huggingface.co/datasets/cointegrated/panlex-meanings
+RUNG mencocokkan nomor makna antara eng-000 dan ind-000 lalu menyaring frekuensi.
+Wikidata contributors, https://www.wikidata.org/
+Open Dictionary Data · https://github.com/open-dict-data/wikidict-en
+RUNG menyaring label konsep dari data/id-en_wiki.txt, dengan urutan bahasa dibalik.
+
+Perkiraan tingkat kosakata
+Tingkat pada kartu RUNG mengikuti konteks kartu. Rujukan tambahan berdasarkan
+kata dan kelas kata. Tingkat tidak menjamin kesulitan setiap arti.
+The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of
+Foreign Studies. Retrieved from http://www.cefr-j.org/download.html on 1/20/2020.
+Copyright Tono Laboratory at TUFS (Tokyo University of Foreign Studies).
+Octanove Vocabulary Profile C1/C2, version 1.0, Octanove Labs, CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+https://github.com/openlanguageprofiles/olp-en-cefrj
+RUNG menormalkan ejaan, memisahkan varian dan memetakan kelas kata.
+
+Contoh kalimat Tatoeba
+https://tatoeba.org/ · https://www.manythings.org/anki/ind-eng.zip
+CC BY 2.0 France · https://creativecommons.org/licenses/by/2.0/fr/
+Pasangan terpilih dipertahankan sesuai sumber. Nomor dan nama pengguna kedua
+kontributor ditampilkan pada contoh. Buka https://tatoeba.org/en/sentences/show/
+diikuti nomor kalimat tanpa tanda pagar untuk meninjau kalimat aslinya.
+
+WordNet, Wordnet Bahasa, CMU Pronouncing Dictionary
+Lihat vocabulary-LICENSE.txt di folder yang sama. Pelafalan dikonversi ke
+notasi IPA Amerika dan disesuaikan pada sejumlah entri.
+
+LemmInflect 0.2.4 · https://github.com/bjascob/LemmInflect
+Bentuk infleksi diambil dari tabel leksikal tanpa penebakan kata baru.
+This software incorporates data from the SPECIALIST NLP Tools 2019 release,
+developed by the National Library of Medicine (NLM), National Institutes of Health.
+https://data.lhncbc.nlm.nih.gov/public/lsg/lexicon/2020/web/release/2019.html
+
+The MIT License (MIT)
+
+Copyright (C) 2019 Brad Jascob
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

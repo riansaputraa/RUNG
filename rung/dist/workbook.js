@@ -17,9 +17,12 @@ const workbook = (() => {
       if(!original)extra.set(key,word);
       return word;
     }));
-    return {title,indo,number,series:series[Math.floor(i/10)],groups,words:groups.flat()};
+    // Keep the original fifty numbers stable for links and saved topic sessions.
+    const level=i<50?Math.floor(i/10):Math.floor((i-50)/30);
+    return {title,indo,number,series:series[level],groups,words:groups.flat()};
   });
   const extraWords=[...extra.values()];
+  const readingOrder=series.flatMap(s=>chapters.filter(c=>c.series===s));
   const chapterAt=n=>chapters.find(c=>c.number===Number(n));
   const link=n=>'#vocabulary/bab/'+n;
   function deck(detail,sessions,remembered) {
@@ -86,17 +89,18 @@ const workbook = (() => {
   }
   function reader(d,remembered) {
     const c=d.chapter,n=c.number;
+    const position=readingOrder.indexOf(c);
     const button=(num,label)=>`<a class="study-btn study-square" aria-label="${label}"
       ${chapterAt(num)?'href="'+link(num)+'"':'aria-disabled="true"'}>${ico('chevron-right',20)}</a>`;
     return `<div class="wb-reader">
       <div class="study-head"><div>${back('#flashcard','Flashcard')}<h1>Vocabulary</h1></div>
         <a class="study-btn" href="#vocabulary/cetak/${n}">${ico('printer',18)}Cetak / PDF</a></div>
       ${navigation('bab')}
-      <div class="wb-toolbar"><div class="wb-switch">${button(n-1,'Bab sebelumnya')}${picker(c)}${button(n+1,'Bab berikutnya')}</div>
+      <div class="wb-toolbar"><div class="wb-switch">${button(readingOrder[position-1]?.number,'Bab sebelumnya')}${picker(c)}${button(readingOrder[position+1]?.number,'Bab berikutnya')}</div>
         <label><input type="checkbox" id="wb-hide">Sembunyikan arti</label>
         <button class="study-btn solid" data-study="memorize/${d.index%25}">${ico('play',17)}${d.index===25?'Ulangi bab':d.started?'Lanjut hafalan':'Mulai hafalan'}</button>
       </div>
-      <div class="wb-counter"><span>Bab ${n} dari ${chapters.length}</span><span>${d.count} dari 25 kata hafal</span></div>
+      <div class="wb-counter"><span>Urutan ${position+1} dari ${chapters.length} bab</span><span>${d.count} dari 25 kata hafal</span></div>
       ${sheet(c,true,remembered)}
       <p class="wb-tip">Pilih kata Inggris di kolom pertama atau V1 untuk mulai menghafal. Pelafalan memakai IPA Amerika. <a href="./assets/vocabulary-LICENSE.txt" target="_blank" rel="noopener">Sumber dan lisensi</a></p>
     </div>`;
@@ -105,7 +109,7 @@ const workbook = (() => {
     const [, ,n,range,color]=location.hash.split('/');
     const c=d.chapter;
     const scope=range==='seri'?'seri':range==='semua'||!chapterAt(n)?'semua':'bab';
-    const items=scope==='semua'?chapters:scope==='seri'?chapters.filter(t=>t.series===c.series):[c];
+    const items=scope==='semua'?readingOrder:scope==='seri'?chapters.filter(t=>t.series===c.series):[c];
     return `<div class="wb-preview">
       <div class="study-head"><div>${back(link(c.number),'Vocabulary')}<h1>Pratinjau cetak</h1></div>
         <button class="study-btn solid" data-study="print-words">${ico('printer',18)}Cetak / Simpan PDF</button>
@@ -114,7 +118,7 @@ const workbook = (() => {
       <form class="s-panel v-options wb-options">
         ${picker(c)}
         <label>Cetak<select name="range"><option value="bab">Bab ini</option>
-          <option value="seri" ${scope==='seri'?'selected':''}>Seri ini · 10 bab</option>
+          <option value="seri" ${scope==='seri'?'selected':''}>Seri ini · ${chapters.filter(t=>t.series===c.series).length} bab</option>
           <option value="semua" ${scope==='semua'?'selected':''}>Semua bab</option></select></label>
         <label><input type="checkbox" name="mono" ${color==='mono'||range==='mono'?'checked':''}>Hitam putih</label>
       </form>
