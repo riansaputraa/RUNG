@@ -75,10 +75,19 @@ const study = (() => {
   const dueLessons = () => lessons.filter(l => isDue(lessonKey(l)));
   const studied = () => lessons.filter(l => data.memory[lessonKey(l)]);
   const dueCount = () => dueWords().length + dueLessons().length;
+  function reviewDue(){
+    const keys=recall.queue(lessons.map(lessonKey),data.memory,'due');
+    return {lessons:keys.map(key=>key.slice('lesson/'.length)),words:dueWords().length};
+  }
   function journey(usePlacement=true) {
-    const results=mastery.evaluate(allAttempts(),(a,i)=>at(a,i)[1]);
+    const attempts=allAttempts();
+    const results=mastery.evaluate(attempts,(a,i)=>at(a,i)[1]);
     const track=currentTrack().id;
-    const start=usePlacement?data.placement[track]?.history[0]?.target:undefined;
+    const initial=usePlacement&&data.placement[track]?.history[0];
+    // A finished session on the suggested topic replaces the initial signal.
+    const practised=initial&&attempts.some(a=>a.time>=initial.time&&
+      a.order.some((_,i)=>at(a,i)[1].lesson===initial.target));
+    const start=initial&&!practised?initial.target:undefined;
     return mastery.plan(trackLessons(),results,data.memory,data.checks.drafts,data.lastByTrack[track],start);
   }
   const date = day => new Date(day + 'T12:00:00').toLocaleDateString('id-ID', { day:'numeric', month:'short' });
@@ -682,7 +691,7 @@ const study = (() => {
       if (!document.activeElement.matches('[data-study-note], input')) render(true);
     }
   });
-  return {page,activity,journey,pathSummary,resultSummary,dueCount,stats,savedRows,practiceLinks,search,studied,
+  return {page,activity,journey,pathSummary,resultSummary,dueCount,reviewDue,stats,savedRows,practiceLinks,search,studied,
     get checks(){return data.checks},get retries(){return data.retries},get listening(){return data.listening},
     get placement(){return data.placement},savePractice:save};
 })();

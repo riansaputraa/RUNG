@@ -8,7 +8,7 @@ const fixedPacks=[...availablePacks,listening.pack];
 function byId(id){
   if(id===mistakeBook.id)return mistakeBook.pack;
   if(id===listening.id)return listening.pack;
-  return packs.find(p=>p.id===id)||lessonChecks.get(id);
+  return packs.find(p=>p.id===id)||lessonChecks.get(id)||recommendations.get(id);
 }
 const category = id=>categories.find(c=>c.id===id);
 const key = 'rung.learn.v1';
@@ -43,6 +43,7 @@ function packLabel(p) {
   return tracks.find(t=>t.id===p.track)?.name || category(p.cat).name;
 }
 function practiceLabel(id) {
+  if(recommendations.get(id))return 'Latihan fokus';
   if(id===listening.id)return 'Latihan listening';
   if(id===mistakeBook.id)return 'Latihan ulang';
   if(lessonChecks.get(id))return 'Cek penguasaan';
@@ -173,15 +174,15 @@ function home(){
   <div class="columns">
       <section class="featured"><div class="section-head"><h2>Belajar hari ini</h2><a href="#peta">Peta belajar</a></div>
       <div class="rows daily-path">
+        ${recommendationView.card(plan)}
         ${[
-            [plan.targetUrl,track.color,'book-open-text',next.title,`${plan.read} dibaca · ${plan.mastered} dari ${plan.steps.length} dikuasai`,plan.practice?'Latih':plan.started?'Lanjut':'Baca'],
           ['review','vocab','history','Review materi & vocab',due?due+' perlu diulang hari ini':'Ringkasan, catatan, dan jadwal ulang','Review'],
           ['latihan/'+listening.id,'vocab',listening.pack.icon,'Latihan listening',listening.description(),listening.action()],
           ['latihan/daily','toefl','goal','Tantangan harian','10 soal campuran · ± 5 menit',db.drafts.daily?'Lanjut':didDaily?'Ulangi':'Mulai']
         ].map(([url,cat,icon,title,meta,action])=>`<article class="row">${tile({cat,icon})}<div class="grow"><div class="row-title"><a href="#${url}">${title}</a></div><div class="meta">${meta}</div></div><a class="btn soft" href="#${url}">${action}</a></article>`).join('')}
       </div></section>
     ${goalPanel()}
-  </div><section class="list-block"><div class="section-head"><h2>Rekomendasi latihan</h2><a href="#bank">Bank Soal</a></div>
+  </div><section class="list-block"><div class="section-head"><h2>Paket latihan</h2><a href="#bank">Bank Soal</a></div>
     ${sorted.length?`<div class="rows">${sorted.slice(0,3).map(packRow).join('')}</div>`:drilling.banner(track.id)}</section>`
 }
 const pageHead=(title,subtitle)=>`<div class="page-intro"><h1>${title}</h1><p>${subtitle}</p></div>`;
@@ -241,6 +242,8 @@ function lesson(p){
     </article></div>`;
 }
 function canReview(attempt){
+  const focus=recommendations.get(attempt.pack);
+  if(focus)return attempt.order.length>0&&attempt.order.every(key=>mistakeBook.resolve(key)?.[1].lesson===focus.lesson);
   if(attempt.pack===listening.id)return attempt.order.length>0&&attempt.order.every(listening.resolve);
   if(attempt.pack===mistakeBook.id)return attempt.order.length>0&&attempt.order.every(key=>mistakeBook.resolve(key));
   if(lessonChecks.get(attempt.pack))return attempt.order.every(id=>lessonChecks.resolve(id)?.lesson===lessonChecks.get(attempt.pack).lesson);
@@ -295,7 +298,7 @@ function titleFor(id,a){
 }
 function at(attempt,i){
   if(attempt.pack===listening.id)return [listening.pack,listening.resolve(attempt.order[i])];
-  if(attempt.pack===mistakeBook.id)return mistakeBook.resolve(attempt.order[i]);
+  if(attempt.pack===mistakeBook.id||recommendations.get(attempt.pack))return mistakeBook.resolve(attempt.order[i]);
   if(lessonChecks.get(attempt.pack))return [byId(attempt.pack),lessonChecks.resolve(attempt.order[i])];
   if(attempt.pack==='drill')return drilling.at(attempt,i);
   const [pid,n]=attempt.order[i];
@@ -317,7 +320,7 @@ function practiceSource(p,q,targeted,checked){
 const correct=(attempt,i)=>at(attempt,i)[1].answer===attempt.answers[i];
 function practiceStore(id){
   if(id===listening.id)return study.listening;
-  if(id===mistakeBook.id)return study.retries;
+  if(id===mistakeBook.id||recommendations.get(id))return study.retries;
   return lessonChecks.get(id)?study.checks:db;
 }
 function draftFor(id){
@@ -330,7 +333,8 @@ function saveDraft(id){
 }
 function workout(id){
   const drill=id==='drill', check=lessonChecks.get(id), retry=id===mistakeBook.id;
-  const targeted=drill||check||retry||id===listening.id;
+  const focus=recommendations.get(id);
+  const targeted=drill||check||retry||focus||id===listening.id;
   if(!draftFor(id)) {
     const drafts=practiceStore(id).drafts;
     drafts[id]={pack:id,order:check?lessonChecks.pick(check.lesson):questionSet(id),answers:[],index:0,started:Date.now()};
@@ -342,14 +346,16 @@ function workout(id){
   const [p,q]=at(a,i);
   const audio=p.id===listening.id;
   const lesson=audio?listening.topic:lessons.find(l=>l.id===q.lesson);
-  const heading=retry?'Latihan ulang · '+lesson.topic:(audio?'Listening':check?'Cek penguasaan':drill?'Drilling':packLabel(p))+' · '+p.level;
-  const exitUrl=retry?mistakeBook.back(a):audio?'#bank':check?'#belajar/'+check.lesson:drill?'#drilling':id==='daily'?'#beranda':'#bank/'+p.cat;
+  const heading=focus?'Latihan fokus · '+lesson.title:retry?'Latihan ulang · '+lesson.topic:
+    (audio?'Listening':check?'Cek penguasaan':drill?'Drilling':packLabel(p))+' · '+p.level;
+  const exitUrl=focus?'#beranda':retry?mistakeBook.back(a):audio?'#bank':check?'#belajar/'+check.lesson:drill?'#drilling':id==='daily'?'#beranda':'#bank/'+p.cat;
+  const title=focus?(a.focus||'Perbaiki jawabanmu'):retry?lesson.title:drill?p.title:titleFor(id,a);
   const chosen=a.answers[i];
   const checked=chosen!==undefined;
   const ok=correct(a,i);
   const text=p.passage?`<details class="panel passage" open><summary>${ico('book-open-text')} Teks bacaan ${ico('chevron-down',18)}</summary><div lang="en">${p.passage.map(s=>`<p>${s}</p>`).join('')}</div></details>`:'';
   return `<div class="session ${audio?'listening-session':text?'reading':'narrow'}">
-    <div class="session-title"><div><span class="purple">${heading}</span><h1>${retry?lesson.title:drill?p.title:titleFor(id,a)}</h1></div>
+    <div class="session-title"><div><span class="purple">${heading}</span><h1>${escapeHTML(title)}</h1></div>
       <a class="btn soft" href="${exitUrl}">Simpan & keluar</a></div>
     <div class="meter"><span style="width:${a.answers.length*100/a.order.length}%"></span></div>
     <div class="work">${audio?listening.player(a):text}<article class="panel question">
@@ -401,7 +407,7 @@ function respond(form) {
     a.index++;
     saveDraft(id);
     render();
-    if(id!==mistakeBook.id&&$('.passage')&&innerWidth<861){
+    if(id!==mistakeBook.id&&!recommendations.get(id)&&$('.passage')&&innerWidth<861){
       $('.passage').open=false;
       $('.passage').scrollIntoView({block:'start'});
     }
@@ -423,7 +429,7 @@ function results(a) {
   const plan=study.journey(), check=lessonChecks.get(a.pack);
   const advance=check&&plan.results.get(check.lesson).mastered&&!plan.done;
   const retry=`<a class="btn ${advance?'soft':'primary'}" href="#latihan/${a.pack}">${ico('rotate-ccw',17)} ${draftFor(a.pack)?'Lanjut':'Ulangi'} latihan</a>`;
-  const actions=a.pack===mistakeBook.id
+  const actions=a.pack===mistakeBook.id||recommendations.get(a.pack)
     ? `<a class="btn primary" href="${mistakeBook.back(a)}">Buku kesalahan</a><a class="btn soft" href="#progres">Lihat progres</a>`
     :check
     ? (advance?`<a class="btn primary" href="#${plan.targetUrl}">Lanjut belajar ${ico('chevron-right',17)}</a>`+retry
@@ -436,6 +442,7 @@ function results(a) {
     <p>${count} dari ${a.answers.length} jawaban benar</p>
     <div class="ctas">${actions}</div>
   </section>
+  ${recommendationView.card(plan,true)}
   ${study.resultSummary(a,plan)}
   ${availablePacks.includes(byId(a.pack))?study.practiceLinks(byId(a.pack)):''}
   <div class="study-actions"><a class="btn soft" href="#review">${ico('history')} Review materi & soal</a></div><h2>Pembahasan</h2>
@@ -496,6 +503,10 @@ function render(keep=false){
     history.replaceState(null,'','#kesalahan');
     return render(keep);
   }
+  if(page==='latihan'&&recommendations.get(param)&&!draftFor(param)){
+    history.replaceState(null,'','#beranda');
+    return render(keep);
+  }
   const cat=category(param)?param:'';
   const h=page==='hasil'&&allAttempts().find(x=>String(x.time)===param);
   header(page);
@@ -508,12 +519,20 @@ function render(keep=false){
   else if(['bank','materi','tersimpan'].includes(page))main.innerHTML=catalog(page,cat);
   else if(page==='baca'&&availablePacks.includes(byId(param)))main.innerHTML=lesson(byId(param));
   else if(page==='progres')main.innerHTML=progress();
-  else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||lessonChecks.get(param)||fixedPacks.includes(byId(param))))main.innerHTML=workout(param);
+  else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||recommendations.get(param)||lessonChecks.get(param)||fixedPacks.includes(byId(param))))main.innerHTML=workout(param);
   else if(page==='hasil'&&h)main.innerHTML=results(h);
   else main.innerHTML=home();
   listeningPlayer.mount();
   document.title=(page==='beranda'?'Belajar Bahasa Inggris':$('main h1')?.textContent||'Belajar Bahasa Inggris')+' · Rung';
   if(!keep){main.focus({preventScroll:true});window.scrollTo(0,0)}
+  if(page==='belajar'&&location.hash.split('/')[2]==='review'&&!keep){
+    const prompt=$('#study-question');
+    if(prompt){
+      prompt.tabIndex=-1;
+      prompt.focus({preventScroll:true});
+      prompt.scrollIntoView({block:'center'});
+    }
+  }
   if(page==='peta'&&!keep&&param&&param===placementView.latest()?.target){
     const step=main.querySelector('.placement-tip')?.closest('.path-step');
     step?.querySelector('.path-title').focus({preventScroll:true});
@@ -537,6 +556,7 @@ document.addEventListener('click',e=>{
   }
   if(modal.open&&e.target.closest('a'))modal.close();
   if(!button)return;
+  if(button.dataset.suggest)return recommendationView.handle(button);
   if(button.dataset.placement)return placementView.handle(button);
   if(button.dataset.track){
     db.track=button.dataset.track;

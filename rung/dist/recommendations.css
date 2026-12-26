@@ -1,0 +1,52 @@
+.suggestion {
+  container-type:inline-size; min-width:0; padding:18px 23px 22px;
+  border-color:#dcd5f8; background:linear-gradient(115deg,#f4f1ff,#fff 85%)
+}
+.suggestion-head,.suggestion-head strong,.suggestion-head button,.suggestion-body,
+.suggestion-info span,.suggestion-actions,.suggestion-lesson {
+  display:flex; align-items:center; gap:8px
+}
+.suggestion-head { justify-content:space-between; margin-bottom:14px }
+.suggestion-head strong { color:var(--violet); font-size:.93rem }
+.suggestion-head button {
+  color:#554a80; font-weight:720; font-size:.85rem; padding:6px 8px;
+  border-radius:9px; margin-right:-6px; min-height:36px
+}
+.suggestion-head button:hover { color:var(--violet); background:var(--light) }
+.suggestion-body { justify-content:space-between; gap:25px }
+.suggestion-info span { font-size:.81rem; color:#615788; font-weight:700; gap:6px }
+.suggestion-info h2 { font-size:1.26rem; line-height:1.38; margin:4px 0 6px }
+.suggestion-info p { font-size:.93rem; color:#525770; line-height:1.65 }
+.suggestion-actions { flex-direction:column; flex:none; gap:6px }
+.suggestion-actions .btn { padding-inline:18px }
+.suggestion-lesson { min-height:36px; font-size:.88rem; color:var(--violet); font-weight:750 }
+.suggestion-lesson:hover { text-decoration:underline }
+.results .finish { margin-bottom:18px }
+.results .finish .ctas .primary { color:var(--violet); border:1px solid #e3dbfc; background:var(--soft); box-shadow:none }
+.results .finish .ctas .primary:hover { background:var(--light) }
+.results .suggestion { margin-bottom:20px }
+@container (max-width:520px){
+  .suggestion-body { align-items:stretch; flex-direction:column; gap:15px }
+  .suggestion-head { margin-bottom:9px }
+  .suggestion-head strong,.suggestion-head button { font-size:.82rem; gap:5px }
+  .suggestion-head button { min-height:42px }
+  .suggestion-info h2 { font-size:1.1rem }
+  .suggestion-info p { font-size:.89rem }
+  .suggestion-actions { flex-direction:row; flex-wrap:wrap; gap:8px 15px }
+  .suggestion-actions .btn { flex:1; font-size:.88rem; padding:10px 12px }
+  .suggestion-lesson { min-height:42px; font-size:.84rem; justify-content:center; flex:auto }
+}
+@media(max-width:700px) {
+  .suggestion { padding:10px 16px 16px }
+  .results .finish {
+    display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:14px;
+    padding:18px 16px; text-align:left; margin-bottom:14px
+  }
+  .results .finish .ring { grid-row:1/4; width:74px; align-self:center; margin:0 }
+  .results .finish .ring:before { inset:6px }
+  .results .finish .ring b { font-size:1.15rem }
+  .results .finish h1 { font-size:1.26rem }
+  .results .finish p { margin-top:4px; font-size:.86rem; line-height:1.5 }
+  .results .finish .ctas { grid-column:1/-1; flex-flow:row wrap; gap:9px; margin-top:16px }
+  .results .finish .btn { flex:auto; padding:9px 10px; min-height:42px; font-size:.84rem }
+}

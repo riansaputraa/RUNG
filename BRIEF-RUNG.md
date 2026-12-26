@@ -138,9 +138,13 @@
 
 **Hasil yang dicari** — Seusai latihan, RUNG menawarkan satu tindakan yang relevan dan menjelaskan alasannya.
 
-- [ ] Gunakan hasil tes awal, kesalahan terbaru, dan jadwal review. Jika datanya belum cukup, gunakan peta belajar. Sediakan pilihan untuk mengganti rekomendasi.
-- [ ] Hubungkan saran ke pelajaran dan latihan yang tepat. Contoh untuk kesalahan “She study” adalah materi Simple Present dan latihan perubahan kata kerja untuk subjek tunggal.
-- [ ] **Uji** — Buat dua riwayat dengan nilai total sama dan kelemahan berbeda. Pastikan sarannya berbeda. Setelah pengguna memperbaiki kelemahannya, perbarui saran.
+- [x] Gunakan hasil tes awal, kesalahan terbaru, dan jadwal review. Jika datanya belum cukup, gunakan peta belajar. Sediakan pilihan untuk mengganti rekomendasi.
+- [x] Hubungkan saran ke pelajaran dan latihan yang tepat. Contoh untuk kesalahan “She study” adalah materi Simple Present dan latihan perubahan kata kerja untuk subjek tunggal.
+- [x] **Uji** — Buat dua riwayat dengan nilai total sama dan kelemahan berbeda. Pastikan sarannya berbeda. Setelah pengguna memperbaiki kelemahannya, perbarui saran.
+
+**26 Desember 2026** — [Saran untukmu](docs/R09-rekomendasi.md) muncul sesudah latihan dan di Beranda. Kartu menjelaskan satu langkah berdasarkan kesalahan aktif dari lima sesi terakhir, jadwal review, hasil tes awal atau posisi peta. Pelajar bisa mengganti saran dan melanjutkan latihan fokus tanpa menimpa draf Buku kesalahan.
+
+**Bukti uji** — `npm test` lulus, termasuk 26 tes data. [Uji Chrome](tests/recommendations.mjs) pada emulasi HP 360 piksel dan tampilan laptop 1280 piksel membedakan dua hasil 50% menjadi Simple present dan Everyday vocabulary. Tiga jawaban benar mengganti saran kata kerja tunggal tanpa mengubah skor awal. Uji juga mencakup pergantian saran, draf, review materi dan kartu, tes awal, serta listening. Uji tambahan di 390 piksel memulihkan teks bacaan lintas jalur dan memeriksa riwayat dengan papan ketik.
 
 ### R10 Rencana harian
 
