@@ -151,9 +151,13 @@
 **Hasil yang dicari** — Pengguna tahu kegiatan hari ini, durasinya, dan apa yang masih tersisa.
 
 - [x] Identifikasi target jumlah soal serta tantangan harian yang sudah tersedia di `app.js`.
-- [ ] Tambahkan pilihan waktu belajar, target skor sesuai jalur, dan tanggal ujian opsional. Susun agenda dari review yang jatuh tempo, materi, dan latihan prioritas.
-- [ ] Buat tombol untuk melanjutkan aktivitas. Sinkronkan centang dengan hasil aktual dan tampilkan hitung mundur bila tanggal diisi.
-- [ ] **Uji** — Untuk pilihan 15 menit, jumlah estimasi kegiatan maksimal 15 menit. Ubah menjadi 30 menit, pastikan pekerjaan yang sudah selesai tetap tercatat. Coba juga tanpa tanggal ujian.
+- [x] Tambahkan pilihan waktu belajar, target skor sesuai jalur, dan tanggal ujian opsional. Susun agenda dari review yang jatuh tempo, materi, dan latihan prioritas.
+- [x] Buat tombol untuk melanjutkan aktivitas. Sinkronkan centang dengan hasil aktual dan tampilkan hitung mundur bila tanggal diisi.
+- [x] **Uji** — Untuk pilihan 15 menit, jumlah estimasi kegiatan maksimal 15 menit. Ubah menjadi 30 menit, pastikan pekerjaan yang sudah selesai tetap tercatat. Coba juga tanpa tanggal ujian.
+
+**26 Desember 2026** — [Rencana harian](docs/R10-rencana-harian.md) tersedia di Beranda dan Progres. Pelajar dapat memilih 15, 30 atau 45 menit, mengatur target dan tanggal ujian per jalur, serta melanjutkan kegiatan. Centang mengikuti penilaian materi, kartu dan hasil latihan hari itu.
+
+**Bukti uji** — `npm test` lulus dengan 30 tes data dan seluruh uji Chrome. [Uji R10](tests/rencana.mjs) di 360 dan 1280 piksel memeriksa agenda 15 menit tanpa tanggal, perubahan ke 30 menit dengan centang tetap ada, melanjutkan soal kedua, empat jalur, hitung mundur, pembatalan penilaian kartu dan latihan fokus. Uji tambahan melewati pergantian tahun di zona Asia/Jakarta dan memeriksa lebar 320–1366 piksel.
 
 ## 4 · Siapkan pengalaman ujian
 

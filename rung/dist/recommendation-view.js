@@ -66,11 +66,20 @@ const recommendationView=(()=>{
       render(true);
       return;
     }
+    start(item);
+  }
+  function start(item,fromPlan=false){
     const id='fokus-'+item.lesson;
     study.retries.drafts[id]??={pack:id,topic:item.lesson,track:currentTrack().id,focus:item.focus,order:item.order,
       answers:[],index:0,started:Date.now()};
     study.savePractice();
-    location.hash='latihan/'+id;
+    location.hash='latihan/'+id+(fromPlan?'/rencana':'');
   }
-  return {card,handle};
+  function priority(plan){
+    const {list}=options(plan,false);
+    const item=list.find(row=>['mistake','placement','resume'].includes(row.kind));
+    if(item?.kind==='resume')return {...item,order:study.retries.drafts['fokus-'+item.lesson].order};
+    return item;
+  }
+  return {card,handle,start,priority};
 })();

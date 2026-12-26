@@ -15,7 +15,7 @@ const study = (() => {
     checks: { drafts:{}, history:[] },
     retries: { drafts:{}, history:[] },
     listening: { drafts:{}, history:[] },
-    placement: {},
+    placement: {}, plans: {},
     memory: {}, notes: {}, custom: [], sessions: {}, saved: [], days: {},
     last: '', lastByTrack: {}, deck: 'daily', reverse: false
   });
@@ -78,6 +78,13 @@ const study = (() => {
   function reviewDue(){
     const keys=recall.queue(lessons.map(lessonKey),data.memory,'due');
     return {lessons:keys.map(key=>key.slice('lesson/'.length)),words:dueWords().length};
+  }
+  function dueWordKeys(){
+    const queue=recall.queue(allWords().map(w=>w.key),data.memory,'due');
+    const session=data.sessions.due;
+    if(session?.day!==recall.dateKey())return queue;
+    const pending=session.order.slice(session.index).filter(k=>queue.includes(k));
+    return [...new Set([...pending,...queue])];
   }
   function journey(usePlacement=true) {
     const attempts=allAttempts();
@@ -249,7 +256,7 @@ const study = (() => {
     const idx = sequence.indexOf(l);
     const next = sequence[idx+1];
     const rec = data.memory[lessonKey(l)];
-    return `<div class="study-line"><div class="study-actions">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${link('peta','Peta belajar','target','quiet')}</div>${bookmark(l)}</div>
+    return `<div class="study-line"><div class="study-actions">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${link('peta','Peta belajar','target','quiet')}${link('rencana','Rencana harian','calendar-days','quiet')}</div>${bookmark(l)}</div>
       <div class="study-split">
       <article class="s-panel study-article">
         <strong class="s-topic">${l.topic==='TOEFL'?'TOEFL iBT':l.topic} · Materi ${idx + 1} dari ${sequence.length}</strong>
@@ -362,7 +369,8 @@ const study = (() => {
     const session = activeSession(deck);
     const key = session.order[session.index];
     if (!key || !revealed) return;
-    undo = { key, previous: data.memory[key] };
+    const day=recall.dateKey();
+    undo = { key, previous: data.memory[key], day, alreadyRated: data.days[day]?.includes(key) };
     data.memory[key] = recall.rate(data.memory[key], known);
     recordDay(key);
     session.index++;
@@ -376,6 +384,7 @@ const study = (() => {
     if (!undo || session.order[session.index-1] !== undo.key) return;
     if (undo.previous) data.memory[undo.key] = undo.previous;
     else delete data.memory[undo.key];
+    if(!undo.alreadyRated)data.days[undo.day]=data.days[undo.day].filter(key=>key!==undo.key);
     session.index--;
     undo = null;
     revealed = true;
@@ -450,7 +459,8 @@ const study = (() => {
     const ready = dueWords().length;
     const remembered = words.filter(rememberedWord).length;
     return heading('Flashcard', `${remembered} dari ${words.length} kata diingat · ${ready} perlu diulang`,
-      (ready && deck.id !== 'due' ? link('flashcard/due', 'Review ' + ready + ' kata', 'history') : '') +
+      (deck.id === 'due' ? link('rencana','Rencana harian','calendar-days') :
+        ready ? link('flashcard/due', 'Review ' + ready + ' kata', 'history') : '') +
       (deck.id !== 'mine' ? link('flashcard/mine','Tambah kata','pencil','solid') : '')) + `
       <div class="study-split study-deck">
         <section class="s-panel s-session">
@@ -692,6 +702,7 @@ const study = (() => {
     }
   });
   return {page,activity,journey,pathSummary,resultSummary,dueCount,reviewDue,stats,savedRows,practiceLinks,search,studied,
+    dayKeys:day=>new Set(data.days[day]),dueWordKeys,get plans(){return data.plans},
     get checks(){return data.checks},get retries(){return data.retries},get listening(){return data.listening},
     get placement(){return data.placement},savePractice:save};
 })();

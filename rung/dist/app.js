@@ -80,7 +80,7 @@ function streak() {
 }
 function header(page) {
   const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['flashcard','layers','Flashcard'],['review','history','Review'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
-  const active=({baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres'})[page]||page;
+  const active=({baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres',rencana:'progres'})[page]||page;
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
     <nav aria-label="Utama">${links.map(([url,icon,label])=>`<a href="#${url}" ${active===url?'aria-current="page"':''} aria-label="${label}">${ico(icon,20)}<span>${label}</span>${url==='bank'||url==='flashcard'?`<span class="nav-short">${url==='bank'?'Soal':'Kartu'}</span>`:''}</a>`).join('')}</nav>
@@ -163,6 +163,7 @@ function home(){
           `<a class="btn hero-vocab" href="#flashcard/${next.deck}">${ico('layers',18)}Hafal vocab</a>`}</div>
     </div>
   </section>
+  ${dailyPlanView.banner(plan)}
   ${placementView.banner(true)}
   <section class="categories">
     <div class="section-head"><h2>Kategori belajar</h2><a href="#materi">Pustaka materi</a></div>
@@ -264,6 +265,7 @@ function progress(){
   const stats=[['Soal terjawab',answered,'list-checks'],['Paket selesai',finished+' / '+fixedPacks.length,'circle-check'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
   return `${pageHead('Progres belajar',(db.name?'Hai, '+escapeHTML(db.name)+'! ':'')+'Rata-rata dihitung dari persentase jawaban benar tiap latihan di semua jalur. Simulasi ujian belum tersedia.')}
     ${attempts.length<histories().reduce((n,list)=>n+list.length,0)?'<p class="drill-hint">Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>':''}
+    ${dailyPlanView.banner()}
     ${study.pathSummary()}
     ${placementView.banner()}
     ${study.stats()}
@@ -348,7 +350,8 @@ function workout(id){
   const lesson=audio?listening.topic:lessons.find(l=>l.id===q.lesson);
   const heading=focus?'Latihan fokus · '+lesson.title:retry?'Latihan ulang · '+lesson.topic:
     (audio?'Listening':check?'Cek penguasaan':drill?'Drilling':packLabel(p))+' · '+p.level;
-  const exitUrl=focus?'#beranda':retry?mistakeBook.back(a):audio?'#bank':check?'#belajar/'+check.lesson:drill?'#drilling':id==='daily'?'#beranda':'#bank/'+p.cat;
+  const exitUrl=location.hash.split('/')[2]==='rencana'?'#rencana':
+    focus?'#beranda':retry?mistakeBook.back(a):audio?'#bank':check?'#belajar/'+check.lesson:drill?'#drilling':id==='daily'?'#beranda':'#bank/'+p.cat;
   const title=focus?(a.focus||'Perbaiki jawabanmu'):retry?lesson.title:drill?p.title:titleFor(id,a);
   const chosen=a.answers[i];
   const checked=chosen!==undefined;
@@ -445,7 +448,8 @@ function results(a) {
   ${recommendationView.card(plan,true)}
   ${study.resultSummary(a,plan)}
   ${availablePacks.includes(byId(a.pack))?study.practiceLinks(byId(a.pack)):''}
-  <div class="study-actions"><a class="btn soft" href="#review">${ico('history')} Review materi & soal</a></div><h2>Pembahasan</h2>
+  <div class="study-actions"><a class="btn soft" href="#review">${ico('history')} Review materi & soal</a>
+    <a class="btn soft" href="#rencana">${ico('calendar-days')} Rencana harian</a></div><h2>Pembahasan</h2>
   ${a.order.some((_,i)=>at(a,i)[0].id===listening.id)?listening.player(a):''}
   ${a.answers.map((selected,i)=>{
     const [p,q]=at(a,i);
@@ -486,6 +490,7 @@ function openModal(type) {
       <label>Target soal per hari<input type="number" min="1" max="200" step="1" required name="target" value="${db.target}"></label>
       <p>Nama, target, dan progres hanya tersimpan di browser ini.</p>
       <button class="btn primary">Simpan</button>
+      <a class="btn soft" href="#rencana">${ico('calendar-days',18)} Atur rencana harian</a>
     </form>`;
   }
   modal.innerHTML=`<div class="section-head"><h2 id="modal-title">${title}</h2><button class="plain" aria-label="Tutup" data-action="close">${ico('x')}</button></div>${content}`;
@@ -512,6 +517,7 @@ function render(keep=false){
   header(page);
   if(['belajar','review','flashcard','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
   else if(page==='tes-awal')main.innerHTML=placementView.page(param);
+  else if(page==='rencana')main.innerHTML=dailyPlanView.page();
   else if(page==='drilling'||(page==='latihan'&&param==='drill'&&!drilling.draft)){
     main.innerHTML=drilling.page();
     drilling.setup(param);
@@ -556,6 +562,7 @@ document.addEventListener('click',e=>{
   }
   if(modal.open&&e.target.closest('a'))modal.close();
   if(!button)return;
+  if(button.matches('[data-plan-next],[data-plan-edit],[data-activity]'))return dailyPlanView.handle(button);
   if(button.dataset.suggest)return recommendationView.handle(button);
   if(button.dataset.placement)return placementView.handle(button);
   if(button.dataset.track){
@@ -589,6 +596,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
+  if(e.target.id==='plan-settings')return dailyPlanView.submit(e.target);
   if(e.target.id==='placement-answer')return placementView.advance(e.target);
   if(e.target.id==='answer')respond(e.target);
   if(e.target.id==='settings'){
@@ -600,7 +608,7 @@ document.addEventListener('submit',e=>{
     save();modal.close();
     // Reopening the old lesson here would overwrite the new track's resume point.
     if(oldTrack!==db.track && route()[0]==='belajar')location.hash='beranda';
-    else if(['beranda','progres','peta','tes-awal'].includes(route()[0]))render(true);
+    else if(['beranda','progres','peta','tes-awal','rencana'].includes(route()[0]))render(true);
     if(canSave)toast('Perubahan tersimpan');
   }
 });
