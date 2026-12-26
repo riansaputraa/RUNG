@@ -1,0 +1,97 @@
+export const keys={'rung.learn.v1':'learn','rung.study.v1':'study','rung.drill.v1':'drill'};
+export const empty=()=>({learn:{},study:{},drill:{}});
+export function guestData(storage){
+  const state=empty();
+  for(const [key,field] of Object.entries(keys))state[field]=JSON.parse(storage.getItem(key)||'{}');
+  return state;
+}
+export function hasGuest({learn,study,drill}){
+  return Boolean(Object.keys(learn).length||drill.draft||drill.history?.length||study.last||
+    ['days','memory','custom','notes','placement','saved','sessions'].some(k=>Object.keys(study[k]||{}).length)||
+    ['checks','retries','listening'].some(k=>study[k]?.history?.length||Object.keys(study[k]?.drafts||{}).length)||
+    Object.values(study.plans||{}).some(p=>p.exam||p.score||p.minutes!==15));
+}
+// jsonb can return object properties in a different order.
+const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+export function same(a,b){
+  if(a===b)return true;
+  if(Array.isArray(a))return Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>same(v,b[i]));
+  return record(a)&&record(b)&&Object.keys(a).length===Object.keys(b).length&&
+    Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]));
+}
+function combineList(base,local,remote,key){
+  const rows=new Map(remote.map(v=>[key(v),v]));
+  const wanted=new Set(local.map(key));
+  for(const v of base)if(!wanted.has(key(v)))rows.delete(key(v));
+  for(const v of local)if(!rows.has(key(v))||!base.some(item=>same(item,v)))rows.set(key(v),v);
+  return [...rows.values()];
+}
+function mergeValue(base,local,remote,path,importing){
+  if(same(local,base))return remote;
+  if(same(remote,base)||same(local,remote))return local;
+  const name=path.at(-1), parent=path.at(-2);
+  if(local===undefined)return undefined;
+  if(remote===undefined&&base===undefined)return local;
+  if(name==='history'){
+    const id=a=>JSON.stringify([a.time,a.pack,a.order]);
+    const unique=new Map([...(remote||[]),...local].map(a=>[id(a),a]));
+    return [...unique.values()].sort((a,b)=>b.time-a.time);
+  }
+  if(name==='saved'||parent==='days'||name==='custom'){
+    const key=name==='custom'?card=>card[0].toLowerCase():v=>v;
+    return combineList(base||[],local,remote||[],key);
+  }
+  if(parent==='notes'&&remote&&local&&remote!==local){
+    return remote.endsWith('\n\n'+local)?remote:remote+'\n\n'+local;
+  }
+  if(parent==='dates'||path.at(-3)==='answerCounts')return Math.max(local,remote||0);
+  if(name==='draft'||parent==='drafts'){
+    if(!remote)return local;
+    const size=a=>a.answers?.length||0;
+    return size(local)>size(remote)?local:remote;
+  }
+  if(parent==='memory'||parent==='sessions'||name==='agenda')return importing?remote:local;
+  if(record(local)&&record(remote)){
+    return Object.fromEntries([...new Set([...Object.keys(remote),...Object.keys(local)])]
+      .map(k=>[k,mergeValue(base?.[k],local[k],remote[k],[...path,k],importing)])
+      .filter(([,value])=>value!==undefined));
+  }
+  return importing?remote:local;
+}
+export function mergeProgress(base,local,remote,importing=false){
+  const merged=structuredClone(mergeValue(base,local,remote,[],importing));
+  for(const day of Object.keys(merged.learn.answerCounts||{})){
+    const counted=learn=>Object.values(learn.answerCounts?.[day]||{}).reduce((n,v)=>n+v,0);
+    // Older clients have only a total. Take their largest known remainder once.
+    const legacy=learn=>(learn.dates?.[day]||0)-counted(learn);
+    (merged.learn.dates??={})[day]=counted(merged.learn)+Math.max(0,legacy(local.learn),legacy(remote.learn));
+  }
+  // A completed attempt wins over an older draft restored by another device.
+  for(const store of [merged.learn,merged.study.checks,merged.study.listening,merged.study.retries,
+    merged.drill,...Object.values(merged.study.placement||{})]){
+    if(!store?.history?.length)continue;
+    const completed=d=>d?.started&&store.history.some(a=>a.started===d.started&&a.pack===d.pack);
+    for(const [id,d] of Object.entries(store.drafts||{}))if(completed(d))delete store.drafts[id];
+    if(completed(store.draft))store.draft=null;
+  }
+  return merged;
+}
+
+export async function exchange(client,owner,state){
+  // Compare and swap. On insert races or a concurrent update, re-read before retrying.
+  for(let retry=0;retry<4;retry++){
+    const table=()=>client.from('rung_progress');
+    const {data,error}=await table().select('revision,payload').eq('user_id',owner).maybeSingle();
+    if(error)throw error;
+    const remote=data?.payload||empty();
+    const payload=mergeProgress(state.base,state.data,remote);
+    if(same(payload,remote))return remote;
+    const query=data?table().update({revision:data.revision+1,payload})
+      .eq('user_id',owner).eq('revision',data.revision):table().insert({user_id:owner,payload});
+    const saved=await query.select('revision').maybeSingle();
+    if(saved.error?.code==='23505')continue;
+    if(saved.error)throw saved.error;
+    if(saved.data)return payload;
+  }
+  throw Error('Perubahan bersamaan. Coba lagi.');
+}

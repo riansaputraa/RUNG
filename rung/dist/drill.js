@@ -6,7 +6,7 @@ const drilling = (() => {
   const number=n=>n.toLocaleString('id-ID');
   const empty=()=>({history:[],draft:null});
   function read(){
-    const stored=JSON.parse(localStorage.getItem(key)||'null');
+    const stored=JSON.parse((globalThis.rungAccount?.store??localStorage).getItem(key)||'null');
     if (!stored) return empty();
     const valid=a=>a?.pack==='drill'&&Array.isArray(a.order)&&a.order.length&&
       Array.isArray(a.answers)&&a.order.every(id=>typeof id==='string')&&
@@ -21,7 +21,7 @@ const drilling = (() => {
   function save(){
     try {
       if (!writable) throw Error();
-      localStorage.setItem(key,JSON.stringify(state));
+      (globalThis.rungAccount?.store??localStorage).setItem(key,JSON.stringify(state));
     } catch {toast('Progres drilling hanya tersimpan selama halaman ini terbuka.')}
   }
   function stats(history=allAttempts()){
@@ -168,11 +168,12 @@ const drilling = (() => {
     state.draft=null;
     save();
   }
+  function reload(){
+    try {state=read();writable=true}catch{state=empty();writable=false;toast('Riwayat drilling tidak terbaca.')}
+  }
   window.addEventListener('storage',event=>{
-    if(event.key===key){
-      try {state=read();writable=true;render(true)}catch{writable=false;toast('Riwayat drilling tidak terbaca.')}
-    }
+    if(event.key===key&&!globalThis.rungAccount?.signedIn()){reload();render(true)}
   });
   return {get history(){return state.history},get draft(){return state.draft},
-    stats,select,pool,at,banner,page,setup,save,finish,title};
+    stats,select,pool,at,banner,page,setup,save,finish,title,reload};
 })();

@@ -21,7 +21,7 @@ const study = (() => {
   });
   function readData() {
     try {
-      const state = { ...freshData(), ...JSON.parse(localStorage.getItem(key)) };
+      const state = { ...freshData(), ...JSON.parse((globalThis.rungAccount?.store??localStorage).getItem(key)) };
       // The first IELTS lesson used to share its ID with the whole category.
       if (state.last === 'ielts') state.last = 'truth';
       if (state.last && !Object.keys(state.lastByTrack).length) {
@@ -59,7 +59,7 @@ const study = (() => {
   let reviewFilter = 'all';
   let section, detail;
   function save() {
-    try { localStorage.setItem(key, JSON.stringify(data)); }
+    try { (globalThis.rungAccount?.store??localStorage).setItem(key, JSON.stringify(data)); }
     catch { toast('Penyimpanan browser tidak tersedia. Progres hanya berlaku sementara.'); }
   }
   const decks = () => [...vocabDecks, { id: 'mine', name: 'Kata buatanku', icon: 'pencil', cards: data.custom }];
@@ -696,12 +696,13 @@ const study = (() => {
     createWord(e.target);
   });
   window.addEventListener('storage', e => {
-    if (e.key === key) {
+    if (e.key === key&&!globalThis.rungAccount?.signedIn()) {
       data = readData();
       if (!document.activeElement.matches('[data-study-note], input')) render(true);
     }
   });
   return {page,activity,journey,pathSummary,resultSummary,dueCount,reviewDue,stats,savedRows,practiceLinks,search,studied,
+    reload(){data=readData();undo=null},
     dayKeys:day=>new Set(data.days[day]),dueWordKeys,get plans(){return data.plans},
     get checks(){return data.checks},get retries(){return data.retries},get listening(){return data.listening},
     get placement(){return data.placement},savePractice:save};

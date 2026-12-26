@@ -1,6 +1,6 @@
 # RUNG
 
-Website belajar bahasa Inggris dengan materi singkat, kartu kosakata, review terjadwal, dan latihan soal. Kode utama ada di [rung/dist](rung/dist/). HTML, CSS, JavaScript dan aset di folder ini langsung dijalankan oleh browser tanpa proses build.
+Website belajar bahasa Inggris dengan materi singkat, kartu kosakata, review terjadwal, dan latihan soal. [Versi tamu](rung/dist/) berjalan langsung di browser. [Versi akun](docs/R11-akun-dan-sinkronisasi.md) menambahkan halaman React, Supabase Auth dan sinkronisasi PostgreSQL.
 
 ## Buka website di komputer
 
@@ -23,13 +23,14 @@ Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal 
 - Ikuti [tes awal](docs/R08-tes-awal.md) dari Beranda, Peta belajar, atau Progres untuk mendapat saran materi sesuai jalur dan jawabanmu.
 - Lihat [Saran untukmu](docs/R09-rekomendasi.md) di hasil latihan atau Beranda untuk memperbaiki kesalahan, membuka review, atau memilih langkah lain.
 - Buka [Rencana harian](docs/R10-rencana-harian.md) dari Beranda atau Progres untuk mengatur waktu, target, dan tanggal ujian, lalu melanjutkan kegiatan yang tersisa.
+- Coba [Akun dan sinkronisasi](docs/R11-akun-dan-sinkronisasi.md) untuk membawa progres tamu ke akun. Setelah menyiapkan server uji Windows, jalankan `npm run demo:account` untuk membuka [demo lokal](http://127.0.0.1:57451/#akun).
 - [Panduan jalur belajar](docs/R02-jalur-belajar.md) mencakup Belajar umum, TOEFL ITP, TOEFL iBT, dan IELTS serta [35 layar Figma per ukuran](docs/R02-jalur-belajar.md#desain-website-di-figma) untuk tablet, desktop dan HP. Ganti jalur lewat tombol di beranda atau Profil belajar.
 - Edit berkas di `rung/dist/`. Navigasi dan kuis ada di `app.js`. Belajar dan review ada di `study.js` dan `recall.js`. Data berasal dari `library.js`, `reading.js`, `lessons.js`, dan `vocab.js`.
 - Folder kerja Sites di `rung-site/.sites-checkout/` dan salinan sementara di `tmp/` tetap lokal. Periksa selisihnya sebelum membawa perubahan dari sesi lain. Hindari menimpa folder utama dengan seluruh isi salinan lama.
 
 ## Periksa perubahan
 
-Pemeriksaan data belajar memakai Node.js 20 atau lebih baru. Jalankan `node --test scripts/test-belajar.mjs scripts/test-drill.mjs scripts/test-peta.mjs scripts/test-kesalahan.mjs scripts/test-listening.mjs scripts/test-placement.mjs scripts/test-recommendations.mjs scripts/test-rencana.mjs` dari folder utama.
+Pemeriksaan data belajar memakai Node.js 20 atau lebih baru. Jalankan `node --test scripts/test-belajar.mjs scripts/test-drill.mjs scripts/test-peta.mjs scripts/test-kesalahan.mjs scripts/test-listening.mjs scripts/test-placement.mjs scripts/test-recommendations.mjs scripts/test-rencana.mjs scripts/test-account.mjs` dari folder utama. Untuk build dan tes integrasi akun, gunakan Node.js 24 dan ikuti [penyiapan server uji](docs/R11-akun-dan-sinkronisasi.md#menyiapkan-ulang-pengujian).
 
 Untuk menguji website, biarkan server lokal berjalan dan buka terminal kedua di folder utama. Pasang dependensi pengujian dengan `npm ci` pada penyiapan pertama, kemudian jalankan `npm test`. Pengujian memakai Chrome dalam profil sementara dengan lebar layar 360, 390, 1280 dan 1366 piksel. Untuk Edge, atur `$env:QA_BROWSER = 'msedge'` sebelum menjalankan tes.
 

@@ -12,9 +12,15 @@ function byId(id){
 }
 const category = id=>categories.find(c=>c.id===id);
 const key = 'rung.learn.v1';
-let db = {name:'', track:'general', saved:[], target:10, history:[], dates:{}, drafts:{}};
+const account=globalThis.rungAccount;
+const freshLearn=()=>({name:'', track:'general', saved:[], target:10, history:[], dates:{}, drafts:{}});
+let db = freshLearn();
 let canSave = true;
-try {Object.assign(db,JSON.parse(localStorage.getItem(key)||'{}'));} catch {canSave=false}
+function loadLearn(){
+  db=freshLearn();
+  try {Object.assign(db,JSON.parse((account?.store??localStorage).getItem(key)||'{}'));} catch {canSave=false}
+}
+loadLearn();
 
 // A track selects a starting point. Each exercise keeps its own source and result.
 const tracks = [
@@ -63,7 +69,7 @@ function toast(message) {
   toastTime=setTimeout(()=>$('#toast').classList.remove('visible'),2800);
 }
 function save(){
-  try {localStorage.setItem(key,JSON.stringify(db));canSave=true}
+  try {(account?.store??localStorage).setItem(key,JSON.stringify(db));canSave=true}
   catch {canSave=false;toast('Penyimpanan browser penuh atau diblokir. Progres hanya tersedia di sesi ini.')}
 }
 function dateKey(offset=0, base=new Date()) {
@@ -386,6 +392,11 @@ function respond(form) {
     if(n===null)return;
     a.answers.push(Number(n));
     const day=dateKey();
+    // Stable per-attempt counters allow two devices to contribute on the same day.
+    a.started??=Date.now();
+    const counts=(db.answerCounts??={})[day]??={};
+    const attemptId=id+'/'+a.started;
+    counts[attemptId]=(counts[attemptId]||0)+1;
     db.dates[day]=(db.dates[day]||0)+1;
     if(drill||practiceStore(id)!==db)saveDraft(id);
     save();
@@ -488,8 +499,9 @@ function openModal(type) {
       ${goal?'':`<label>Nama panggilan<input name="name" autocomplete="nickname" placeholder="Masukkan nama" maxlength="24" value="${escapeHTML(db.name)}"></label>`}
       ${goal?'':`<label>Jalur belajar<select name="track">${tracks.map(t=>`<option value="${t.id}" ${t===currentTrack()?'selected':''}>${t.name}</option>`).join('')}</select></label>`}
       <label>Target soal per hari<input type="number" min="1" max="200" step="1" required name="target" value="${db.target}"></label>
-      <p>Nama, target, dan progres hanya tersimpan di browser ini.</p>
+      <p>${account?.signedIn()?'Nama, target, dan progres mengikuti akunmu.':'Sebagai tamu, progres tersimpan di browser ini.'}</p>
       <button class="btn primary">Simpan</button>
+      ${goal?'':`<a class="btn soft" href="#akun">${ico('user-round',18)} ${account&&!account.signedIn()?'Masuk atau daftar':'Akun dan sinkronisasi'}</a>`}
       <a class="btn soft" href="#rencana">${ico('calendar-days',18)} Atur rencana harian</a>
     </form>`;
   }
@@ -502,6 +514,7 @@ function route(){
   return [page||'beranda',param||''];
 }
 function render(keep=false){
+  account?.unmount();
   if(modal.open)modal.close();
   const [page,param]=route();
   if(page==='latihan'&&param===mistakeBook.id&&!draftFor(param)){
@@ -515,7 +528,14 @@ function render(keep=false){
   const cat=category(param)?param:'';
   const h=page==='hasil'&&allAttempts().find(x=>String(x.time)===param);
   header(page);
-  if(['belajar','review','flashcard','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
+  if(page==='akun'){
+    main.innerHTML=`<section class="account-page"><h1>Akun dan sinkronisasi</h1>
+      <div id="account-view">${account?'':`<div class="panel account-box"><h2>Mode tamu</h2>
+        <p>Sinkronisasi belum diaktifkan di versi ini. Progres tetap tersimpan di browser ini.</p>
+        <a href="#beranda" class="btn primary">Lanjut sebagai tamu</a></div>`}</div></section>`;
+    if(account)account.mount($('#account-view'));
+  }
+  else if(['belajar','review','flashcard','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
   else if(page==='tes-awal')main.innerHTML=placementView.page(param);
   else if(page==='rencana')main.innerHTML=dailyPlanView.page();
   else if(page==='drilling'||(page==='latihan'&&param==='drill'&&!drilling.draft)){
@@ -612,9 +632,31 @@ document.addEventListener('submit',e=>{
     if(canSave)toast('Perubahan tersimpan');
   }
 });
-window.addEventListener('hashchange',()=>render());
-window.addEventListener('storage',e=>{
-  if(e.key===key&&e.newValue){db=JSON.parse(e.newValue);render(true)}
-});
-render();
-if(!canSave)toast('Penyimpanan tidak tersedia. Progres hanya berlaku di sesi ini.');
+function loadProgress(){
+  loadLearn();
+  study.reload();
+  drilling.reload();
+}
+async function startRung(){
+  if(account){
+    main.textContent='Memuat progres…';
+    try{
+      await account.init(()=>{
+        loadProgress();
+        if(!['akun','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
+          !document.activeElement.matches('input,textarea,select'))render(true);
+      });
+      loadProgress();
+    }catch{
+      main.innerHTML='<p>Progres belum bisa dimuat. Periksa penyimpanan browser dan koneksi, lalu muat ulang.</p>';
+      return;
+    }
+  }
+  window.addEventListener('hashchange',()=>render());
+  window.addEventListener('storage',e=>{
+    if(e.key===key&&e.newValue&&!account?.signedIn()){loadLearn();render(true)}
+  });
+  render();
+  if(!canSave)toast('Penyimpanan tidak tersedia. Progres hanya berlaku di sesi ini.');
+}
+startRung();

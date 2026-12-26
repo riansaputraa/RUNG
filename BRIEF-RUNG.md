@@ -165,9 +165,13 @@
 
 **Hasil yang dicari** — Pelajar bisa mencoba sebagai tamu, lalu membawa progres ke perangkat lain saat membuat akun.
 
-- [ ] Petakan data lokal `rung.learn.v1` dan `rung.study.v1`. Tentukan data akun, riwayat, kartu, catatan, dan target yang perlu disimpan.
-- [ ] Sediakan masuk, keluar, pemulihan akses, dan pilihan menggabungkan progres tamu. Jelaskan apa yang belum tersimpan saat koneksi terputus.
-- [ ] **Uji** — Buat catatan dan selesaikan latihan sebagai tamu. Masuk di dua perangkat dan cek data muncul sekali. Setelah berganti akun, data akun pertama tidak tampil.
+- [x] Petakan data lokal `rung.learn.v1` dan `rung.study.v1`. Tentukan data akun, riwayat, kartu, catatan, dan target yang perlu disimpan.
+- [x] Sediakan masuk, keluar, pemulihan akses, dan pilihan menggabungkan progres tamu. Jelaskan apa yang belum tersimpan saat koneksi terputus.
+- [x] **Uji** — Buat catatan dan selesaikan latihan sebagai tamu. Masuk di dua perangkat dan cek data muncul sekali. Setelah berganti akun, data akun pertama tidak tampil.
+
+**26 Desember 2026** — [Pemetaan dan panduan akun](docs/R11-akun-dan-sinkronisasi.md) mencakup tiga penyimpanan lokal termasuk drilling. Halaman akun React memakai kode email Supabase Auth. [Migrasi PostgreSQL](supabase/migrations/202612260001_r11_progress.sql) membatasi akses per pengguna. Data tamu dipindahkan atas pilihan pengguna setelah konfirmasi penyimpanan. Perubahan luring ditandai dan dikirim saat tersambung lagi.
+
+**Bukti uji** — `npm test` lulus dengan 35 tes data dan seluruh uji Chrome. `npm run test:account` lulus menggunakan Supabase Auth, PostgREST, PostgreSQL dan email uji lokal. [Dua profil Chrome terisolasi](tests/account-browser.mjs) menyimulasikan laptop 1280 piksel dan HP 360 piksel. Catatan dan satu hasil latihan tamu muncul sekali. Pengujian juga mencakup luring saat penggabungan, pemulihan akses, perubahan di kedua profil dan pergantian akun. Build akun lulus. Proyek daring, pengiriman email publik dan dua perangkat fisik belum diuji.
 
 ### R12 Simulasi ujian
 

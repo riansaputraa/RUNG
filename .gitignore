@@ -1,6 +1,7 @@
 # Local copies of reference books, intermediate files and backups
 /tmp/
 node_modules/
+/build/
 
 # Local Sites workspace, its screenshots and hosting association
 /rung-site/.sites-checkout/
