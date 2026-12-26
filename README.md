@@ -16,7 +16,9 @@ Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal 
 
 ## Pratinjau sebelum rilis
 
-Jalankan `npm run preview`, lalu buka [pratinjau tamu](http://127.0.0.1:4175/#beranda). Versi ini memisahkan enam paket adaptasi dan tautan Drive dari berkas yang ditinjau. Data browser di port 4175 terpisah dari versi pengembangan. Untuk menguji, jalankan `npm run test:preview` di terminal kedua setelah `npm ci`. [Laporan R15](docs/R15-uji-sebelum-rilis.md) memuat keputusan rilis, cara membuat pratinjau akun dan cara kembali ke versi sebelumnya.
+Jalankan `npm run preview`, lalu buka [pratinjau tamu](http://127.0.0.1:4175/#beranda). Versi ini memisahkan enam paket adaptasi dan tautan Drive dari berkas yang ditinjau. Data browser di port 4175 terpisah dari versi pengembangan.
+
+Setelah `npm ci`, jalankan `npm run test:preview` di terminal kedua untuk memeriksa aset dan alur belajar. Dari salinan Git yang memuat R14, jalankan juga `npm run test:rollback` untuk menguji progres tamu saat berpindah versi. [Laporan R15](docs/R15-uji-sebelum-rilis.md) memuat keputusan rilis, cara membuat pratinjau akun dan cara kembali ke versi sebelumnya.
 
 ## Lanjutkan pengembangan
 

@@ -1,8 +1,27 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {chromium} from 'playwright-core';
 
 const base=process.env.QA_PREVIEW_URL||'http://127.0.0.1:4175/';
 const browser=await chromium.launch({channel:process.env.QA_BROWSER||'chrome'});
+
+// Update alongside the provenance record in docs/R15-uji-sebelum-rilis.md after review.
+async function checkVisuals(request){
+  const reviewed={
+    'london.webp':'83640a668f080e4df9c72295ca514c9c9df29db0daf3394cb9544dd8eb7b17f5',
+    'topics.webp':'b1ed29af7927420ef6d3c4d57ca779154c44bd05baf5a89fd15d24c114df33f7',
+    'profile.svg':'139a616e0b7aae1511006117d6e1865aa2fcfd824bae44a860c50aedbe768e66',
+    'rung.svg':'ad62c65d7d69eebdddbe3f498cc33fca1d021608d53845035823a634a420b26a'
+  };
+  for(const [file,expected] of Object.entries(reviewed)){
+    const response=await request.get(new URL('assets/'+file,base).href);
+    assert.equal(response.status(),200,file);
+    const data=await response.body();
+    const content=file.endsWith('.svg')?data.toString('utf8').replaceAll('\r\n','\n'):data;
+    assert.equal(createHash('sha256').update(content).digest('hex'),expected,'Tinjau ulang asal aset '+file);
+  }
+}
+
 async function journey(width){
   const mobile=width<600;
   const p=await browser.newPage({viewport:{width,height:mobile?800:850},hasTouch:mobile,isMobile:mobile});
@@ -25,6 +44,7 @@ async function journey(width){
   await p.route('**/a-change-of-plans.mp3',r=>failAudio?r.abort():r.continue());
   await p.goto(base);
   await p.locator('.hero').waitFor();
+  await checkVisuals(p.request);
   assert.deepEqual(await p.evaluate(()=>[lessons.length,vocabDecks.flatMap(d=>d.cards).length,
     packs.length,packs.reduce((total,p)=>total+p.questions.length,0),drillBank.size,itpExam.items.length,
     books.filter(b=>b.url).length,folders.length]),[19,100,7,63,10000,140,0,0]);
@@ -143,7 +163,7 @@ async function journey(width){
   assert.deepEqual(errors,[]);
   assert.deepEqual(external,[]);
   await p.close();
-  console.log(`Lulus ${width}px · belajar, catatan ${long.length} karakter, 4/5, review, koreksi 1/1, progres, keyboard, kosong, audio dan muat ulang.`);
+  console.log(`Lulus ${width}px · empat aset visual, belajar, catatan ${long.length} karakter, 4/5, review, koreksi 1/1, progres, keyboard, kosong, audio dan muat ulang.`);
 }
 try{
   console.log('Chrome',browser.version(),base);
