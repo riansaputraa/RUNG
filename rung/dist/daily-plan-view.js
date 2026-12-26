@@ -93,7 +93,7 @@ const dailyPlanView=(()=>{
         <input type="date" name="exam" min="${expired?plan.exam:plan.today}" max="9999-12-31" value="${plan.exam}">
       </label>
       <button class="btn primary">Simpan rencana</button>
-      <p>Pengaturan ${currentTrack().name} tersimpan di browser ini.</p>
+      <p>Pengaturan ${currentTrack().name} ${account?.signedIn()?'ikut disinkronkan ke akun.':'tersimpan di browser ini.'}</p>
     </form>`;
   }
   function page(){

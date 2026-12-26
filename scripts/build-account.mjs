@@ -1,13 +1,15 @@
 import {build} from 'esbuild';
 import {cpSync,readFileSync,writeFileSync} from 'node:fs';
+import {buildPreview} from './build-preview.mjs';
 
-export async function buildAccount(url,key,out='build'){
+export async function buildAccount(url,key,out='build',{preview=false}={}){
   if(!url||!key)throw Error('Isi SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY di .env.local.');
   const host=new URL(url);
   if(host.protocol!=='https:'&&!['127.0.0.1','localhost'].includes(host.hostname))
     throw Error('Gunakan HTTPS untuk Supabase.');
   if(!key.startsWith('sb_publishable_'))throw Error('Gunakan publishable key Supabase untuk browser.');
-  cpSync('rung/dist',out,{recursive:true});
+  if(preview)buildPreview(out,{account:true});
+  else cpSync('rung/dist',out,{recursive:true});
   await build({
     entryPoints:['src/account/index.jsx'],bundle:true,minify:true,format:'iife',target:'es2022',
     outfile:out+'/account.js',legalComments:'eof',
@@ -18,5 +20,8 @@ export async function buildAccount(url,key,out='build'){
   writeFileSync(file,index.replace('<script defer src="./drill.js">','<script defer src="./account.js"></script>\n  <script defer src="./drill.js">'));
 }
 if(process.argv[1]?.replaceAll('\\','/').endsWith('/scripts/build-account.mjs')){
-  await buildAccount(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY);
+  const preview=process.argv.includes('--preview');
+  const out=preview?'tmp/rung-preview-account':'build';
+  await buildAccount(process.env.SUPABASE_URL,process.env.SUPABASE_PUBLISHABLE_KEY,out,{preview});
+  console.log('Versi akun · '+out);
 }

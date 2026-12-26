@@ -215,9 +215,13 @@
 
 **Hasil yang dicari** — Tersedia versi yang siap ditinjau dan catatan keputusan rilis.
 
-- [ ] Jalankan alur pertama kali masuk → belajar → salah menjawab → review → latihan ulang → progres di HP dan laptop. Periksa navigasi papan ketik, teks panjang, audio, serta keadaan kosong dan gagal memuat.
-- [ ] Tinjau daftar materi yang boleh ditayangkan, tautan Drive, informasi penyimpanan data, dan isi repo. Catat masalah yang masih menghalangi peluncuran.
-- [ ] **Uji** — Jalankan versi pratinjau dari salinan bersih, verifikasi alur utama, dan catat cara kembali ke versi sebelumnya. Simpan hasil pengujian dan keputusan siap atau tunda. Publikasi dilakukan terpisah.
+- [x] Jalankan alur pertama kali masuk → belajar → salah menjawab → review → latihan ulang → progres di HP dan laptop. Periksa navigasi papan ketik, teks panjang, audio, serta keadaan kosong dan gagal memuat.
+- [x] Tinjau daftar materi yang boleh ditayangkan, tautan Drive, informasi penyimpanan data, dan isi repo. Catat masalah yang masih menghalangi peluncuran.
+- [x] **Uji** — Jalankan versi pratinjau dari salinan bersih, verifikasi alur utama, dan catat cara kembali ke versi sebelumnya. Simpan hasil pengujian dan keputusan siap atau tunda. Publikasi dilakukan terpisah.
+
+**26 Desember 2026** — [Laporan R15 dan cara kembali ke versi sebelumnya](docs/R15-uji-sebelum-rilis.md). Pratinjau siap ditinjau secara lokal. Keputusan saat ini **tunda publikasi umum** sampai asal dan izin ilustrasi dicatat atau aset diganti. Jika akun ikut dirilis, uji konfigurasi Supabase tujuan. Enam paket adaptasi dan 17 tautan Drive dikeluarkan dari pratinjau.
+
+**Bukti uji** — Dari ekspor Git bersih, `npm run test:preview` lulus di Chrome dengan emulasi layar sentuh 360 piksel dan layar laptop 1280 piksel. Catatan 2.993 karakter, latihan 4/5, koreksi 1/1 dan Progres tetap sesuai setelah muat ulang. Uji mencakup papan ketik, kondisi kosong, kegagalan MP3 dan skrip, serta pemulihan. `npm test` lulus dengan 48 tes data dan seluruh uji Chrome. `npm run test:account` lulus pada layanan lokal. Tidak ada publikasi.
 
 ## Untuk nanti · Vocabulary
 

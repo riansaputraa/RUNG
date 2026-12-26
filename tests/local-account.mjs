@@ -124,7 +124,7 @@ try{
     PGRST_JWT_SECRET:secret,PGRST_SERVER_HOST:host,PGRST_SERVER_PORT:String(port+3)},'/rest/v1/');
   console.log('PostgreSQL, Supabase Auth dan PostgREST siap untuk uji lokal.');
   if(demo){
-    await buildAccount(url,'sb_publishable_local_demo',site);
+    await buildAccount(url,'sb_publishable_local_demo',site,{preview:true});
     const index=join(site,'index.html');
     writeFileSync(index,readFileSync(index,'utf8').replace('<body>',`<body>
       <div style="padding:12px 5%;text-align:center;color:#463185;background:#eeeaff;font-size:.88rem">
@@ -135,7 +135,7 @@ try{
     await new Promise(r=>{process.once('SIGINT',r);process.once('SIGTERM',r)});
   }else if(!process.argv.includes('--check')){
     // Serve the generated build and API together to avoid relying on a hosted project.
-    await buildAccount(url,'sb_publishable_local_test',join(scratch,'site'));
+    await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
     const {verify}=await import('./account-browser.mjs');
     await verify(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);

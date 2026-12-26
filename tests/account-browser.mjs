@@ -53,6 +53,8 @@ export async function verify(site,url,mail){
   try{
     const laptop=await device(1280),mobile=await device(360);
     await go(laptop,'beranda');
+    assert.equal(await laptop.locator('script[data-local]').count(),0);
+    assert.deepEqual(await laptop.evaluate(()=>[packs.length,books.filter(b=>b.url).length]),[7,0]);
     await laptop.click('[data-action=profile]');
     await laptop.click('#settings a[href="#akun"]');
     await laptop.locator('input[type=email]').waitFor();
@@ -69,6 +71,11 @@ export async function verify(site,url,mail){
     await history(laptop,1);
     const first='satu@example.test',second='dua@example.test';
     await login(laptop,first);
+    await laptop.click('.account-page a[href="#data"]');
+    await laptop.locator('.data-info').waitFor();
+    assert.match(await laptop.locator('.data-info').innerText(),/disinkronkan ke server/);
+    await go(laptop,'akun');
+    await synced(laptop);
     assert.equal(await laptop.evaluate(()=>db.history.length),0);
     await laptop.context().setOffline(true);
     await btn(laptop,'Gabungkan progres tamu').click();

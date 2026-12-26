@@ -1,0 +1,40 @@
+import {copyFileSync,existsSync,mkdirSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
+import {join,relative,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+
+const root=fileURLToPath(new URL('../rung/dist/',import.meta.url));
+export const previewDir=fileURLToPath(new URL('../tmp/rung-preview/',import.meta.url));
+const assets=['a-change-of-plans.mp3','itp-01.mp3','itp-check.mp3','jakarta.woff2','jakarta-LICENSE.txt',
+  'lucide-LICENSE.txt','london.webp','profile.svg','rung.svg','topics.webp'];
+
+// Export just the browser entry points and reviewed assets, never the project directory.
+export function buildPreview(out=previewDir,{account=false}={}){
+  const source=readFileSync(join(root,'index.html'),'utf8');
+  const html=source.replace(/^[ \t]*<script defer data-local src="\.\/[\w-]+\.js"><\/script>\r?\n/gm,'');
+  const scripts=[...html.matchAll(/<script defer src="\.\/([\w-]+\.js)"><\/script>/g)].map(m=>m[1]);
+  const sheets=[...html.matchAll(/<link rel="stylesheet" href="\.\/([\w-]+\.css)">/g)].map(m=>m[1]);
+  const files=[...scripts,...sheets,...assets.map(name=>'assets/'+name)];
+  assert.ok(scripts.includes('app.js')&&sheets.includes('style.css'));
+  assert.ok(!scripts.includes('reading.js')&&!scripts.includes('drive-links.js'));
+  assert.doesNotMatch(html,/data-local|\.\/(reading|drive-links)\.js/);
+  const expected=new Set(['index.html','assets',...files]);
+  if(account)expected.add('account.js');
+  if(existsSync(out)){
+    for(const entry of readdirSync(out,{recursive:true,withFileTypes:true})){
+      const path=relative(out,join(entry.parentPath,entry.name)).replaceAll('\\','/');
+      assert.ok(expected.has(path)&&!entry.isSymbolicLink(),'Berkas di luar daftar pratinjau. Gunakan folder kosong. '+path);
+    }
+  }
+  mkdirSync(join(out,'assets'),{recursive:true});
+  for(const path of files){
+    if(!path.startsWith('assets/'))assert.doesNotMatch(readFileSync(join(root,path),'utf8'),/drive\.google\.com/);
+    copyFileSync(join(root,path),join(out,path));
+  }
+  writeFileSync(join(out,'index.html'),html);
+  return files.length+1;
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  console.log(`Pratinjau tamu · ${buildPreview()} berkas · ${previewDir}`);
+}

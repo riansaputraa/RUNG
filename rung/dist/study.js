@@ -276,13 +276,14 @@ const study = (() => {
           </div>
           <div class="lesson-feedback" role="status">${rec ? feedback(l) : ''}</div>
         </section>
-        <a class="s-source" href="${source.url}" target="_blank" rel="noopener noreferrer">${icon('file-text')}<span>${source.title}<small>${l.section}</small></span></a>
+        ${source.url?`<a class="s-source" href="${source.url}" target="_blank" rel="noopener noreferrer">`:'<div class="s-source">'}
+          ${icon('file-text')}<span>${source.title}<small>${l.section}</small></span>${source.url?'</a>':'</div>'}
       </article>
       <aside class="study-aside">
         <div class="s-panel path-lesson" id="lesson-status">${lessonStatus(l)}</div>
         <div class="s-panel"><h2>Catatanku</h2>
           <textarea data-study-note="${l.id}" aria-label="Catatan ${l.title}" rows="5" maxlength="3000" placeholder="Tulis contohmu sendiri atau bagian yang ingin kamu ingat…">${esc(data.notes[l.id] || '')}</textarea>
-          <small class="s-muted">Tersimpan otomatis di browser ini.</small>
+          <small class="s-muted">${globalThis.rungAccount?.signedIn()?'Catatan ikut disinkronkan ke akun.':'Tersimpan otomatis di browser ini.'}</small>
         </div>
         <div class="s-panel"><h2>Latihan terkait</h2>
           ${link('flashcard/' + deck.id, 'Flashcard · ' + deck.name, 'layers')}

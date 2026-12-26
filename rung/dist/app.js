@@ -218,7 +218,7 @@ function listings(page,cat,q='') {
   const items=availablePacks.filter(test);
   const quizzes=items.filter(p=>canShow('p-'+p.id));
   const lessons=items.filter(p=>canShow('m-'+p.id)).map(lessonRow).join('');
-  const volumes=books.filter(test).filter(b=>canShow('b-'+b.index)).map(bookRow).join('');
+  const volumes=books.filter(b=>b.url&&test(b)&&canShow('b-'+b.index)).map(bookRow).join('');
   const catLink=cat?`/${cat}`:'';
   let html=saved?block('Materi belajar',study.savedRows(cat,q)):'';
   if(editorial){
@@ -236,9 +236,11 @@ function listings(page,cat,q='') {
     html+=block('Pratinjau lokal · Adaptasi menunggu izin',quizzes.filter(p=>p.adapted).map(packRow).join(''));
   }
   if(page!=='bank') html+=block('Ringkasan materi',lessons)+block('Koleksi Google Drive',volumes);
+  if(!html&&cat&&!q.trim()&&!saved)return empty('Belum ada paket tetap','Materi dan latihan per topik tetap tersedia.',
+    `<a class="btn primary" href="#belajar/${cat}">Belajar ${category(cat).name}</a>`);
   if(!html) return saved&&!db.saved.length?empty('Belum ada yang disimpan','Ketuk ikon penanda di materi atau paket latihan untuk menyimpannya di sini.','<a class="btn primary" href="#materi">Jelajahi materi</a>'):empty('Tidak ada hasil','Coba kata kunci lain atau pilih semua kategori.');
-  if(page==='materi'){
-    html+=`<div class="folder-links">${folders.map(([label,id])=>`<a href="https://drive.google.com/drive/folders/${id}" target="_blank" rel="noopener">${ico('library-big',18)} ${label}</a>`).join('')}</div>`;
+  if(page==='materi'&&folders.length){
+    html+=`<div class="folder-links">${folders.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${ico('library-big',18)} ${label}</a>`).join('')}</div>`;
   }
   if(page==='bank'&&cat&&!q) html+=`<div class="related"><h2>Pelajari ${category(cat).name}</h2><p>Baca ringkasan dan lihat sumber tiap latihan.</p><a class="btn soft" href="#materi${catLink}">Lihat materi</a></div>`;
   return html;
@@ -246,7 +248,7 @@ function listings(page,cat,q='') {
 function catalog(page,cat){
   const [title,body]={
     bank:['Bank Soal',`Pilih dari ${catalogPacks().length} paket latihan dengan pembahasan di setiap soal.`],
-    materi:['Pustaka materi','Baca ringkasan atau buka salah satu dari 14 dokumen di Google Drive.'],
+    materi:['Pustaka materi',folders.length?'Baca ringkasan atau buka salah satu dari 14 dokumen di Google Drive.':'Baca ringkasan, lalu coba latihan terkait.'],
     tersimpan:['Tersimpan','Temukan kembali latihan, materi, dan dokumen pilihanmu.']
   }[page];
   const manage=account?.signedIn()?`<div class="ed-row ed-actions">
@@ -259,6 +261,7 @@ function sourceLine(p){
   if(p.record)return `<div class="source">${ico('book-open',19)}<span>Sumber · ${escapeHTML(p.ref)} · v${p.record.revision}</span></div>`;
   if(p.mini) return `<div class="source">${ico('pen-line',19)}<strong>${p.ref} · Latihan ${packLabel(p)}</strong></div>`;
   const b=books[p.book];
+  if(!b.url)return `<div class="source">${ico('book-open',19)}<span>Rujukan · ${b.title} · ${p.ref}</span></div>`;
   return `<div class="source">${ico('book-open',19)}<div><strong>${p.adapted?'Adaptasi · izin publikasi belum dikonfirmasi':'Soal RUNG · rujukan materi'}</strong><a href="${b.url}" target="_blank" rel="noopener">${b.title} · ${p.ref}</a></div></div>`
 }
 function contentAudio(p,showTranscript){
@@ -531,7 +534,7 @@ function results(a) {
   }).join('')}</div>`;
 }
 function searchResults(q) {
-  const found=[...availablePacks,...books].filter(p=>matches([p.title,p.subtitle,p.intro,packLabel(p),p.ref].join(' '),q));
+  const found=[...availablePacks,...books.filter(b=>b.url)].filter(p=>matches([p.title,p.subtitle,p.intro,packLabel(p),p.ref].join(' '),q));
   return study.search(q)+listening.search(q)+found.map(p=>p.questions?`<div class="hit">${tile(p)}<div class="grow"><strong>${p.title}</strong><p>${category(p.cat).name}</p></div><a href="#baca/${p.id}">Materi</a><a href="#latihan/${p.id}">Latihan</a></div>`:`<a class="hit" href="${p.url}" target="_blank" rel="noopener"><span class="tile ${p.cat}">${ico('file-text')}</span><div class="grow"><strong>${p.title}</strong><p>${p.subtitle}</p></div>${p.format}</a>`).join('')||'<p class="nothing">Tidak ada hasil. Coba kata kunci lain.</p>';
 }
 function openModal(type) {
@@ -559,6 +562,7 @@ function openModal(type) {
       ${goal?'':`<label>Jalur belajar<select name="track">${tracks.map(t=>`<option value="${t.id}" ${t===currentTrack()?'selected':''}>${t.name}</option>`).join('')}</select></label>`}
       <label>Target soal per hari<input type="number" min="1" max="200" step="1" required name="target" value="${db.target}"></label>
       <p>${account?.signedIn()?'Nama, target, dan progres mengikuti akunmu.':'Sebagai tamu, progres tersimpan di browser ini.'}</p>
+      ${goal?'':'<a class="data-link" href="#data">Cara RUNG menyimpan data</a>'}
       <button class="btn primary">Simpan</button>
       ${goal?'':`<a class="btn soft" href="#akun">${ico('user-round',18)} ${account&&!account.signedIn()?'Masuk atau daftar':'Akun dan sinkronisasi'}</a>`}
       <a class="btn soft" href="#rencana">${ico('calendar-days',18)} Atur rencana harian</a>
@@ -567,6 +571,21 @@ function openModal(type) {
   modal.innerHTML=`<div class="section-head"><h2 id="modal-title">${title}</h2><button class="plain" aria-label="Tutup" data-action="close">${ico('x')}</button></div>${content}`;
   modal.showModal();
   modal.querySelector('input, [data-track][aria-pressed="true"]').focus();
+}
+function dataInfo(){
+  return `<article class="narrow panel lesson data-info">
+    <h1>Penyimpanan data</h1>
+    <p>${account?.signedIn()?'Kamu sedang masuk dengan akun.':'Kamu sedang belajar sebagai tamu.'}</p>
+    <h2>Di browser ini</h2>
+    <p>RUNG menyimpan nama panggilan, target, catatan, kartu, jadwal review, jawaban, sesi yang belum selesai dan riwayat di penyimpanan lokal. Gunakan browser, profil dan alamat situs yang sama untuk melanjutkan.</p>
+    <p>Menghapus data situs atau menutup sesi privat dapat menghilangkan progres tamu dan perubahan yang belum tersinkron. Orang lain yang memakai profil browser ini juga bisa membuka progres tamu.</p>
+    ${account?`<h2>Jika kamu masuk</h2>
+      <p>Email digunakan untuk masuk melalui Supabase. Progres akun disalin ke perangkat ini dan disinkronkan ke server. Riwayat latihan pengelola menyertakan versi soal yang dikerjakan.</p>
+      <p>Pilih Gabungkan progres tamu untuk memindahkan progres ke akun atau Tetap pisahkan untuk menyimpannya di browser. Di perangkat bersama, tunggu status Tersinkron di akun sebelum keluar. Keluar tidak menghapus data di server.</p>
+      <a class="btn soft" href="#akun">Akun dan sinkronisasi</a>`:
+      '<p>Versi tamu ini tidak menyinkronkan progres ke server. Hindari memasukkan informasi pribadi di catatan.</p>'}
+    <a class="btn primary" href="#progres">Lihat progres</a>
+  </article>`;
 }
 function route(){
   const [page,param]=location.hash.slice(1).split('/');
@@ -588,7 +607,8 @@ function render(keep=false){
   const cat=category(param)?param:'';
   const h=page==='hasil'&&allAttempts().find(x=>String(x.time)===param);
   header(page);
-  if(page==='admin'){
+  if(page==='data')main.innerHTML=dataInfo();
+  else if(page==='admin'){
     const intro=pageHead('Kelola konten','Siapkan materi dan soal, periksa jawaban, lalu terbitkan ke katalog pelajar.');
     main.innerHTML=editorial?.editor?intro+'<div id="editor-view"></div>':
       empty('Akses pengelola diperlukan',account?'Masuk dengan akun pengelola untuk menyunting konten.':'Pengelolaan konten tersedia di RUNG versi akun.',
@@ -599,7 +619,8 @@ function render(keep=false){
     main.innerHTML=`<section class="account-page"><h1>Akun dan sinkronisasi</h1>
       <div id="account-view">${account?'':`<div class="panel account-box"><h2>Mode tamu</h2>
         <p>Sinkronisasi belum diaktifkan di versi ini. Progres tetap tersimpan di browser ini.</p>
-        <a href="#beranda" class="btn primary">Lanjut sebagai tamu</a></div>`}</div></section>`;
+        <a href="#beranda" class="btn primary">Lanjut sebagai tamu</a></div>`}</div>
+      <a class="data-link" href="#data">Cara RUNG menyimpan data</a></section>`;
     if(account)account.mount($('#account-view'));
   }
   else if(['belajar','review','flashcard','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
@@ -652,6 +673,12 @@ function render(keep=false){
   }
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('a.skip')){
+    e.preventDefault();
+    main.focus();
+    main.scrollIntoView({block:'start'});
+    return;
+  }
   const button=e.target.closest('button');
   if(e.target===modal){
     const box=modal.getBoundingClientRect();

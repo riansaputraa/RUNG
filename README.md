@@ -14,6 +14,10 @@ Buka [RUNG lokal](http://127.0.0.1:4173/). Biarkan terminal berjalan selama webs
 
 Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal review dari penyimpanan lokal terbaca kembali. Di HP, **Kartu** membuka flashcard dan **Soal** membuka bank soal. Buka **Progres** untuk melihat riwayat.
 
+## Pratinjau sebelum rilis
+
+Jalankan `npm run preview`, lalu buka [pratinjau tamu](http://127.0.0.1:4175/#beranda). Versi ini memisahkan enam paket adaptasi dan tautan Drive dari berkas yang ditinjau. Data browser di port 4175 terpisah dari versi pengembangan. Untuk menguji, jalankan `npm run test:preview` di terminal kedua setelah `npm ci`. [Laporan R15](docs/R15-uji-sebelum-rilis.md) memuat keputusan rilis, cara membuat pratinjau akun dan cara kembali ke versi sebelumnya.
+
 ## Lanjutkan pengembangan
 
 - Mulai dari [daftar brief](BRIEF-RUNG.md). Jalankan `node scripts/status-brief.mjs --daftar` untuk melihat progres.

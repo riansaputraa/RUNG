@@ -2,6 +2,11 @@
   "name": "rung",
   "private": true,
   "scripts": {
+    "build:preview": "node scripts/build-preview.mjs",
+    "build:preview:account": "node --env-file-if-exists=.env.local scripts/build-account.mjs --preview",
+    "preview": "npm run build:preview && python scripts/serve-preview.py",
+    "test:preview": "node tests/release.mjs",
+    "check:drive": "node scripts/check-drive.mjs",
     "build:account": "node --env-file-if-exists=.env.local scripts/build-account.mjs",
     "start:account": "npm run build:account && python -m http.server 4173 --bind 127.0.0.1 --directory build",
     "test:account": "node tests/local-account.mjs",

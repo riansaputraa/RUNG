@@ -5,29 +5,25 @@ const categories = [
   {id:'ielts', name:'IELTS', icon:'globe-2'},
 ];
 
-const folders = [
-  ['Basic English','14Tb6ynJBuz6HXKJ1mlUoRjaEF48gCvz-'],
-  ['Cara Vocab','1Lnp7r8H_tWiLY7Ik1D4d2oNWJLNMR9Tm'],
-  ['TOEFL–IELTS','1saQydLQu1YPb3onE2UMjUbG84P-8tubS']
-];
+const folders = [];
 
 const books = [
-  ['15IwS7GqLMww-yYy2gYgia4TE3RGil6jL','grammar','Basic English Grammar For Dummies','Geraldine Woods · Edisi 2',0],
-  ['10b96nRTyyg6C2FDFkfgRsts1XI339oMF','grammar','Practice Makes Perfect','Complete English All-in-One for ESL Learners',0],
-  ['1oXXshUBj-pgihLofcw7ScCrg1Y3VJdhj','grammar','Basic English Grammar','Edisi 3',0],
-  ['1uYbjBJNcexXxEpckCd9jM3pFh_jJLgdm','grammar','Big Bank Soal Bahasa Inggris','Soal dan pembahasan SMA/MA kelas 1–3',0],
-  ['1871EoHRL3EO3gmfzIndFV3cba0P0H1XY','grammar','Destination C1 & C2','Grammar and Vocabulary',0],
-  ['1X3_OQ6WhNa9_IRS9LLJe7q7oI-40C4CK','grammar','Grammar Bahasa Inggris untuk Pemula','Titik Nol English',0],
-  ['1E07iwoyaL2JW8q-PpicWCUu7IMQYEh_7','vocab','English Vocabulary in Use','Elementary · Edisi 3',1],
-  ['1w3TfCE3CVaa82lpqLahicWDGpyoxfwNb','vocab','English Idioms in Use','Intermediate · Edisi 2',1],
-  ['1I1ysTtrWYsQLpJMLRVgMe3u6wUC4mqXf','vocab','English Idioms in Use','Advanced · Edisi 2',1],
-  ['1GDBsQxcS7rHLIDdcBrxwORQWZ7gdxbcA','toefl','Master TOEFL Vocabulary','Peterson’s',1],
-  ['1ucxtiuhD9MS_zMOw7EEEGNInzdVHGx8k','toefl','TOEFL iBT Premium','Pamela J. Sharpe · Edisi 18',2],
-  ['1orSgPTT7oi7P7OW5A47m-ihCApkE9suE','ielts','Cambridge IELTS 13','Academic · Tests 1–4',2],
-  ['13fZWvRtD2RbTTB2sP2H4XuuBzpk2j3f5','toefl','TOEFL File','Kumpulan tautan e-book, latihan Longman, dan kunci',2],
-  ['19TLKFGSF1DvlRmWpHvKGVy52IU7hf0xJ','toefl','TOEFL iBT Quick Prep','Volume 2 · ETS',2],
-].map(([id,cat,title,subtitle,folder],index)=>({
-  id,cat,title,subtitle,folder,index, format:index===12?'DOCX':'PDF',url:'https://drive.google.com/file/d/'+id+'/view'
+  ['grammar','Basic English Grammar For Dummies','Geraldine Woods · Edisi 2',0],
+  ['grammar','Practice Makes Perfect','Complete English All-in-One for ESL Learners',0],
+  ['grammar','Basic English Grammar','Edisi 3',0],
+  ['grammar','Big Bank Soal Bahasa Inggris','Soal dan pembahasan SMA/MA kelas 1–3',0],
+  ['grammar','Destination C1 & C2','Grammar and Vocabulary',0],
+  ['grammar','Grammar Bahasa Inggris untuk Pemula','Titik Nol English',0],
+  ['vocab','English Vocabulary in Use','Elementary · Edisi 3',1],
+  ['vocab','English Idioms in Use','Intermediate · Edisi 2',1],
+  ['vocab','English Idioms in Use','Advanced · Edisi 2',1],
+  ['toefl','Master TOEFL Vocabulary','Peterson’s',1],
+  ['toefl','TOEFL iBT Premium','Pamela J. Sharpe · Edisi 18',2],
+  ['ielts','Cambridge IELTS 13','Academic · Tests 1–4',2],
+  ['toefl','TOEFL File','Kumpulan tautan e-book, latihan Longman, dan kunci',2],
+  ['toefl','TOEFL iBT Quick Prep','Volume 2 · ETS',2],
+].map(([cat,title,subtitle,folder],index)=>({
+  cat,title,subtitle,folder,index, format:index===12?'DOCX':'PDF'
 }));
 
 const packs = [];

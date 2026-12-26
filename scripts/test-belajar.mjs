@@ -13,7 +13,7 @@ class TestDate extends Date {
   }
 }
 const context = createContext({ Date: TestDate });
-for (const file of ['icons', 'library', 'reading', 'lessons', 'vocab', 'recall']) {
+for (const file of ['icons', 'library', 'drive-links', 'reading', 'lessons', 'vocab', 'recall']) {
   runInContext(readFileSync(new URL(file + '.js', folder), 'utf8'), context, { filename: file + '.js' });
 }
 const { categories, lessons, vocabDecks, books, icons, recall } =

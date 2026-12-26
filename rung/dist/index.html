@@ -23,7 +23,8 @@
   <link rel="stylesheet" href="./dashboard.css">
   <script defer src="./icons.js"></script>
   <script defer src="./library.js"></script>
-  <script defer src="./reading.js"></script>
+  <script defer data-local src="./drive-links.js"></script>
+  <script defer data-local src="./reading.js"></script>
   <script defer src="./lessons.js"></script>
   <script defer src="./vocab.js"></script>
   <script defer src="./recall.js"></script>
@@ -57,7 +58,13 @@
   <a class="skip" href="#main">Lewati navigasi</a>
   <header id="header"></header>
   <a id="account-status" href="#akun" role="status" hidden></a>
-  <main id="main" class="wrap" tabindex="-1"></main>
+  <main id="main" class="wrap" tabindex="-1">
+    <section class="panel empty startup" role="status">
+      <h1>Memuat RUNG…</h1>
+      <p>Jika halaman belum terbuka, periksa koneksi lalu coba lagi.</p>
+      <a class="btn primary" href="./index.html">Muat ulang</a>
+    </section>
+  </main>
   <dialog id="modal" aria-labelledby="modal-title"></dialog>
   <div id="toast" role="status"></div>
   <noscript>Aktifkan JavaScript untuk membuka latihan Rung.</noscript>

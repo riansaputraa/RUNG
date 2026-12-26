@@ -16,6 +16,12 @@ a,button{touch-action:manipulation}
 button,a,.answer{transition:background .18s,color .18s,box-shadow .18s,border-color .18s,transform .18s}
 :focus-visible{outline:3px solid #937aff;outline-offset:4px}
 main:focus{outline:none}
+.data-link{display:inline-block;color:var(--violet);font-size:.9rem;font-weight:750;margin:12px 0}
+.data-link:hover{text-decoration:underline}
+.data-info p{margin:12px 0}
+.data-info h2{margin-top:26px}
+.data-info .btn{margin:10px 12px 0 0}
+.startup p{margin:14px 0}
 h1,h2,h3,strong,b,.brand{font-weight:800}
 h1,h2,h3{line-height:1.28;letter-spacing:-.035em}
 h1{font-size:2.1rem}

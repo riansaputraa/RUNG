@@ -98,7 +98,7 @@ const drilling = (() => {
     const options=items=>items.map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
     return `<div class="narrow drill-page">
       <a class="crumb" href="#bank">← Bank Soal</a>
-      ${pageHead('Drilling soal','Pilih fokus latihanmu. Progres setiap sesi disimpan di browser ini.')}
+      ${pageHead('Drilling soal',globalThis.rungAccount?.signedIn()?'Pilih fokus latihanmu. Progres ikut disinkronkan ke akun.':'Pilih fokus latihanmu. Progres setiap sesi disimpan di browser ini.')}
       ${a?banner():''}
       <form id="drill-settings" class="panel">
         <div class="drill-fields">
