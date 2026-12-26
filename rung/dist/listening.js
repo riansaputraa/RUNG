@@ -36,13 +36,13 @@ const listening=(()=>{
   const stamp=t=>`0:${String(Math.floor(t)).padStart(2,'0')}`;
   const endOf=i=>lines[i+1]?.start??duration;
 
-  // R02 prepares learners for different exams. R12 will verify each exam's
-  // playback rules independently. An unconfigured mode never inherits free replay.
+  // The ITP form uses its own single-pass recording and section timer.
   const simulations=new Map([
     ['itp','TOEFL ITP'],['ibt','TOEFL iBT'],['ielts','IELTS']
   ]);
   function policy(kind,track){
     if(kind==='practice')return {enabled:true,rates:[0.75,1,1.25,1.5],transcript:true,replay:true};
+    if(kind==='simulation'&&track==='itp')return {enabled:true,rates:[1],transcript:false,replay:false};
     const exam=simulations.get(track);
     return {enabled:false,message:exam?'Audio simulasi '+exam+' belum tersedia.':'Jalur ini tidak memiliki simulasi audio.'};
   }

@@ -86,7 +86,7 @@ function streak() {
 }
 function header(page) {
   const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['flashcard','layers','Flashcard'],['review','history','Review'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
-  const active=({baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres',rencana:'progres'})[page]||page;
+  const active=({baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',simulasi:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres',rencana:'progres'})[page]||page;
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
     <nav aria-label="Utama">${links.map(([url,icon,label])=>`<a href="#${url}" ${active===url?'aria-current="page"':''} aria-label="${label}">${ico(icon,20)}<span>${label}</span>${url==='bank'||url==='flashcard'?`<span class="nav-short">${url==='bank'?'Soal':'Kartu'}</span>`:''}</a>`).join('')}</nav>
@@ -170,6 +170,7 @@ function home(){
     </div>
   </section>
   ${dailyPlanView.banner(plan)}
+  ${track.id==='itp'||db.itpExam?.draft?itpView.banner():''}
   ${placementView.banner(true)}
   <section class="categories">
     <div class="section-head"><h2>Kategori belajar</h2><a href="#materi">Pustaka materi</a></div>
@@ -231,7 +232,7 @@ function catalog(page,cat){
     materi:['Pustaka materi','Baca ringkasan atau buka salah satu dari 14 dokumen di Google Drive.'],
     tersimpan:['Tersimpan','Temukan kembali latihan, materi, dan dokumen pilihanmu.']
   }[page];
-  return `<div class="catalog">${pageHead(title,body)}${page==='bank'?`<div class="practice-banners">${drilling.banner()}${listening.banner()}</div>`:''}<div class="controls">${filters(cat,page)}${searchBar()}</div><div id="listings">${listings(page,cat)}</div></div>`;
+  return `<div class="catalog">${pageHead(title,body)}${page==='bank'?`${itpView.banner()}<div class="practice-banners">${drilling.banner()}${listening.banner()}</div>`:''}<div class="controls">${filters(cat,page)}${searchBar()}</div><div id="listings">${listings(page,cat)}</div></div>`;
 }
 function sourceLine(p){
   if(p.mini) return `<div class="source">${ico('pen-line',19)}<strong>${p.ref} · Latihan ${packLabel(p)}</strong></div>`;
@@ -269,9 +270,11 @@ function progress(){
   const finished=new Set(attempts.map(h=>h.pack).filter(id=>fixedPacks.includes(byId(id)))).size;
   const avg=attempts.length?Math.round(attempts.reduce((s,h)=>s+h.score,0)/attempts.length):null;
   const stats=[['Soal terjawab',answered,'list-checks'],['Paket selesai',finished+' / '+fixedPacks.length,'circle-check'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
-  return `${pageHead('Progres belajar',(db.name?'Hai, '+escapeHTML(db.name)+'! ':'')+'Rata-rata dihitung dari persentase jawaban benar tiap latihan di semua jalur. Simulasi ujian belum tersedia.')}
+  return `${pageHead('Progres belajar',(db.name?'Hai, '+escapeHTML(db.name)+'! ':'')+'Rata-rata dihitung dari persentase jawaban benar tiap latihan di semua jalur. Hasil simulasi dihitung terpisah.')}
     ${attempts.length<histories().reduce((n,list)=>n+list.length,0)?'<p class="drill-hint">Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>':''}
     ${dailyPlanView.banner()}
+    ${db.itpExam?.draft?itpView.banner():''}
+    ${itpView.records()}
     ${study.pathSummary()}
     ${placementView.banner()}
     ${study.stats()}
@@ -514,6 +517,7 @@ function route(){
   return [page||'beranda',param||''];
 }
 function render(keep=false){
+  itpView.advance();
   account?.unmount();
   if(modal.open)modal.close();
   const [page,param]=route();
@@ -538,6 +542,7 @@ function render(keep=false){
   else if(['belajar','review','flashcard','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
   else if(page==='tes-awal')main.innerHTML=placementView.page(param);
   else if(page==='rencana')main.innerHTML=dailyPlanView.page();
+  else if(page==='simulasi')main.innerHTML=itpView.page(param);
   else if(page==='drilling'||(page==='latihan'&&param==='drill'&&!drilling.draft)){
     main.innerHTML=drilling.page();
     drilling.setup(param);
@@ -549,6 +554,7 @@ function render(keep=false){
   else if(page==='hasil'&&h)main.innerHTML=results(h);
   else main.innerHTML=home();
   listeningPlayer.mount();
+  itpView.mount(page);
   document.title=(page==='beranda'?'Belajar Bahasa Inggris':$('main h1')?.textContent||'Belajar Bahasa Inggris')+' · Rung';
   if(!keep){main.focus({preventScroll:true});window.scrollTo(0,0)}
   if(page==='belajar'&&location.hash.split('/')[2]==='review'&&!keep){
@@ -582,6 +588,7 @@ document.addEventListener('click',e=>{
   }
   if(modal.open&&e.target.closest('a'))modal.close();
   if(!button)return;
+  if(button.dataset.exam)return itpView.handle(button);
   if(button.matches('[data-plan-next],[data-plan-edit],[data-activity]'))return dailyPlanView.handle(button);
   if(button.dataset.suggest)return recommendationView.handle(button);
   if(button.dataset.placement)return placementView.handle(button);
@@ -608,6 +615,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('input',e=>{
+  if(e.target.name==='exam-answer')return itpView.choose(e.target);
   if(e.target.form?.id==='placement-answer')return placementView.choose(e.target);
   if(e.target.closest('#answer'))$('#answer [type=submit]').disabled=false;
   if(e.target.type!=='search')return;

@@ -33,6 +33,11 @@ test('Kendali latihan terpisah dari simulasi setiap jalur',()=>{
     const practice=policy('practice',track);
     assert.ok(practice.enabled&&practice.transcript&&practice.replay&&practice.rates.includes(1));
     const simulation=policy('simulation',track);
+    if(track==='itp'){
+      assert.ok(simulation.enabled&&!simulation.replay&&!simulation.transcript);
+      assert.equal(simulation.rates.join(','),'1');
+      continue;
+    }
     assert.equal(simulation.enabled,false);
     assert.ok(!simulation.transcript&&!simulation.replay&&!simulation.rates);
     if(exam)assert.ok(simulation.message.includes(exam));

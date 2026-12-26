@@ -26,7 +26,7 @@ Naskah dan soal orisinal RUNG, 26 Desember 2026. Kedua suara fiktif dibuat denga
 
 Paket ini tersedia di keempat jalur R02 sebagai latihan umum. Draf dan riwayat berada di `rung.study.v1.listening`. Hasil masuk ke target harian, paket selesai, rata-rata latihan dan Buku Kesalahan. Kelima soal memiliki ID tersendiri dan tidak menambah bukti penguasaan 19 materi ataupun mengubah 10.000 variasi drilling.
 
-Kontrol latihan bebas hanya berlaku untuk `practice`. Belajar umum tidak memiliki simulasi. Mode simulasi TOEFL ITP, TOEFL iBT, dan IELTS masing-masing tetap nonaktif sampai aturan audionya diverifikasi di R12. RUNG tidak mengubah hasil latihan menjadi skor ujian.
+Kontrol latihan bebas hanya berlaku untuk `practice`. [Simulasi TOEFL ITP Level 1](R12-simulasi-itp.md) menggunakan rekaman terpisah yang diputar sekali pada kecepatan normal. Simulasi TOEFL iBT dan IELTS belum tersedia. RUNG tidak mengubah hasil latihan menjadi skor ujian.
 
 ## Pengujian
 

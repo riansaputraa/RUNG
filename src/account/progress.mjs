@@ -33,7 +33,7 @@ function mergeValue(base,local,remote,path,importing){
   if(local===undefined)return undefined;
   if(remote===undefined&&base===undefined)return local;
   if(name==='history'){
-    const id=a=>JSON.stringify([a.time,a.pack,a.order]);
+    const id=a=>a.kind==='simulation'?[a.pack,a.started].join('/'):JSON.stringify([a.time,a.pack,a.order]);
     const unique=new Map([...(remote||[]),...local].map(a=>[id(a),a]));
     return [...unique.values()].sort((a,b)=>b.time-a.time);
   }
@@ -45,6 +45,14 @@ function mergeValue(base,local,remote,path,importing){
     return remote.endsWith('\n\n'+local)?remote:remote+'\n\n'+local;
   }
   if(parent==='dates'||path.at(-3)==='answerCounts')return Math.max(local,remote||0);
+  if(parent==='itpExam'&&name==='draft'&&local&&remote&&local.started===remote.started){
+    // Never roll back a closed section or extend a deadline during reconciliation.
+    const ahead=local.section>=remote.section?local:remote;
+    if(local.section!==remote.section)return ahead;
+    const answers=local.answers.map((v,i)=>v===null||v===base?.answers[i]?remote.answers[i]:v);
+    const flags=combineList(base?.flags||[],local.flags,remote.flags,v=>v);
+    return {...ahead,end:Math.min(local.end,remote.end),answers,flags};
+  }
   if(name==='draft'||parent==='drafts'){
     if(!remote)return local;
     const size=a=>a.answers?.length||0;
@@ -67,7 +75,7 @@ export function mergeProgress(base,local,remote,importing=false){
     (merged.learn.dates??={})[day]=counted(merged.learn)+Math.max(0,legacy(local.learn),legacy(remote.learn));
   }
   // A completed attempt wins over an older draft restored by another device.
-  for(const store of [merged.learn,merged.study.checks,merged.study.listening,merged.study.retries,
+  for(const store of [merged.learn,merged.learn.itpExam,merged.study.checks,merged.study.listening,merged.study.retries,
     merged.drill,...Object.values(merged.study.placement||{})]){
     if(!store?.history?.length)continue;
     const completed=d=>d?.started&&store.history.some(a=>a.started===d.started&&a.pack===d.pack);

@@ -15,7 +15,7 @@ Pilih nama jalur di bagian atas beranda atau buka **Profil belajar → Jalur bel
 
 **Saat berpindah jalur** — RUNG mengingat pelajaran terakhir setiap jalur di browser yang sama. Jawaban tes yang tertunda disimpan per paket. Catatan dan jadwal review mengikuti materi agar satu pelajaran yang dipakai di dua jalur tetap punya satu riwayat belajar.
 
-**Cara membaca nilai** — Nilai adalah persentase jawaban benar per latihan. Setiap hasil baru bertipe `practice`. Label riwayat mengacu pada paket yang dikerjakan, termasuk untuk hasil lama. Contohnya, saat target aktif TOEFL ITP, menyelesaikan *Tourism New Zealand* menghasilkan entri **Latihan IELTS**. Rata-rata di Progres mencakup semua latihan. Belum ada konversi skor ujian atau hasil simulasi.
+**Cara membaca nilai** — Nilai adalah persentase jawaban benar per latihan. Label riwayat mengacu pada paket yang dikerjakan, termasuk untuk hasil lama. Contohnya, saat target aktif TOEFL ITP, menyelesaikan *Tourism New Zealand* menghasilkan entri **Latihan IELTS**. Rata-rata di Progres mencakup semua latihan bertipe `practice`. [Simulasi ITP](R12-simulasi-itp.md) tercatat terpisah sebagai `simulation`.
 
 ## Desain website di Figma
 

@@ -177,9 +177,13 @@
 
 **Hasil yang dicari** — Pengguna bisa mengikuti simulasi sesuai jalur pilihannya dan memahami hasilnya.
 
-- [ ] Cocokkan bagian ujian, jumlah soal, waktu, navigasi, audio, dan metode penilaian dengan acuan resmi untuk format yang dipilih. Catat sumber dan tanggal pemeriksaan.
-- [ ] Bangun halaman petunjuk, timer per bagian, penyimpanan jawaban, penanda ragu, dan konfirmasi akhir sesuai aturan. Tampilkan pembahasan setelah sesi selesai.
-- [ ] **Uji** — Jalankan satu sesi hingga selesai. Uji juga muat ulang dan waktu habis. Waktu tidak bertambah, hasil hanya tercatat sekali, dan skor latihan dibedakan dari estimasi skor ujian.
+- [x] Cocokkan bagian ujian, jumlah soal, waktu, navigasi, audio, dan metode penilaian dengan acuan resmi untuk format yang dipilih. Catat sumber dan tanggal pemeriksaan.
+- [x] Bangun halaman petunjuk, timer per bagian, penyimpanan jawaban, penanda ragu, dan konfirmasi akhir sesuai aturan. Tampilkan pembahasan setelah sesi selesai.
+- [x] **Uji** — Jalankan satu sesi hingga selesai. Uji juga muat ulang dan waktu habis. Waktu tidak bertambah, hasil hanya tercatat sekali, dan skor latihan dibedakan dari estimasi skor ujian.
+
+**26 Desember 2026** — [Simulasi TOEFL ITP Level 1 dan acuan ETS](docs/R12-simulasi-itp.md) tersedia di Bank Soal dan Beranda ITP. Paket 01 berisi 140 soal orisinal selama 115 menit termasuk audio sintetis sekali putar. Timer tetap berjalan saat halaman ditutup. Pembahasan, jumlah benar dan akurasi ditampilkan setelah sesi selesai. Riwayat terpisah dari latihan. Belum ada estimasi skala ITP karena paket belum melalui penyetaraan statistik.
+
+**Bukti uji** — `npm test` lulus dengan 39 tes data dan seluruh uji Chrome. [Uji simulasi](tests/itp.mjs) di 360 dan 1280 piksel dengan jam dipercepat mencatat 139 dari 140 benar untuk satu jawaban sengaja salah. Uji mencakup kegagalan dan pemulihan MP3, penanda ragu, muat ulang, batas waktu tiga bagian, konfirmasi dan satu hasil per sesi. `npm run test:account` juga lulus untuk pemulihan jawaban, tanda ragu dan batas waktu yang sama di profil Chrome kedua.
 
 ### R13 Dasbor kemajuan
 
