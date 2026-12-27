@@ -60,7 +60,7 @@ export async function verify(site,url,mail){
     await laptop.locator('input[type=email]').waitFor();
     await note(laptop,'');
     await laptop.fill('[data-study-note]','Catatan dari tamu');
-    await go(laptop,'vocabulary/B1');
+    await go(laptop,'kamus/topik/daily');
     await laptop.locator('.v-row').nth(2).click();
     await laptop.click('[data-study=flip]');
     await laptop.click('[data-study=remember]');
@@ -95,7 +95,7 @@ export async function verify(site,url,mail){
     await laptop.waitForFunction(()=>localStorage.getItem('rung.learn.v1')===null);
     await history(laptop,1);
     await login(mobile,first,true);
-    await go(mobile,'vocabulary/B1');
+    await go(mobile,'kamus/topik/daily');
     await mobile.locator('.v-row.is-current').waitFor();
     assert.equal(await mobile.locator('.v-checked').count(),1);
     await mobile.click('.v-focus button');
@@ -144,7 +144,7 @@ export async function verify(site,url,mail){
     await note(mobile,'');
     await login(mobile,second);
     await btn(mobile,'Tetap pisahkan').click();
-    await go(mobile,'vocabulary/B1');
+    await go(mobile,'kamus/topik/daily');
     await mobile.locator('.v-focus').waitFor();
     assert.equal(await mobile.locator('.is-current,.v-checked').count(),0);
     await history(mobile,0);

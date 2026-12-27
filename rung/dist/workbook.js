@@ -27,9 +27,7 @@ const workbook = (() => {
   const link=n=>'#kamus/bab/'+n;
   function deck(detail,sessions,remembered) {
     const [,,n,mode]=location.hash.split('/');
-    // Keep the old "print all" bookmark pointing at the newest worksheet layout.
-    const oldPrint=detail==='semua' && n==='cetak' && (!mode||mode==='semua');
-    if(!['bab','cetak'].includes(detail) && !oldPrint)return;
+    if(!['bab','cetak'].includes(detail))return;
     const recent=chapters.map(c=>[c,sessions['topic-'+c.number]]).filter(([,s])=>s)
       .sort((a,b)=>b[1].time-a[1].time)[0]?.[0];
     const chapter=chapterAt(n)||recent||chapters[0];
@@ -40,14 +38,11 @@ const workbook = (() => {
     const index=saved<0?0:saved+Number(cursor.finished);
     return {chapter,scope:'bab/'+number,id,ordered:true,words,index,title,
       count:words.filter(remembered).length,started:saved>=0,
-      mode:oldPrint?'cetak':detail==='bab'?mode:detail};
+      mode:detail==='bab'?mode:detail};
   }
-  const tabs=(items,active)=>`<div class="wb-tabs">${items.map(([id,url,title])=>
+  const tabs=[['cari','#kamus','Cari arti'],['bab','#kamus/bab','Per tema'],['mine','#kamus/mine','Kata saya']];
+  const navigation=active=>`<div class="wb-tabs">${tabs.map(([id,url,title])=>
     `<a href="${url}" ${id===active?'aria-current="page"':''}>${title}</a>`).join('')}</div>`;
-  const navigation=active=>tabs([['cari','#kamus','Cari arti'],['bab','#kamus/bab','Per tema'],
-    ['daftar','#kamus/semua','Daftar A1–C2'],['mine','#kamus/mine','Kata saya']],active);
-  const printTabs=book=>tabs([['bab','#kamus/cetak','Lembar per tema'],
-    ['daftar','#kamus/semua/cetak/daftar','Daftar A1–C2']],book?'bab':'daftar');
   const back=(url,label)=>`<a href="${url}" class="v-back">${ico('chevron-right',16)}${label}</a>`;
   const number=n=>String(n).padStart(2,'0');
   function picker(c) {
@@ -114,7 +109,6 @@ const workbook = (() => {
       <div class="study-head"><div>${back(link(c.number),'Kamus')}<h1>Pratinjau cetak</h1></div>
         <button class="study-btn solid" data-study="print-words">${ico('printer',18)}Cetak / Simpan PDF</button>
       </div>
-      ${printTabs(true)}
       <form class="s-panel v-options wb-options">
         ${picker(c)}
         <label>Cetak<select name="range"><option value="bab">Bab ini</option>
@@ -147,5 +141,5 @@ const workbook = (() => {
       document.querySelector('.wb-options').elements.namedItem(el.name||el.id)?.focus({preventScroll:true});
     }
   });
-  return {chapters,extraWords,deck,page,navigation,printTabs,pronunciation,back};
+  return {chapters,extraWords,deck,page,navigation,pronunciation,back};
 })();

@@ -66,7 +66,9 @@ async function check(width) {
   await p.click('.wb-toolbar button');
   assert.equal(await term.innerText(),'listen');
   await go('kamus/semua/cetak/semua');
+  await p.waitForURL('**/#kamus/cetak');
   await papers.nth(199).waitFor();
+  assert.equal(await p.locator('.wb-preview .wb-tabs').count(),0);
   assert.deepEqual(await papers.evaluateAll(rows=>rows.map(c=>c.querySelector('.wb-mast span').textContent)),
     ['Pre-basic','Basic','Intermediate','Upper-intermediate','Advanced'].flatMap(s=>Array(40).fill(s+' Vocabulary')));
   assert.equal(loads.length,0);

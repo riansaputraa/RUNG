@@ -16,7 +16,7 @@ Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal 
 
 ## Hafalan dan cetak kosakata
 
-Buka [Kamus](http://127.0.0.1:4173/#kamus) untuk mencari kata dan frasa Inggris–Indonesia. Pilih **Per tema** untuk 200 bab dengan Verb, Noun, Adjective dan Adverb, **Daftar A1–C2** untuk belajar per tingkat, atau **Kata saya** untuk menyimpan kosakata pribadi. Lihat [panduan R16](docs/R16-hafalan-kosakata.md) untuk mengatur cetak A4, melanjutkan hafalan dan memeriksa sumber data.
+Buka [Kamus](http://127.0.0.1:4173/#kamus) untuk mencari kata dan frasa Inggris–Indonesia. Pilih **Per tema** untuk 200 bab dengan Verb, Noun, Adjective dan Adverb atau **Kata saya** untuk menyimpan kosakata pribadi. Lihat [panduan R16](docs/R16-hafalan-kosakata.md) untuk mengatur cetak A4, melanjutkan hafalan dan memeriksa sumber data.
 
 ## Pratinjau sebelum rilis
 

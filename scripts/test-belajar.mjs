@@ -66,29 +66,30 @@ test('Jeda mengikuti tanggal lokal, melewati tahun baru dan tidak berlipat pada 
 });
 
 const vocabulary = runInContext('vocabulary',context);
-const entries = vocabDecks.flatMap(d=>d.cards.map(([en,,id,,,level])=>({en,id,level,key:d.id+'/'+en})));
-test('Setiap kartu muncul sekali dan nomor cetak sama pada semua filter', () => {
-  const remembered = w=>w.en.startsWith('a');
-  const all = vocabulary.collection(entries,'semua',{},remembered);
-  assert.deepEqual(Array.from(all.sections,g=>g.code),['A1','A2','B1','B2','C1','C2']);
-  assert.equal(all.words.length,entries.length);
-  assert.deepEqual(new Set(all.words.map(w=>w.key)),new Set(entries.map(w=>w.key)));
-  for (const group of all.groups) {
-    const book = vocabulary.collection(entries,group.code,{},remembered);
-    for (const pending of [false,true]) {
-      const pages = vocabulary.pages(book.sections,pending);
-      const printed = pages.flatMap(p=>p.words.map(({word})=>word));
-      assert.deepEqual(printed,group.words.filter(w=>!pending||!remembered(w)));
-      for (const w of printed) assert.equal(w.key,all.words[w.number-1].key);
-      for (const p of pages) assert.ok(p.words.length>0 && p.words.length<=15);
-    }
+const entries = vocabDecks.flatMap(deck=>deck.cards.map(([en,,id,,,level])=>({deck,en,id,level,key:deck.id+'/'+en})));
+test('Kata tiap pelajaran tetap utuh dan hanya kata pribadi muncul di lembar Kata saya', () => {
+  const personal=Array.from({length:35},(_,i)=>({deck:{id:'mine'},key:'mine/'+i,en:'word '+i,id:'arti '+i}));
+  const source=[...entries,...personal];
+  const sessions={'words-A2':{key:entries[0].key},'words-semua':{key:personal[0].key}};
+  const remembered=w=>w.en.endsWith('1');
+  const topics=vocabDecks.flatMap(d=>vocabulary.collection(source,d,sessions,remembered).words);
+  assert.deepEqual(topics.map(w=>w.key),entries.map(w=>w.key));
+  const book=vocabulary.collection(source,null,sessions,remembered);
+  assert.equal(book.started,false);
+  assert.deepEqual(book.words.map(w=>w.key),personal.map(w=>w.key).reverse());
+  for (const pending of [false,true]) {
+    const pages=vocabulary.pages(book,pending);
+    const printed=pages.flatMap(p=>p.words.map(({word})=>word));
+    assert.deepEqual(Array.from(printed),book.words.filter(w=>!pending||!remembered(w)));
+    for (const w of printed) assert.equal(w.key,book.words[w.number-1].key);
+    for (const p of pages) assert.ok(p.words.length>0 && p.words.length<=15);
   }
-  assert.equal(vocabulary.pages(vocabulary.collection(entries,'A1',{},()=>true).sections,true).length,0);
+  assert.equal(vocabulary.pages(vocabulary.collection(source,null,{},()=>true),true).length,0);
 });
 
 test('Posisi hafalan mengikuti kunci kata pribadi saat isi koleksi berubah', () => {
   const sessions = {};
-  const mine = (...keys)=>vocabulary.collection([...entries,...keys.map(key=>({key,en:key,id:key}))],'mine',sessions,()=>false);
+  const mine = (...keys)=>vocabulary.collection([...entries,...keys.map(key=>({deck:{id:'mine'},key,en:key,id:key}))],null,sessions,()=>false);
   const first=mine('newer','older');
   sessions[first.id]=vocabulary.position(first.words,1);
   const changed=mine('added','newer');

@@ -596,6 +596,12 @@ function render(keep=false){
   account?.unmount();
   if(modal.open)modal.close();
   const [page,param]=route();
+  if(page==='kamus' && /^(semua|[ABC][12])$/i.test(param)){
+    // Keep the original print-all bookmark for the thematic workbook.
+    const printAll=/^#kamus\/semua\/cetak(?:\/semua)?$/.test(location.hash);
+    history.replaceState(null,'',printAll?'#kamus/cetak':'#kamus');
+    return render(keep);
+  }
   if(page==='flashcard'||page==='vocabulary'){
     // Keep shared links usable without opening the retired screen.
     const [,,index]=location.hash.split('/');

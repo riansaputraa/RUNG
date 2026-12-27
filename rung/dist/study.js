@@ -347,9 +347,8 @@ const study = (() => {
   function currentDeck() {
     if (section === 'review') return {id:'due'};
     const topic = detail==='topik' && vocabDecks.find(d=>d.id===location.hash.split('/')[2]);
-    if (topic) return vocabulary.topic(allWords(),topic,data.sessions,rememberedWord);
-    return workbook.deck(detail,data.sessions,rememberedWord) ||
-      vocabulary.collection(allWords(), detail, data.sessions, rememberedWord);
+    if (topic || detail==='mine') return vocabulary.collection(allWords(),topic,data.sessions,rememberedWord);
+    return workbook.deck(detail,data.sessions,rememberedWord);
   }
   function activeSession(deck) {
     if (deck.ordered) return {order:deck.words.map(w=>w.key), index:deck.index};
@@ -543,6 +542,7 @@ const study = (() => {
     if (section === 'kamus') {
       if (!detail || detail==='cari') return wordLookup.page();
       const deck=currentDeck();
+      if (!deck) return wordLookup.page();
       return deck.chapter ? workbook.page(deck,workbench,rememberedWord) : vocabulary.page(deck,workbench,customForm);
     }
     if (section === 'kesalahan') return mistakeBook.page();

@@ -39,42 +39,40 @@ async function check(width) {
     }));
     assert.ok(findings.length>0 && findings.every(Boolean),name+' '+findings);
     if (exportPDF&&!mobile) {
-      const dir=name==='pribadi'?'tmp/r16':'output/pdf';
+      const dir='tmp/r16';
       await mkdir(dir,{recursive:true});
       await page.pdf({path:`${dir}/RUNG-Vocabulary-${name}.pdf`,preferCSSPageSize:true,printBackground:true});
     }
     await page.emulateMedia({media:'screen'});
   }
 
+  const tabs=async active=>{
+    await find(`.wb-tabs a[href="#${active}"][aria-current]`).waitFor();
+    assert.deepEqual(await find('.wb-tabs a').allInnerTexts(),['Cari arti','Per tema','Kata saya']);
+    assert.equal(await find('.v-picker,.v-resume,a[href^="#kamus/semua"]').count(),0);
+    await fit();
+  };
   await go('belajar/vocab');
   await page.click('.vocab-entry');
-  await page.click('.wb-tabs a[href="#kamus/semua"]');
-  await rows.first().waitFor();
-  const words=await rows.evaluateAll(list=>list.map(b=>[b.children[0].textContent,b.children[1].textContent,b.children[2].textContent]));
-  assert.equal(words.length,await page.evaluate(()=>vocabDecks.flatMap(d=>d.cards).length));
-  assert.ok(words.every(([n],i)=>Number(n)===i+1));
-  await fit();
-  await page.click('a[href="#kamus/semua/cetak/daftar"]');
-  await find('.v-sheet').first().waitFor();
-  assert.deepEqual(await printed(),words);
-  await inspect('warna');
-  await page.check('[name=mono]');
-  await find('.v-sheets.mono').waitFor();
-  assert.deepEqual(await printed(),words);
-  await inspect('hitam-putih');
-  await page.evaluate(()=>{window.print=()=>{window.printRequested=true}});
-  await study('print-words');
-  assert.equal(await page.evaluate(()=>window.printRequested),true);
+  await tabs('kamus/bab');
+  await page.click('.wb-tabs a[href="#kamus"]');
+  await tabs('kamus');
+  await page.click('.wb-tabs a[href="#kamus/mine"]');
+  await tabs('kamus/mine');
+  assert.equal(await rows.count(),0);
 
-  await go('flashcard');
-  await page.waitForURL('**/#kamus');
-  await find('.wb-query').waitFor();
-  assert.equal(await find('main h1').innerText(),'Kamus');
-  await page.click('.wb-tabs a[href="#kamus/semua"]');
-  await page.click('.v-levels a[href="#kamus/A2"]');
-  await find('.v-levels a[href="#kamus/A2"][aria-current]').waitFor();
+  for (const hash of ['flashcard','kamus/semua','kamus/semua/cetak/daftar','kamus/A1','kamus/A2/hafal',
+    'vocabulary/B1','kamus/B2/cetak','kamus/C1','vocabulary/C2/hafal']){
+    await go(hash);
+    await page.waitForURL('**/#kamus');
+    await find('.wb-query').waitFor();
+    assert.equal(await find('main h1').innerText(),'Kamus');
+    await tabs('kamus');
+  }
+  await go('kamus/topik/daily');
+  await rows.first().waitFor();
+  await tabs('kamus/bab');
   const english=await find('.v-english').allTextContents();
-  const numbers=await find('.v-num').allTextContents();
   const at=english.indexOf('borrow');
   assert.ok(at>=0);
   await page.fill('#v-search','Tidak ada kata semacam ini');
@@ -100,18 +98,9 @@ async function check(width) {
   await go('review');
   await page.click('a[href="#review/kata"]');
   assert.equal(await term.innerText(),english[at+1]);
-  await go('kamus/semua');
-  await page.click('.v-resume');
+  await go('kamus/topik/daily');
+  await page.click('.v-focus button');
   assert.equal(await term.innerText(),english[at+2]);
-  await page.click('a[href="#kamus/A2/cetak"]');
-  await page.check('[name=pending]');
-  const pending=numbers.filter((_,i)=>i!==at);
-  assert.deepEqual((await printed()).map(row=>row[0]),pending);
-  await page.selectOption('select[name=scope]','semua');
-  assert.deepEqual(await printed(),words.filter(([n])=>n!==numbers[at]));
-  await page.reload();
-  await find('.v-sheet').first().waitFor();
-  assert.deepEqual(await printed(),words.filter(([n])=>n!==numbers[at]));
 
   await go('flashcard/mine');
   await page.waitForURL('**/#kamus/mine');
@@ -121,16 +110,27 @@ async function check(width) {
   await page.fill('[name=example]','An example.');
   await page.click('#study-create button');
   await find('.v-personal').waitFor();
-  await page.click('.wb-tabs a[href="#kamus/semua"]');
-  await page.click('.v-levels a[href="#kamus/mine"]');
+  await page.click('.wb-tabs a[href="#kamus/bab"]');
+  await tabs('kamus/bab');
+  await page.click('.wb-tabs a[href="#kamus/mine"]');
   await find('.wb-tabs [href="#kamus/mine"][aria-current]').waitFor();
   assert.equal(await rows.count(),1);
   assert.equal(await find('.v-english').innerText(),phrase);
   await fit();
   await page.click('a[href="#kamus/mine/cetak"]');
   await find('.v-sheet').first().waitFor();
-  assert.deepEqual(await printed(),[[String(words.length+1),phrase,meaning]]);
+  assert.equal(await find('.v-options select,.v-preview .wb-tabs').count(),0);
+  assert.deepEqual(await printed(),[['1',phrase,meaning]]);
   await inspect('pribadi');
+  await page.check('[name=mono]');
+  await find('.v-sheets.mono').waitFor();
+  await page.reload();
+  await find('.v-sheets.mono').waitFor();
+  assert.deepEqual(await printed(),[['1',phrase,meaning]]);
+  await inspect('pribadi-hitam-putih');
+  await page.evaluate(()=>{window.print=()=>{window.printRequested=true}});
+  await study('print-words');
+  assert.equal(await page.evaluate(()=>window.printRequested),true);
   await go('kamus/mine');
   await page.click('.v-focus button');
   await study('flip');
@@ -158,7 +158,7 @@ async function check(width) {
   assert.equal(await find('.v-personal').count(),0);
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log(`Lulus ${width}px · ${words.length} kata, posisi, Review, pilihan cetak, lipatan, warna, hitam putih, kata pribadi.`);
+  console.log(`Lulus ${width}px · 3 tab, tautan lama, posisi, Review, pilihan cetak, lipatan, warna, hitam putih, kata pribadi.`);
 }
 try {
   for (const width of [360,1280]) await check(width);
