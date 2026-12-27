@@ -17,7 +17,7 @@ const study = (() => {
     listening: { drafts:{}, history:[] },
     placement: {}, plans: {},
     memory: {}, notes: {}, custom: [], sessions: {}, saved: [], days: {},
-    last: '', lastByTrack: {}, deck: 'daily', reverse: false
+    last: '', lastByTrack: {}
   });
   function readData() {
     try {
@@ -241,7 +241,7 @@ const study = (() => {
       <div class="lesson-grid">${categories.map(c => {
         const items = list.filter(l => l.topic === c.name);
         return items.length ? `<section class="s-panel lesson-group"><div class="study-head"><h2>${c.name}</h2>${link('bank/'+c.id,'Latihan '+c.name,'notebook-pen','quiet')}</div>
-        ${c.id==='vocab'?link('vocabulary','Hafalan bertingkat & cetak','book-a','vocab-entry'):''}
+        ${c.id==='vocab'?link('kamus/bab','Kamus · Hafalan & cetak','book-a','vocab-entry'):''}
         ${items.map(l => row(l,plan)).join('')}</section>` : '';
       }).join('')}</div>`;
   }
@@ -288,7 +288,7 @@ const study = (() => {
           <small class="s-muted">${globalThis.rungAccount?.signedIn()?'Catatan ikut disinkronkan ke akun.':'Tersimpan otomatis di browser ini.'}</small>
         </div>
         <div class="s-panel"><h2>Latihan terkait</h2>
-          ${link('flashcard/' + deck.id, 'Flashcard · ' + deck.name, 'layers')}
+          ${link('kamus/topik/' + deck.id, 'Kamus · ' + deck.name, 'book-a')}
           ${pack ? link('latihan/' + pack.id, 'Soal · ' + pack.title, 'notebook-pen') : ''}
         </div>
         <div class="s-panel"><h2>${next ? 'Materi berikutnya' : 'Selesai membaca?'}</h2>
@@ -320,7 +320,7 @@ const study = (() => {
         <p>${ready.length + words ? 'Ulangi yang masih sulit dan yang sudah waktunya diingat lagi.' : next ? 'Review berikutnya pada ' + date(next) + '. Kamu tetap bisa mengulang sekarang.' : 'Pilih “Sudah ingat” atau “Perlu diulang” untuk menjadwalkan review.'}</p>
         </div><div class="study-actions">
         ${ready.length ? btn('review-filter/due','Ulangi materi','history','solid') : ''}
-        ${link(words ? 'flashcard/due' : 'flashcard', words ? 'Ulangi kata' : 'Hafalkan kata', 'layers', ready.length ? '' : 'solid')}
+        ${link(words ? 'review/kata' : 'kamus/bab', words ? 'Ulangi kata' : 'Hafalkan kata', 'book-a', ready.length ? '' : 'solid')}
         </div></section>
       ${mistakeBook.summary()}
       <div class="study-head" id="saved-lessons"><h2>Review materi</h2></div>
@@ -345,30 +345,20 @@ const study = (() => {
   }
 
   function currentDeck() {
-    if (section === 'vocabulary') return workbook.deck(detail,data.sessions,rememberedWord) ||
+    if (section === 'review') return {id:'due'};
+    const topic = detail==='topik' && vocabDecks.find(d=>d.id===location.hash.split('/')[2]);
+    if (topic) return vocabulary.topic(allWords(),topic,data.sessions,rememberedWord);
+    return workbook.deck(detail,data.sessions,rememberedWord) ||
       vocabulary.collection(allWords(), detail, data.sessions, rememberedWord);
-    const choices = decks();
-    return detail === 'due' ? { id: 'due', name: 'Review hari ini', icon: 'history' } :
-      choices.find(d => d.id === detail) || choices.find(d => d.id === data.deck) || choices[0];
-  }
-  function startSession(deck, keys, mode = 'all') {
-    const order = recall.queue(keys, data.memory, mode);
-    data.sessions[deck.id] = { order, index: 0, day: recall.dateKey() };
-    revealed = false;
-    undo = null;
-    save();
-    return data.sessions[deck.id];
   }
   function activeSession(deck) {
-    if (deck.ordered) return { order:deck.words.map(w=>w.key), index:deck.index };
-    const id = deck.id;
-    const words = id==='due'?reviewPool():allWords();
-    const keys = words.filter(w => id === 'due' || id === w.deck.id).map(w => w.key);
-    const session = data.sessions[id];
-    if (!session || session.order.some(k => !keys.includes(k))) {
-      return startSession(deck, keys, id === 'due' ? 'due' : 'all');
-    }
-    return session;
+    if (deck.ordered) return {order:deck.words.map(w=>w.key), index:deck.index};
+    const current=data.sessions.due;
+    const keys=new Set(reviewPool().map(w=>w.key));
+    if(current && current.order.every(key=>keys.has(key))) return current;
+    data.sessions.due={order:recall.queue([...keys],data.memory,'due'),index:0,day:recall.dateKey()};
+    save();
+    return data.sessions.due;
   }
   function savePosition(deck, index) {
     if (!deck.ordered) return;
@@ -420,47 +410,46 @@ const study = (() => {
         <h2>${order.length ? 'Sesi selesai!' : 'Semua sudah diulang'}</h2><p>${text}</p>
         <div class="study-actions">
           ${again ? btn('restart/due','Ulangi ' + again + ' kata','history','solid') : ''}
-          ${deck.id === 'due' ? link('flashcard/' + data.deck, 'Kembali ke kartu', 'layers') :
-            btn('restart/all', 'Acak & ulangi', 'refresh-cw', again ? '' : 'solid')}
+          ${link('review','Kembali ke Review','history')}
         </div>${back}</div>`;
     }
-    const reverse = !deck.ordered && data.reverse;
-    const speak = (!reverse || revealed) && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ?
+    const speak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ?
       btn('speak', '', 'speech', 'study-square', 'aria-label="Dengarkan pelafalan" title="Dengarkan pelafalan"') : '';
     const next = recall.rate(data.memory[word.key], true);
     const due = next.due === recall.dateKey(1) ? 'besok' : date(next.due);
     const status = deck.ordered ? vocabulary.status(deck) : `<div class="study-line card-status">
-      <span>Kartu ${index + 1} dari ${order.length}</span>
-      ${btn('reverse', reverse ? 'Indonesia ke Inggris' : 'Inggris ke Indonesia', 'refresh-cw', 'quiet', 'title="Balik arah hafalan"')}
-    </div>`;
+      <strong>Kata ${index + 1} dari ${order.length}</strong></div>`;
     return `${status}
     ${deck.ordered ? progress(deck.words[index].offset,deck.words[index].total) : progress(index + 1, order.length)}
     <div class="study-card ${revealed ? 'is-open' : ''}" aria-live="polite">
       <span class="s-kicker">${esc(word.type)}</span>
-      <div class="study-term"><h2 lang="${reverse ? 'id' : 'en'}">${esc(reverse ? word.id : word.en)}</h2>${speak}</div>
-      ${word.forms && (!reverse || revealed) ? workbook.pronunciation(word,revealed) : ''}
-      ${revealed ? `<h3 lang="${reverse ? 'en' : 'id'}">${esc(reverse ? word.en : word.id)}</h3>
+      <div class="study-term"><h2 lang="en">${esc(word.en)}</h2>${speak}</div>
+      ${word.forms ? workbook.pronunciation(word,revealed) : ''}
+      ${revealed ? `<h3 lang="id">${esc(word.id)}</h3>
         ${word.example ? `<div class="study-sample"><strong lang="en">${esc(word.example)}</strong><p>${esc(word.translation)}</p></div>` : ''}` :
-        `<p>${reverse ? 'Apa bahasa Inggrisnya?' : 'Masih ingat artinya?'}</p>${btn('flip', reverse ? 'Lihat jawaban' : 'Lihat arti', 'layers', 'solid')}`}
+        `<p>Masih ingat artinya?</p>${btn('flip', 'Lihat arti', 'book-a', 'solid')}`}
     </div>
     ${revealed ? `<div class="study-grades">
         ${btn('again','<span>Belum hafal<small>Ulangi hari ini</small></span>', 'history', 'grade-again')}
         ${btn('remember','<span>Sudah hafal<small>Review ' + due + '</small></span>', 'check', 'grade-known')}
       </div>` : ''}
     <div class="study-line study-foot">${back || '<span>Progres tersimpan di browser ini.</span>'}
-      ${deck.ordered ? link('vocabulary/'+deck.scope,'Daftar kata','rows-3','quiet') :
-        btn('shuffle', 'Acak sisa kartu', 'refresh-cw', 'quiet', order.length - index <= 1 ? 'disabled' : '')}</div>`;
+      ${deck.ordered ? link('kamus/'+deck.scope,'Daftar kata','rows-3','quiet') :
+        link('review','Kembali ke Review','history','quiet')}</div>`;
   }
-  function listWords(deck) {
-    const words = deck.id === 'due' ? dueWords() : allWords().filter(w => w.deck.id === deck.id);
-    return `<div class="s-words">${words.map((w, i) => `
-      <div class="s-word${String(i) === location.hash.split('/')[2] ? ' s-found' : ''}">
-        <div><strong lang="en">${esc(w.en)}</strong><p>${esc(w.id)}</p>
-          ${w.example ? `<small lang="en">${esc(w.example)}</small>` : ''}
-        </div>
-        ${isDue(w.key) ? '<span class="s-tag warm">Ulangi</span>' : data.memory[w.key] ? '<span class="s-tag">Hafal</span>' : ''}
-        ${deck.id === 'mine' ? btn('remove/' + i,'','x','study-square', 'aria-label="Hapus kata ' + esc(w.en) + '"') : ''}
-      </div>`).join('') || '<p>Tidak ada kartu untuk diulang hari ini.</p>'}</div>`;
+  function reviewWords() {
+    const words=dueWords();
+    return `<div class="v-session v-review">
+      <div class="study-head"><div>${workbook.back('#review','Review')}<h1>Review kosakata</h1></div>
+        ${link('rencana','Rencana harian','calendar-days')}</div>
+      <section class="s-panel s-session">
+        <div class="study-line"><h2>Hari ini</h2>
+          ${btn('list',wordList?'Lanjut review':'Daftar kata','rows-3','quiet')}</div>
+        ${wordList ? `<div class="s-words">${words.map(w=>`<div class="s-word"><div>
+          <strong lang="en">${esc(w.en)}</strong><p>${esc(w.id)}</p>
+          ${w.example?`<small lang="en">${esc(w.example)}</small>`:''}
+        </div></div>`).join('')||'<p>Tidak ada kata untuk diulang hari ini.</p>'}</div>` : workbench(currentDeck())}
+      </section></div>`;
   }
   function customForm() {
     return `<details class="s-add" ${!data.custom.length ? 'open' : ''}><summary>Tambah kata sendiri ${icon('pencil')}</summary>
@@ -468,54 +457,25 @@ const study = (() => {
         <label>Kata atau frasa Inggris<input name="en" maxlength="70" required placeholder="take notes" autocomplete="off"></label>
         <label>Arti dalam bahasa Indonesia<input name="meaning" maxlength="100" required placeholder="mencatat" autocomplete="off"></label>
         <label>Contoh kalimat (opsional)<input name="example" maxlength="180" placeholder="I take notes in class."></label>
-        <button class="study-btn solid" type="submit">${icon('check')} Simpan kartu</button>
+        <button class="study-btn solid" type="submit">${icon('check')} Simpan kata</button>
       </form></details>`;
-  }
-  function cardsPage() {
-    const deck = currentDeck();
-    const words = allWords();
-    const ready = dueWords().length;
-    const remembered = words.filter(rememberedWord).length;
-    return heading('Flashcard', `${remembered} dari ${words.length} kata diingat · ${ready} perlu diulang`,
-      link('vocabulary','Vocabulary','book-a') +
-      (deck.id === 'due' ? link('rencana','Rencana harian','calendar-days') :
-        ready ? link('flashcard/due', 'Review ' + ready + ' kata', 'history') : '') +
-      (deck.id !== 'mine' ? link('flashcard/mine','Tambah kata','pencil','solid') : '')) + `
-      <div class="study-split study-deck">
-        <section class="s-panel s-session">
-          <div class="study-line">
-            <h2>${deck.name}</h2>
-            ${deck.cards?.length || deck.id === 'due' ? btn('list', wordList ? 'Kembali ke kartu' : 'Daftar kata', wordList ? 'layers' : 'rows-3', 'quiet') : ''}
-          </div>
-          ${deck.id === 'mine' ? customForm() : ''}
-          ${deck.id === 'mine' && !data.custom.length ? '' : wordList ? listWords(deck) : workbench(deck)}
-        </section>
-        <aside class="s-panel s-decks">
-          <h2>Pilih tema</h2>
-          ${decks().map(d => {
-            const count = words.filter(w => w.deck.id === d.id && rememberedWord(w)).length;
-            return `<a href="#flashcard/${d.id}" ${d.id === deck.id ? 'aria-current="page"' : ''}>${icon(d.icon)}
-              <span>${d.name}</span><small>${count}/${d.cards.length}</small></a>`;
-          }).join('')}
-        </aside>
-      </div>`;
   }
   function createWord(form) {
     const formData = new FormData(form);
     const [word, meaning, example] = ['en','meaning','example'].map(field => formData.get(field).trim());
     if (!word || !meaning) return toast('Isi kata dan artinya dulu.');
-    if (data.custom.some(c => c[0].toLowerCase() === word.toLowerCase())) return toast('Kata ini sudah ada di kartu pribadimu.');
+    if (data.custom.some(c => c[0].toLowerCase() === word.toLowerCase())) return toast('Kata ini sudah kamu simpan.');
     data.custom.unshift([word, 'Kata buatanku', meaning, example, '']);
     delete data.sessions.mine;
     wordList = revealed = false;
     undo = null;
     save();
     refresh();
-    toast('Kartu baru disimpan.');
+    toast('Kata baru disimpan.');
   }
   function removeWord(index) {
     const word = data.custom[index]?.[0];
-    if (!word || !confirm('Hapus kartu “' + word + '” dan riwayat hafalannya?')) return;
+    if (!word || !confirm('Hapus kata “' + word + '” dan riwayat hafalannya?')) return;
     data.custom.splice(index, 1);
     delete data.memory['mine/' + word.toLowerCase()];
     delete data.sessions.mine;
@@ -553,7 +513,7 @@ const study = (() => {
     const deck = decks().find(d => d.id === lesson.deck);
     return `<div class="study-actions">
       ${link('belajar/' + lesson.id, 'Pelajari ' + lesson.title, 'book-open')}
-      ${link('flashcard/' + deck.id, 'Kartu ' + deck.name, 'layers')}
+      ${link('kamus/topik/' + deck.id, 'Kamus · ' + deck.name, 'book-a')}
     </div>`;
   }
   function savedRows(cat, q) {
@@ -566,28 +526,28 @@ const study = (() => {
     const found = lessons.filter(l => matches(l.title + ' ' + l.summary + ' ' + l.topic, q));
     const words = allWords().filter(w => matches(w.en + ' ' + w.id, q)).slice(0,10);
     return found.map(l => `<a class="hit" href="#belajar/${l.id}">${icon('book-open')}<div class="grow"><strong>${l.title}</strong><p>Belajar · ${l.topic}</p></div></a>`).join('')
-      + words.map(w => `<a class="hit" href="#flashcard/${w.deck.id}/${w.deck.cards.findIndex(c => c[0] === w.en)}">${icon('layers')}<div class="grow"><strong>${esc(w.en)}</strong><p>Flashcard · ${esc(w.id)}</p></div></a>`).join('');
+      + words.map(w => `<a class="hit" href="#kamus/cari/${encodeURIComponent(w.en)}">${icon('book-a')}<div class="grow"><strong>${esc(w.en)}</strong><p>Kamus · ${esc(w.id)}</p></div></a>`).join('');
   }
   function stats() {
     const words = reviewPool();
     const known = words.filter(rememberedWord).length;
     const tiles = [
       ['belajar', 'Materi dibaca', studied().length + ' / ' + lessons.length, 'book-open'],
-      ['vocabulary', 'Kata diingat', known + ' / ' + words.length, 'layers'],
+      ['kamus/bab', 'Kata diingat', known + ' / ' + words.length, 'book-a'],
       ['review', 'Review hari ini', dueCount(), 'history']
     ];
     return `<div class="stats">${tiles.map(([url, title, n, glyph]) =>
       `<a href="#${url}" class="panel">${ico(glyph,24)}<div>${title}<strong>${n}</strong></div></a>`).join('')}</div>`;
   }
   function content() {
-    if (section === 'vocabulary') {
+    if (section === 'kamus') {
+      if (!detail || detail==='cari') return wordLookup.page();
       const deck=currentDeck();
-      return deck.chapter ? workbook.page(deck,workbench,rememberedWord) : vocabulary.page(deck,workbench);
+      return deck.chapter ? workbook.page(deck,workbench,rememberedWord) : vocabulary.page(deck,workbench,customForm);
     }
     if (section === 'kesalahan') return mistakeBook.page();
     if (section === 'peta') return mapPage();
-    if (section === 'flashcard') return cardsPage();
-    if (section === 'review') return reviewPage();
+    if (section === 'review') return detail==='kata' ? reviewWords() : reviewPage();
     const found = byLesson(detail);
     return found ? lessonPage(found) : catalog();
   }
@@ -599,21 +559,9 @@ const study = (() => {
     wordList = revealed = false;
     if (section === 'review') reviewFilter = dueLessons().length ? 'due' :
       (studied().length || data.saved.length || Object.keys(data.notes).length) ? 'mine' : 'all';
-    if (section === 'flashcard') {
-      const deck = currentDeck();
-      const searchIndex = location.hash.split('/')[2];
-      if (searchIndex != null && deck.cards?.[Number(searchIndex)]) {
-        wordList = true;
-        requestAnimationFrame(() => document.querySelector('.s-found')?.scrollIntoView({block:'center'}));
-      }
-      if (deck.id === 'due') {
-        const pending = data.sessions.due;
-        if (pending && (pending.day !== recall.dateKey() || pending.index === pending.order.length)) delete data.sessions.due;
-      }
-      if (deck.id !== 'due' && data.deck !== deck.id) {
-        data.deck = deck.id;
-        save();
-      }
+    if (section==='review' && detail==='kata') {
+      const pending=data.sessions.due;
+      if (pending && (pending.day!==recall.dateKey() || pending.index===pending.order.length)) delete data.sessions.due;
     }
     return `<div class="study-page">${content()}</div>`;
   }
@@ -638,16 +586,6 @@ const study = (() => {
       toast(known ? 'Review berikutnya pada ' + date(data.memory[key].due) + '.' : 'Masuk antrean review hari ini.');
     }
   }
-  function shuffle() {
-    const { order, index } = activeSession(currentDeck());
-    for (let i = order.length - 1; i > index; i--) {
-      const j = index + Math.floor(Math.random() * (i - index + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-    revealed = false;
-    save();
-    refresh('flip');
-  }
   function handle(button) {
     const [action, value] = button.dataset.study.split('/');
     switch (action) {
@@ -657,7 +595,7 @@ const study = (() => {
         if (!deck.ordered || !deck.words[index]) break;
         savePosition(deck, index);
         save();
-        const target = '#vocabulary/'+deck.scope+'/hafal';
+        const target = '#kamus/'+deck.scope+'/hafal';
         if (location.hash === target) render();
         else location.hash = target;
         break;
@@ -681,12 +619,6 @@ const study = (() => {
         refresh(action + '/' + value);
         if (value === 'due') document.getElementById('saved-lessons').scrollIntoView({block:'nearest'});
         break;
-      case 'reverse':
-        data.reverse = !data.reverse;
-        revealed = false;
-        save();
-        refresh('flip');
-        break;
       case 'list': wordList = !wordList; refresh('list'); break;
       case 'remove': removeWord(Number(value)); break;
       case 'flip':
@@ -698,15 +630,12 @@ const study = (() => {
       case 'undo': undoWord(); break;
       case 'again':
       case 'remember': gradeWord(action === 'remember'); break;
-      case 'shuffle': shuffle(); break;
-      case 'restart': {
-        const deck = currentDeck();
-        const keys = reviewPool().filter(w => deck.id === 'due' || w.deck.id === deck.id).map(w => w.key);
-        startSession(deck, keys, value);
-        if (value === 'all') shuffle();
-        else refresh('flip');
+      case 'restart':
+        delete data.sessions.due;
+        undo=null;
+        revealed=false;
+        refresh('flip');
         break;
-      }
     }
   }
   document.addEventListener('click', e => {

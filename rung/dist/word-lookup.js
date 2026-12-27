@@ -143,7 +143,7 @@ const wordLookup = (() => {
         seen.add(signature);
         hits.push({row,best});
       }
-      const mine=personal.map(({en,id,example})=>({en:[en],pos:'Kata buatanku',id:[id],example,source:'Pribadi'}));
+      const mine=personal.map(({en,id,example})=>({en:[en],pos:'Kata saya',id:[id],example,source:'Pribadi'}));
       const own=(row,test)=>[...row.en,...row.id].some(s=>test(norm(s)));
       if(!q){
         for(const row of [...mine,...rows,...core])append(row,'');
@@ -241,13 +241,13 @@ const wordLookup = (() => {
         ${example?`<div class="wb-example"><p lang="en">${esc(example[0])}</p>
           ${example[1]?`<p>${esc(example[1])}</p>`:''}
           ${example[2]?`<small>Tatoeba · ${esc(example[2])} · CC BY 2.0 FR</small>`:''}</div>`:''}
-        ${chapter?`<a href="#vocabulary/bab/${chapter.number}">Bab ${chapter.number} · ${esc(chapter.title)} ${ico('chevron-right',15)}</a>`:''}
+        ${chapter?`<a href="#kamus/bab/${chapter.number}">Bab ${chapter.number} · ${esc(chapter.title)} ${ico('chevron-right',15)}</a>`:''}
       </div>
       <div class="wb-save">
         ${'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window?
           `<button type="button" class="study-btn" data-say="${esc(say)}" aria-label="Dengarkan ${esc(say)}">${ico('audio-lines',16)}Dengar</button>`:''}
         ${source!=='Pribadi'?`<button type="button" class="study-btn" data-term="${esc(best)}" data-meaning="${esc(meaning)}"
-          data-sample="${esc(example&&!example[2]?example[0]:'')}">${ico('pencil',16)}Buat kartu</button>`:''}
+          data-sample="${esc(example&&!example[2]?example[0]:'')}">${ico('pencil',16)}Simpan kata</button>`:''}
       </div>
     </article>`;
   }
@@ -258,6 +258,10 @@ const wordLookup = (() => {
     const search=root.querySelector('input'),select=root.querySelector('select');
     const info=root.querySelector('[role=status]'),output=root.querySelector('.wb-results');
     const suggestions=root.querySelector('.wb-suggest');
+    if(location.hash.startsWith('#kamus/cari/')){
+      try{search.value=decodeURIComponent(location.hash.split('/')[2]).slice(0,90)}
+      catch{search.value=''}
+    }
     let words;
     try{
       words=await index();
@@ -270,12 +274,12 @@ const wordLookup = (() => {
     if(!root.isConnected)return;
     const {english,phrases,indonesian,forms}=words.stats;
     const mine=study.personalWords();
-    for(const pos of [...words.classes,...(mine.length?['Kata buatanku']:[])])select.add(new Option(pos,pos));
+    for(const pos of [...words.classes,...(mine.length?['Kata saya']:[])])select.add(new Option(pos,pos));
     root.querySelector('.wb-stats').innerHTML=`<b>${count(english)} kata dan frasa Inggris</b>`;
     root.querySelector('.wb-counts').textContent=`Termasuk ${count(phrases)} frasa. Ada ${count(indonesian)} padanan Indonesia dan ${count(forms)} bentuk tambahan.`+
       (words.stats.collocations?` Pilih Kolokasi untuk melihat ${count(words.stats.collocations)} frasa dari teks dua bahasa.`:'');
     if(!words.stats.collocations){
-      root.querySelector('.wb-stats').insertAdjacentHTML('beforeend','<p>Kolokasi belum termuat. <button class="study-btn" data-retry>Coba lagi</button></p>');
+      root.querySelector('.wb-stats').insertAdjacentHTML('beforeend','<p>Kolokasi belum termuat. <button class="study-btn" data-retry-dictionary>Coba lagi</button></p>');
     }
     const form=root.querySelector('.wb-query');
     let hits=[],page=0,query='',timer,more=[];
@@ -314,7 +318,7 @@ const wordLookup = (() => {
     root.onclick=e=>{
       const button=e.target.closest('button');
       if(!button)return;
-      if(button.hasAttribute('data-retry')){
+      if(button.hasAttribute('data-retry-dictionary')){
         loading=null;
         render(true);
         return;
@@ -357,7 +361,7 @@ const wordLookup = (() => {
           target.elements.example.value=sample.slice(0,180);
           target.elements.meaning.focus();
         },{once:true});
-        location.hash='flashcard/mine';
+        location.hash='kamus/mine';
       }
     };
     lookup();
@@ -365,8 +369,8 @@ const wordLookup = (() => {
   function page(){
     queueMicrotask(mount);
     return `<div class="wb-dict">
-      <div class="study-head"><div>${workbook.back('#flashcard','Flashcard')}<h1>Vocabulary</h1></div></div>
-      ${workbook.navigation('kamus')}
+      <div class="study-head"><div><h1>Kamus</h1></div></div>
+      ${workbook.navigation('cari')}
       <form class="wb-query">
         <label>${ico('search',19)}<input type="search" aria-label="Cari di kamus" placeholder="Kata atau frasa Inggris / Indonesia" maxlength="90"></label>
         <select aria-label="Kelas kata"><option value="">Semua kelas kata</option></select>
@@ -375,7 +379,7 @@ const wordLookup = (() => {
       <div class="wb-info"><div class="wb-stats"></div>
         <details><summary>Rincian &amp; sumber</summary>
           <p class="wb-counts"></p>
-          <p>Hasil persis muncul lebih dulu. Periksa kelas kata dan konteks sebelum menyimpan kartu.
+          <p>Hasil persis muncul lebih dulu. Periksa kelas kata dan konteks sebelum menyimpan kata.
           Padanan dari sumber terbuka belum semuanya ditinjau satu per satu. Bentuk turunan dan contoh kalimat dihitung terpisah dari kata dan frasa Inggris.
           Tingkat A1–C2, IPA Amerika dan contoh tampil jika tersedia.</p>
           <a href="./assets/dictionary-LICENSE.txt" target="_blank" rel="noopener">Sumber kamus dan contoh</a> ·

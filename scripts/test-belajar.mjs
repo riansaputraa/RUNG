@@ -19,7 +19,7 @@ for (const file of ['icons', 'library', 'drive-links', 'reading', 'lessons', 'vo
 const { categories, lessons, vocabDecks, books, icons, recall } =
   runInContext('({categories, lessons, vocabDecks, books, icons, recall})', context);
 
-test('Alamat kategori dan materi unik, dengan sumber dan flashcard yang tersedia', () => {
+test('Alamat kategori dan materi unik, dengan sumber dan kosakata yang tersedia', () => {
   const paths = new Set(categories.map(c => c.id));
   for (const lesson of lessons) {
     assert.ok(!paths.has(lesson.id), lesson.id);

@@ -18,7 +18,7 @@ export function session(url,key){
     state=next;
   }
   function showPending(){
-    const areas=[['learn','latihan dan profil'],['study','materi, kartu dan catatan'],['drill','drilling']]
+    const areas=[['learn','latihan dan profil'],['study','materi, kosakata dan catatan'],['drill','drilling']]
       .filter(([field])=>!same(state.base[field],state.data[field])).map(([,name])=>name);
     report(areas.length?'Belum tersinkron · '+areas.join(' · '):'Koneksi terputus. Salinan terakhir tersedia di perangkat ini.');
   }

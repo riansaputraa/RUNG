@@ -24,12 +24,12 @@ const workbook = (() => {
   const extraWords=[...extra.values()];
   const readingOrder=series.flatMap(s=>chapters.filter(c=>c.series===s));
   const chapterAt=n=>chapters.find(c=>c.number===Number(n));
-  const link=n=>'#vocabulary/bab/'+n;
+  const link=n=>'#kamus/bab/'+n;
   function deck(detail,sessions,remembered) {
     const [,,n,mode]=location.hash.split('/');
     // Keep the old "print all" bookmark pointing at the newest worksheet layout.
     const oldPrint=detail==='semua' && n==='cetak' && (!mode||mode==='semua');
-    if(detail && !['bab','kamus','cetak'].includes(detail) && !oldPrint)return;
+    if(!['bab','cetak'].includes(detail) && !oldPrint)return;
     const recent=chapters.map(c=>[c,sessions['topic-'+c.number]]).filter(([,s])=>s)
       .sort((a,b)=>b[1].time-a[1].time)[0]?.[0];
     const chapter=chapterAt(n)||recent||chapters[0];
@@ -44,10 +44,10 @@ const workbook = (() => {
   }
   const tabs=(items,active)=>`<div class="wb-tabs">${items.map(([id,url,title])=>
     `<a href="${url}" ${id===active?'aria-current="page"':''}>${title}</a>`).join('')}</div>`;
-  const navigation=active=>tabs([['bab','#vocabulary','Per tema'],['daftar','#vocabulary/semua','Daftar A1–C2'],
-    ['kamus','#vocabulary/kamus','Kamus']],active);
-  const printTabs=book=>tabs([['bab','#vocabulary/cetak','Lembar per tema'],
-    ['daftar','#vocabulary/semua/cetak/daftar','Daftar A1–C2']],book?'bab':'daftar');
+  const navigation=active=>tabs([['cari','#kamus','Cari arti'],['bab','#kamus/bab','Per tema'],
+    ['daftar','#kamus/semua','Daftar A1–C2'],['mine','#kamus/mine','Kata saya']],active);
+  const printTabs=book=>tabs([['bab','#kamus/cetak','Lembar per tema'],
+    ['daftar','#kamus/semua/cetak/daftar','Daftar A1–C2']],book?'bab':'daftar');
   const back=(url,label)=>`<a href="${url}" class="v-back">${ico('chevron-right',16)}${label}</a>`;
   const number=n=>String(n).padStart(2,'0');
   function picker(c) {
@@ -93,8 +93,8 @@ const workbook = (() => {
     const button=(num,label)=>`<a class="study-btn study-square" aria-label="${label}"
       ${chapterAt(num)?'href="'+link(num)+'"':'aria-disabled="true"'}>${ico('chevron-right',20)}</a>`;
     return `<div class="wb-reader">
-      <div class="study-head"><div>${back('#flashcard','Flashcard')}<h1>Vocabulary</h1></div>
-        <a class="study-btn" href="#vocabulary/cetak/${n}">${ico('printer',18)}Cetak / PDF</a></div>
+      <div class="study-head"><div><h1>Kamus</h1></div>
+        <a class="study-btn" href="#kamus/cetak/${n}">${ico('printer',18)}Cetak / PDF</a></div>
       ${navigation('bab')}
       <div class="wb-toolbar"><div class="wb-switch">${button(readingOrder[position-1]?.number,'Bab sebelumnya')}${picker(c)}${button(readingOrder[position+1]?.number,'Bab berikutnya')}</div>
         <label><input type="checkbox" id="wb-hide">Sembunyikan arti</label>
@@ -111,7 +111,7 @@ const workbook = (() => {
     const scope=range==='seri'?'seri':range==='semua'||!chapterAt(n)?'semua':'bab';
     const items=scope==='semua'?readingOrder:scope==='seri'?chapters.filter(t=>t.series===c.series):[c];
     return `<div class="wb-preview">
-      <div class="study-head"><div>${back(link(c.number),'Vocabulary')}<h1>Pratinjau cetak</h1></div>
+      <div class="study-head"><div>${back(link(c.number),'Kamus')}<h1>Pratinjau cetak</h1></div>
         <button class="study-btn solid" data-study="print-words">${ico('printer',18)}Cetak / Simpan PDF</button>
       </div>
       ${printTabs(true)}
@@ -127,12 +127,11 @@ const workbook = (() => {
     </div>`;
   }
   function page(d,workbench,remembered) {
-    if(d.mode==='kamus')return wordLookup.page();
     if(d.mode==='cetak')return printPreview(d);
     if(d.mode!=='hafal')return reader(d,remembered);
     return `<div class="v-session">
       <div class="study-head"><div>${back(link(d.chapter.number),'Chapter '+d.chapter.number)}<h1>${d.title}</h1></div>
-      <a class="study-btn" href="#vocabulary/cetak/${d.chapter.number}">${ico('printer',18)}Cetak / PDF</a></div>
+      <a class="study-btn" href="#kamus/cetak/${d.chapter.number}">${ico('printer',18)}Cetak / PDF</a></div>
       <section class="s-panel s-session">${workbench(d)}</section></div>`;
   }
   document.addEventListener('change',e=>{
@@ -142,7 +141,7 @@ const workbook = (() => {
     if(el.closest('.wb-options')){
       const form=el.form;
       const range=el.id==='wb-chapter' && form.elements.range.value==='semua'?'bab':form.elements.range.value;
-      const url='#vocabulary/cetak/'+form.querySelector('#wb-chapter').value+'/'+range+(form.elements.mono.checked?'/mono':'');
+      const url='#kamus/cetak/'+form.querySelector('#wb-chapter').value+'/'+range+(form.elements.mono.checked?'/mono':'');
       history.replaceState(null,'',url);
       render(true);
       document.querySelector('.wb-options').elements.namedItem(el.name||el.id)?.focus({preventScroll:true});

@@ -66,7 +66,8 @@
 .wb-forms { display:flex; gap:12px 22px; justify-content:center; flex-wrap:wrap }
 .wb-forms i { margin-top:4px }
 .wb-forms b { font-size:.9rem }
-.wb-dict { max-width:930px; margin:auto }
+:is(.wb-reader,.wb-dict,.v-library) > .study-head { min-height:44px; margin-bottom:16px }
+.wb-dict .wb-results { margin-bottom:22px }
 .wb-query,.wb-query label,.wb-samples,.wb-result,.wb-result a { display:flex; align-items:center; gap:12px }
 .wb-query label { flex:1; min-width:0; position:relative }
 .wb-query label svg { position:absolute; left:14px; color:var(--muted) }
@@ -125,7 +126,7 @@
   .wb-switch select { width:100%; font-size:.885rem }
   .wb-toolbar label:not(.wb-picker),.wb-toolbar .solid { font-size:.8rem; gap:6px }
   .wb-toolbar .solid { padding:8px 11px }
-  .wb-tabs { font-size:.88rem; gap:17px }
+  .wb-tabs { font-size:clamp(.74rem,3.65vw,.88rem); gap:6px; justify-content:space-between }
   .wb-reader .wb-paper { padding:1.35em }
   .wb-reader .wb-title { flex-wrap:wrap; gap:.55em 1em }
   .wb-reader .wb-title h2 { font-size:1.53em }
@@ -149,7 +150,7 @@
   .wb-reader td:nth-child(6)::before { content:"V-ing" }
   .wb-reader .wb-columns>div td::before { content:none }
   .wb-options label:first-child select { min-width:0 }
-  .wb-reader .study-head h1 { font-size:1.55rem }
+  :is(.wb-reader,.wb-dict,.v-library) > .study-head h1 { font-size:1.55rem }
   .wb-reader .study-head .study-btn { font-size:.85rem; padding-inline:12px }
 }
 @page workbook { size:A4 landscape; margin:0 }

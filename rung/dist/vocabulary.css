@@ -35,6 +35,14 @@
   grid-template-columns:36px 1fr 1.3fr 20px 17px; width:100%; gap:13px; align-items:center;
   padding:15px 22px; text-align:left; border-top:1px solid var(--line); overflow-wrap:anywhere; font-size:.95rem
 }
+.v-single { max-width:930px; margin:auto }
+.v-add { margin-bottom:18px }
+.v-add details { margin:0; padding:0; border:0 }
+.v-add summary { color:var(--violet); cursor:pointer; font-weight:700 }
+.v-add form { margin-top:16px }
+.v-personal:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; border-top:1px solid var(--line); padding-right:10px }
+.v-personal .v-row { border-top:0 }
+.v-personal small { grid-column:1; margin:-4px 14px 16px; overflow-wrap:anywhere }
 .v-row:focus-visible { outline-offset:-3px }
 .v-num,.v-meaning,.v-row>.icon { color:var(--muted) }
 .v-num { font-variant-numeric:tabular-nums; font-size:.87rem }
@@ -90,18 +98,14 @@
   .v-options label:first-child { width:100%; justify-content:space-between }
   .v-options select { max-width:73% }
   .v-library .study-head .study-btn { padding-inline:11px; font-size:.86rem }
-  .v-library .study-head { gap:9px; margin-bottom:14px }
-  .v-library .study-actions { flex:1; justify-content:flex-end }
-  .v-library .study-actions a:first-child { font-size:0; width:42px; gap:0 }
-  .v-library .study-actions a:first-child svg { width:19px; height:19px }
+  .v-library .study-head { gap:9px }
   .v-session .study-head .study-btn { padding-inline:10px; font-size:.86rem }
   .v-session .study-head { margin-bottom:16px }
   .v-picker { padding:9px; margin-bottom:12px }
 }
 @media screen and (max-width:389px) {
-  .v-session .study-head .study-btn { font-size:0; gap:0; width:44px }
+  .v-session:not(.v-review) .study-head .study-btn { font-size:0; gap:0; width:44px }
   .v-library .study-head h1 { font-size:1.55rem }
-  .v-library .study-actions { gap:6px }
 }
 
 /* The preview and print layout share a single scale based on the page width. */

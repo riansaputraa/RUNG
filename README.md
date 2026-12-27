@@ -1,6 +1,6 @@
 # RUNG
 
-Website belajar bahasa Inggris dengan materi singkat, kartu kosakata, review terjadwal, dan latihan soal. [Versi tamu](rung/dist/) berjalan langsung di browser. [Versi akun](docs/R11-akun-dan-sinkronisasi.md) menambahkan halaman React, Supabase Auth dan sinkronisasi PostgreSQL.
+Website belajar bahasa Inggris dengan materi singkat, kamus Inggris–Indonesia, review terjadwal, dan latihan soal. [Versi tamu](rung/dist/) berjalan langsung di browser. [Versi akun](docs/R11-akun-dan-sinkronisasi.md) menambahkan halaman React, Supabase Auth dan sinkronisasi PostgreSQL.
 
 ## Buka website di komputer
 
@@ -12,11 +12,11 @@ python -m http.server 4173 --bind 127.0.0.1 --directory rung/dist
 
 Buka [RUNG lokal](http://127.0.0.1:4173/). Biarkan terminal berjalan selama website dipakai. Tekan Ctrl+C untuk berhenti. Jika sudah memasang Node.js dan npm, `npm start` menjalankan perintah Python yang sama.
 
-Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal review dari penyimpanan lokal terbaca kembali. Di HP, **Kartu** membuka flashcard dan **Soal** membuka bank soal. Buka **Progres** untuk melihat riwayat.
+Gunakan browser, profil, dan alamat yang sama agar jawaban, catatan, dan jadwal review dari penyimpanan lokal terbaca kembali. Menu **Kamus** tersedia di laptop dan HP. Di HP, **Soal** membuka bank soal. Buka **Progres** untuk melihat riwayat.
 
 ## Hafalan dan cetak kosakata
 
-Buka **Flashcard → [Vocabulary](http://127.0.0.1:4173/#vocabulary)** untuk belajar dari 50 bab tematik atau daftar A1–C2. Tiap lembar tematik memuat Verb, Noun, Adjective dan Adverb beserta arti dan pelafalan. Cari padanan Inggris–Indonesia di **Kamus** untuk membuat kartu pribadi. Lihat [panduan R16](docs/R16-hafalan-kosakata.md) untuk mengatur cetak A4, melanjutkan hafalan dan memeriksa sumber data.
+Buka [Kamus](http://127.0.0.1:4173/#kamus) untuk mencari kata dan frasa Inggris–Indonesia. Pilih **Per tema** untuk 200 bab dengan Verb, Noun, Adjective dan Adverb, **Daftar A1–C2** untuk belajar per tingkat, atau **Kata saya** untuk menyimpan kosakata pribadi. Lihat [panduan R16](docs/R16-hafalan-kosakata.md) untuk mengatur cetak A4, melanjutkan hafalan dan memeriksa sumber data.
 
 ## Pratinjau sebelum rilis
 
@@ -47,4 +47,4 @@ Pemeriksaan data belajar memakai Node.js 20 atau lebih baru. Jalankan `node --te
 
 Untuk menguji website, biarkan server lokal berjalan dan buka terminal kedua di folder utama. Pasang dependensi pengujian dengan `npm ci` pada penyiapan pertama, kemudian jalankan `npm test`. Pengujian memakai Chrome dalam profil sementara dengan lebar layar 360, 390, 1280 dan 1366 piksel. Untuk Edge, atur `$env:QA_BROWSER = 'msedge'` sebelum menjalankan tes.
 
-Tes memeriksa menu, kategori IELTS, pemulihan catatan dan posisi latihan, serta kompatibilitas data IELTS versi awal. Tes belajar memajukan tanggal di browser uji untuk memeriksa jadwal pengulangan kartu pada hari berikutnya.
+Tes memeriksa menu, kategori IELTS, pemulihan catatan dan posisi latihan, serta kompatibilitas data IELTS versi awal. Tes belajar memajukan tanggal di browser uji untuk memeriksa jadwal pengulangan kata pada hari berikutnya.

@@ -29,7 +29,7 @@ Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node
 | --- | --- | --- |
 | Beranda dan jalur | 01, 02, 16–18, 25 | Layar 01 melanjutkan Noun phrases dengan satu review. Layar 25 menunjukkan kunjungan pertama. Pilih jalur di 02. |
 | Belajar | 03–05, 32–34 | Buka daftar materi, pustaka, atau contoh pelajaran umum, TOEFL iBT, dan IELTS. |
-| Flashcard dan Review | 06–10, 30, 35 | Buka arti kata, daftar kata dan kartu pribadi. Dari Review, buka kartu yang perlu diulang. |
+| Kamus dan Review | 06–10, 30, 35 | Buka arti kata, daftar kata dan kata pribadi. Dari Review, buka kata yang perlu diulang. |
 | Bank soal | 11, 12, 19, 31 | Lihat daftar paket, ringkasan Structure, bacaan IELTS dan pengaturan drilling. |
 | Tes mini TOEFL ITP | 13 → 14 → 26 → 27 → 28 → 29 → 15 | Pilih **Cek jawaban**, lalu **Soal berikutnya** atau **Lihat hasil**. Contoh ini menunjukkan dua jawaban benar dari tiga soal. |
 | Progres dan pengaturan | 20–24 | Lihat riwayat, pencarian, simpanan, profil dan target harian. |

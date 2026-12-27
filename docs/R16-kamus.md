@@ -1,14 +1,14 @@
 # R16 · Kamus Inggris–Indonesia
 
-Buka [Vocabulary → Kamus](http://127.0.0.1:4177/?v=r16-250k#vocabulary/kamus). Kolom yang sama menerima dua bahasa, kata turunan dan frasa. Misalnya, cari *went* untuk melihat *go*, atau *mencairkan suasana* untuk menemukan *break the ice*. Coba *recieve* untuk melihat saran *receive*. Pilih **Kolokasi** untuk menelusuri gabungan kata seperti *personal experience* atau *pengalaman pribadi*.
+Buka [Kamus → Cari arti](http://127.0.0.1:4177/?v=kamus-utama#kamus). Kolom yang sama menerima dua bahasa, kata turunan dan frasa. Misalnya, cari *went* untuk melihat *go*, atau *mencairkan suasana* untuk menemukan *break the ice*. Coba *recieve* untuk melihat saran *receive*. Pilih **Kolokasi** untuk menelusuri gabungan kata seperti *personal experience* atau *pengalaman pribadi*.
 
 ## Arti mana yang tampil?
 
-- Kecocokan persis dari kartu pribadi dan materi RUNG tampil dahulu. **Lihat hasil lain** membuka arti dari sumber lain dan kecocokan awal kata. Padanan WordNet berbagi satu kelompok makna. Perhatikan kelas kata dan penjelasan Inggris untuk memilih arti yang sesuai.
-- Tombol **Dengar** memakai suara bahasa Inggris pada perangkat jika tersedia. Pelafalan IPA dan contoh ditampilkan jika datanya tersedia. Label A1–C2 berasal dari kartu RUNG atau pencocokan kata beserta kelas katanya. Tingkat satu kata dapat berbeda menurut arti.
-- **Buat kartu** mengisi formulir yang masih bisa disunting. Tinjau arti sebelum menyimpan. Kartu pribadi dibaca saat membuka Kamus dan dipisahkan dari berkas kamus bersama.
+- Kecocokan persis dari kata pribadi dan materi RUNG tampil dahulu. **Lihat hasil lain** membuka arti dari sumber lain dan kecocokan awal kata. Padanan WordNet berbagi satu kelompok makna. Perhatikan kelas kata dan penjelasan Inggris untuk memilih arti yang sesuai.
+- Tombol **Dengar** memakai suara bahasa Inggris pada perangkat jika tersedia. Pelafalan IPA dan contoh ditampilkan jika datanya tersedia. Label A1–C2 berasal dari materi RUNG atau pencocokan kata beserta kelas katanya. Tingkat satu kata dapat berbeda menurut arti.
+- **Simpan kata** mengisi formulir yang masih bisa disunting. Tinjau arti sebelum menyimpan. Kata pribadi dibaca saat membuka Kamus dan dipisahkan dari berkas kamus bersama.
 - [Contoh per arti](../scripts/dictionary-senses.txt) memisahkan kata yang memiliki beberapa makna. Misalnya, *bank* dapat berarti bank atau tepi sungai. *Lie* yang berarti berbohong memiliki bentuk lampau *lied*. Untuk arti berbaring, bentuk lampaunya *lay*. Untuk menambahkan koreksi beserta contoh, gunakan satu baris per arti. Padanan tambahan tanpa contoh dapat disunting di [kamus dasar](../scripts/dictionary-core.txt).
-- **Padanan otomatis** menandai frasa yang terdeteksi dalam teks paralel. Angka konteks mengukur keragaman kata di sekitar frasa. Dua korpus dapat memuat dokumen yang sama. Kecocokan berulang dan kemiripan bahasa masih dapat meloloskan potongan kalimat atau makna yang hanya berlaku di bidang tertentu. Periksa konteks sebelum menjadikan hasilnya kartu hafalan.
+- **Padanan otomatis** menandai frasa yang terdeteksi dalam teks paralel. Angka konteks mengukur keragaman kata di sekitar frasa. Dua korpus dapat memuat dokumen yang sama. Kecocokan berulang dan kemiripan bahasa masih dapat meloloskan potongan kalimat atau makna yang hanya berlaku di bidang tertentu. Periksa konteks sebelum menjadikan hasilnya kata hafalan.
 
 ## Cara menghitung cakupan
 
@@ -16,9 +16,9 @@ Pada 27 Desember 2026, tersedia **250.000 entri Inggris unik** yang terdiri dari
 
 Dari 472.326 kandidat, 283.563 dinilai kemiripan maknanya dan 183.507 lolos saringan. Kamus memuat 177.896 pasangan dengan peringkat tertinggi, termasuk 66.061 pasangan yang muncul di beberapa korpus. Ada 138 contoh dua bahasa yang ditulis untuk membedakan arti dan penggunaan. Belum ada pengukuran akurasi bahasa untuk seluruh entri.
 
-Kamus menggabungkan [100 kartu](../rung/dist/vocab.js), [bab tematik](R16-hafalan-kosakata.md), [100 situasi latihan](../rung/dist/scenarios.js), contoh dari [materi](../rung/dist/lessons.js), dan data tambahan. Untuk setiap situasi, kamus menyimpan profesi, kata kerja, objek, dan frasa tugas. Pencarian benda menerima bentuk dengan atau tanpa kata sandang. Kata dalam kartu pribadi hanya ditambahkan pada pencarian pemiliknya.
+Kamus menggabungkan [100 kata](../rung/dist/vocab.js), [bab tematik](R16-hafalan-kosakata.md), [100 situasi latihan](../rung/dist/scenarios.js), contoh dari [materi](../rung/dist/lessons.js), dan data tambahan. Untuk setiap situasi, kamus menyimpan profesi, kata kerja, objek, dan frasa tugas. Pencarian benda menerima bentuk dengan atau tanpa kata sandang. Kata pribadi hanya muncul di hasil pencarian pemiliknya.
 
-Hitungan di tab Kamus berasal dari indeks aktual setelah penyeragaman huruf besar, spasi dan apostrof. Kata atau frasa dengan beberapa arti dihitung sekali. Frasa adalah entri yang mengandung spasi. Bentuk turunan tambahan hanya dihitung jika belum ada sebagai entri. Contoh kalimat dan kata pribadi tidak menambah angka ini. Sebuah kata Inggris bisa terhubung ke banyak padanan Indonesia dan sebaliknya. Menjumlahkan kedua bahasa atau menghitung semua kombinasi sinonim akan melebihkan jumlah kata Inggris.
+Hitungan di tab Cari arti berasal dari indeks aktual setelah penyeragaman huruf besar, spasi dan apostrof. Kata atau frasa dengan beberapa arti dihitung sekali. Frasa adalah entri yang mengandung spasi. Bentuk turunan tambahan hanya dihitung jika belum ada sebagai entri. Contoh kalimat dan kata pribadi tidak menambah angka ini. Sebuah kata Inggris bisa terhubung ke banyak padanan Indonesia dan sebaliknya. Menjumlahkan kedua bahasa atau menghitung semua kombinasi sinonim akan melebihkan jumlah kata Inggris.
 
 ## Data sumber
 
@@ -39,7 +39,7 @@ Pemberitahuan lengkap tersedia di [lisensi kamus](../rung/dist/assets/dictionary
 
 ## Membangun ulang data
 
-Aplikasi dan pengujian memakai hasil siap pakai di repo. Berkas kamus baru diminta saat tab Kamus dibuka. Langkah berikut hanya diperlukan untuk menyunting data.
+Aplikasi dan pengujian memakai hasil siap pakai di repo. Berkas kamus baru diminta saat tab Cari arti dibuka. Langkah berikut hanya diperlukan untuk menyunting data.
 
 1. Gunakan Python 3.11 atau lebih baru dan lingkungan virtual terpisah. Pasang `lemminflect==0.2.4`. Jalankan `python scripts/build-lexicon.py` untuk menyiapkan WordNet dan CMUdict.
 2. Edit [50 bab awal](../scripts/vocabulary-chapters.txt) atau [150 bab tambahan](../scripts/vocabulary-extension.txt), lalu jalankan `python scripts/build-workbook.py`. Satu baris tambahan memuat judul, 5 nomina, 3 tindakan, rujukan 7 verba, dua bab untuk pengulangan, 2 adjektiva dan 1 adverbia. Contoh `1.1367` memilih verba nomor 1, 3, 6 dan 7 dari bab pertama. Digit 0 berarti nomor 10. Jangan memindahkan nomor lama.
@@ -60,7 +60,7 @@ Aplikasi dan pengujian memakai hasil siap pakai di repo. Berkas kamus baru dimin
 
 ## Menyaring kolokasi
 
-Tahap ini hanya untuk memperbarui data bersama. Perangkat pelajar membaca `collocations.json` saat tab Kamus dibuka. Aplikasi tidak mengirim kueri atau kartu ke layanan penerjemahan. Jika berkas kolokasi gagal termuat, kamus dasar tetap bisa dipakai.
+Tahap ini hanya untuk memperbarui data bersama. Perangkat pelajar membaca `collocations.json` saat tab Cari arti dibuka. Aplikasi tidak mengirim kueri atau kata pribadi ke layanan penerjemahan. Jika berkas kolokasi gagal termuat, kamus dasar tetap bisa dipakai.
 
 Unduh berkas berikut ke `tmp/lex2/`. Pertahankan nama lokal. Salinan OPUS menggunakan format Moses. Skrip memeriksa SHA-256 arsip dan berkas model sebelum memprosesnya.
 

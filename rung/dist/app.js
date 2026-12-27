@@ -87,11 +87,11 @@ function streak() {
   return days;
 }
 function header(page) {
-  const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['flashcard','layers','Flashcard'],['review','history','Review'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
-  const active=({vocabulary:'flashcard',baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',simulasi:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres',rencana:'progres'})[page]||page;
+  const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['kamus','book-a','Kamus'],['review','history','Review'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
+  const active=({baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',simulasi:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres',rencana:'progres'})[page]||page;
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
-    <nav aria-label="Utama">${links.map(([url,icon,label])=>`<a href="#${url}" ${active===url?'aria-current="page"':''} aria-label="${label}">${ico(icon,20)}<span>${label}</span>${url==='bank'||url==='flashcard'?`<span class="nav-short">${url==='bank'?'Soal':'Kartu'}</span>`:''}</a>`).join('')}</nav>
+    <nav aria-label="Utama">${links.map(([url,icon,label])=>`<a href="#${url}" ${active===url?'aria-current="page"':''} aria-label="${label}">${ico(icon,20)}<span>${label}</span>${url==='bank'?'<span class="nav-short">Soal</span>':''}</a>`).join('')}</nav>
     <div class="tools">
       <button class="plain" data-action="search" aria-label="Cari materi atau latihan" title="Cari">${ico('search',22)}</button>
       <a class="plain ${page==='tersimpan'?'purple':''}" href="#tersimpan" aria-label="Tersimpan" title="Tersimpan">${ico('bookmark',22)}</a>
@@ -136,7 +136,7 @@ function week(){
     const offset=start+i;
     const day=db.dates[dateKey(offset)]||0;
     const learning=study.activity(dateKey(offset));
-    return `<div class="${offset===0?'today':''}" title="${dateKey(offset)} · ${day} soal · ${learning} materi dan kartu"><span>${label}</span><b class="${day||learning?'done':''}">${day||learning?ico('check',15):''}</b></div>`;
+    return `<div class="${offset===0?'today':''}" title="${dateKey(offset)} · ${day} soal · ${learning} materi dan kata"><span>${label}</span><b class="${day||learning?'done':''}">${day||learning?ico('check',15):''}</b></div>`;
   }).join('')}</div>`;
 }
 function goalPanel(){
@@ -168,7 +168,7 @@ function home(){
         <p>${mini?subtitle:`<a class="home-position" href="#peta" aria-label="Peta belajar · ${subtitle}">${subtitle} ${ico('chevron-right',15)}</a>`}</p>
         <div class="ctas"><a class="btn primary" href="#${mini?'latihan/itp-structure':plan.targetUrl}">${ico(mini?'pen-line':'book-open',18)}${action}</a>
         ${due?`<a class="btn hero-vocab" href="#review">${ico('history',18)}Review (${due})</a>`:
-          `<a class="btn hero-vocab" href="#flashcard/${next.deck}">${ico('layers',18)}Hafal vocab</a>`}</div>
+          `<a class="btn hero-vocab" href="#kamus">${ico('book-a',18)}Buka Kamus</a>`}</div>
     </div>
   </section>
   ${dailyPlanView.banner(plan)}
@@ -577,7 +577,7 @@ function dataInfo(){
     <h1>Penyimpanan data</h1>
     <p>${account?.signedIn()?'Kamu sedang masuk dengan akun.':'Kamu sedang belajar sebagai tamu.'}</p>
     <h2>Di browser ini</h2>
-    <p>RUNG menyimpan nama panggilan, target, catatan, kartu, jadwal review, jawaban, sesi yang belum selesai dan riwayat di penyimpanan lokal. Gunakan browser, profil dan alamat situs yang sama untuk melanjutkan.</p>
+    <p>RUNG menyimpan nama panggilan, target, catatan, kosakata, jadwal review, jawaban, sesi yang belum selesai dan riwayat di penyimpanan lokal. Gunakan browser, profil dan alamat situs yang sama untuk melanjutkan.</p>
     <p>Menghapus data situs atau menutup sesi privat dapat menghilangkan progres tamu dan perubahan yang belum tersinkron. Orang lain yang memakai profil browser ini juga bisa membuka progres tamu.</p>
     ${account?`<h2>Jika kamu masuk</h2>
       <p>Email digunakan untuk masuk melalui Supabase. Progres akun disalin ke perangkat ini dan disinkronkan ke server. Riwayat latihan pengelola menyertakan versi soal yang dikerjakan.</p>
@@ -596,6 +596,25 @@ function render(keep=false){
   account?.unmount();
   if(modal.open)modal.close();
   const [page,param]=route();
+  if(page==='flashcard'||page==='vocabulary'){
+    // Keep shared links usable without opening the retired screen.
+    const [,,index]=location.hash.split('/');
+    let target='kamus';
+    if(page==='vocabulary'){
+      if(!param)target='kamus/bab';
+      else if(param!=='kamus')target='kamus/'+location.hash.split('/').slice(1).join('/');
+    }else if(param==='due')target='review/kata';
+    else if(param==='mine')target='kamus/mine';
+    else{
+      const topic=vocabDecks.find(d=>d.id===param);
+      if(topic){
+        const item=topic.cards[Number(index)];
+        target=item?'kamus/cari/'+encodeURIComponent(item[0]):'kamus/topik/'+topic.id;
+      }
+    }
+    history.replaceState(null,'','#'+target);
+    return render(keep);
+  }
   if(page==='latihan'&&param===mistakeBook.id&&!draftFor(param)){
     history.replaceState(null,'','#kesalahan');
     return render(keep);
@@ -623,7 +642,7 @@ function render(keep=false){
       <a class="data-link" href="#data">Cara RUNG menyimpan data</a></section>`;
     if(account)account.mount($('#account-view'));
   }
-  else if(['belajar','review','flashcard','vocabulary','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
+  else if(['belajar','review','kamus','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
   else if(page==='tes-awal')main.innerHTML=placementView.page(param);
   else if(page==='rencana')main.innerHTML=dailyPlanView.page();
   else if(page==='simulasi')main.innerHTML=itpView.page(param);

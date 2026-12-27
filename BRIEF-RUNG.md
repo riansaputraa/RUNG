@@ -231,7 +231,7 @@
 
 **Hasil yang dicari** — Pelajar bisa melihat seluruh kosakata RUNG dari yang paling mudah sampai yang paling sulit, menghafal satu kata setiap kali, lalu melanjutkan di kertas dengan urutan yang sama.
 
-- [x] **Semua kosakata** — Satukan kata dan frasa dari semua tema di halaman Vocabulary. Tampilkan tingkat kesulitan, arti bahasa Indonesia, dan jumlah kata per tingkat. Sediakan pilihan semua tingkat atau satu tingkat. Usulan awal memakai CEFR A1 hingga C2. Kata pribadi yang belum dinilai tetap terlihat di kelompok “Belum ditentukan”.
+- [x] **Semua kosakata** — Satukan kata dan frasa dari semua tema di menu Kamus. Tampilkan tingkat kesulitan, arti bahasa Indonesia, dan jumlah kata per tingkat. Sediakan pilihan semua tingkat atau satu tingkat. Usulan awal memakai CEFR A1 hingga C2. Kata pribadi yang belum dinilai tetap terlihat di kelompok “Belum ditentukan”.
 - [x] **Hafal satu per satu** — Mulai dari kata pilihan atau posisi terakhir. Tampilkan satu kata, sembunyikan artinya sampai pelajar siap, lalu buka arti dan contoh kalimat. Hubungkan “Sudah hafal” dan “Belum hafal” ke jadwal Review yang ada. Simpan posisi dan tampilkan progres per tingkat, misalnya “Kata 7 dari 30”.
 - [x] **Cetak kosakata** — Sediakan pratinjau sebelum mencetak atau menyimpan PDF. Pelajar bisa memilih seluruh daftar, satu tingkat, atau hanya kata yang belum hafal. Pertahankan nomor dan urutan kata agar pelajar mudah berpindah antara layar dan kertas.
 - [x] **Desain lembar hafalan** — Usulan awal berupa A4 tegak dengan judul tingkat, ruang tanggal, dan nomor halaman. Gunakan huruf yang jelas, aksen ungu khas RUNG yang hemat tinta, serta garis tipis antarkata. Letakkan kata Inggris di kiri dan arti di kanan agar kolom arti bisa ditutup atau dilipat saat menguji ingatan. Sediakan kotak centang “Hafal” dan ruang untuk menulis. Ulangi kepala tabel di tiap halaman dan jaga setiap entri tetap utuh.
@@ -240,6 +240,9 @@
 - [x] **Lembar per tema dan kamus** — Gabungkan Verb (V1, V2, V3, V-ing), Noun, Adjective dan Adverb pada satu lembar per bab. Tampilkan arti dan pelafalan, perluas sumber Inggris–Indonesia dan pertahankan pilihan daftar bertingkat.
 - [x] **Perluasan tema dan pencarian** — Sediakan ratusan bab dari Pre-basic sampai Advanced. Uji setiap kata dan frasa dari bab, kartu dan skenario latihan di kamus dari kedua arah.
 - [x] **Target 250.000 kata dan frasa Inggris unik** — Tinjau padanan bermakna ganda, lalu masukkan sumber dwibahasa tambahan yang boleh dibagikan. Hitung hanya entri baru setelah duplikat dan bentuk turunan dipisahkan.
+- [x] **Kamus di menu utama** — Ganti Flashcard dengan Kamus di HP dan desktop. Buka Cari arti secara langsung dan sediakan Per tema, Daftar A1–C2 serta Kata saya. Pertahankan kata pribadi, progres hafalan, jadwal Review dan akses dari tautan lama.
+
+**27 Desember 2026 · Navigasi** — [Kamus](docs/R16-kamus.md) menggantikan halaman Flashcard. `npm test` dan `npm run test:account` lulus, termasuk navigasi pada layar kecil dan besar, pengalihan tautan lama, simpan dan hapus kata pribadi, Review lintas hari serta sinkronisasi dua perangkat. Uji pratinjau, kosakata, lembar tematik dan kamus juga lulus. Chrome memeriksa 15.238 pencarian materi pada masing-masing lebar 360 dan 1280 piksel.
 
 **27 Desember 2026** — [Kamus](docs/R16-kamus.md) memuat 250.000 entri Inggris unik, terdiri dari 41.658 kata dan 208.342 frasa. Ada 220.849 padanan Indonesia dan 33.051 bentuk turunan tambahan yang bisa dicari. Sebanyak 177.896 kolokasi dari Wikimedia, WikiMatrix dan ParaCrawl diberi label otomatis beserta sumbernya. Ada 138 contoh per arti, termasuk untuk *bank*, *lie* dan *make sense*. Padanan otomatis belum seluruhnya ditinjau manual.
 
@@ -247,7 +250,7 @@
 
 **Bukti perluasan** — Dari 200 bab tersedia 40 bab per tingkat, 5.000 baris latihan dengan 2.420 kata dan frasa Inggris berbeda, serta 11.000 pelafalan. Pada 360 dan 1280 piksel, `npm run test:workbook -- --pdf` lulus dengan 15.238 pemeriksaan pencarian per ukuran, mencakup semua bab, 100 kartu, 100 situasi latihan dan contoh pelajaran. Kedua PDF berisi 200 halaman A4 mendatar. `npm run test:preview` dan `npm run test:account` lulus.
 
-**26 Desember 2026** — [Hafalan kosakata dan lembar cetak](docs/R16-hafalan-kosakata.md) tersedia dari Flashcard dan Belajar. Ada 100 kartu dari 10 tema dengan perkiraan tingkat RUNG dari A1 sampai C2. Kata pribadi berada di “Belum ditentukan”. Penilaian terhubung ke Review, posisi tersimpan per pilihan tingkat.
+**26 Desember 2026** — [Hafalan kosakata dan lembar cetak](docs/R16-hafalan-kosakata.md) awalnya tersedia dari Flashcard dan Belajar. Ada 100 kartu dari 10 tema dengan perkiraan tingkat RUNG dari A1 sampai C2. Kata pribadi berada di “Belum ditentukan”. Penilaian terhubung ke Review, posisi tersimpan per pilihan tingkat.
 
 **Tambahan 26 Desember 2026** — 50 bab, 1.250 entri tematik, 1.208 bentuk Inggris berbeda dan 2.750 pelafalan. Kamus menghubungkan 38.085 kelompok makna Inggris–Indonesia. `npm run test:workbook -- --pdf` lulus pada 360 dan 1280 piksel. Kedua PDF memuat 50 halaman A4 mendatar, masing-masing dengan empat kelompok kata lengkap. Uji akun lokal melanjutkan hafalan bab pertama di perangkat kedua.
 

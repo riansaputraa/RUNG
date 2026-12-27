@@ -17,7 +17,7 @@ async function check(width) {
   const papers=p.locator('.wb-sheets .wb-paper');
   const term=p.locator('.study-term h2');
   const title=p.locator('.wb-reader .wb-title h2');
-  await go('vocabulary');
+  await go('kamus/bab');
   assert.equal(await title.innerText(),'In the bathroom');
   const summary=await p.evaluate(()=>workbook.chapters.map(c=>({
     counts:c.groups.map(g=>g.length),
@@ -36,15 +36,15 @@ async function check(width) {
   await p.uncheck('#wb-hide');
   await fit();
   await p.click('a[aria-label="Bab berikutnya"]');
-  await p.waitForURL('**/#vocabulary/bab/2');
+  await p.waitForURL('**/#kamus/bab/2');
   await p.selectOption('#wb-chapter','10');
   await title.filter({hasText:'At the market'}).waitFor();
   await p.click('a[aria-label="Bab berikutnya"]');
-  await p.waitForURL('**/#vocabulary/bab/51');
+  await p.waitForURL('**/#kamus/bab/51');
   await title.filter({hasText:'At the sink'}).waitFor();
   assert.equal(await title.innerText(),'At the sink');
   await p.selectOption('#wb-chapter','8');
-  await p.waitForURL('**/#vocabulary/bab/8');
+  await p.waitForURL('**/#kamus/bab/8');
   const read=p.locator('.wb-group tbody tr').filter({hasText:'membaca'});
   assert.deepEqual(await read.locator('i').allTextContents(),['/ɹid/','/ɹɛd/','/ɹɛd/','/ˈɹidɪŋ/']);
   await read.locator('button').click();
@@ -59,13 +59,13 @@ async function check(width) {
   await p.click('[data-study=flip]');
   await p.click('[data-study=remember]');
   await go('review');
-  await p.click('[href="#flashcard/due"]');
+  await p.click('[href="#review/kata"]');
   assert.equal(await term.innerText(),'read');
-  await go('vocabulary');
+  await go('kamus/bab');
   await p.locator('.wb-counter').filter({hasText:'1 dari 25'}).waitFor();
   await p.click('.wb-toolbar button');
   assert.equal(await term.innerText(),'listen');
-  await go('vocabulary/semua/cetak/semua');
+  await go('kamus/semua/cetak/semua');
   await papers.nth(199).waitFor();
   assert.deepEqual(await papers.evaluateAll(rows=>rows.map(c=>c.querySelector('.wb-mast span').textContent)),
     ['Pre-basic','Basic','Intermediate','Upper-intermediate','Advanced'].flatMap(s=>Array(40).fill(s+' Vocabulary')));
@@ -100,7 +100,7 @@ async function check(width) {
   await p.selectOption('.wb-options [name=range]','seri');
   assert.equal(await papers.count(),40);
   assert.equal(phrases.length,0);
-  await go('vocabulary/kamus');
+  await go('kamus');
   await p.locator('.wb-result').first().waitFor();
   const audit=await p.evaluate(async()=>{
     const {search,stats,suggest}=await wordLookup.index();
@@ -199,8 +199,8 @@ async function check(width) {
   await p.locator('#study-create [name=en]').waitFor();
   assert.equal(await p.inputValue('#study-create [name=meaning]'),'sikat gigi');
   await p.click('#study-create button');
-  assert.equal(await term.innerText(),'toothbrush');
-  await go('vocabulary/kamus');
+  assert.equal(await p.locator('.v-personal .v-english').innerText(),'toothbrush');
+  await go('kamus');
   await p.locator('.wb-result').first().waitFor();
   await ask('toothbrush');
   assert.match(await p.locator('.wb-result').first().innerText(),/Pribadi/);

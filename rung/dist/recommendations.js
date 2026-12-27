@@ -84,8 +84,8 @@ const recommendations=(()=>{
       add({kind:'review',lesson,why:'Materi ini sudah waktunya diulang. Coba jawab pertanyaan dari ingatan sebelum membuka pembahasan.',
         url:'belajar/'+lesson+'/review',action:'Ulangi materi'});
     }
-    if(due.words)add({kind:'cards',lesson:'cards',url:'flashcard/due',action:'Ulangi kartu',
-      why:`Ada ${due.words} kartu yang perlu kamu ingat kembali hari ini.`});
+    if(due.words)add({kind:'cards',lesson:'cards',url:'review/kata',action:'Ulangi kata',
+      why:`Ada ${due.words} kata yang perlu kamu ingat kembali hari ini.`});
     for(const {lesson,right,answered} of weak){
       const why=`Di tes awal, ${right} dari ${answered} jawabanmu benar untuk bagian ini. `;
       const misses=initial.order.map((key,i)=>({q:placement.resolve(key),answer:initial.answers[i]}))

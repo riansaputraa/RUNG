@@ -47,7 +47,7 @@ const dailyPlanView=(()=>{
   }
   function describe(row){
     const {id}=row;
-    if(id==='cards')return ['layers','Review kosakata',`Ulangi ${row.words.length} kartu`,`${row.count||0} dari ${row.words.length} dinilai`];
+    if(id==='cards')return ['layers','Review kosakata',`Ulangi ${row.words.length} kata`,`${row.count||0} dari ${row.words.length} dinilai`];
     if(id.startsWith('lesson/')){
       return [row.review?'history':'book-open',row.review?'Review materi':'Materi',lessonTitle(id.slice(7)),
         row.review?'Jawab dari ingatan, lalu nilai pemahamanmu.':'Baca contoh, lalu nilai pemahamanmu di bagian Coba ingat.'];
@@ -135,7 +135,7 @@ const dailyPlanView=(()=>{
     const plan=current();
     const row=button.hasAttribute('data-plan-next')?plan.next:plan.tasks.find(r=>r.id===button.dataset.activity);
     if(!row||row.done)return render(true);
-    if(row.words)location.hash='flashcard/due';
+    if(row.words)location.hash='review/kata';
     else if(row.id.startsWith('lesson/'))location.hash='belajar/'+row.id.slice(7)+(row.review?'/review':'');
     else if(row.order)recommendationView.start({...row,lesson:row.id.slice(6)},true);
     else location.hash='latihan/'+row.id+'/rencana';

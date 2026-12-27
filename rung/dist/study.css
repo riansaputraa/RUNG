@@ -11,7 +11,7 @@ nav a { gap:6px }
 .stats + .stats { margin-top:-13px }
 .lesson .study-actions, .results .study-actions { margin:16px 0 }
 .study-page { margin-top:8px }
-.study-head,.study-line,.study-actions,.study-tabs,.study-btn,.lesson-row,.lesson-row>a,.s-source,.s-word,.s-decks a,.study-term,.study-hero,.s-highlight>strong { display:flex; align-items:center; gap:12px }
+.study-head,.study-line,.study-actions,.study-tabs,.study-btn,.lesson-row,.lesson-row>a,.s-source,.s-word,.study-term,.study-hero,.s-highlight>strong { display:flex; align-items:center; gap:12px }
 .study-head,.study-line { justify-content:space-between }
 .study-head { margin-bottom:22px }
 .study-head h1 + p,.study-head small + h2 { margin-top:7px }
@@ -78,13 +78,6 @@ nav a { gap:6px }
 .study-note { padding:14px 16px; background:#fffaea; border-radius:10px; margin:12px 0; overflow-wrap:anywhere }
 .study-note p { white-space:pre-wrap; margin:4px 0 }
 .review-card .study-head { margin-bottom:8px }
-.s-decks,.s-session { padding:24px }
-.s-decks { display:grid; gap:3px }
-.s-decks h2 { margin:0 10px 10px }
-.s-decks a { padding:12px; font-size:.93rem; border-radius:11px; font-weight:650; gap:10px }
-.s-decks a small { margin-left:auto; font-size:.825rem }
-.s-decks a:hover { background:var(--soft) }
-.s-decks a[aria-current] { background:var(--light); color:var(--violet); font-weight:780 }
 .s-session { padding:24px 30px }
 .card-status { margin:8px 0 6px }
 .study-progress { appearance:none; display:block; overflow:hidden; border:0; height:7px; width:100%; border-radius:10px; background:var(--light); margin-bottom:24px; accent-color:var(--accent) }
@@ -117,7 +110,6 @@ nav a { gap:6px }
 .study-foot .study-btn,.card-status .study-btn { font-size:.865rem }
 .s-word { justify-content:space-between; padding:15px 8px; border-top:1px solid var(--line); overflow-wrap:anywhere }
 .s-word>div { flex:1; min-width:0 }
-.s-word.s-found { background:var(--light) }
 .s-words { margin-top:16px }
 .s-add form { display:grid; gap:12px; max-width:520px }
 .s-add input { display:block; margin-top:5px; font-size:1rem; font-weight:500 }
@@ -128,7 +120,6 @@ nav a { gap:6px }
   nav a { font-size:.9rem }
   .bar { gap:12px }
   .tools { gap:3px }
-  .s-decks { padding-inline:12px }
 }
 @media(min-width:741px) and (max-width:1100px) {
   nav a .icon,.avatar .icon { display:none }
@@ -170,8 +161,6 @@ nav a { gap:6px }
   .lesson-group { padding:0 15px }
   .study-article h1 { font-size:1.6rem }
   .s-highlight { padding:14px }
-  .s-decks a { min-height:45px }
-  .s-decks { padding:16px 10px }
   .study-card { min-height:270px; padding:18px 12px }
   .study-grades { gap:9px }
   .study-grades .study-btn { font-size:.89rem; padding-inline:6px }
@@ -205,8 +194,6 @@ nav a { gap:6px }
   .stats + .stats { margin-top:-19px }
 }
 @media(max-width:400px) {
-  .bar nav a[href="#flashcard"] span:first-of-type { display:none }
-  .bar nav a[href="#flashcard"] .nav-short { display:block }
   .hero .ctas .btn { padding-inline:10px; font-size:.82rem }
   .hero .ctas .btn svg { display:none }
   .s-panel .study-actions .study-btn { flex:1 1 115px; padding-inline:6px }

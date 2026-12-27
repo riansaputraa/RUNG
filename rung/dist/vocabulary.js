@@ -35,7 +35,22 @@ const vocabulary = (() => {
       sections:selected.code==='semua'?levels:[selected]};
   }
 
-  const listUrl = scope => '#vocabulary/'+scope;
+  function topic(source,deck,sessions,remembered) {
+    const items=source.filter(w=>w.deck.id===deck.id);
+    const words=items.map((word,i)=>({...word,code:word.level,known:remembered(word),
+      number:i+1,offset:i+1,total:items.length}));
+    const scope='topik/'+deck.id;
+    const selected=group(scope,deck.name,words,sessions);
+    // Reuse the last open word of a legacy lesson when there is no newer position.
+    const old=sessions[deck.id];
+    if(!selected.time && old?.order?.length){
+      const at=words.findIndex(w=>w.key===old.order[old.index]);
+      selected.index=old.index===old.order.length?words.length:Math.max(0,at);
+      selected.time=1;
+    }
+    return {...selected,topic:true,ordered:true,scope,sections:[selected]};
+  }
+  const listUrl = scope => '#kamus/'+scope;
   const printLink = scope => `<a class="study-btn" href="${listUrl(scope)}/cetak${scope==='semua'?'/daftar':''}" title="Cetak / PDF">${ico('printer',18)}Cetak / PDF</a>`;
   const backLink = (href,text) => `<a class="v-back" href="${href}">${ico('chevron-right',16)}${text}</a>`;
   const levelName = code => code==='mine' ? labels.mine : code;
@@ -60,23 +75,34 @@ const vocabulary = (() => {
       ${ico('chevron-right',17)}
     </button>`;
   }
-  function catalog(book) {
+  function personalRow(word,index,current,total) {
+    return `<div class="v-personal">
+      ${row(word,index,current)}
+      <button class="study-btn study-square" type="button" data-study="remove/${total-index-1}"
+        aria-label="Hapus kata ${escapeHTML(word.en)}" title="Hapus kata">${ico('x',17)}</button>
+      ${word.example?`<small lang="en">${escapeHTML(word.example)}</small>`:''}
+    </div>`;
+  }
+  function catalog(book,customForm) {
     const {scope,words,recent,index,time}=book;
+    const mine=scope==='mine';
     const next = index<words.length ? index : 0;
     const action = index===words.length?'Ulangi hafalan':time?'Lanjut hafalan':'Mulai hafalan';
     const resume = scope==='semua' && recent && recent.code!==scope;
     let i = 0;
     return `<div class="v-library">
       <div class="study-head">
-        <div>${backLink('#flashcard','Flashcard')}<h1>Vocabulary</h1></div>
-        <div class="study-actions"><a class="study-btn" href="#flashcard/mine" title="Tambah kata">${ico('pencil',17)}Tambah kata</a>${printLink(scope)}</div>
+        <h1>Kamus</h1>
+        ${!book.topic && words.length?printLink(scope):''}
       </div>
-      ${workbook.navigation('daftar')}
-      <div class="v-layout">${picker(book)}
+      ${workbook.navigation(mine?'mine':'daftar')}
+      <div class="${mine||book.topic?'v-single':'v-layout'}">${mine||book.topic?'':picker(book)}
         <div class="v-main">
+          ${mine?`<section class="s-panel v-add">${customForm()}</section>`:''}
+          ${!words.length?'<p class="v-caption">Kata yang kamu simpan akan muncul di sini.</p>':`
           <section class="v-focus">
             <div class="study-art vocab" aria-hidden="true"></div>
-            <div class="v-summary"><h2>${book.title}</h2>
+            <div class="v-summary"><h2>${mine?'Kata saya':book.title}</h2>
               <p>${tally(book)}</p>
               <progress class="study-progress" max="${words.length}" value="${book.count}" aria-label="${tally(book)}"></progress>
             </div>
@@ -89,8 +115,9 @@ const vocabulary = (() => {
           <p class="v-none" role="status" hidden>Kata tidak ditemukan. Coba kata atau arti lain.</p>
           ${book.sections.map(g=>`<section class="s-panel v-group">
             <div class="v-group-head"><h3>${g.title}</h3><small>${g.count}/${g.words.length} hafal</small></div>
-            ${g.words.map(w=>row(w,i++,time && w===words[index])).join('')}
-          </section>`).join('')}
+            ${g.words.map(w=>mine?personalRow(w,i++,time && w===words[index],words.length):
+              row(w,i++,time && w===words[index])).join('')}
+          </section>`).join('')}`}
         </div>
       </div>
     </div>`;
@@ -100,9 +127,9 @@ const vocabulary = (() => {
     const main=input.closest('.v-main');
     for (const group of main.querySelectorAll('.v-group')) {
       for (const button of group.querySelectorAll('.v-row')) {
-        button.hidden=![...button.querySelectorAll('.v-english,.v-meaning')].some(s=>s.textContent.toLowerCase().includes(query));
+        (button.closest('.v-personal')||button).hidden=![...button.querySelectorAll('.v-english,.v-meaning')].some(s=>s.textContent.toLowerCase().includes(query));
       }
-      group.hidden=!group.querySelector('.v-row:not([hidden])');
+      group.hidden=!group.querySelector(':scope > .v-row:not([hidden]), :scope > .v-personal:not([hidden])');
     }
     main.querySelector('.v-none').hidden=Boolean(main.querySelector('.v-group:not([hidden])'));
   }
@@ -122,17 +149,14 @@ const vocabulary = (() => {
         <a class="study-btn solid" href="#review">Buka Review</a>
       </div>${undo}</div>`;
   }
-  function page(book,workbench) {
-    const [,,mode,filter,color] = location.hash.split('/');
-    if (!book.words.length) return `<section class="s-panel s-empty"><h1>Belum ada kata di tingkat ini</h1>
-      <p>Tambahkan kartu pribadi atau pilih tingkat lain.</p>
-      <div class="study-actions"><a class="study-btn" href="#vocabulary">Semua tingkat</a>
-      <a class="study-btn solid" href="#flashcard/mine">Tambah kata</a></div></section>`;
-    if (mode==='cetak') return preview(book,filter==='belum',color==='mono');
-    if (mode!=='hafal') return catalog(book);
+  function page(book,workbench,customForm) {
+    const [, ,part,filter,color] = location.hash.split('/');
+    const mode=book.topic?filter:part;
+    if (!book.topic && mode==='cetak' && book.words.length) return preview(book,filter==='belum',color==='mono');
+    if (!book.words.length || mode!=='hafal') return catalog(book,customForm);
     return `<div class="v-session">
-      <div class="study-head"><div>${backLink(listUrl(book.scope),'Vocabulary')}
-        <h1>${book.title}</h1></div>${printLink(book.scope)}</div>
+      <div class="study-head"><div>${backLink(listUrl(book.scope),'Kamus')}
+        <h1>${book.title}</h1></div>${book.topic?'':printLink(book.scope)}</div>
       <section class="s-panel s-session">${workbench(book)}</section>
     </div>`;
   }
@@ -186,7 +210,7 @@ const vocabulary = (() => {
     const sheets=pages(book.sections,pending);
     const count=sheets.reduce((n,s)=>n+s.words.length,0);
     return `<div class="v-preview">
-      <div class="study-head"><div>${backLink(listUrl(book.scope),'Vocabulary')}<h1>Pratinjau cetak</h1></div>
+      <div class="study-head"><div>${backLink(listUrl(book.scope),'Kamus')}<h1>Pratinjau cetak</h1></div>
         <button class="study-btn solid" data-study="print-words" ${count?'':'disabled'}>${ico('printer',18)}Cetak / Simpan PDF</button>
       </div>
       ${workbook.printTabs(false)}
@@ -206,5 +230,5 @@ const vocabulary = (() => {
     render(true);
     document.querySelector('.v-options').elements.namedItem(focus)?.focus({preventScroll:true});
   }
-  return {collection,position,pages,page,status,finished,changeOptions,search};
+  return {collection,topic,position,pages,page,status,finished,changeOptions,search};
 })();

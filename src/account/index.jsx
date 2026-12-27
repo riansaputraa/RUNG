@@ -62,7 +62,7 @@ function Panel({state}){
       {dirty&&<p>Perubahan masih di perangkat ini. Buka RUNG dengan akun yang sama saat kembali online.</p>}
       {guest&&<div className="guest-choice">
         <h3>Bawa progres tamu ke akun ini?</h3>
-        <p>Gabungkan riwayat, catatan, kartu dan target. Setelah tersimpan di akun, salinan tamu di sini akan dihapus. Pilih pisahkan jika perangkat ini dipakai bersama.</p>
+        <p>Gabungkan riwayat, catatan, kosakata dan target. Setelah tersimpan di akun, salinan tamu di sini akan dihapus. Pilih pisahkan jika perangkat ini dipakai bersama.</p>
         <button className="btn primary" disabled={busy||working} onClick={()=>perform(account.transfer)}>Gabungkan progres tamu</button>
         <button className="btn soft" disabled={working} onClick={account.separate}>Tetap pisahkan</button>
       </div>}

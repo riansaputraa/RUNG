@@ -76,7 +76,7 @@ test('Tes awal, kesalahan, draf, review dan peta memiliki tujuan yang dapat diti
   const list=choices([attempt(50,[pair[1]],[pair[1]])],{initial,due});
   assert.deepEqual(Array.from(list,s=>s.kind),['mistake','review','cards','placement','path']);
   assert.equal(list[1].url,'belajar/affixes/review');
-  assert.equal(list[2].url,'flashcard/due');
+  assert.equal(list[2].url,'review/kata');
   const drafts={'fokus-present':{pack:'fokus-present',started:10,order:suggestion.order,answers:[1]}};
   assert.equal(choices([],{drafts})[0].url,'latihan/fokus-present');
   assert.equal(choices([])[0].url,'belajar/parts');

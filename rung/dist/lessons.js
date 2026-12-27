@@ -115,7 +115,7 @@ const lessons = [
       ['My aunt keeps her coat in the wardrobe.', 'Bibiku menyimpan mantelnya di lemari pakaian.', 'Bayangkan bibi sedang membuka lemari. Gambar ini menghubungkan aunt, coat, dan wardrobe.'],
       ['My cousin puts on his gloves.', 'Sepupuku memakai sarung tangan.', 'Put on menyatakan tindakan memakai sesuatu. Gloves biasanya digunakan dalam bentuk jamak karena berpasangan.']
     ],
-    tip: 'Coba deskripsikan satu ruangan tanpa kamus. Benda yang belum bisa kamu sebutkan bisa kamu tambahkan ke kartu pribadimu.',
+    tip: 'Coba deskripsikan satu ruangan tanpa kamus. Benda yang belum bisa kamu sebutkan bisa kamu simpan di Kamus → Kata saya.',
     prompt: 'Bagaimana menyebut anak perempuan pamanmu dalam bahasa Inggris?',
     answer: 'My cousin.',
     why: 'Kata cousin berlaku untuk sepupu perempuan dan laki-laki. Niece berarti keponakan perempuan.'

@@ -42,9 +42,16 @@ async function checkWebsite(width) {
   assert.equal(await page.locator('.lesson-group').count(), 1);
   await page.locator('.lesson-row a[href="#belajar/truth"]').click();
   assert.equal(await page.locator('.study-article h1').innerText(), 'True, False, Not Given');
-  await openMenu('flashcard', '.study-term');
+  await openMenu('kamus', '.wb-query');
+  assert.equal(await page.locator('nav a[href="#kamus"]').innerText(),'Kamus');
+  assert.equal(await page.locator('main h1').innerText(),'Kamus');
+  assert.equal(await page.locator('a[href^="#flashcard"],.s-decks').count(),0);
+  await page.locator('.wb-result').first().waitFor({timeout:30000});
+  await page.click('.wb-tabs [href="#kamus/bab"]');
+  await page.locator('.wb-reader .wb-paper').waitFor();
+  await page.click('[data-study="memorize/0"]');
   await page.locator('[data-study="flip"]').click();
-  await page.locator('.study-sample').waitFor();
+  await page.locator('.study-card h3').waitFor();
   await openMenu('review', '.review-card');
   await openMenu('bank', '#listings');
   await page.locator('a[href="#latihan/present"]').first().click();
@@ -61,7 +68,7 @@ async function checkWebsite(width) {
   assert.equal(await page.locator('.feedback').innerText(), feedback);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log(`Lulus ${width}px — lima menu, kategori IELTS, flashcard, jawaban dan pembahasan setelah muat ulang.`);
+  console.log(`Lulus ${width}px — lima menu, kategori IELTS, Kamus, jawaban dan pembahasan setelah muat ulang.`);
 }
 
 async function checkOldLesson() {

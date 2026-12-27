@@ -17,7 +17,7 @@ Port 57451 memiliki penyimpanan terpisah dari [mode tamu di 4173](http://127.0.0
 | Sumber | Data yang ikut ke akun |
 | --- | --- |
 | `rung.learn.v1` | Nama panggilan, jalur aktif, target soal, penanda, draf dan hasil latihan umum, jumlah soal per hari serta hitungan per sesi |
-| `rung.study.v1` | Catatan, materi tersimpan, kartu pribadi, ingatan dan tanggal pengulangan, aktivitas harian, posisi baca, antrean kartu, arah dan tema hafalan |
+| `rung.study.v1` | Catatan, materi tersimpan, kata pribadi, ingatan dan tanggal pengulangan, aktivitas harian, posisi baca, antrean kartu, arah dan tema hafalan |
 | `rung.study.v1` | Draf dan hasil cek penguasaan, latihan ulang, fokus, listening, tes awal per jalur, durasi, skor sasaran, tanggal ujian dan agenda |
 | `rung.drill.v1` | Konfigurasi, posisi, urutan ID soal, jawaban draf dan riwayat drilling |
 | Supabase Auth | ID pengguna, email dan sesi masuk. Progres memakai ID pengguna sebagai pemilik. |
@@ -32,7 +32,7 @@ Setiap akun memiliki satu baris `rung_progress`. Aplikasi membaca revisi terakhi
 
 - Hasil yang memiliki waktu, paket dan urutan soal sama hanya muncul sekali. Sesi lama yang tidak punya rincian jumlah soal per sesi memakai total harian terbesar yang diketahui.
 - Jika dua perangkat menyunting catatan yang sama, kedua isi disimpan dalam paragraf terpisah. Hapus bagian yang tidak dibutuhkan setelah meninjau hasilnya.
-- ID kartu pribadi mengikuti ejaan kata Inggris tanpa membedakan huruf besar. Draf untuk paket yang sama mengutamakan draf dengan jawaban lebih banyak. Satu paket hanya bisa memiliki satu draf aktif.
+- ID kata pribadi mengikuti ejaan kata Inggris tanpa membedakan huruf besar. Draf untuk paket yang sama mengutamakan draf dengan jawaban lebih banyak. Satu paket hanya bisa memiliki satu draf aktif.
 - Saat membawa data tamu, preferensi yang sudah ada di akun diutamakan. Perubahan biasa yang menyentuh pengaturan sama mengutamakan suntingan lokal. Pada perangkat bersama, pilih **Tetap pisahkan** dan keluar saat selesai.
 
 ## Hubungkan proyek Supabase

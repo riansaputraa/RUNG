@@ -18,7 +18,10 @@ async function checkLearning(width) {
   assert.equal(await page.locator('nav a:visible').count(), 6);
   await page.fill('textarea', note);
   await action('pin/present');
-  await page.click('.study-aside a[href="#flashcard/daily"]');
+  await page.click('.study-aside a[href="#kamus/topik/daily"]');
+  await page.locator('.v-row').first().waitFor();
+  assert.equal(await page.locator('.v-row').count(),10);
+  await page.click('.v-focus button');
   await action('flip');
   await action('again');
   await action('flip');
@@ -42,7 +45,7 @@ async function checkLearning(width) {
 
   await open('review');
   assert.match(await page.locator('.study-hero').innerText(), /0 materi · 1 kata/);
-  await open('flashcard/due');
+  await open('review/kata');
   assert.equal(await page.locator('.study-term h2').innerText(), 'borrow');
   await page.clock.setFixedTime(new Date('2026-12-26T10:00:00+07:00'));
   await page.reload();
@@ -50,10 +53,13 @@ async function checkLearning(width) {
   await action('list');
   assert.deepEqual(await page.locator('.s-word strong').allInnerTexts(), ['borrow', 'lend']);
   await open('flashcard/daily');
+  await page.waitForURL('**/#kamus/topik/daily');
+  assert.equal(await page.locator('.s-decks').count(),0);
+  await page.click('.v-focus button');
   assert.match(await page.locator('.card-status').innerText(), /3 dari 10/);
   await open('progres');
   const total=await page.evaluate(()=>vocabDecks.flatMap(d=>d.cards).length+workbook.extraWords.length);
-  assert.equal(await page.locator('.stats a[href="#vocabulary"] strong').innerText(),'1 / '+total);
+  assert.equal(await page.locator('.stats a[href="#kamus/bab"] strong').innerText(),'1 / '+total);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(`Lulus ${width}px — catatan, posisi sesi dan review dua hari.`);
