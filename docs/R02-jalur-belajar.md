@@ -19,6 +19,8 @@ Pilih nama jalur di bagian atas beranda atau buka **Profil belajar → Jalur bel
 
 ## Desain website di Figma
 
+[Prototipe R17A](R17A-design-system.md#figma) berada di halaman terpisah untuk peninjauan. Nomor di bawah ini tetap merujuk ke website saat ini.
+
 Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=42-72), pilih ukuran layar untuk membuka beranda. Ketiga halaman memakai nomor yang sama untuk 102 layar. Buka **Present** dari layar 01 untuk mencoba navigasi.
 
 - [Tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-72) menampilkan dua baris navigasi dan dua kolom kategori.

@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R18 Susunan kalimat dan pemilihan predikat](#r18-susunan-kalimat-dan-pemilihan-predikat) sudah diuji. Mulai [R17 Bangun website dengan React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) dengan menyiapkan proyek React dan petunjuk build.
+**Prioritas berikutnya** — [R17A Design System & Liquid Glass UI](#r17a-design-system--liquid-glass-ui) mendahului [R17](#r17-bangun-website-dengan-react-dan-supabase). Tinjau prototipe bersama pengguna sebelum migrasi.
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R17”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
+**Cara mulai** — Kamu bisa menulis **“Tinjau R17A”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17A”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -19,7 +19,8 @@
 | 5 · Siapkan peluncuran | [R14 Pengelolaan konten](#r14-pengelolaan-konten) → [R15 Uji sebelum rilis](#r15-uji-sebelum-rilis) |
 | 6 · Kamus dan kosakata | [R16 Hafalan kosakata bertingkat dan lembar cetak](#r16-hafalan-kosakata-bertingkat-dan-lembar-cetak) |
 | Prioritas sebelum build · Grammar dasar | [R18 Susunan kalimat dan pemilihan predikat](#r18-susunan-kalimat-dan-pemilihan-predikat) |
-| Prioritas 1 · Migrasi setelah R18 | [R17 Bangun website dengan React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) |
+| Desain sebelum migrasi | [R17A Design System & Liquid Glass UI](#r17a-design-system--liquid-glass-ui) |
+| Prioritas 1 · Migrasi setelah R17A | [R17 Bangun website dengan React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) |
 | Prioritas 2 · Kualitas dan keandalan | [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) → [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus) → [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal) → [R22 Optimalisasi performa](#r22-optimalisasi-performa) → [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data) → [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat) |
 | Prioritas 3 · Materi pembelajaran | [R25 Kurikulum bahasa Inggris lengkap](#r25-kurikulum-bahasa-inggris-lengkap) → [R26 Grammar Book](#r26-grammar-book) → [R27 Reading Corner](#r27-reading-corner) → [R28 Listening Library](#r28-listening-library) |
 | Prioritas 4 · Kenyamanan dan pengelolaan | [R29 Mode gelap dan personalisasi](#r29-mode-gelap-dan-personalisasi) → [R30 Mode offline dan PWA](#r30-mode-offline-dan-pwa) → [R31 Pencarian global](#r31-pencarian-global) → [R32 Kamus personal lanjutan](#r32-kamus-personal-lanjutan) → [R33 Masukan dan pelaporan bug](#r33-masukan-dan-pelaporan-bug) → [R34 Dasbor admin lanjutan](#r34-dasbor-admin-lanjutan) |
@@ -27,7 +28,7 @@
 | Prioritas 6 · Rilis | [R39 Persiapan peluncuran publik](#r39-persiapan-peluncuran-publik) |
 | Opsional | [O02 Motivasi belajar](#o02-motivasi-belajar) · [O03 Tutor AI](#o03-tutor-ai) |
 
-**Urutan kerja · 27 Desember 2026** — Ikuti urutan tabel dari atas ke bawah. R18 sudah dipakai untuk Grammar dasar sebelum migrasi R17. Sebanyak 21 usulan baru diberi kode R19–R39 sesuai prioritas pengerjaan. [O01 Kosakata dari bacaan](#o01-kosakata-dari-bacaan) masuk ke jalur utama di R27 dan R32. Kedua brief tersebut mencatat progresnya.
+**Urutan kerja · 28 Desember 2026** — Ikuti urutan tabel dari atas ke bawah. Setelah Grammar dasar R18, kerjakan desain R17A sebelum migrasi R17. Sebanyak 21 usulan baru diberi kode R19–R39 sesuai prioritas pengerjaan. [O01 Kosakata dari bacaan](#o01-kosakata-dari-bacaan) masuk ke jalur utama di R27 dan R32. Kedua brief tersebut mencatat progresnya.
 
 **Navigasi** — Pertahankan enam menu utama **Beranda, Belajar, Kamus, Review, Bank Soal, dan Progres**. Tempatkan materi dan latihan baru di menu yang sesuai. Gunakan pencarian di bagian atas, pengaturan di profil, dan area admin untuk pengelola.
 
@@ -305,11 +306,29 @@
 
 **28 Desember 2026 · Uji ulang** — Saat `npm test`, 51 tes data dan seluruh rangkaian Chrome sebelum Kamus lulus. Uji Kamus terakhir melaporkan `listeningPlayer is not defined`. Tanpa perubahan kode, `npm run test:workbook` kemudian lulus pada 360 dan 1280 px di server terpisah dan di server awal.
 
-## Prioritas 1 · Migrasi setelah R18
+## Desain sebelum migrasi
+
+### R17A Design System & Liquid Glass UI
+
+**Hasil yang dicari** — Pertahankan karakter RUNG dengan warna ungu, logo buku dan penguin. Gunakan efek kaca untuk memperjelas navigasi dan pengelompokan konten. Jaga agar teks, soal, arti kata dan pilihan jawaban tetap terbaca. Gunakan data contoh terpisah dari akun, kata pribadi dan progres pengguna.
+
+- [x] Pasang skill affectUI dan periksa panduan tema serta komponen yang relevan.
+- [x] Buat, pasang di proyek dan validasi skill `rung-ui-design` agar rancangan berikutnya konsisten.
+- [x] Tetapkan warna, tipografi, lapisan kaca, jarak, fokus, gerak, tampilan gelap serta alternatif tanpa blur dan gerak.
+- [x] Buat prototipe Beranda, Kamus dan Belajar yang bisa dicoba di HP, tablet dan desktop. Pertahankan enam menu utama dan tiga tab Kamus.
+- [x] Sinkronkan layar dan tautan prototipe ke halaman terpisah di Figma RUNG. Pertahankan acuan website lama.
+- [x] Uji keterbacaan, navigasi, fokus, gerak dan performa di layar kecil. Catat kondisi pengujian.
+- [ ] Tinjau Beranda, Kamus dan Belajar bersama pengguna. Catat persetujuan atau revisinya sebelum memulai R17.
+
+**28 Desember 2026 · Prototipe siap ditinjau** — [Panduan R17A dan bukti uji](docs/R17A-design-system.md) mencatat pemasangan affectUI serta [rung-ui-design](.agents/skills/rung-ui-design/SKILL.md). Keduanya lulus validasi. Buka [Beranda](http://127.0.0.1:4187/), [Belajar](http://127.0.0.1:4187/#belajar) dan [Kamus](http://127.0.0.1:4187/#kamus) dengan `npm run preview:r17a`. Prototipe memakai data sementara. R17 belum dimulai.
+
+**28 Desember 2026 · Uji dan Figma** — `npm run test:r17a` lulus di Chrome pada 360, 390, 757 dan 1280 px, dengan emulasi sentuhan pada tiga lebar pertama. Rasio kontras terendah dari sampel teks sebesar 4,94 banding 1. [Halaman Figma R17A](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=101-8) memiliki satu panduan, 60 layar dan 660 tujuan klik yang sudah diperiksa. Langkah berikutnya adalah meninjau kedua tema dan mencatat keputusan pengguna.
+
+## Prioritas 1 · Migrasi setelah R17A
 
 ### R17 Bangun website dengan React dan Supabase
 
-**Prasyarat** — Selesaikan dan uji [R18](#r18-susunan-kalimat-dan-pemilihan-predikat) sebelum memulai build. Pertahankan materi baru, posisi di peta belajar, dan hasil latihannya saat migrasi.
+**Prasyarat** — Dapatkan persetujuan desain [R17A](#r17a-design-system--liquid-glass-ui). Selesaikan dan uji [R18](#r18-susunan-kalimat-dan-pemilihan-predikat) sebelum memulai build. Pertahankan materi baru, posisi di peta belajar, dan hasil latihannya saat migrasi.
 
 **Keputusan · 25 Desember 2026** — Pengguna memilih **React** untuk frontend dan **Supabase** untuk backend RUNG. Keputusan ini berlaku saat pengembangan dimulai. Migrasi belum dikerjakan.
 

@@ -8,7 +8,7 @@ const plain = text => text.replaceAll('**', '').replaceAll('`', '').trim();
 for (const section of source.split(/^#{1,2} /m)) {
   for (const block of section.split(/^### /m).slice(1)) {
     const [heading, ...lines] = block.trim().split(/\r?\n/);
-    const [, id, title] = /^([RO]\d+) (.+)$/.exec(heading) ?? [];
+    const [, id, title] = /^([RO]\d+[A-Z]?) (.+)$/.exec(heading) ?? [];
     const tasks = lines.map(line => /^- \[([ xX])\] (.+)$/.exec(line)).filter(Boolean);
     if (!id || !tasks.length || briefs.some(item => item.id === id)) {
       throw new Error('Periksa kode dan checklist pada ' + heading);

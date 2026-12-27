@@ -6,6 +6,8 @@
     "build:preview": "node scripts/build-preview.mjs",
     "build:preview:account": "node --env-file-if-exists=.env.local scripts/build-account.mjs --preview",
     "preview": "npm run build:preview && python scripts/serve-preview.py",
+    "preview:r17a": "python scripts/serve-r17a.py",
+    "test:r17a": "node tests/r17a.mjs",
     "test:sentence": "node tests/sentence.mjs",
     "test:preview": "node tests/release.mjs",
     "test:rollback": "node tests/rollback.mjs",

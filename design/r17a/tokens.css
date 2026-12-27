@@ -1,0 +1,93 @@
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../../rung/dist/assets/jakarta.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --font: "Plus Jakarta Sans", sans-serif;
+  --ink: #191b40;
+  --muted: #505579;
+  --violet: #5432c9;
+  --action: #5c36dc;
+  --focus: #2b1b8e;
+  --base: #ebeaff;
+  --sky: radial-gradient(ellipse 50% 56% at 0 12%, #c4ceff 0%, transparent 96%),
+    radial-gradient(ellipse 55% 55% at 101% 22%, #d5bafa 0%, transparent 95%),
+    radial-gradient(ellipse 42% 42% at 15% 88%, #ecd9ff 0%, transparent 95%),
+    linear-gradient(145deg, #ebe7ff 12%, #f5f5ff 42%, #d3e8ff 90%);
+  --sheen: #ffffffba;
+  --shine: #ffffffea;
+  --glass: linear-gradient(123deg, #ffffffc7, #ffffff82 78%, #ffffffa6);
+  --nav: #ffffffb8;
+  --solid: #f7f7ff;
+  --paper: #fffffff2;
+  --tint: #ece8ff;
+  --line: #4e48801e;
+  --shadow: 0 12px 34px #483c9210, 0 2px 6px #42358008, inset 0 1px 1px #ffffffad;
+  --positive: #10644e;
+  --mint: #d6f8ed;
+  --peach: #ffebdd;
+  --orange: #984009;
+  --blue: #204ea2;
+  --ice: #deedff;
+  --hero: #e7e2ff;
+  --art-opacity: 1;
+  --curve: 26px;
+  --control: 15px;
+  --step: 8px;
+  --gap: 22px;
+  --blur: 19px;
+  --speed: 180ms;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f8f6ff;
+  --muted: #c1c6e6;
+  --violet: #c9baff;
+  --action: #603bd8;
+  --focus: #efe8ff;
+  --base: #13152c;
+  --sky: radial-gradient(ellipse 53% 52% at 0 5%, #303575, transparent 96%),
+    radial-gradient(ellipse 52% 56% at 100% 25%, #462668, transparent 94%),
+    linear-gradient(156deg,#17162c 22%, #12142a 62%, #1e3054);
+  --sheen: #babaff38;
+  --shine: #e1e2ff3d;
+  --glass: linear-gradient(123deg,#262947ec,#191c38cf 80%,#343354d9);
+  --nav: #191d39df;
+  --solid: #222442;
+  --paper: #1d203bf7;
+  --line: #e3ddff26;
+  --tint: #393260;
+  --shadow: 0 12px 34px #0506262e,inset 0 1px 0 #ffffff11;
+  --positive: #93f0da;
+  --mint: #164739;
+  --peach: #523323;
+  --orange: #ffc697;
+  --blue: #b3d1ff;
+  --ice: #203b65;
+  --hero: #282849;
+  --art-opacity: .85;
+}
+:root, [data-theme] {
+  --aui-font: var(--font);
+  --aui-radius: var(--control);
+  --aui-radius-sm: 10px;
+  --aui-radius-lg: var(--curve);
+  --aui-ink: var(--ink);
+  --aui-muted: var(--muted);
+  --aui-primary: var(--action);
+  --aui-on-primary: white;
+  --aui-focus: var(--focus);
+  --aui-border: var(--line);
+  --aui-surface: var(--solid);
+  --aui-subtle: var(--tint);
+}
+@media(max-width:720px) {
+  :root { --curve:21px; --gap:16px; --blur:12px }
+}
+@media(prefers-reduced-motion:reduce) {
+  :root { --speed:0s }
+  *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important }
+}
