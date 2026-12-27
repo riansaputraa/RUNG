@@ -29,7 +29,7 @@ Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node
 | --- | --- | --- |
 | Beranda dan jalur | 01, 02, 16–18, 25 | Lanjutkan Noun phrases di langkah kedua. Buka pilihan empat jalur atau lihat kunjungan pertama di layar 25. |
 | Belajar | 03–05, 32–34, 36, 64, 81–84 | Daftar materi, pustaka, peta belajar dan materi terkait Grammar. |
-| [Susunan kalimat](R18-susunan-kalimat.md) | 76–78 | Dari langkah ketiga atau tombol di bawah *Noun phrases*, buka Susunan, Pola waktu, dan Pertanyaan. Lanjut ke *Simple present* di layar 64. |
+| [Susunan kalimat](R18-susunan-kalimat.md) | 76–78 | Dari langkah ketiga atau tombol di bawah *Noun phrases*, buka Susunan, Pola waktu, dan Pertanyaan. Di ketiga layar, **Cetak** membuka pratinjau PDF di prototipe dan dialog cetak di website. **Unduh PDF** menyimpan [dua halaman A4](R18-susunan-kalimat.md#7-cetak-dan-unduh-pdf). Lanjut ke *Simple present* di layar 64. |
 | Hafalan dari materi | 48–49, 66–67, 91–92 | Latih 10 kata dari Parts of speech, Noun phrases atau Susunan kalimat. Posisi latihan terpisah dari hafalan bab di Kamus. |
 | Cek penguasaan | 68–69, 79–80, 93–101 | Lihat contoh soal Noun phrases. Untuk Susunan kalimat, ikuti **Cek jawaban** dan **Soal berikutnya** sampai hasil 4/5. Prototipe memperlihatkan contoh kesalahan pada soal keempat. |
 | Kamus | 06–09, 75, 85–90 | Dari layar 76–77, buka *careful*, *check*, *write*, *wrote*, *written* atau *writing*. Pilih contoh **went** di Cari arti untuk melihat kata dasar **go**. Buka Per tema atau Kata saya. |

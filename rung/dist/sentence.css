@@ -1,3 +1,11 @@
+.sentence-actions { display:flex; align-items:center; gap:4px }
+.study-line .sentence-actions .study-btn { white-space:nowrap; gap:5px }
+@media(max-width:800px) {
+  .study-line .sentence-actions .study-btn { font-size:.8rem }
+  .sentence-actions svg { width:16px }
+  .sentence-actions { gap:0 }
+}
+.sentence-handout { display:none }
 .sentence {
   container-type:inline-size;
   overflow-wrap:anywhere;
@@ -56,4 +64,64 @@
   .sentence tbody th { background:var(--soft); border-radius:13px 13px 0 0 }
   .sentence tbody td+td { border-top:1px solid var(--line) }
   .sentence table small { display:block; font-weight:700; color:var(--violet); margin-bottom:4px }
+}
+
+/* The complete lesson is independent of the selected tab and screen width. */
+@page sentence { size:A4 portrait; margin:0 }
+@media print {
+  html:has(.sentence-handout),body:has(.sentence-handout) {
+    background:white; padding:0; margin:0; width:210mm; page:sentence;
+  }
+  body:has(.sentence-handout)>:not(main),
+  main:has(.sentence-handout)>:not(.study-page),
+  .study-page:has(.sentence-handout)>:not(.study-split),
+  .study-split:has(.sentence-handout)>:not(.study-article),
+  .study-article:has(.sentence-handout)>:not(.sentence-handout) { display:none!important }
+  :is(main.wrap,.study-page,.study-split,.study-article):has(.sentence-handout),.sentence-handout {
+    page:sentence; display:block; width:210mm; margin:0; padding:0; max-width:none;
+    border:0; min-height:0; box-shadow:none;
+  }
+  .sentence-sheet {
+    box-sizing:border-box; display:flex; flex-direction:column; min-height:296mm;
+    padding:11mm 13mm; color:#292841; font:500 9.75pt/1.4 Jakarta,Arial,sans-serif;
+    print-color-adjust:exact; --purple:#5338b2; --pale:#f3f1fc; --rule:#d6d5e3;
+  }
+  .sentence-sheet + .sentence-sheet { break-before:page }
+  .sentence-sheet header,.sentence-sheet footer {
+    display:flex; align-items:center; gap:12pt; color:#54526b; font-size:9pt; font-weight:650;
+  }
+  .sentence-sheet header { border-bottom:1.4pt solid var(--purple); padding-bottom:6pt }
+  .sentence-sheet header b { font-size:16pt; color:var(--purple); letter-spacing:-.04em }
+  .sentence-sheet header span,.sentence-sheet footer b { margin-left:auto }
+  .sentence-sheet footer { border-top:.8pt solid var(--rule); margin-top:auto; padding-top:6pt }
+  .sentence-sheet :is(h2,h3),.s-panel .sentence-sheet h2 {
+    margin:9pt 0 4pt; font-size:12pt; letter-spacing:-.02em; color:var(--purple);
+  }
+  .s-panel .sentence-sheet header+h2 { font-size:19pt; margin:11pt 0 7pt; color:#211e3e }
+  .study-article .sentence-sheet p { margin:3pt 0; color:inherit; line-height:1.4 }
+  .sentence-sheet em { font-style:normal; font-weight:680 }
+  .sentence-sheet ol { padding:0 0 0 16pt; margin:0 }
+  .sentence-sheet li { padding-left:3pt; margin:3pt 0 }
+  .sentence-sheet li::marker { color:var(--purple); font-weight:800 }
+  .sentence-sheet :is(.sheet-parts,.sheet-compare,.sheet-forms) {
+    display:grid; grid-auto-columns:1fr; grid-auto-flow:column; gap:7pt; margin:4pt 0;
+    background:var(--pale); border-left:2pt solid var(--purple); padding:7pt 10pt;
+  }
+  .sheet-parts span,.sheet-forms span { font-size:9pt; color:var(--purple); font-weight:700 }
+  .sheet-parts strong,.sheet-compare b,.sheet-forms b { display:block; color:#282246; font-size:11pt }
+  .sentence-sheet table { margin:3pt 0; border-collapse:collapse; text-align:left; font-size:9.5pt; line-height:1.28 }
+  .sentence-sheet tr { break-inside:avoid }
+  .sentence-sheet :is(th,td) {
+    vertical-align:top; font-weight:500; padding:4pt 6pt; border:.65pt solid var(--rule); text-align:left;
+  }
+  .sentence-sheet th:first-child { width:30% }
+  .sentence-sheet:nth-child(2) :is(th,td) { padding:2.8pt 5pt }
+  .sentence-sheet:nth-child(2) table span { margin-top:1pt }
+  .sentence-sheet:nth-child(2) table { line-height:1.23 }
+  .sentence-sheet:nth-child(2) table:first-of-type th:first-child { width:50% }
+  .sentence-sheet thead th { font-weight:800; color:var(--purple); background:var(--pale) }
+  .sentence-sheet table span { display:block; color:#45435d; margin-top:2pt }
+  .sentence-sheet table small { display:none }
+  .sentence-sheet .s-highlight { padding:6pt 10pt; background:var(--pale); margin:4pt 0; border-radius:0 }
+  .sentence-sheet .s-highlight p { margin:2pt 0; font-size:9.5pt }
 }

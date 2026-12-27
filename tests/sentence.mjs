@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 
 const url=process.env.QA_URL||'http://127.0.0.1:4173/';
 const browser=await chromium.launch({channel:process.env.QA_BROWSER||'chrome'});
 const title='Susunan kalimat dan pemilihan predikat';
+const filename='RUNG-Susunan-Kalimat.pdf';
+const asset=await readFile(new URL('../rung/dist/assets/'+filename,import.meta.url));
 const correct=[
   'Rani is at home now.',
   'Do they work here? · Does Rani work here?',
@@ -11,6 +14,35 @@ const correct=[
   'The reports are being checked now.',
   'has been writing'
 ];
+
+async function checkPrint(p,download){
+  const actions=p.locator('.sentence-actions');
+  const link=actions.getByRole('link',{name:'Unduh PDF'});
+  assert.ok(await link.isVisible());
+  assert.equal(await link.getAttribute('href'),'./assets/'+filename);
+  assert.ok(await actions.evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1));
+  await p.evaluate(()=>{window.print=()=>{window.printCalled=true};window.printCalled=false});
+  await actions.getByRole('button',{name:'Cetak'}).click();
+  assert.equal(await p.evaluate(()=>window.printCalled),true);
+  if(download){
+    const [file]=await Promise.all([p.waitForEvent('download'),link.click()]);
+    assert.equal(file.suggestedFilename(),filename);
+    assert.ok((await readFile(await file.path())).equals(asset));
+  }
+  assert.ok(await p.locator('.sentence-handout').isHidden());
+  await p.emulateMedia({media:'print'});
+  const sheets=p.locator('.sentence-sheet');
+  assert.equal(await sheets.count(),2);
+  assert.deepEqual(await sheets.locator('tbody').evaluateAll(rows=>rows.map(t=>t.rows.length)),[4,4,6]);
+  const content=await p.innerText('body');
+  assert.match(content,/Who called you\?[\s\S]+Who did you call\?[\s\S]+Present perfect continuous/);
+  assert.doesNotMatch(content,/Who wrote the report|Unduh PDF|Cek penguasaan/);
+  assert.equal(await p.locator('textarea:visible,nav:visible,#lesson-status:visible,.study-line:visible,.sentence:visible').count(),0);
+  const pdf=await p.pdf({format:'A4',preferCSSPageSize:true});
+  assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,2);
+  await p.emulateMedia({media:'screen'});
+  return content;
+}
 
 async function check(width){
   const p=await browser.newPage({viewport:{width,height:844}});
@@ -25,6 +57,8 @@ async function check(width){
         el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().right<=innerWidth+1)),`Lebar ${width}`);
   };
   await go('belajar/phrase');
+  await p.locator('.study-article').waitFor();
+  assert.equal(await p.locator('.sentence-actions,.sentence-handout').count(),0);
   await p.click('.study-aside a[href="#belajar/sentence"]');
   await p.locator('.sentence-parts').waitFor();
   assert.equal(await p.innerText('h1'),title);
@@ -32,6 +66,7 @@ async function check(width){
   await fit();
   const note='Who wrote the report?';
   await p.fill('textarea',note);
+  const printed=await checkPrint(p,true);
   await p.click('.sentence-next');
   await p.locator('.sentence-forms').waitFor();
   assert.deepEqual(await p.locator('.sentence tbody').evaluateAll(rows=>rows.map(t=>t.rows.length)),[4,6]);
@@ -41,6 +76,7 @@ async function check(width){
   for(const id of ['present','past','future','ongoing','passive'])
     assert.equal(await p.locator(`.sentence a[href="#belajar/${id}"]`).count(),1);
   await fit();
+  assert.equal(await checkPrint(p,false),printed);
   for(const form of ['write','wrote','written','writing']){
     const link=p.locator(`.sentence-forms a[href="#kamus/cari/${form}"]`);
     assert.equal(await link.count(),1);
@@ -58,10 +94,12 @@ async function check(width){
   const article=await p.innerText('.sentence');
   for(const q of ['Do they check?','Does she check?','Did Rani write it?'])assert.ok(article.includes(q));
   await fit();
+  assert.equal(await checkPrint(p,false),printed);
   await p.reload();
   assert.equal(await p.inputValue('textarea'),note);
   await p.click('.study-aside a[href="#belajar/present"]');
   await p.getByRole('heading',{name:'Simple present',exact:true}).waitFor();
+  assert.equal(await p.locator('.sentence-actions,.sentence-handout').count(),0);
   await go('belajar/sentence');
   await p.click('[data-study="rate-lesson/known"]');
   await p.click('#lesson-status a[href="#latihan/cek-sentence"]');
@@ -94,7 +132,7 @@ async function check(width){
   }
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(`Lulus ${width}px — susunan, pola, pertanyaan, 4/5, catatan, review, kesalahan dan progres.`);
+  console.log(`Lulus ${width}px — tiga tab, cetak 2 halaman, unduh PDF, 4/5, catatan, review, kesalahan dan progres.`);
 }
 
 try {

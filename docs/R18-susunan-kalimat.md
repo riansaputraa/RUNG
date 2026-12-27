@@ -96,3 +96,14 @@ Jalankan `npm run test:sentence` dengan server lokal di port 4173. Untuk pratinj
 - Buka materi dari *Noun phrases*. Tulis catatan, buka ketiga bagian, lalu lanjut ke *Simple present*.
 - Periksa empat pola *be*, enam pasang contoh aktif dan pasif, lima tautan materi lanjutan, serta bentuk pertanyaan dengan *do*, *does*, *did* dan *who*. Pada lebar 390 piksel, buka keempat tautan kata di Kamus lalu kembali.
 - Tandai materi sudah dibaca. Jawab soal aktif–pasif dengan keliru dan empat soal lain dengan benar. Baca pembahasan setiap soal. Setelah muat ulang, periksa catatan, status Dikuasai, jadwal Review, kesalahan dan riwayat di Progres.
+
+## 7. Cetak dan unduh PDF
+
+Buka [Susunan kalimat dan pemilihan predikat](http://127.0.0.1:4173/#belajar/sentence) di Belajar → Belajar umum → Grammar. Dari tab Susunan, Pola waktu, atau Pertanyaan, pilih **Unduh PDF** untuk menyimpan [materi dua halaman](../rung/dist/assets/RUNG-Susunan-Kalimat.pdf) atau **Cetak** untuk memilih printer. Gunakan kertas A4 dengan orientasi tegak.
+
+1. **Susunan kalimat dan pemilihan predikat** memuat unsur kalimat, langkah memilih predikat, pola pertanyaan, kata bantu, serta perbedaan *Who called you?* dan *Who did you call?*
+2. **Pola waktu, aktif dan pasif** memuat V1, V2, V3, V-ing, empat pola *be*, enam pasang pola aktif–pasif dan contoh penggunaannya.
+
+Catatan pribadi, hasil belajar, latihan dan menu website tetap di layar. Lembar cetak memakai tabel yang sama dengan materi. Setelah mengubah isi atau tata letak cetak, jalankan `npm run pdf:sentence` untuk membuat ulang berkas unduhan dengan Chrome. Jalankan `npm run test:sentence` di server lokal dan sertakan PDF terbaru saat mengirim perubahan.
+
+**Uji 27 Desember 2026** — Pada lebar 360, 390, 757 dan 1280 piksel, ketiga tab menghasilkan isi cetak yang sama. Unduhan cocok dengan berkas proyek. Tombol khusus ini tidak muncul di *Noun phrases* dan *Simple present*. Pada simulasi perangkat sentuh 360, 390 dan 757 piksel, teks tiap halaman PDF hasil cetak sama dengan teks berkas unduhan. Kedua halaman diperiksa dalam warna dan hitam putih tanpa printer fisik.

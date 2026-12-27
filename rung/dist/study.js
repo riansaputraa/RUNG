@@ -273,7 +273,11 @@ const study = (() => {
     const idx = sequence.indexOf(l);
     const next = sequence[idx+1];
     const rec = data.memory[lessonKey(l)];
-    return `<div class="study-line"><div class="study-actions">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${link('peta','Peta belajar','target','quiet')}${link('rencana','Rencana harian','calendar-days','quiet')}</div>${bookmark(l)}</div>
+    const printActions = l.id === 'sentence' ? `<div class="sentence-actions">
+      ${btn('print-sentence','Cetak','printer','quiet','title="Cetak semua bagian materi dalam dua halaman A4"')}
+      <a class="study-btn quiet" href="./assets/RUNG-Susunan-Kalimat.pdf" download title="Unduh materi lengkap · PDF 2 halaman">${icon('file-text')}Unduh PDF</a>
+    </div>` : '';
+    return `<div class="study-line"><div class="study-actions">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${link('peta','Peta belajar','target','quiet')}${link('rencana','Rencana harian','calendar-days','quiet')}${printActions}</div>${bookmark(l)}</div>
       <div class="study-split">
       <article class="s-panel study-article">
         <strong class="s-topic">${l.topic==='TOEFL'?'TOEFL iBT':l.topic} · Materi ${idx + 1} dari ${sequence.length}</strong>
@@ -606,6 +610,7 @@ const study = (() => {
   function handle(button) {
     const [action, value] = button.dataset.study.split('/');
     switch (action) {
+      case 'print-sentence': window.print(); break;
       case 'memorize': {
         const deck = currentDeck();
         const index = Number(value);

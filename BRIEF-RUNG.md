@@ -291,6 +291,7 @@
 - [x] **Susunan kalimat** — Tambahkan pelajaran setelah *Noun phrases*. Bahas subjek, predikat, objek, pelengkap, keterangan, pernyataan, pertanyaan ya/tidak, serta pertanyaan yang menanyakan subjek atau unsur lain.
 - [x] **Pemilihan predikat** — Pandu pelajar memilih kosakata, membedakan *be* + pelengkap dari verba utama, menentukan aktif atau pasif jika sesuai, lalu memilih waktu, bentuk kata kerja, dan kata bantu. Tautkan bentuk V1, V2, V3, dan V-ing ke Kamus.
 - [x] **Tabel perbandingan** — Sajikan empat pola *be* dan enam pasang pola aktif–pasif beserta situasi dan contoh. Hubungkan dengan materi *Simple present*, *Simple past & present perfect*, *Future forms*, *Present continuous*, dan *Passive voice*. Jelaskan *present perfect continuous* serta bentuk pasifnya yang jarang dipakai.
+- [x] **Cetak dan unduh PDF** — Khusus R18, sediakan kedua tombol di Susunan, Pola waktu, dan Pertanyaan. Dari tab mana pun, gabungkan materi kedua lembar menjadi dua halaman A4 tanpa navigasi, catatan pribadi, progres, atau latihan.
 - [x] **Latihan** — Masukkan lima soal berbeda dengan kunci dan pembahasan. Gunakan aturan penguasaan R05 dan hubungkan hasilnya ke Review, Buku kesalahan, dan Progres.
 - [x] **Uji** — Dari *Noun phrases*, buka materi baru lalu lanjut ke *Simple present*. Cek perbedaan *Who called you?* dan *Who did you call?*, perubahan aktif ke pasif dengan waktu yang sama, serta penggunaan *do/does/did*. Uji skor 4/5 dan pemulihan catatan serta progres setelah muat ulang. Periksa tabel di HP, tablet, dan desktop, lalu sinkronkan layar dan tautan prototipe Figma yang berubah.
 
@@ -299,6 +300,10 @@
 **27 Desember 2026 · Website dan pengujian** — [Pelajaran R18](http://127.0.0.1:4177/#belajar/sentence) menjadi langkah 3 dari 13 di Belajar umum. [Uji Chrome](tests/sentence.mjs) lulus pada 360, 390, 757, dan 1280 px, termasuk lima soal berbeda, hasil 4/5, pemulihan catatan dan pemeriksaan Review, Buku kesalahan serta Progres. `npm test`, `npm run test:account` dan `npm run test:preview` lulus. Lihat [rincian uji](docs/R18-susunan-kalimat.md#6-bukti-uji-27-desember-2026).
 
 **27 Desember 2026 · Figma** — [Layar 76–102](docs/R02-jalur-belajar.md#desain-website-di-figma) memuat tiga bagian, Kamus, pelajaran terkait, contoh lima soal dan [hasil 4/5](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=82-8271). Pemeriksaan per ukuran menemukan 102 layar tanpa tumpang tindih. Seluruh 517 tautan yang diperiksa pada layar 03, 04, 36 dan 76–102 memiliki tujuan di halaman yang sama. Tautan dari *Noun phrases* kini membuka [Susunan](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=76-8126).
+
+**27 Desember 2026 · Cetak R18** — [PDF dua halaman A4](rung/dist/assets/RUNG-Susunan-Kalimat.pdf) tersedia dari [ketiga tab](http://127.0.0.1:4173/#belajar/sentence). `npm run test:sentence` lulus pada 360, 390, 757, dan 1280 px di website, pratinjau tamu dan pratinjau versi akun dalam mode tamu. `npm run test:preview` juga lulus. Teks hasil cetak cocok dengan unduhan dan tata letaknya diperiksa dalam warna serta hitam putih. [Layar Figma 76–78](docs/R02-jalur-belajar.md#desain-website-di-figma) sudah dibandingkan dengan website di tiga ukuran. Seluruh 18 tautan baru mengarah ke pratinjau atau unduhan PDF sesuai tombolnya. Lihat [cara mencetak dan memperbarui PDF](docs/R18-susunan-kalimat.md#7-cetak-dan-unduh-pdf).
+
+**28 Desember 2026 · Uji ulang** — Saat `npm test`, 51 tes data dan seluruh rangkaian Chrome sebelum Kamus lulus. Uji Kamus terakhir melaporkan `listeningPlayer is not defined`. Tanpa perubahan kode, `npm run test:workbook` kemudian lulus pada 360 dan 1280 px di server terpisah dan di server awal.
 
 ## Prioritas 1 · Migrasi setelah R18
 
