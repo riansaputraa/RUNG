@@ -8,7 +8,7 @@ Setiap baris berisi judul, tujuan, dan status. Klik judul untuk membuka ulang ma
 
 | Jalur | Langkah | Awal jalur |
 | --- | ---: | --- |
-| Belajar umum | 12 | Parts of speech → Noun phrases → Simple present |
+| Belajar umum | 13 | Parts of speech → Noun phrases → [Susunan kalimat dan pemilihan predikat](R18-susunan-kalimat.md) → Simple present |
 | TOEFL ITP | 6 | Simple present → Noun phrases → Simple past & present perfect |
 | TOEFL iBT | 3 | Reading for details → Author’s purpose → Sequence & cause |
 | IELTS | 4 | True, False, Not Given → Matching headings → Facts & opinions |
@@ -29,5 +29,5 @@ Persentase jalur dihitung dari jumlah materi yang dikuasai dibagi jumlah langkah
 ## Data dan pengujian
 
 - `mastery.js` menghitung ulang status dari riwayat. `rung.study.v1` mempertahankan catatan dan penjadwalan sebelumnya, dengan tambahan `checks.drafts` dan `checks.history` untuk cek materi. Gunakan browser, profil dan alamat website yang sama.
-- `lesson-checks.js` memilih soal RUNG dari paket tetap atau drilling berdasarkan ID pelajaran. Tujuh materi punya set khusus, berisi 35 soal tambahan. Nomor soal dan urutan pilihan perlu dipertahankan untuk membuka riwayat lama. Semua 19 materi dapat diuji tanpa berkas pratinjau adaptasi.
-- Jalankan `node --test scripts/test-peta.mjs` untuk aturan penguasaan, sumber, dan urutan. Dengan server lokal aktif, `node tests/peta.mjs` menguji alur Chrome. `npm test` menjalankan keduanya bersama rangkaian uji RUNG lainnya.
+- `lesson-checks.js` memilih soal RUNG dari paket tetap atau drilling berdasarkan ID pelajaran. Delapan materi punya set khusus, berisi 40 soal tambahan. Nomor soal dan urutan pilihan perlu dipertahankan untuk membuka riwayat lama. Semua 20 materi dapat diuji tanpa berkas pratinjau adaptasi.
+- Jalankan `node --test scripts/test-peta.mjs` untuk aturan penguasaan, sumber, dan urutan. Dengan server lokal aktif, `node tests/peta.mjs` menguji alur Chrome. `node tests/sentence.mjs` memeriksa langkah ketiga Belajar umum, termasuk pemulihan catatan dan hasil 4/5. `npm test` menjalankan semua pemeriksaan ini bersama rangkaian uji RUNG lainnya.

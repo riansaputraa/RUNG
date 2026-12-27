@@ -25,7 +25,8 @@ test('Alamat kategori dan materi unik, dengan sumber dan kosakata yang tersedia'
     assert.ok(!paths.has(lesson.id), lesson.id);
     paths.add(lesson.id);
     assert.ok(categories.some(c => c.name === lesson.topic), lesson.title);
-    assert.ok(books[lesson.source]?.url, lesson.title);
+    if (lesson.id==='sentence') assert.equal(lesson.sourceName,'Materi RUNG');
+    else assert.ok(books[lesson.source]?.url, lesson.title);
     assert.ok(vocabDecks.some(d => d.id === lesson.deck), lesson.title);
     assert.ok(lesson.prompt && lesson.answer && lesson.why, lesson.title);
     assert.ok(lesson.examples.every(e => e.length === 3 && e.every(Boolean)), lesson.title);

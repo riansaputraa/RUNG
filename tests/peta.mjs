@@ -32,7 +32,7 @@ async function testPath(width){
   await go('beranda');
   await p.click('.home-position');
   await focus('belajar/parts');
-  assert.equal(await p.locator('.path-step').count(),12);
+  assert.equal(await p.locator('.path-step').count(),13);
   assert.match(await p.locator('.path-progress').innerText(),/4 dari 5/);
   await fit();
   await p.click('.path-focus .study-btn');
@@ -44,7 +44,7 @@ async function testPath(width){
   await p.reload();
   await focus('belajar/phrase');
   assert.equal(await step('parts').locator('.path-status').innerText(),'Sudah dibaca');
-  assert.match(await p.locator('.path-score').innerText(),/0 dari 12 dikuasai/);
+  assert.match(await p.locator('.path-score').innerText(),/0 dari 13 dikuasai/);
   await step('parts').locator('a[href="#latihan/cek-parts"]').click();
   await answer(false);
   await p.click('.session-title a');
@@ -74,7 +74,7 @@ async function testPath(width){
   await p.click('.path-result a[href="#peta"]');
   await focus('belajar/phrase');
   assert.equal(await step('parts').locator('.path-status').innerText(),'Dikuasai');
-  assert.match(await p.locator('.path-score').innerText(),/1 dari 12 dikuasai/);
+  assert.match(await p.locator('.path-score').innerText(),/1 dari 13 dikuasai/);
   await p.reload();
   await focus('belajar/phrase');
   await fit();
@@ -84,7 +84,7 @@ async function testPath(width){
   assert.match(await p.locator('.path-result').innerText(),/Perlu latihan/);
   assert.equal(await p.locator('.finish .primary').getAttribute('href'),'#latihan/cek-phrase');
   await go('progres');
-  assert.match(await p.locator('.path-summary').innerText(),/1 dari 12 dikuasai/);
+  assert.match(await p.locator('.path-summary').innerText(),/1 dari 13 dikuasai/);
   assert.equal(await p.locator('.progress a[href^="#hasil/"]').count(),2);
   await go('review');
   assert.match(await p.locator('.s-mistakes').innerText(),/3 soal/);
@@ -113,7 +113,7 @@ async function savedAnswers(){
   });
   await p.reload();
   await p.goto(new URL('#peta',url).href);
-  assert.match(await p.locator('.path-score').innerText(),/2 dari 12 dikuasai/);
+  assert.match(await p.locator('.path-score').innerText(),/2 dari 13 dikuasai/);
   assert.match(await p.locator('.path-score').innerText(),/0 materi dibaca/);
   await p.close();
   console.log('Lulus — jawaban tersimpan dari tantangan harian dan drilling mengisi peta tanpa mengubah status baca.');

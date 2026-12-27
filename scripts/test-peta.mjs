@@ -16,8 +16,8 @@ const correct=parts.map(id=>lessonChecks.resolve(id).answer);
 const incorrect=correct.map(n=>(n+1)%4);
 const five=(n)=>attempt(parts.slice(0,5),correct.slice(0,n).concat(incorrect.slice(n,5)));
 
-test('19 materi punya lima soal terkait yang bisa dibuka tanpa paket pratinjau',()=>{
-  assert.equal(lessons.length,19);
+test('20 materi punya lima soal terkait yang bisa dibuka tanpa paket pratinjau',()=>{
+  assert.equal(lessons.length,20);
   for(const lesson of lessons){
     const id=lesson.id;
     assert.equal(lessonChecks.get('cek-'+id).lesson,id);
@@ -52,7 +52,8 @@ test('Empat benar dari lima soal berbeda, tanpa mengandalkan skor paket atau dra
 });
 
 test('Posisi mengikuti materi terakhir, lalu sisa bacaan, latihan, dan keadaan tuntas',()=>{
-  const path=lessons.slice(0,3);
+  const path=lessons.slice(0,4);
+  assert.deepEqual(Array.from(path,l=>l.id),['parts','phrase','sentence','present']);
   const state=evidence([]);
   const memory={};
   const plan=(last,drafts={})=>mastery.plan(path,state,memory,drafts,last);
@@ -67,6 +68,6 @@ test('Posisi mengikuti materi terakhir, lalu sisa bacaan, latihan, dan keadaan t
   assert.equal(plan().targetUrl,'latihan/cek-parts');
   for(const l of path)state.get(l.id).mastered=true;
   assert.equal(plan().done,true);
-  assert.equal(plan().mastered,3);
+  assert.equal(plan().mastered,4);
   assert.equal(plan().targetUrl,'belajar/parts');
 });

@@ -1,6 +1,8 @@
 # R18 · Susunan kalimat dan pemilihan predikat
 
-**Draf materi Grammar dasar** untuk [brief R18](../BRIEF-RUNG.md#r18-susunan-kalimat-dan-pemilihan-predikat). Sumbernya dua lembar catatan pengguna tentang susunan kalimat dan tabel predikat. Urutan belajar yang diusulkan adalah *Noun phrases* → **Susunan kalimat dan pemilihan predikat** → *Simple present*.
+**Materi Grammar dasar** untuk [brief R18](../BRIEF-RUNG.md#r18-susunan-kalimat-dan-pemilihan-predikat). Sumbernya dua lembar catatan pengguna tentang susunan kalimat dan tabel predikat. Buka **Belajar → Belajar umum → Grammar**. Ikuti *Noun phrases* → **Susunan kalimat dan pemilihan predikat** → *Simple present*.
+
+Ketiga bagian memakai satu catatan dan satu riwayat penguasaan. Tautan berikut membuka [Susunan](http://127.0.0.1:4177/#belajar/sentence), [Pola waktu](http://127.0.0.1:4177/#belajar/sentence/pola), dan [Pertanyaan](http://127.0.0.1:4177/#belajar/sentence/tanya) di pratinjau lokal. Pada bagian Pola waktu, pilih bentuk kata untuk membuka Kamus atau pilih materi lanjutan di bawah tabel.
 
 ## 1. Mulai dari satu situasi
 
@@ -75,7 +77,7 @@ Untuk keadaan yang berlanjut, gunakan juga present perfect sederhana, misalnya *
 - Jika sudah ada kata bantu atau modal, pindahkan yang pertama ke depan subjek. *She has been working* menjadi *Has she been working?* Untuk *be* sebagai penghubung, *She is ready* menjadi *Is she ready?*
 - Jika yang ditanyakan adalah subjek, kata tanya sendiri mengisi posisi itu. *Who called you?* berarti “Siapa yang meneleponmu?” Bandingkan dengan *Who did you call?* yang berarti “Siapa yang kamu telepon?” Pada pertanyaan kedua, *you* adalah subjek.
 
-## 5. Draf cek penguasaan
+## 5. Cek penguasaan
 
 | Soal | Jawaban dan alasan |
 | --- | --- |
@@ -85,4 +87,12 @@ Untuk keadaan yang berlanjut, gunakan juga present perfect sederhana, misalnya *
 | Ubah *Rani is checking the reports now* menjadi pasif tanpa menyebut pelaku. | **The reports are being checked now.** *Reports* jamak. *Are being checked* mempertahankan makna sedang berlangsung. |
 | Rani mulai menulis satu jam lalu dan masih menulis. Lengkapi *Rani ___ the report for an hour* dengan bentuk *write* yang menekankan proses. | **Rani has been writing the report for an hour.** *Has been writing* menekankan durasi kegiatan yang masih berlangsung. |
 
-Saat memasukkan latihan ke RUNG, gunakan lima ID soal berbeda dan ambang penguasaan [R05](R05-peta-belajar.md). Untuk soal berpasangan, sediakan setiap pasangan sebagai satu pilihan jawaban agar kedua bentuk dinilai bersama.
+[Cek penguasaan](http://127.0.0.1:4177/#latihan/cek-sentence) memakai lima soal dengan ID `check/v1/sentence/01` sampai `05`. Dalam soal berpasangan, kedua bentuk dinilai bersama. Urutan soal diacak. Menurut [aturan R05](R05-peta-belajar.md), empat jawaban benar dari lima soal berbeda terakhir berarti materi sudah dikuasai. Penilaian bacaan tetap terpisah dari skor latihan.
+
+## 6. Bukti uji 27 Desember 2026
+
+Jalankan `npm run test:sentence` dengan server lokal di port 4173. Untuk pratinjau di port lain, atur `QA_URL`. Pengujian Chrome lulus pada lebar 360, 390, 757, dan 1280 piksel.
+
+- Buka materi dari *Noun phrases*. Tulis catatan, buka ketiga bagian, lalu lanjut ke *Simple present*.
+- Periksa empat pola *be*, enam pasang contoh aktif dan pasif, lima tautan materi lanjutan, serta bentuk pertanyaan dengan *do*, *does*, *did* dan *who*. Pada lebar 390 piksel, buka keempat tautan kata di Kamus lalu kembali.
+- Tandai materi sudah dibaca. Jawab soal aktif–pasif dengan keliru dan empat soal lain dengan benar. Baca pembahasan setiap soal. Setelah muat ulang, periksa catatan, status Dikuasai, jadwal Review, kesalahan dan riwayat di Progres.

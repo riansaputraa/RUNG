@@ -31,6 +31,21 @@ const lessons = [
     why: 'Intinya box. Ada satu kotak meskipun isinya banyak pensil.'
   },
   {
+    id: 'sentence', topic: 'Grammar', title: 'Susunan kalimat dan pemilihan predikat',
+    summary: 'Pilih predikat dan ubah pernyataan menjadi pertanyaan.',
+    sourceName: 'Materi RUNG', section: 'Grammar dasar · Susunan kalimat dan predikat', deck: 'daily',
+    intro: 'Rani memeriksa laporan itu setiap pagi. Bagaimana cara menyatakan kegiatan ini dalam bahasa Inggris?',
+    rule: 'Mulai dengan subjek. Predikat menyampaikan apa yang dilakukan subjek atau bagaimana keadaannya.',
+    examples: [
+      ['Who called you?', 'Siapa yang meneleponmu?', 'Who menggantikan subjek Rani dalam “Rani called you.” Pertahankan bentuk lampau called.'],
+      ['Who did you call?', 'Siapa yang kamu telepon?', 'Who menggantikan objek Rani dalam “You called Rani.” Subjeknya tetap you. Did menandai waktu lampau, lalu gunakan call.']
+    ],
+    tip: 'Cari dulu siapa yang melakukan tindakan. Itu membantu menentukan apakah kamu perlu do, does, atau did.',
+    prompt: 'Rani wrote the report. Bagaimana menanyakan siapa yang menulisnya? Lalu bagaimana menanyakan apa yang Rani tulis?',
+    answer: 'Who wrote the report? · What did Rani write?',
+    why: 'Who menjadi subjek sehingga wrote tetap berbentuk lampau. What menanyakan objek. Gunakan did sebelum Rani dan bentuk dasar write setelahnya.'
+  },
+  {
     id: 'present', topic: 'Grammar', title: 'Simple present',
     summary: 'Ceritakan fakta dan rutinitas sehari-hari.',
     source: 5, section: 'Simple Present Tense, hlm. 6', deck: 'daily',

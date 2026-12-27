@@ -260,7 +260,7 @@ const study = (() => {
     data.last = l.id;
     if (path.includes(l)) data.lastByTrack[currentTrack().id] = l.id;
     save();
-    const source = books[l.source];
+    const source = l.sourceName ? {title:l.sourceName} : books[l.source];
     const practice=lessonWords(l);
     if (location.hash.split('/')[2]==='hafal') {
       return `<div class="v-session">
@@ -277,11 +277,12 @@ const study = (() => {
       <div class="study-split">
       <article class="s-panel study-article">
         <strong class="s-topic">${l.topic==='TOEFL'?'TOEFL iBT':l.topic} · Materi ${idx + 1} dari ${sequence.length}</strong>
-        <h1>${l.title}</h1><p>${l.intro}</p>
+        <h1>${l.title}</h1>
+        ${l.id==='sentence'?sentenceLesson(l):`<p>${l.intro}</p>
         <div class="s-highlight"><strong>${icon('lightbulb')} Inti materi</strong><p>${l.rule}</p></div>
         <h2>Contoh pemakaian</h2>
         ${l.examples.map(([en, id, why]) => `<div class="s-example"><strong lang="en">${en}</strong><span>${id}</span><p>${why}</p></div>`).join('')}
-        <p><strong>Ingat juga.</strong> ${l.tip}</p>
+        <p><strong>Ingat juga.</strong> ${l.tip}</p>`}
         <section class="s-prompt" id="study-question">
           <h2>Coba ingat</h2><p>${l.prompt}</p>
           <details><summary>Lihat pembahasan ${icon('chevron-down')}</summary>

@@ -20,6 +20,13 @@ const lessonChecks = (() => {
 04|Which phrase is the complete subject in “The woman by the stairs reads a book”?|The woman/by the stairs/The woman by the stairs|C|By the stairs menjelaskan woman dan termasuk dalam frasa subjek. Reads mengawali predikat.
 05|The photos in this album ___ old. Choose the simple present.|are/is/was|A|Photos adalah inti jamak sehingga memakai are. Album hanya melengkapi frasa in this album.
 `);
+  group('sentence',`
+01|Susun “at home · Rani · is · now” menjadi pernyataan yang diawali dengan Rani.|Rani at home is now./Rani is at home now./Rani does at home now.|B|Rani adalah subjek. Is menghubungkan subjek dengan lokasi at home. Now menerangkan waktunya.
+02|Ubah “They work here” dan “Rani works here” menjadi pertanyaan ya atau tidak.|Do they work here? · Does Rani work here?/Does they work here? · Do Rani work here?/Do they work here? · Does Rani works here?|A|They memakai do dan Rani memakai does. Sesudah keduanya gunakan bentuk dasar work. Akhiran -s pada works sudah diwakili oleh does.
+03|Dari “Rani called you”, tanyakan siapa yang menelepon. Lalu dari “You called Rani”, tanyakan siapa yang kamu telepon.|Who did you call? · Who called you?/Who called you? · Who did you called?/Who called you? · Who did you call?|C|Who menggantikan subjek pada pertanyaan pertama. Pada pertanyaan kedua you tetap subjek, sedangkan who menggantikan objek. Did menandai waktu lampau sehingga kata kerjanya call.
+04|Ubah “Rani is checking the reports now” menjadi pasif tanpa menyebut pelaku. Pertahankan waktu dan maknanya.|The reports are checked daily./The reports are being checked now./The reports is being checked now.|B|The reports menjadi subjek jamak sehingga memakai are. Being mempertahankan makna sedang berlangsung dan checked adalah V3 dari check.
+05|Rani mulai menulis satu jam lalu dan masih menulis. Pilih bentuk write yang menekankan durasi proses itu.|has been writing/has been written/wrote|A|Rani has been writing the report for an hour. Gunakan has untuk Rani, lalu been dan writing. Rani melakukan tindakan yang masih berlangsung.|Rani ___ the report for an hour.
+`);
   group('ongoing',`
 01|Listen! The baby ___ upstairs right now.|cry/is crying/are crying|B|Baby tunggal. Gunakan is dengan bentuk crying untuk tindakan yang sedang berlangsung.
 02|We ___ the kitchen at the moment. Use the present continuous.|are painting/painted/is painting|A|Subjek we membutuhkan are. At the moment menandai tindakan yang sedang berlangsung.

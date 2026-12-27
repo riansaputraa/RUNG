@@ -19,7 +19,7 @@ Pilih nama jalur di bagian atas beranda atau buka **Profil belajar → Jalur bel
 
 ## Desain website di Figma
 
-Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=42-72), pilih ukuran layar untuk membuka beranda. Ketiga halaman memakai nomor yang sama untuk 75 layar. Buka **Present** dari layar 01 untuk mencoba navigasi.
+Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=42-72), pilih ukuran layar untuk membuka beranda. Ketiga halaman memakai nomor yang sama untuk 102 layar. Buka **Present** dari layar 01 untuk mencoba navigasi.
 
 - [Tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-72) menampilkan dua baris navigasi dan dua kolom kategori.
 - [Desktop 1280 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-2103) menampilkan empat kategori dalam satu baris.
@@ -28,11 +28,12 @@ Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node
 | Alur | Nomor layar di setiap ukuran | Contoh yang bisa dilihat |
 | --- | --- | --- |
 | Beranda dan jalur | 01, 02, 16–18, 25 | Lanjutkan Noun phrases di langkah kedua. Buka pilihan empat jalur atau lihat kunjungan pertama di layar 25. |
-| Belajar | 03–05, 32–34, 36, 64 | Daftar materi, pustaka, peta belajar dan contoh pelajaran. |
-| Hafalan dari materi | 48–49, 66–67 | Latih 10 kata dari Parts of speech atau Noun phrases. Posisi latihan terpisah dari hafalan bab di Kamus. |
-| Cek penguasaan | 68–69 | Lihat satu soal Noun phrases dan pembahasannya. |
-| Kamus | 06–09, 75 | Pilih contoh **went** di Cari arti untuk melihat kata dasar **go**. Buka Per tema atau Kata saya. |
-| Bab tematik | 43, 65, 73–74 | Buka bab 54 dari Simple present, bab 26 dari Noun phrases, bab 45 dari Reading for details atau bab 42 dari True, False, Not Given. |
+| Belajar | 03–05, 32–34, 36, 64, 81–84 | Daftar materi, pustaka, peta belajar dan materi terkait Grammar. |
+| [Susunan kalimat](R18-susunan-kalimat.md) | 76–78 | Dari langkah ketiga atau tombol di bawah *Noun phrases*, buka Susunan, Pola waktu, dan Pertanyaan. Lanjut ke *Simple present* di layar 64. |
+| Hafalan dari materi | 48–49, 66–67, 91–92 | Latih 10 kata dari Parts of speech, Noun phrases atau Susunan kalimat. Posisi latihan terpisah dari hafalan bab di Kamus. |
+| Cek penguasaan | 68–69, 79–80, 93–101 | Lihat contoh soal Noun phrases. Untuk Susunan kalimat, ikuti **Cek jawaban** dan **Soal berikutnya** sampai hasil 4/5. Prototipe memperlihatkan contoh kesalahan pada soal keempat. |
+| Kamus | 06–09, 75, 85–90 | Dari layar 76–77, buka *careful*, *check*, *write*, *wrote*, *written* atau *writing*. Pilih contoh **went** di Cari arti untuk melihat kata dasar **go**. Buka Per tema atau Kata saya. |
+| Bab tematik | 43, 65, 73–74, 102 | Buka bab 49 dari Passive voice, bab 54 dari Simple present, bab 26 dari Noun phrases, bab 45 dari Reading for details atau bab 42 dari True, False, Not Given. |
 | Cetak dan hafalan per bab | 44, 52–54, 62–63 | Pratinjau A4 dan contoh hafalan bab 01 serta bab 54. |
 | Review dan Buku kesalahan | 10, 30, 35, 37, 71–72 | Ulangi kosakata atau lihat contoh latihan ulang untuk jawaban salah. |
 | Tes awal | 39, 40, 57–61, 50 | Ikuti enam soal dan lihat saran materi di layar 50. |
@@ -42,7 +43,7 @@ Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node
 | Listening dan simulasi | 41–42, 51, 56 | Petunjuk simulasi, contoh bagian Listening, latihan A Change of Plans dan pembahasan. |
 | Progres dan pengaturan | 20–24, 45–47 | Dasbor, pencarian, simpanan, profil, target harian, serta keterangan akun, data dan akses pengelola pada versi tamu. |
 
-**Pembaruan 27 Desember 2026** — Prototipe memakai contoh data dari [website versi tamu](https://github.com/riansaputraa/RUNG/tree/8a64a15/rung/dist). Gunakan website untuk mencoba semua bab, memasukkan jawaban sendiri, memutar audio, mencetak dan menyimpan progres. Alur masuk dan penyuntingan konten dengan hak pengelola tersedia di [versi akun](R11-akun-dan-sinkronisasi.md).
+**Pembaruan 27 Desember 2026** — Buka contoh R18 untuk [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=76-20713), [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=76-8126) atau [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=76-33044). Prototipe memakai contoh data dari [website versi tamu](../rung/dist). Gunakan website untuk mencoba semua bab, memasukkan jawaban sendiri, memutar audio, mencetak dan menyimpan progres. Alur masuk dan penyuntingan konten dengan hak pengelola tersedia di [versi akun](R11-akun-dan-sinkronisasi.md).
 
 ## Cara memeriksa ulang
 
