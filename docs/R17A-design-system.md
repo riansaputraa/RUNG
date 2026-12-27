@@ -1,5 +1,7 @@
 # R17A · Soft Liquid Glass
 
+**Disetujui 28 Desember 2026** sebagai acuan visual R17. Profil dan progres contoh hanya untuk prototipe.
+
 Rancangan ini memakai identitas RUNG yang sudah ada. Pelajar melihat materi terakhir dan target harian di Beranda, memilih pelajaran di Belajar dan mencari arti di Kamus. Kaca membantu memisahkan area navigasi dan ringkasan. Teks belajar, contoh dan opsi jawaban memiliki latar yang lebih pekat.
 
 ## Coba desain

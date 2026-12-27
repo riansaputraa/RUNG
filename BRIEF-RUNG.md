@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R17A Design System & Liquid Glass UI](#r17a-design-system--liquid-glass-ui) mendahului [R17](#r17-bangun-website-dengan-react-dan-supabase). Tinjau prototipe bersama pengguna sebelum migrasi.
+**Prioritas berikutnya** — [R17 Bangun website dengan React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) memakai desain [R17A yang disetujui](#r17a-design-system--liquid-glass-ui).
 
-**Cara mulai** — Kamu bisa menulis **“Tinjau R17A”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17A”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R17”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -318,17 +318,19 @@
 - [x] Buat prototipe Beranda, Kamus dan Belajar yang bisa dicoba di HP, tablet dan desktop. Pertahankan enam menu utama dan tiga tab Kamus.
 - [x] Sinkronkan layar dan tautan prototipe ke halaman terpisah di Figma RUNG. Pertahankan acuan website lama.
 - [x] Uji keterbacaan, navigasi, fokus, gerak dan performa di layar kecil. Catat kondisi pengujian.
-- [ ] Tinjau Beranda, Kamus dan Belajar bersama pengguna. Catat persetujuan atau revisinya sebelum memulai R17.
+- [x] Tinjau Beranda, Kamus dan Belajar bersama pengguna. Catat persetujuan atau revisinya sebelum memulai R17.
 
 **28 Desember 2026 · Prototipe siap ditinjau** — [Panduan R17A dan bukti uji](docs/R17A-design-system.md) mencatat pemasangan affectUI serta [rung-ui-design](.agents/skills/rung-ui-design/SKILL.md). Keduanya lulus validasi. Buka [Beranda](http://127.0.0.1:4187/), [Belajar](http://127.0.0.1:4187/#belajar) dan [Kamus](http://127.0.0.1:4187/#kamus) dengan `npm run preview:r17a`. Prototipe memakai data sementara. R17 belum dimulai.
 
-**28 Desember 2026 · Uji dan Figma** — `npm run test:r17a` lulus di Chrome pada 360, 390, 757 dan 1280 px, dengan emulasi sentuhan pada tiga lebar pertama. Rasio kontras terendah dari sampel teks sebesar 4,94 banding 1. [Halaman Figma R17A](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=101-8) memiliki satu panduan, 60 layar dan 660 tujuan klik yang sudah diperiksa. Langkah berikutnya adalah meninjau kedua tema dan mencatat keputusan pengguna.
+**28 Desember 2026 · Uji dan Figma** — `npm run test:r17a` lulus di Chrome pada 360, 390, 757 dan 1280 px, dengan emulasi sentuhan pada tiga lebar pertama. Rasio kontras terendah dari sampel teks sebesar 4,94 banding 1. [Halaman Figma R17A](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=101-8) memiliki satu panduan, 60 layar dan 660 tujuan klik yang sudah diperiksa.
+
+**28 Desember 2026 · Persetujuan** — Pengguna menyetujui desain Soft Liquid Glass untuk R17 dan meminta diberi kabar ketika koneksi ke proyek Supabase miliknya diperlukan. Gunakan tampilan yang disetujui dengan data belajar pengguna, tanpa menyalin profil atau progres contoh.
 
 ## Prioritas 1 · Migrasi setelah R17A
 
 ### R17 Bangun website dengan React dan Supabase
 
-**Prasyarat** — Dapatkan persetujuan desain [R17A](#r17a-design-system--liquid-glass-ui). Selesaikan dan uji [R18](#r18-susunan-kalimat-dan-pemilihan-predikat) sebelum memulai build. Pertahankan materi baru, posisi di peta belajar, dan hasil latihannya saat migrasi.
+**Prasyarat terpenuhi** — Desain [R17A](#r17a-design-system--liquid-glass-ui) disetujui dan materi [R18](#r18-susunan-kalimat-dan-pemilihan-predikat) sudah diuji. Pertahankan materi baru, posisi di peta belajar, dan hasil latihannya saat migrasi.
 
 **Keputusan · 25 Desember 2026** — Pengguna memilih **React** untuk frontend dan **Supabase** untuk backend RUNG. Keputusan ini berlaku saat pengembangan dimulai. Migrasi belum dikerjakan.
 
