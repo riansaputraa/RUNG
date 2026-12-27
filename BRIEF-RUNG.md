@@ -2,7 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Cara mulai** — Pilih satu kode di bawah. Kamu bisa menulis **“Kerjakan R01”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R06”**. Urutan ini usulan awal. Fitur tambahan bisa menunggu sampai alur utama siap.
+**Prioritas sebelum build** — Kerjakan [R18 Susunan kalimat dan pemilihan predikat](#r18-susunan-kalimat-dan-pemilihan-predikat) terlebih dahulu. Mulai R17 (build website dengan React dan Supabase) setelah materi dan latihan R18 selesai diuji.
+
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R18”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R18”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -16,6 +18,7 @@
 | 4 · Siapkan pengalaman ujian | [R11 Akun dan sinkronisasi](#r11-akun-dan-sinkronisasi) → [R12 Simulasi ujian](#r12-simulasi-ujian) → [R13 Dasbor kemajuan](#r13-dasbor-kemajuan) |
 | 5 · Siapkan peluncuran | [R14 Pengelolaan konten](#r14-pengelolaan-konten) → [R15 Uji sebelum rilis](#r15-uji-sebelum-rilis) |
 | Untuk nanti · Vocabulary | [R16 Hafalan kosakata bertingkat dan lembar cetak](#r16-hafalan-kosakata-bertingkat-dan-lembar-cetak) |
+| Prioritas sebelum build · Grammar dasar | [R18 Susunan kalimat dan pemilihan predikat](#r18-susunan-kalimat-dan-pemilihan-predikat) |
 | Opsional | [O01 Kosakata dari bacaan](#o01-kosakata-dari-bacaan) · [O02 Motivasi belajar](#o02-motivasi-belajar) · [O03 Tutor AI](#o03-tutor-ai) |
 
 **Cara mencatat progres** — Centang `[x]` hanya untuk langkah yang sudah terbukti. Satu brief selesai jika seluruh kotaknya tercentang, termasuk uji terakhir. Tulis hasil uji dan tanggal di bawah brief tersebut. Kalau ada kendala, tambahkan baris **Terhambat** diikuti alasan dan cara membukanya. Jalankan `node scripts/status-brief.mjs` untuk melihat rekap dari checklist ini.
@@ -261,6 +264,23 @@
 **Tambahan 26 Desember 2026** — 50 bab, 1.250 entri tematik, 1.208 bentuk Inggris berbeda dan 2.750 pelafalan. Kamus menghubungkan 38.085 kelompok makna Inggris–Indonesia. `npm run test:workbook -- --pdf` lulus pada 360 dan 1280 piksel. Kedua PDF memuat 50 halaman A4 mendatar, masing-masing dengan empat kelompok kata lengkap. Uji akun lokal melanjutkan hafalan bab pertama di perangkat kedua.
 
 **Bukti uji** — `npm test` lulus dengan 50 tes data dan rangkaian Chrome. Pada lebar 360 dan 1280 piksel, `npm run test:vocabulary` memeriksa pencarian, posisi terakhir, penilaian, Review dan filter cetak. `npm run test:account` memverifikasi kelanjutan sesi di perangkat kedua pada Supabase lokal. Dua PDF A4 masing-masing 9 halaman, warna dan hitam putih, cocok dengan semua nomor, kata dan arti. Garis lipat memisahkan kedua kolom. Uji kartu pribadi 70 dan 100 karakter lulus. Pengujian cetak memakai PDF, tanpa printer fisik.
+
+## Prioritas sebelum build · Grammar dasar
+
+### R18 Susunan kalimat dan pemilihan predikat
+
+**Letak materi** — Belajar → Belajar umum → Grammar. Sisipkan setelah *Noun phrases* dan sebelum *Simple present* di [Peta belajar R05](docs/R05-peta-belajar.md). Pelajar mulai dengan menyusun kalimat, kemudian mempelajari tiap tense lebih dalam di materi yang sudah ada.
+
+**Hasil yang dicari** — Dari satu situasi, pelajar bisa menentukan siapa atau apa yang dibicarakan, memilih predikat sesuai makna dan waktu, lalu mengubah pernyataan menjadi pertanyaan. Gunakan [rancangan materi dari dua lembar catatan](docs/R18-susunan-kalimat.md) sebagai acuan.
+
+- [x] Petakan isi kedua lembar ke Grammar dasar. Siapkan pola, contoh, tabel dan draf cek penguasaan.
+- [ ] **Susunan kalimat** — Tambahkan pelajaran setelah *Noun phrases*. Bahas subjek, predikat, objek, pelengkap, keterangan, pernyataan, pertanyaan ya/tidak, serta pertanyaan yang menanyakan subjek atau unsur lain.
+- [ ] **Pemilihan predikat** — Pandu pelajar memilih kosakata, membedakan *be* + pelengkap dari verba utama, menentukan aktif atau pasif jika sesuai, lalu memilih waktu, bentuk kata kerja, dan kata bantu. Tautkan bentuk V1, V2, V3, dan V-ing ke Kamus.
+- [ ] **Tabel perbandingan** — Sajikan empat pola *be* dan enam pasang pola aktif–pasif beserta situasi dan contoh. Hubungkan dengan materi *Simple present*, *Simple past & present perfect*, *Future forms*, *Present continuous*, dan *Passive voice*. Jelaskan *present perfect continuous* serta bentuk pasifnya yang jarang dipakai.
+- [ ] **Latihan** — Masukkan lima soal berbeda dengan kunci dan pembahasan. Gunakan aturan penguasaan R05 dan hubungkan hasilnya ke Review, Buku kesalahan, dan Progres.
+- [ ] **Uji** — Dari *Noun phrases*, buka materi baru lalu lanjut ke *Simple present*. Cek perbedaan *Who called you?* dan *Who did you call?*, perubahan aktif ke pasif dengan waktu yang sama, serta penggunaan *do/does/did*. Uji skor 4/5 dan pemulihan catatan serta progres setelah muat ulang. Periksa tabel di HP, tablet, dan desktop, lalu sinkronkan layar dan tautan prototipe Figma yang berubah.
+
+**27 Desember 2026 · Perencanaan** — Kedua lembar catatan sudah dipetakan ke [rancangan R18](docs/R18-susunan-kalimat.md) dan dicocokkan dengan [urutan materi](rung/dist/lessons.js). Draf mencakup empat pola *be*, enam pasangan aktif–pasif, dan lima soal beserta pembahasan. Hasil `node scripts/status-brief.mjs --daftar` menempatkan R18 sebagai pekerjaan berikutnya. Materi belum dipasang di website.
 
 ## Opsional · Setelah alur utama stabil
 
