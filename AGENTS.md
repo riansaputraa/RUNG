@@ -9,6 +9,12 @@ Pengguna ingin diingatkan setiap kali satu tugas RUNG selesai dan masih ada brie
 
 Gunakan checklist sebagai catatan bersama. Pengingat ini tidak memulai tugas selanjutnya secara otomatis.
 
+## Sinkronkan desain dengan website
+
+Setiap kali tampilan atau alur website RUNG berubah, perbarui layar yang terdampak di [file Figma RUNG yang sama](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG). Gunakan website terbaru sebagai acuan untuk tablet, desktop dan HP. Pertahankan tautan frame yang masih relevan, perbarui navigasi prototipe dan singkirkan tampilan yang sudah digantikan dari kanvas.
+
+Bandingkan hasil Figma dengan website, periksa tujuan klik yang berubah, lalu catat tanggal dan bukti di brief terkait. Sesuaikan [panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) jika nomor atau alur berubah. Jika akses Figma terhambat, sebutkan layar yang belum disinkronkan.
+
 ## Push sebelum berganti brief
 
 Pengguna sudah mengizinkan commit dan push langsung ke [riansaputraa/RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Setiap kali hendak beralih ke brief lain, termasuk saat menerima perintah “lanjut”, kirim hasil brief sebelumnya ke GitHub terlebih dahulu tanpa meminta konfirmasi ulang.

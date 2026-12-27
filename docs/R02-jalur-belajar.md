@@ -19,22 +19,30 @@ Pilih nama jalur di bagian atas beranda atau buka **Profil belajar → Jalur bel
 
 ## Desain website di Figma
 
-Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=42-72), pilih ukuran layar untuk membuka beranda. Ketiga halaman memakai nomor layar yang sama.
+Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=42-72), pilih ukuran layar untuk membuka beranda. Ketiga halaman memakai nomor yang sama untuk 75 layar. Buka **Present** dari layar 01 untuk mencoba navigasi.
 
-- [Tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-72) menampilkan dua baris navigasi dan dua kolom kategori seperti gambar acuan.
+- [Tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-72) menampilkan dua baris navigasi dan dua kolom kategori.
 - [Desktop 1280 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-2103) menampilkan empat kategori dalam satu baris.
 - [HP 390 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=39-1009) menempatkan navigasi di bagian bawah layar.
 
-| Alur | Nomor layar di setiap ukuran | Cara melihat contoh |
+| Alur | Nomor layar di setiap ukuran | Contoh yang bisa dilihat |
 | --- | --- | --- |
-| Beranda dan jalur | 01, 02, 16–18, 25 | Layar 01 melanjutkan Noun phrases dengan satu review. Layar 25 menunjukkan kunjungan pertama. Pilih jalur di 02. |
-| Belajar | 03–05, 32–34 | Buka daftar materi, pustaka, atau contoh pelajaran umum, TOEFL iBT, dan IELTS. |
-| Kamus dan Review | 06–10, 30, 35 | Buka arti kata, daftar kata dan kata pribadi. Dari Review, buka kata yang perlu diulang. |
-| Bank soal | 11, 12, 19, 31 | Lihat daftar paket, ringkasan Structure, bacaan IELTS dan pengaturan drilling. |
-| Tes mini TOEFL ITP | 13 → 14 → 26 → 27 → 28 → 29 → 15 | Pilih **Cek jawaban**, lalu **Soal berikutnya** atau **Lihat hasil**. Contoh ini menunjukkan dua jawaban benar dari tiga soal. |
-| Progres dan pengaturan | 20–24 | Lihat riwayat, pencarian, simpanan, profil dan target harian. |
+| Beranda dan jalur | 01, 02, 16–18, 25 | Lanjutkan Noun phrases di langkah kedua. Buka pilihan empat jalur atau lihat kunjungan pertama di layar 25. |
+| Belajar | 03–05, 32–34, 36, 64 | Daftar materi, pustaka, peta belajar dan contoh pelajaran. |
+| Hafalan dari materi | 48–49, 66–67 | Latih 10 kata dari Parts of speech atau Noun phrases. Posisi latihan terpisah dari hafalan bab di Kamus. |
+| Cek penguasaan | 68–69 | Lihat satu soal Noun phrases dan pembahasannya. |
+| Kamus | 06–09, 75 | Pilih contoh **went** di Cari arti untuk melihat kata dasar **go**. Buka Per tema atau Kata saya. |
+| Bab tematik | 43, 65, 73–74 | Buka bab 54 dari Simple present, bab 26 dari Noun phrases, bab 45 dari Reading for details atau bab 42 dari True, False, Not Given. |
+| Cetak dan hafalan per bab | 44, 52–54, 62–63 | Pratinjau A4 dan contoh hafalan bab 01 serta bab 54. |
+| Review dan Buku kesalahan | 10, 30, 35, 37, 71–72 | Ulangi kosakata atau lihat contoh latihan ulang untuk jawaban salah. |
+| Tes awal | 39, 40, 57–61, 50 | Ikuti enam soal dan lihat saran materi di layar 50. |
+| Rencana harian | 38, 70 | Bandingkan rencana 15 menit dan 30 menit dengan contoh target serta tanggal ujian. |
+| Bank soal | 11, 12, 19, 31, 55 | Katalog, ringkasan Structure, bacaan IELTS, pengaturan dan contoh soal drilling. |
+| Tes mini TOEFL ITP | 13 → 14 → 26 → 27 → 28 → 29 → 15 | Pilih **Cek jawaban**, lalu **Soal berikutnya** atau **Lihat hasil**. |
+| Listening dan simulasi | 41–42, 51, 56 | Petunjuk simulasi, contoh bagian Listening, latihan A Change of Plans dan pembahasan. |
+| Progres dan pengaturan | 20–24, 45–47 | Dasbor, pencarian, simpanan, profil, target harian, serta keterangan akun, data dan akses pengelola pada versi tamu. |
 
-Prototipe memperagakan contoh navigasi dengan data tetap. Gunakan website untuk menguji perhitungan nilai, jawaban yang berbeda dan pemulihan progres. Latihan listening (R07), akun (R11), simulasi penuh (R12) dan pengelolaan konten (R14) tetap tercatat terpisah di [brief](../BRIEF-RUNG.md).
+**Pembaruan 27 Desember 2026** — Prototipe memakai contoh data dari [website versi tamu](https://github.com/riansaputraa/RUNG/tree/8a64a15/rung/dist). Gunakan website untuk mencoba semua bab, memasukkan jawaban sendiri, memutar audio, mencetak dan menyimpan progres. Alur masuk dan penyuntingan konten dengan hak pengelola tersedia di [versi akun](R11-akun-dan-sinkronisasi.md).
 
 ## Cara memeriksa ulang
 
