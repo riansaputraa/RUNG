@@ -87,6 +87,20 @@ test('Kata tiap pelajaran tetap utuh dan hanya kata pribadi muncul di lembar Kat
   assert.equal(vocabulary.pages(vocabulary.collection(source,null,{},()=>true),true).length,0);
 });
 
+test('Posisi hafalan materi berbeda dari jumlah hafal dan urutan acak yang belum dimulai', () => {
+  const daily=vocabDecks.find(d=>d.id==='daily');
+  const topic=sessions=>vocabulary.collection(entries,daily,sessions,()=>false);
+  const order=topic({}).words.map(w=>w.key).reverse();
+  const unopened=topic({daily:{order,index:0}});
+  assert.equal(unopened.index,0);
+  assert.equal(vocabulary.actionLabel(unopened),'Latih 10 kata');
+  const saved=topic({'words-topik/daily':{key:'daily/remind',finished:false}});
+  assert.equal(saved.count,0);
+  assert.equal(saved.index,9);
+  assert.equal(vocabulary.actionLabel(saved),'Lanjut dari kata ke-10');
+  assert.equal(topic({daily:{order,index:1}}).index,8);
+});
+
 test('Posisi hafalan mengikuti kunci kata pribadi saat isi koleksi berubah', () => {
   const sessions = {};
   const mine = (...keys)=>vocabulary.collection([...entries,...keys.map(key=>({deck:{id:'mine'},key,en:key,id:key}))],null,sessions,()=>false);

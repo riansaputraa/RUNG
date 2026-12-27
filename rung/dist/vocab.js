@@ -2,7 +2,7 @@
 // The final field estimates the difficulty of this specific meaning for RUNG.
 const vocabDecks = [
   {
-    id: 'daily', name: 'Kegiatan sehari-hari', icon: 'clock',
+    id: 'daily', chapter: 54, name: 'Kegiatan sehari-hari', icon: 'clock',
     cards: [
       ['borrow', 'verb', 'meminjam', 'Can I borrow your pen?', 'Boleh aku meminjam penamu?', 'A2'],
       ['lend', 'verb', 'meminjamkan', 'I can lend you my bike.', 'Aku bisa meminjamkan sepedaku kepadamu.', 'A2'],
@@ -17,7 +17,7 @@ const vocabDecks = [
     ]
   },
   {
-    id: 'home', name: 'Keluarga & rumah', icon: 'house',
+    id: 'home', chapter: 7, name: 'Keluarga & rumah', icon: 'house',
     cards: [
       ['aunt', 'noun', 'bibi', 'My aunt is my mother’s sister.', 'Bibiku adalah saudara perempuan ibuku.', 'A1'],
       ['thirsty', 'adjective', 'haus', 'I’m thirsty after the long walk.', 'Aku haus setelah berjalan jauh.', 'A1'],
@@ -32,7 +32,7 @@ const vocabDecks = [
     ]
   },
   {
-    id: 'campus', name: 'Kehidupan kampus', icon: 'graduation-cap',
+    id: 'campus', chapter: 26, name: 'Kehidupan kampus', icon: 'graduation-cap',
     cards: [
       ['assignment', 'noun', 'tugas', 'This assignment is due on Friday.', 'Tugas ini harus dikumpulkan hari Jumat.', 'B1'],
       ['attend', 'verb', 'menghadiri', 'I attend a writing class on Mondays.', 'Aku mengikuti kelas menulis setiap Senin.', 'B1'],
@@ -47,7 +47,7 @@ const vocabDecks = [
     ]
   },
   {
-    id: 'phrases', name: 'Ungkapan & idiom', icon: 'messages-square',
+    id: 'phrases', chapter: 25, name: 'Ungkapan & idiom', icon: 'messages-square',
     cards: [
       ['look up', 'phrasal verb', 'mencari informasi', 'I often look up words in a dictionary.', 'Aku sering mencari arti kata di kamus.', 'A2'],
       ['find out', 'phrasal verb', 'mencari tahu', 'Let’s find out when the train leaves.', 'Yuk, cari tahu kapan keretanya berangkat.', 'A2'],
@@ -62,7 +62,7 @@ const vocabDecks = [
     ]
   },
   {
-    id: 'academic', name: 'Kosakata akademik', icon: 'book-open',
+    id: 'academic', chapter: 49, name: 'Kosakata akademik', icon: 'book-open',
     cards: [
       ['evidence', 'noun', 'bukti', 'The team found evidence of an ancient river.', 'Tim itu menemukan bukti adanya sungai purba.', 'B2'],
       ['reliable', 'adjective', 'dapat diandalkan', 'We need a reliable source.', 'Kita perlu sumber yang dapat diandalkan.', 'B1'],
@@ -77,7 +77,7 @@ const vocabDecks = [
     ]
   },
   {
-    id: 'learning', name: 'Idiom seputar belajar', icon: 'message-square-text',
+    id: 'learning', chapter: 124, name: 'Idiom seputar belajar', icon: 'message-square-text',
     cards: [
       ['set your sights on', 'idiom', 'menetapkan sasaran', 'I set my sights on a research grant.', 'Aku menargetkan dana hibah penelitian.', 'C1'],
       ['up to scratch', 'idiom', 'memenuhi standar', 'His work is now up to scratch.', 'Hasil kerjanya sekarang sudah memenuhi standar.', 'C1'],
@@ -92,7 +92,7 @@ const vocabDecks = [
     ]
   },
   {
-    id: 'context', name: 'TOEFL · Sinonim', icon: 'spell-check',
+    id: 'context', chapter: 50, name: 'TOEFL · Sinonim', icon: 'spell-check',
     cards: [
       ['principal', 'adjective', 'utama', 'What is your principal concern?', 'Apa kekhawatiran utamamu?', 'B2'],
       ['cope', 'verb', 'mengatasi kesulitan', 'How do you cope with exam stress?', 'Bagaimana kamu mengatasi stres saat ujian?', 'B2'],
@@ -107,7 +107,7 @@ const vocabDecks = [
     ]
   },
   {
-    id: 'reading', name: 'TOEFL · Alam & iklim', icon: 'globe-2',
+    id: 'reading', chapter: 45, name: 'TOEFL · Alam & iklim', icon: 'globe-2',
     cards: [
       ['extinction', 'noun', 'kepunahan', 'Several species face extinction.', 'Beberapa spesies terancam punah.', 'B2'],
       ['shallow', 'adjective', 'dangkal', 'The water here is shallow.', 'Air di sini dangkal.', 'B1'],
@@ -122,7 +122,7 @@ const vocabDecks = [
     ]
   },
   {
-    id: 'signals', name: 'IELTS · Petunjuk bacaan', icon: 'text-search',
+    id: 'signals', chapter: 48, name: 'IELTS · Petunjuk bacaan', icon: 'text-search',
     cards: [
       ['argue', 'verb', 'berpendapat', 'Some critics argue that art needs an audience.', 'Sebagian kritikus berpendapat bahwa seni membutuhkan penonton.', 'B1'],
       ['claim', 'verb', 'menyatakan atau mengklaim', 'They claim that the tool saves time.', 'Mereka mengklaim bahwa alat itu menghemat waktu.', 'B1'],
@@ -137,7 +137,7 @@ const vocabDecks = [
     ]
   },
   {
-    id: 'trends', name: 'IELTS · Data & tren', icon: 'chart-no-axes-combined',
+    id: 'trends', chapter: 42, name: 'IELTS · Data & tren', icon: 'chart-no-axes-combined',
     cards: [
       ['increase', 'verb', 'meningkat', 'Sales tend to increase in July.', 'Penjualan cenderung meningkat pada bulan Juli.', 'B1'],
       ['decline', 'verb', 'menurun', 'Visitor numbers began to decline in June.', 'Jumlah pengunjung mulai menurun pada bulan Juni.', 'B2'],

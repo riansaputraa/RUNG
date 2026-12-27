@@ -54,7 +54,7 @@ async function check(width) {
   };
   await go('belajar/vocab');
   await page.click('.vocab-entry');
-  await tabs('kamus/bab');
+  await tabs('kamus/bab/1');
   await page.click('.wb-tabs a[href="#kamus"]');
   await tabs('kamus');
   await page.click('.wb-tabs a[href="#kamus/mine"]');
@@ -69,39 +69,50 @@ async function check(width) {
     assert.equal(await find('main h1').innerText(),'Kamus');
     await tabs('kamus');
   }
-  await go('kamus/topik/daily');
-  await rows.first().waitFor();
-  await tabs('kamus/bab');
-  const english=await find('.v-english').allTextContents();
-  const at=english.indexOf('borrow');
-  assert.ok(at>=0);
-  await page.fill('#v-search','Tidak ada kata semacam ini');
-  await find('.v-none').waitFor();
-  assert.equal(await find('.v-row:visible').count(),0);
-  await page.fill('#v-search','meminjam');
-  await find('.v-row:visible').filter({hasText:'borrow'}).click();
+  // Every old lesson list must open a complete chapter, even with an unrelated saved position.
+  const topics=await page.evaluate(()=>vocabDecks.map(d=>[d.id,d.chapter]));
+  for(const [topic,n] of topics){
+    await go('kamus/topik/'+topic);
+    await page.waitForURL('**/#kamus/bab/'+n);
+    await tabs('kamus/bab/'+n);
+    assert.equal(await page.inputValue('#wb-chapter'),String(n));
+    assert.deepEqual(await find('.wb-group h3').allInnerTexts(),['Verb','Noun','Adjective','Adverb']);
+    assert.equal(await find('.wb-group tbody tr').count(),25);
+    assert.equal(await find('.v-library,.v-focus,.v-row').count(),0);
+    assert.equal(await find('.wb-reader [href="#kamus/cetak/'+n+'"]').count(),1);
+  }
+  await go('vocabulary/topik/daily/hafal');
+  await page.waitForURL('**/#kamus/bab/54');
+  await page.click('.wb-tabs [aria-current]');
+  await tabs('kamus/bab/54');
+  await page.reload();
+  await tabs('kamus/bab/54');
+  await go('belajar/present');
+  await page.getByRole('button',{name:'Latih 10 kata'}).click();
   assert.equal(await term.innerText(),'borrow');
   assert.equal(await find('.study-card h3').count(),0);
   await study('flip');
   assert.equal(await find('.study-card h3').innerText(),'meminjam');
   await find('.study-sample strong').waitFor();
   await study('remember');
-  assert.equal(await term.innerText(),english[at+1]);
+  assert.equal(await term.innerText(),'lend');
   await study('flip');
   await study('again');
   await study('undo');
-  assert.equal(await term.innerText(),english[at+1]);
+  assert.equal(await term.innerText(),'lend');
   await study('again');
   await page.reload();
-  assert.equal(await term.innerText(),english[at+2]);
+  assert.equal(await term.innerText(),'usually');
   await fit();
   await go('review');
   await page.click('a[href="#review/kata"]');
-  assert.equal(await term.innerText(),english[at+1]);
-  await go('kamus/topik/daily');
-  await page.click('.v-focus button');
-  assert.equal(await term.innerText(),english[at+2]);
+  assert.equal(await term.innerText(),'lend');
+  await go('belajar/present');
+  await page.getByRole('button',{name:'Lanjut dari kata ke-3'}).click();
+  assert.equal(await term.innerText(),'usually');
 
+  await page.click('.v-back');
+  await page.waitForURL('**/#belajar/present');
   await go('flashcard/mine');
   await page.waitForURL('**/#kamus/mine');
   const phrase='W'.repeat(65)+' <&>"', meaning='M'.repeat(100);
@@ -111,11 +122,16 @@ async function check(width) {
   await page.click('#study-create button');
   await find('.v-personal').waitFor();
   await page.click('.wb-tabs a[href="#kamus/bab"]');
-  await tabs('kamus/bab');
+  await tabs('kamus/bab/1');
   await page.click('.wb-tabs a[href="#kamus/mine"]');
   await find('.wb-tabs [href="#kamus/mine"][aria-current]').waitFor();
   assert.equal(await rows.count(),1);
   assert.equal(await find('.v-english').innerText(),phrase);
+  await page.fill('#v-search','Tidak ada kata semacam ini');
+  await find('.v-none').waitFor();
+  assert.equal(await find('.v-row:visible').count(),0);
+  await page.fill('#v-search',meaning);
+  assert.equal(await find('.v-row:visible').count(),1);
   await fit();
   await page.click('a[href="#kamus/mine/cetak"]');
   await find('.v-sheet').first().waitFor();
@@ -156,6 +172,29 @@ async function check(width) {
   await page.reload();
   await find('#study-create').waitFor();
   assert.equal(await find('.v-personal').count(),0);
+
+  // Reproduce the saved position shown in the report without grading any words.
+  await page.evaluate(()=>{
+    const sessions={'words-topik/daily':{key:'daily/remind',finished:false},'topic-7':{key:'unused',time:1}};
+    localStorage.setItem('rung.study.v1',JSON.stringify({sessions}));
+  });
+  await page.reload();
+  await go('kamus/topik/daily');
+  await tabs('kamus/bab/54');
+  assert.equal(await find('.wb-toolbar button').innerText(),'Mulai hafalan');
+  assert.match(await find('.wb-counter').innerText(),/0 dari 25 kata hafal/);
+  await go('belajar/parts');
+  await page.getByRole('button',{name:'Lanjut dari kata ke-10',exact:true}).click();
+  assert.equal(await term.innerText(),'remind');
+  assert.match(await find('.card-status').innerText(),/Kata 10 dari 10.*0 sudah hafal/s);
+  await study('flip');
+  await study('remember');
+  await find('.study-card h2').filter({hasText:'akhir daftar'}).waitFor();
+  await study('memorize/0');
+  assert.equal(await term.innerText(),'borrow');
+  await go('belajar/daily-words');
+  await page.click('.study-aside [href="#kamus/bab/7"]');
+  await tabs('kamus/bab/7');
   assert.deepEqual(errors,[]);
   await page.close();
   console.log(`Lulus ${width}px · 3 tab, tautan lama, posisi, Review, pilihan cetak, lipatan, warna, hitam putih, kata pribadi.`);

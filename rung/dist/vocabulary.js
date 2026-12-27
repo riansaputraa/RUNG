@@ -3,8 +3,8 @@ const vocabulary = (() => {
     key:words[Math.min(index, words.length-1)].key, finished:index===words.length, time:Date.now()
   });
   function collection(source,topic,sessions,remembered) {
-    const scope=topic?'topik/'+topic.id:'mine';
-    const id='words-'+scope;
+    // Retain stored progress keys independently of the lesson and dictionary URLs.
+    const id=topic?'words-topik/'+topic.id:'words-mine';
     const items=source.filter(w=>w.deck.id===(topic?topic.id:'mine'));
     if(!topic) items.reverse(); // Personal words are stored newest first.
     const words=items.map((word,i)=>({...word,code:word.level,known:remembered(word),
@@ -14,12 +14,13 @@ const vocabulary = (() => {
     let index=at<0?0:at+Number(Boolean(cursor.finished));
     // Keep the last open word of a legacy lesson when there is no newer position.
     const old=topic && sessions[topic.id];
-    if(at<0 && old?.order?.length){
+    const resumeOld=at<0 && old?.index>0 && old.order?.length;
+    if(resumeOld){
       const pos=words.findIndex(w=>w.key===old.order[old.index]);
       index=old.index===old.order.length?words.length:Math.max(0,pos);
     }
-    return {id,scope,topic,ordered:true,title:topic?topic.name:'Kata saya',words,index,
-      count:words.filter(w=>w.known).length,started:at>=0||Boolean(old?.order?.length)};
+    return {id,scope:topic?null:'mine',topic,ordered:true,title:topic?topic.name:'Kata saya',words,index,
+      count:words.filter(w=>w.known).length,started:at>=0||Boolean(resumeOld)};
   }
   const listUrl = scope => '#kamus/'+scope;
   const printLink = scope => `<a class="study-btn" href="${listUrl(scope)}/cetak" title="Cetak / PDF">${ico('printer',18)}Cetak / PDF</a>`;
@@ -42,19 +43,22 @@ const vocabulary = (() => {
       ${word.example?`<small lang="en">${escapeHTML(word.example)}</small>`:''}
     </div>`;
   }
+  function actionLabel(book) {
+    if(book.index===book.words.length)return 'Ulangi hafalan';
+    if(book.started)return 'Lanjut dari kata ke-'+(book.index+1);
+    return book.topic?'Latih '+book.words.length+' kata':'Mulai hafalan';
+  }
   function catalog(book,customForm) {
     const {scope,words,index,started}=book;
-    const mine=scope==='mine';
     const next = index<words.length ? index : 0;
-    const action = index===words.length?'Ulangi hafalan':started?'Lanjut hafalan':'Mulai hafalan';
     return `<div class="v-library">
       <div class="study-head">
         <h1>Kamus</h1>
-        ${!book.topic && words.length?printLink(scope):''}
+        ${words.length?printLink(scope):''}
       </div>
-      ${workbook.navigation(mine?'mine':'bab')}
+      ${workbook.navigation('mine')}
       <div class="v-single v-main">
-          ${mine?`<section class="s-panel v-add">${customForm()}</section>`:''}
+          <section class="s-panel v-add">${customForm()}</section>
           ${!words.length?'<p class="v-caption">Kata yang kamu simpan akan muncul di sini.</p>':`
           <section class="v-focus">
             <div class="study-art vocab" aria-hidden="true"></div>
@@ -62,15 +66,14 @@ const vocabulary = (() => {
               <p>${tally(book)}</p>
               <progress class="study-progress" max="${words.length}" value="${book.count}" aria-label="${tally(book)}"></progress>
             </div>
-            <button class="study-btn solid" data-study="memorize/${next}">${ico('play',17)}${action}${started && words[index]?' · '+words[index].number:''}</button>
+            <button class="study-btn solid" data-study="memorize/${next}">${ico('play',17)}${actionLabel(book)}</button>
           </section>
           <div class="v-tools"><h2>Daftar kata</h2>
             <label>${ico('search',17)}<input type="search" id="v-search" placeholder="Cari kata / arti" aria-label="Cari kata atau arti"></label>
           </div>
           <p class="v-none" role="status" hidden>Kata tidak ditemukan. Coba kata atau arti lain.</p>
           <section class="s-panel v-group">
-            ${words.map((word,i)=>mine?personalRow(word,i,started && i===index,words.length):
-              row(word,i,started && i===index)).join('')}
+            ${words.map((word,i)=>personalRow(word,i,started && i===index,words.length)).join('')}
           </section>`}
       </div>
     </div>`;
@@ -91,7 +94,7 @@ const vocabulary = (() => {
     const word = book.words[book.index];
     return `<div class="study-line card-status">
       <strong>${word.code?word.code+' · ':''}Kata ${word.offset} dari ${word.total}</strong>
-      <span>No. ${word.number}</span>
+      <span>${book.chapter?'No. '+word.number:book.count+' sudah hafal'}</span>
     </div>`;
   }
   function finished(book,undo) {
@@ -103,13 +106,12 @@ const vocabulary = (() => {
       </div>${undo}</div>`;
   }
   function page(book,workbench,customForm) {
-    const [, ,part,filter,color] = location.hash.split('/');
-    const mode=book.topic?filter:part;
-    if (!book.topic && mode==='cetak' && book.words.length) return preview(book,filter==='belum',color==='mono');
+    const [, ,mode,filter,color] = location.hash.split('/');
+    if (mode==='cetak' && book.words.length) return preview(book,filter==='belum',color==='mono');
     if (!book.words.length || mode!=='hafal') return catalog(book,customForm);
     return `<div class="v-session">
       <div class="study-head"><div>${backLink(listUrl(book.scope),'Kamus')}
-        <h1>${book.title}</h1></div>${book.topic?'':printLink(book.scope)}</div>
+        <h1>${book.title}</h1></div>${printLink(book.scope)}</div>
       <section class="s-panel s-session">${workbench(book)}</section>
     </div>`;
   }
@@ -179,5 +181,5 @@ const vocabulary = (() => {
     render(true);
     document.querySelector('.v-options').elements.namedItem(focus)?.focus({preventScroll:true});
   }
-  return {collection,position,pages,page,status,finished,changeOptions,search};
+  return {collection,actionLabel,position,pages,page,status,finished,changeOptions,search};
 })();

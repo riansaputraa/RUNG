@@ -34,7 +34,11 @@ Di [Kamus](http://127.0.0.1:4173/#kamus), cari kata Inggris atau Indonesia dan p
 
 Di [Kata saya](http://127.0.0.1:4173/#kamus/mine), pilih **Tambah kata sendiri** atau cari kata Inggris dan artinya di koleksi pribadi. Nomor dimulai dari 1, dengan kata terlama di urutan pertama. Pilih baris untuk memulai hafalan dari kata itu. **Lanjut hafalan** membuka posisi terakhir, termasuk setelah menambahkan kata baru.
 
-Pilih **Lihat arti** untuk membuka arti dan contoh kalimat. **Belum hafal** memasukkan kata ke Review hari ini. **Sudah hafal** menjadwalkan pengulangan berikutnya di Review. Gunakan **Batalkan penilaian** untuk memperbaiki penilaian terakhir. Pelajaran di **Belajar** tetap terhubung ke [100 kata dari 10 tema](../rung/dist/vocab.js).
+Pilih **Lihat arti** untuk membuka arti dan contoh kalimat. **Belum hafal** memasukkan kata ke Review hari ini. **Sudah hafal** menjadwalkan pengulangan berikutnya di Review. Gunakan **Batalkan penilaian** untuk memperbaiki penilaian terakhir.
+
+Di **Latihan terkait** pada halaman materi, tombol **Kamus** membuka lembar 25 kata untuk bab yang berkaitan dengan materi. Tautan lama seperti `#kamus/topik/daily` mengarah ke [Bab 54 · My morning](http://127.0.0.1:4173/#kamus/bab/54). Tombol **Per tema** di lembar itu tetap menunjuk ke bab yang sedang dibaca.
+
+Untuk melatih [kosakata khusus materi](../rung/dist/vocab.js), pilih **Latih 10 kata** di bagian yang sama. **Lanjut dari kata ke-10** menunjukkan posisi dalam sesi. Jumlah kata yang sudah hafal mengikuti penilaian pelajar. Posisi sesi materi dan bab tematik disimpan terpisah.
 
 ## Mencetak kata pribadi
 

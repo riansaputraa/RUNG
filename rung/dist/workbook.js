@@ -24,6 +24,7 @@ const workbook = (() => {
   const extraWords=[...extra.values()];
   const readingOrder=series.flatMap(s=>chapters.filter(c=>c.series===s));
   const chapterAt=n=>chapters.find(c=>c.number===Number(n));
+  const related=id=>chapterAt(vocabDecks.find(deck=>deck.id===id)?.chapter);
   const link=n=>'#kamus/bab/'+n;
   function deck(detail,sessions,remembered) {
     const [,,n,mode]=location.hash.split('/');
@@ -41,8 +42,8 @@ const workbook = (() => {
       mode:detail==='bab'?mode:detail};
   }
   const tabs=[['cari','#kamus','Cari arti'],['bab','#kamus/bab','Per tema'],['mine','#kamus/mine','Kata saya']];
-  const navigation=active=>`<div class="wb-tabs">${tabs.map(([id,url,title])=>
-    `<a href="${url}" ${id===active?'aria-current="page"':''}>${title}</a>`).join('')}</div>`;
+  const navigation=(active,chapter)=>`<div class="wb-tabs">${tabs.map(([id,url,title])=>
+    `<a href="${id==='bab' && chapter?link(chapter.number):url}" ${id===active?'aria-current="page"':''}>${title}</a>`).join('')}</div>`;
   const back=(url,label)=>`<a href="${url}" class="v-back">${ico('chevron-right',16)}${label}</a>`;
   const number=n=>String(n).padStart(2,'0');
   function picker(c) {
@@ -90,7 +91,7 @@ const workbook = (() => {
     return `<div class="wb-reader">
       <div class="study-head"><div><h1>Kamus</h1></div>
         <a class="study-btn" href="#kamus/cetak/${n}">${ico('printer',18)}Cetak / PDF</a></div>
-      ${navigation('bab')}
+      ${navigation('bab',c)}
       <div class="wb-toolbar"><div class="wb-switch">${button(readingOrder[position-1]?.number,'Bab sebelumnya')}${picker(c)}${button(readingOrder[position+1]?.number,'Bab berikutnya')}</div>
         <label><input type="checkbox" id="wb-hide">Sembunyikan arti</label>
         <button class="study-btn solid" data-study="memorize/${d.index%25}">${ico('play',17)}${d.index===25?'Ulangi bab':d.started?'Lanjut hafalan':'Mulai hafalan'}</button>
@@ -141,5 +142,5 @@ const workbook = (() => {
       document.querySelector('.wb-options').elements.namedItem(el.name||el.id)?.focus({preventScroll:true});
     }
   });
-  return {chapters,extraWords,deck,page,navigation,pronunciation,back};
+  return {chapters,extraWords,related,deck,page,navigation,pronunciation,back};
 })();

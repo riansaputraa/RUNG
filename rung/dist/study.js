@@ -246,13 +246,28 @@ const study = (() => {
       }).join('')}</div>`;
   }
 
+  function chapterLink(lesson) {
+    const chapter=workbook.related(lesson.deck);
+    return chapter ? link('kamus/bab/'+chapter.number, 'Kamus · '+chapter.indo, 'book-a')
+      : link('kamus/bab', 'Kamus · Per tema', 'book-a');
+  }
+  function lessonWords(lesson) {
+    const topic=vocabDecks.find(d=>d.id===lesson.deck);
+    return vocabulary.collection(allWords(),topic,data.sessions,rememberedWord);
+  }
   function lessonPage(l) {
     const path = trackLessons();
     data.last = l.id;
     if (path.includes(l)) data.lastByTrack[currentTrack().id] = l.id;
     save();
     const source = books[l.source];
-    const deck = decks().find(d => d.id === l.deck);
+    const practice=lessonWords(l);
+    if (location.hash.split('/')[2]==='hafal') {
+      return `<div class="v-session">
+        <div class="study-head"><div>${workbook.back('#belajar/'+l.id,l.title)}<h1>${practice.title}</h1></div></div>
+        <section class="s-panel s-session">${workbench(practice)}</section>
+      </div>`;
+    }
     const pack = availablePacks.find(p => p.id === packFor[l.id]);
     const sequence = path.includes(l) ? path : lessons.filter(item => item.topic === l.topic);
     const idx = sequence.indexOf(l);
@@ -288,7 +303,8 @@ const study = (() => {
           <small class="s-muted">${globalThis.rungAccount?.signedIn()?'Catatan ikut disinkronkan ke akun.':'Tersimpan otomatis di browser ini.'}</small>
         </div>
         <div class="s-panel"><h2>Latihan terkait</h2>
-          ${link('kamus/topik/' + deck.id, 'Kamus · ' + deck.name, 'book-a')}
+          ${chapterLink(l)}
+          ${btn('memorize/'+(practice.index%practice.words.length), vocabulary.actionLabel(practice), 'play')}
           ${pack ? link('latihan/' + pack.id, 'Soal · ' + pack.title, 'notebook-pen') : ''}
         </div>
         <div class="s-panel"><h2>${next ? 'Materi berikutnya' : 'Selesai membaca?'}</h2>
@@ -346,8 +362,8 @@ const study = (() => {
 
   function currentDeck() {
     if (section === 'review') return {id:'due'};
-    const topic = detail==='topik' && vocabDecks.find(d=>d.id===location.hash.split('/')[2]);
-    if (topic || detail==='mine') return vocabulary.collection(allWords(),topic,data.sessions,rememberedWord);
+    if (section==='belajar') return lessonWords(byLesson(detail));
+    if (detail==='mine') return vocabulary.collection(allWords(),null,data.sessions,rememberedWord);
     return workbook.deck(detail,data.sessions,rememberedWord);
   }
   function activeSession(deck) {
@@ -433,7 +449,8 @@ const study = (() => {
         ${btn('remember','<span>Sudah hafal<small>Review ' + due + '</small></span>', 'check', 'grade-known')}
       </div>` : ''}
     <div class="study-line study-foot">${back || '<span>Progres tersimpan di browser ini.</span>'}
-      ${deck.ordered ? link('kamus/'+deck.scope,'Daftar kata','rows-3','quiet') :
+      ${deck.topic ? link('belajar/'+detail,'Kembali ke materi','book-open','quiet') :
+        deck.ordered ? link('kamus/'+deck.scope,deck.chapter?'Kembali ke bab':'Kata saya','rows-3','quiet') :
         link('review','Kembali ke Review','history','quiet')}</div>`;
   }
   function reviewWords() {
@@ -509,10 +526,9 @@ const study = (() => {
     const mainLesson = p.lesson || { idioms:'learning', tenses:'past' }[p.id] || p.id;
     const lesson = byLesson(mainLesson) || lessons.find(l => packFor[l.id] === p.id);
     if (!lesson) return '';
-    const deck = decks().find(d => d.id === lesson.deck);
     return `<div class="study-actions">
       ${link('belajar/' + lesson.id, 'Pelajari ' + lesson.title, 'book-open')}
-      ${link('kamus/topik/' + deck.id, 'Kamus · ' + deck.name, 'book-a')}
+      ${chapterLink(lesson)}
     </div>`;
   }
   function savedRows(cat, q) {
@@ -595,7 +611,7 @@ const study = (() => {
         if (!deck.ordered || !deck.words[index]) break;
         savePosition(deck, index);
         save();
-        const target = '#kamus/'+deck.scope+'/hafal';
+        const target = deck.topic?'#belajar/'+detail+'/hafal':'#kamus/'+deck.scope+'/hafal';
         if (location.hash === target) render();
         else location.hash = target;
         break;

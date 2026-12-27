@@ -596,6 +596,11 @@ function render(keep=false){
   account?.unmount();
   if(modal.open)modal.close();
   const [page,param]=route();
+  if(page==='kamus' && param==='topik'){
+    const chapter=workbook.related(location.hash.split('/')[2]);
+    history.replaceState(null,'',chapter?'#kamus/bab/'+chapter.number:'#kamus/bab');
+    return render(keep);
+  }
   if(page==='kamus' && /^(semua|[ABC][12])$/i.test(param)){
     // Keep the original print-all bookmark for the thematic workbook.
     const printAll=/^#kamus\/semua\/cetak(?:\/semua)?$/.test(location.hash);
@@ -615,7 +620,7 @@ function render(keep=false){
       const topic=vocabDecks.find(d=>d.id===param);
       if(topic){
         const item=topic.cards[Number(index)];
-        target=item?'kamus/cari/'+encodeURIComponent(item[0]):'kamus/topik/'+topic.id;
+        target=item?'kamus/cari/'+encodeURIComponent(item[0]):'kamus/bab/'+topic.chapter;
       }
     }
     history.replaceState(null,'','#'+target);
