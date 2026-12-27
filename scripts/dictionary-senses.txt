@@ -1,0 +1,140 @@
+# Satu arti per baris. Contoh dan terjemahan ditulis untuk RUNG.
+bank|Noun|bank|The bank approved our loan.|Bank itu menyetujui pinjaman kami.
+bank|Noun|tepi sungai|We sat on the bank of the river.|Kami duduk di tepi sungai.
+book|Noun|buku|I borrowed a book about birds.|Aku meminjam buku tentang burung.
+book|Verb|memesan|Can I book a room for tonight?|Bisakah saya memesan kamar untuk malam ini?
+spring|Noun|musim semi|The trees bloom in spring.|Pohon-pohon itu berbunga pada musim semi.
+spring|Noun|mata air|Water from the spring fills our pond.|Air dari mata air itu mengisi kolam kami.
+spring|Noun|pegas|The spring inside the pen broke.|Pegas di dalam pulpen itu patah.
+light|Noun|cahaya|Light came through the window.|Cahaya masuk melalui jendela.
+light|Adjective|ringan|This bag is light enough for a child to carry.|Tas ini cukup ringan untuk dibawa anak kecil.
+light|Verb|menyalakan|Please light the candle.|Tolong nyalakan lilinnya.
+bat|Noun|kelelawar|A bat flew into the cave.|Seekor kelelawar terbang masuk ke gua.
+bat|Noun|tongkat pemukul|The baseball player picked up his bat.|Pemain bisbol itu mengambil tongkat pemukulnya.
+right|Adjective|benar|Your answer is right.|Jawabanmu benar.
+right|Noun|hak|Every child has the right to learn.|Setiap anak berhak belajar.
+right|Adverb|ke kanan|Turn right at the bridge.|Belok ke kanan di jembatan.
+charge|Verb|mengenakan biaya|Do they charge for delivery?|Apakah mereka mengenakan biaya pengiriman?
+charge|Verb|mengisi daya|I need to charge my phone.|Aku perlu mengisi daya ponselku.
+charge|Noun|tuduhan|The court dismissed the charge.|Pengadilan menolak tuduhan itu.
+fine|Adjective|baik-baik saja|I feel fine now.|Sekarang aku merasa baik-baik saja.
+fine|Adjective|halus|The beach has fine white sand.|Pantai itu berpasir putih halus.
+fine|Noun|denda|He had to pay a parking fine.|Dia harus membayar denda parkir.
+fair|Adjective|adil|We want a fair decision.|Kami menginginkan keputusan yang adil.
+fair|Noun|pameran|We went to the book fair.|Kami pergi ke pameran buku.
+match|Noun|pertandingan|The match starts at noon.|Pertandingan dimulai pada tengah hari.
+match|Noun|batang korek api|She lit the stove with a match.|Dia menyalakan kompor dengan sebatang korek api.
+match|Verb|mencocokkan|Match each word with a picture.|Cocokkan setiap kata dengan gambar.
+date|Noun|tanggal|What is the date today?|Hari ini tanggal berapa?
+date|Noun|kencan|They went on a date last night.|Mereka berkencan tadi malam.
+date|Noun|kurma|I ate a date after sunset.|Aku makan sebutir kurma setelah matahari terbenam.
+seal|Noun|anjing laut|A seal rested on the rocks.|Seekor anjing laut beristirahat di bebatuan.
+seal|Noun|segel|The seal on the bottle was broken.|Segel botol itu rusak.
+seal|Verb|menyegel|Seal the package before you send it.|Segel paket itu sebelum mengirimnya.
+watch|Noun|jam tangan|My watch is five minutes slow.|Jam tanganku terlambat lima menit.
+watch|Verb|menonton|We watch a movie every Friday.|Kami menonton film setiap Jumat.
+watch|Verb|mengawasi|Please watch the children while I cook.|Tolong awasi anak-anak saat aku memasak.
+play|Noun|drama|She wrote a play for the school festival.|Dia menulis drama untuk festival sekolah.
+play|Verb|bermain|We play outside after class.|Kami bermain di luar setelah pelajaran selesai.
+present|Noun|hadiah|I bought you a birthday present.|Aku membelikanmu hadiah ulang tahun.
+present|Adjective|hadir|All the students were present.|Semua siswa hadir.
+present|Verb|mempresentasikan|We will present our findings tomorrow.|Kami akan mempresentasikan temuan kami besok.
+run|Verb|berlari|We run in the park every morning.|Kami berlari di taman setiap pagi.
+run|Verb|menjalankan|They run a small business.|Mereka menjalankan usaha kecil.
+miss|Verb|ketinggalan|Hurry or we'll miss the train.|Cepat, nanti kita ketinggalan kereta.
+miss|Verb|merindukan|I miss my family.|Aku merindukan keluargaku.
+lie|Verb|berbaring|I lay on the sofa yesterday.|Kemarin aku berbaring di sofa.
+lie|Verb|berbohong|He lied about his age.|Dia berbohong tentang usianya.
+lie|Noun|kebohongan|That story was a lie.|Cerita itu hanya kebohongan.
+lead|Verb|memimpin|She will lead the meeting.|Dia akan memimpin rapat.
+lead|Noun|timbal|This paint contains no lead.|Cat ini tidak mengandung timbal.
+can|Noun|kaleng|We opened a can of beans.|Kami membuka sekaleng kacang.
+bear|Noun|beruang|We saw a bear in the forest.|Kami melihat beruang di hutan.
+bear|Verb|menanggung|The company will bear the cost.|Perusahaan akan menanggung biayanya.
+jam|Noun|selai|I spread jam on my toast.|Aku mengoleskan selai pada roti panggangku.
+jam|Noun|kemacetan|We got stuck in a traffic jam.|Kami terjebak kemacetan.
+bark|Noun|kulit pohon|The bark of this tree is rough.|Kulit pohon ini kasar.
+bark|Verb|menggonggong|The dogs bark when the bell rings.|Anjing-anjing itu menggonggong saat bel berbunyi.
+fly|Noun|lalat|A fly landed on the table.|Seekor lalat hinggap di meja.
+fly|Verb|terbang|These birds fly south in winter.|Burung-burung ini terbang ke selatan pada musim dingin.
+train|Noun|kereta api|The train leaves at seven.|Kereta api berangkat pukul tujuh.
+train|Verb|melatih|They train new staff every month.|Mereka melatih staf baru setiap bulan.
+ring|Noun|cincin|She wore a silver ring.|Dia memakai cincin perak.
+ring|Verb|berdering|I heard the phone ring.|Aku mendengar telepon berdering.
+kind|Noun|jenis|What kind of music do you like?|Jenis musik apa yang kamu sukai?
+kind|Adjective|baik hati|Our neighbor is very kind.|Tetangga kami sangat baik hati.
+glass|Noun|kaca|The door is made of glass.|Pintu itu terbuat dari kaca.
+glass|Noun|gelas|Please bring me a glass of water.|Tolong bawakan aku segelas air.
+close|Verb|menutup|Please close the gate.|Tolong tutup gerbangnya.
+close|Adjective|dekat|Our house is close to school.|Rumah kami dekat dengan sekolah.
+capital|Noun|ibu kota|Tokyo is the capital of Japan.|Tokyo adalah ibu kota Jepang.
+capital|Noun|modal|They need capital to open a shop.|Mereka memerlukan modal untuk membuka toko.
+current|Noun|arus|The current in this river is strong.|Arus di sungai ini deras.
+current|Adjective|terkini|Check the current price before buying.|Periksa harga terkini sebelum membeli.
+mean|Verb|berarti|What does this word mean?|Apa arti kata ini?
+mean|Noun|rata-rata|The mean of four and six is five.|Rata-rata dari empat dan enam adalah lima.
+mean|Adjective|jahat|Don't be mean to your brother.|Jangan jahat kepada saudaramu.
+address|Noun|alamat|Please write your address here.|Silakan tulis alamatmu di sini.
+address|Verb|menangani|We need to address the problem today.|Kita perlu menangani masalah itu hari ini.
+point|Noun|titik|Mark the starting point on the map.|Tandai titik awal di peta.
+point|Verb|menunjuk|Can you point to the station on the map?|Bisakah kamu menunjuk letak stasiun di peta?
+bill|Noun|tagihan|Could we have the bill, please?|Boleh kami minta tagihannya?
+bill|Noun|rancangan undang-undang|Parliament passed the bill.|Parlemen mengesahkan rancangan undang-undang itu.
+fan|Noun|kipas angin|Please turn on the fan.|Tolong nyalakan kipas anginnya.
+fan|Noun|penggemar|I'm a fan of jazz.|Aku penggemar musik jazz.
+plane|Noun|pesawat terbang|The plane landed safely.|Pesawat terbang itu mendarat dengan selamat.
+plane|Noun|bidang datar|Draw two lines on a plane.|Gambarlah dua garis pada bidang datar.
+letter|Noun|surat|My aunt sent me a letter.|Bibiku mengirimiku surat.
+letter|Noun|huruf|What is the first letter of your name?|Apa huruf pertama namamu?
+second|Noun|detik|The light flashed for a second.|Lampu itu berkedip selama satu detik.
+second|Adjective|kedua|Take the second exit.|Ambil jalan keluar kedua.
+fall|Noun|musim gugur|The leaves turn red in the fall.|Daun-daun berubah merah pada musim gugur.
+fall|Verb|jatuh|Be careful not to fall.|Hati-hati jangan sampai jatuh.
+plant|Noun|tanaman|Water this plant twice a week.|Sirami tanaman ini dua kali seminggu.
+plant|Noun|pabrik|The plant produces batteries.|Pabrik itu memproduksi baterai.
+plant|Verb|menanam|We plant rice in December.|Kami menanam padi pada bulan Desember.
+# Padanan frasa yang memerlukan konteks
+heavy rain|Noun|hujan deras|Heavy rain flooded the street.|Hujan deras membanjiri jalan.
+light rain|Noun|hujan ringan|We expect light rain this evening.|Hujan ringan diperkirakan turun sore ini.
+make sense|Verb phrase|masuk akal|Her explanation makes sense.|Penjelasannya masuk akal.
+bank account|Noun|rekening bank|He opened a bank account.|Dia membuka rekening bank.
+river bank|Noun|tepi sungai|We followed the river bank.|Kami menyusuri tepi sungai.
+summer vacation|Noun|liburan musim panas|We spent our summer vacation in Bali.|Kami menghabiskan liburan musim panas di Bali.
+make a decision|Verb phrase|mengambil keputusan|We need to make a decision today.|Kita perlu mengambil keputusan hari ini.
+strong coffee|Noun|kopi kental|My father likes strong coffee.|Ayah saya suka kopi kental.
+run a business|Verb phrase|menjalankan usaha|They run a business together.|Mereka menjalankan usaha bersama.
+charge a fee|Verb phrase|mengenakan biaya|Some banks charge a fee for transfers.|Beberapa bank mengenakan biaya transfer.
+traffic jam|Noun|kemacetan lalu lintas|We were late because of a traffic jam.|Kami terlambat karena kemacetan lalu lintas.
+black market|Noun|pasar gelap|The goods were sold on the black market.|Barang itu dijual di pasar gelap.
+high school|Noun|sekolah menengah atas|She teaches at a high school.|Dia mengajar di sekolah menengah atas.
+power plant|Noun|pembangkit listrik|The new power plant uses solar energy.|Pembangkit listrik baru itu menggunakan energi surya.
+background information|Noun|informasi latar belakang|The report provides background information.|Laporan itu menyajikan informasi latar belakang.
+public speaking|Noun|berbicara di depan umum|He took a public speaking course.|Dia mengikuti kursus berbicara di depan umum.
+tea tree oil|Noun|minyak pohon teh|The label lists tea tree oil as an ingredient.|Label itu mencantumkan minyak pohon teh sebagai salah satu bahan.
+interest rate|Noun|suku bunga|The bank lowered its interest rate.|Bank itu menurunkan suku bunga.
+fast food|Noun|makanan cepat saji|They rarely eat fast food.|Mereka jarang makan makanan cepat saji.
+save money|Verb phrase|menghemat uang|Cooking at home helps us save money.|Memasak di rumah membantu kami menghemat uang.
+pay attention|Verb phrase|memperhatikan|Please pay attention to the instructions.|Tolong perhatikan petunjuknya.
+take medicine|Verb phrase|minum obat|Do you need to take medicine after meals?|Apakah kamu perlu minum obat setelah makan?
+take notes|Verb phrase|mencatat|I take notes during class.|Aku mencatat saat pelajaran berlangsung.
+make a mistake|Verb phrase|melakukan kesalahan|It's okay to make a mistake.|Tidak apa-apa kalau kamu melakukan kesalahan.
+take a shower|Verb phrase|mandi dengan pancuran|I take a shower after my morning run.|Aku mandi dengan pancuran setelah berlari pagi.
+time flies|Idiom|waktu cepat berlalu|Time flies when we're together.|Waktu cepat berlalu saat kita bersama.
+cold feet|Idiom|rasa takut menjelang keputusan penting|He got cold feet before the wedding.|Dia mendadak takut menjelang pernikahan.
+white lie|Noun|kebohongan kecil demi menjaga perasaan|I told a white lie to spare her feelings.|Aku berbohong sedikit demi menjaga perasaannya.
+black sheep|Idiom|orang yang dianggap memalukan kelompoknya|He felt like the black sheep of the family.|Dia merasa dianggap sebagai aib keluarga.
+break a leg|Expression|semoga sukses|Break a leg in tonight's show!|Semoga sukses di pertunjukan malam ini!
+raining cats and dogs|Idiom|hujan sangat deras|It's raining cats and dogs outside.|Di luar hujan sangat deras.
+red tape|Idiom|birokrasi yang berbelit-belit|Red tape delayed the project.|Birokrasi yang berbelit-belit menunda proyek itu.
+catch cold|Verb phrase|terkena pilek|I caught cold last week.|Aku terkena pilek minggu lalu.
+take action|Verb phrase|mengambil tindakan|We must take action now.|Kita harus mengambil tindakan sekarang.
+take place|Verb phrase|berlangsung|The finals took place in May.|Babak final berlangsung pada bulan Mei.
+take part|Verb phrase|berpartisipasi|Will you take part in the race?|Apakah kamu akan ikut serta dalam lomba itu?
+take care|Expression|jaga diri|Take care on your way home!|Hati-hati di jalan pulang!
+take care of|Verb phrase|merawat|My sister takes care of the cat.|Kakakku merawat kucing itu.
+make sure|Verb phrase|memastikan|Make sure the door is locked.|Pastikan pintunya terkunci.
+give birth|Verb phrase|melahirkan|The cat gave birth to three kittens.|Kucing itu melahirkan tiga anak.
+watch out|Expression|awas|Watch out for the steps!|Awas, ada tangga!
+hard drive|Noun|cakram keras|I saved a copy on an external hard drive.|Aku menyimpan salinan di cakram keras eksternal.
+piece of cake|Idiom|hal yang sangat mudah|The quiz was a piece of cake.|Kuis itu sangat mudah.
+under the weather|Idiom|kurang enak badan|I'm feeling a bit under the weather.|Aku sedang agak kurang enak badan.

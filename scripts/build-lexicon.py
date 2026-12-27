@@ -40,6 +40,8 @@ def build():
             value = ' '.join(word.replace('_', ' ').split())
             if value and value not in indo[key]:
                 indo[key].append(value)
+    # In this sense both "make sense" and "add up" mean "be logical".
+    indo['02619612-v'] = ['masuk akal']
     rows = []
     with ZipFile(CACHE / 'wn.zip') as wn:
         license_text = wn.read('wordnet/LICENSE').decode()

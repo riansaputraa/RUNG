@@ -7,6 +7,33 @@ Data dari sumber terbuka disaring, dinormalisasi dan digabung saat pencarian.
 Lisensi di bawah ini berlaku untuk bagian data masing-masing. Tidak ada dukungan
 atau verifikasi atas hasil RUNG oleh penyedia data.
 
+Kolokasi Inggris–Indonesia (collocations.json)
+© 2026 RUNG dan kontributor sumber di bawah ini. Lisensi basis data adaptasi
+Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+RUNG mengekstrak frasa pendek, menormalkan ejaan, menggabungkan bukti,
+menyaring kandidat dan menyusun indeks dua arah. Kalimat sumber tidak disertakan.
+Label di kartu menunjukkan korpus yang memuat pasangan itu. Urutan bit sumber
+dalam berkas data ialah 1 Wikimedia, 2 WikiMatrix, 4 ParaCrawl.
+
+OPUS, Jörg Tiedemann (2012), Parallel Data, Tools and Interfaces in OPUS.
+https://aclanthology.org/L12-1246/ · https://opus.nlpl.eu/
+Wikimedia v20260327 · Kontributor Wikipedia dan penerjemah Wikimedia.
+https://opus.nlpl.eu/datasets/wikimedia
+https://dumps.wikimedia.org/other/contenttranslation/
+WikiMatrix v1 · Kontributor Wikipedia. Holger Schwenk, Vishrav Chaudhary,
+Shuo Sun, Hongyu Gong dan Paco Guzmán, WikiMatrix: Mining 135M Parallel
+Sentences in 1620 Language Pairs from Wikipedia.
+https://opus.nlpl.eu/datasets/WikiMatrix · https://arxiv.org/abs/1907.05791
+Kedua arsip melalui OPUS menggunakan CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+ParaCrawl Bonus v9 · ParaCrawl Project, korpus Inggris–Indonesia, CC0 1.0.
+https://paracrawl.eu/moredata · https://opus.nlpl.eu/datasets/ParaCrawl-Bonus
+https://aclanthology.org/2024.wmt-1.132/ · https://creativecommons.org/publicdomain/zero/1.0/
+Penilaian kemiripan lokal menggunakan model Sentence Transformers
+paraphrase-multilingual-MiniLM-L12-v2. Model tidak disertakan dalam aplikasi.
+https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+
 WikDict dan Wiktionary
 Bagian data terjemahan turunan WikDict dan Wiktionary di dictionary.json
 dibagikan dengan Creative Commons Attribution-ShareAlike 4.0 International.

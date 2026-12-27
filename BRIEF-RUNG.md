@@ -239,9 +239,11 @@
 
 - [x] **Lembar per tema dan kamus** — Gabungkan Verb (V1, V2, V3, V-ing), Noun, Adjective dan Adverb pada satu lembar per bab. Tampilkan arti dan pelafalan, perluas sumber Inggris–Indonesia dan pertahankan pilihan daftar bertingkat.
 - [x] **Perluasan tema dan pencarian** — Sediakan ratusan bab dari Pre-basic sampai Advanced. Uji setiap kata dan frasa dari bab, kartu dan skenario latihan di kamus dari kedua arah.
-- [ ] **Target 250.000 kata dan frasa Inggris unik** — Tinjau padanan bermakna ganda, lalu masukkan sumber dwibahasa tambahan yang boleh dibagikan. Hitung hanya entri baru setelah duplikat dan bentuk turunan dipisahkan.
+- [x] **Target 250.000 kata dan frasa Inggris unik** — Tinjau padanan bermakna ganda, lalu masukkan sumber dwibahasa tambahan yang boleh dibagikan. Hitung hanya entri baru setelah duplikat dan bentuk turunan dipisahkan.
 
-**27 Desember 2026** — [Kamus](docs/R16-kamus.md) memuat 72.085 kata dan frasa Inggris unik, termasuk 30.427 frasa. Ada 63.055 padanan Indonesia dan 33.031 bentuk tambahan yang bisa dicari. Sisa menuju target adalah 177.915 kata dan frasa Inggris. Padanan dari sumber terbuka belum semuanya ditinjau manual.
+**27 Desember 2026** — [Kamus](docs/R16-kamus.md) memuat 250.000 entri Inggris unik, terdiri dari 41.658 kata dan 208.342 frasa. Ada 220.849 padanan Indonesia dan 33.051 bentuk turunan tambahan yang bisa dicari. Sebanyak 177.896 kolokasi dari Wikimedia, WikiMatrix dan ParaCrawl diberi label otomatis beserta sumbernya. Ada 138 contoh per arti, termasuk untuk *bank*, *lie* dan *make sense*. Padanan otomatis belum seluruhnya ditinjau manual.
+
+**Bukti uji kamus** — `npm run test:dictionary` lulus untuk 355.792 pencarian kolokasi dua arah, pemisahan bentuk turunan dan 138 contoh. `npm test` lulus. Setelah penyaringan akhir, `npm run test:preview`, `npm run test:workbook` dan `npm run test:account` lulus. Chrome pada lebar 360 dan 1280 piksel memeriksa kembali 15.238 pencarian materi per ukuran. Saat berkas kolokasi gagal dimuat, 72.104 entri dasar tetap tersedia. Tombol Coba lagi memulihkan indeks penuh.
 
 **Bukti perluasan** — Dari 200 bab tersedia 40 bab per tingkat, 5.000 baris latihan dengan 2.420 kata dan frasa Inggris berbeda, serta 11.000 pelafalan. Pada 360 dan 1280 piksel, `npm run test:workbook -- --pdf` lulus dengan 15.238 pemeriksaan pencarian per ukuran, mencakup semua bab, 100 kartu, 100 situasi latihan dan contoh pelajaran. Kedua PDF berisi 200 halaman A4 mendatar. `npm run test:preview` dan `npm run test:account` lulus.
 

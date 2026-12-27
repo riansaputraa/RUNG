@@ -61,6 +61,8 @@ def panlex():
     return votes
 
 def supplements():
+    for en,pos,meaning,_,_ in reviewed_senses():
+        yield en,pos,[meaning],'RUNG',''
     for line in (SCRIPTS/'dictionary-levels.txt').read_text('utf8').splitlines():
         en,pos,translation = line.split('|')
         yield en, pos, [translation], 'RUNG', ''
@@ -79,6 +81,8 @@ def supplements():
         for sense in entry.findall('{*}sense'):
             ind = [q.text for q in sense.findall('{*}cit/{*}quote') if q.text and valid(q.text)
                    and not re.search(r'\b(yg|tdk|tsb|dpt|kpd|utk|spt|dlm|dgn|sbg)\b',q.text)]
+            if en=='lead' and 'tffuntun' in ind:
+                continue
             if ind:
                 yield en, POS.get(pos,pos.capitalize()), ind, 'WikDict', sense.findtext('.//{*}def') or ''
     with (CACHE/'kaikki.full').open(encoding='utf8') as data:
@@ -103,7 +107,8 @@ def supplements():
                     en = en[3:]
                 if (valid(en) and len(en.split()) <= 3 and
                         not re.search(r'^(an?|the|one|that|to|very|of|person|someone|something|any|act|type|kind|having|used) | (of|or|a|the|one|and|for|someone|something)$| form of |^abbreviation',en)):
-                    yield en, POS.get(pos,pos.capitalize()), [ind], 'Wiktionary', ''
+                    if (en,ind) not in {('heavy rain','peri'),('give up','kanji'),('take care','benahi')}:
+                        yield en, POS.get(pos,pos.capitalize()), [ind], 'Wiktionary', ''
     # Keep concept labels, not proper names, dates, category pages, or article lists.
     with (CACHE/'wiki.tsv').open(encoding='utf8') as data:
         for line in data:
@@ -143,10 +148,18 @@ def examples(pairs):
     return matched
 
 
+def reviewed_senses():
+    for line in (SCRIPTS/'dictionary-senses.txt').read_text('utf8').splitlines():
+        if line and not line.startswith('#'):
+            en,pos,meaning,example,translation = line.split('|')
+            yield en,pos,meaning,example,translation
+
 def reviewed_examples():
     examples = {}
     for line in (SCRIPTS/'dictionary-examples.txt').read_text('utf8').splitlines():
         key,meaning,en,ind = line.split('|')
+        examples[norm(key)+'|'+norm(meaning)] = [en,ind]
+    for key,_,meaning,en,ind in reviewed_senses():
         examples[norm(key)+'|'+norm(meaning)] = [en,ind]
     return examples
 
@@ -181,10 +194,16 @@ def build():
     known = defaultdict(set)
     tokens = set()
     extra = []
+    rung = set()
     for en,pos,ind,source,note in supplements():
         en_key = norm(en)
         ind = list(dict.fromkeys(s.strip() for s in ind if s.strip()))
         if pos and ind:
+            if source=='RUNG':
+                key=(en_key,pos,tuple(ind))
+                if key in rung:
+                    continue
+                rung.add(key)
             extra.append([en,pos,ind,source,note])
             known[en_key].update(map(norm,ind))
     for _,english,indo,_ in json.loads((ASSETS/'wordnet-ind.json').read_text('utf8')):

@@ -7,9 +7,10 @@ const base=process.env.QA_URL||'http://127.0.0.1:4173/';
 async function check(width) {
   const mobile=width<600;
   const p=await browser.newPage({viewport:{width,height:mobile?800:860},isMobile:mobile,hasTouch:mobile});
-  const errors=[],loads=[];
+  const errors=[],loads=[],phrases=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(r.url().endsWith('/wordnet-ind.json'))loads.push(r.url())});
+  p.on('request',r=>{if(r.url().endsWith('/collocations.json'))phrases.push(r.url())});
   p.setDefaultTimeout(30000);
   const go=hash=>p.goto(new URL('#'+hash,base).href);
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url());
@@ -98,6 +99,7 @@ async function check(width) {
   assert.equal(await papers.locator('h2').innerText(),'Academic writing');
   await p.selectOption('.wb-options [name=range]','seri');
   assert.equal(await papers.count(),40);
+  assert.equal(phrases.length,0);
   await go('vocabulary/kamus');
   await p.locator('.wb-result').first().waitFor();
   const audit=await p.evaluate(async()=>{
@@ -131,7 +133,7 @@ async function check(width) {
   assert.deepEqual(audit.other,[]); // Lina is a person's name.
   assert.equal(audit.vocab,100);
   assert.equal(audit.scenes,100);
-  assert.ok(audit.stats.english>72000 && audit.stats.forms>30000);
+  assert.ok(audit.stats.english>=250000 && audit.stats.forms>30000 && audit.stats.collocations>177000);
   assert.equal(audit.tips[0],'hello');
   console.log(audit.stats,audit.checks,'pemeriksaan pencarian materi');
   const ask=async q=>{
@@ -146,6 +148,33 @@ async function check(width) {
     assert.equal(await p.locator('.wb-result [data-term]').first().getAttribute('data-term'),en,q);
     assert.ok((await p.locator('.wb-result strong').first().innerText()).includes(meaning),q);
   }
+  await ask('bank');
+  assert.deepEqual(await p.locator('.wb-result strong').allInnerTexts(),['bank','tepi sungai']);
+  assert.match(await p.locator('.wb-example').last().innerText(),/tepi sungai/);
+  for(const [q,id,forms] of [['lied','berbohong',['lie','lied','lied','lying']],
+    ['lain','berbaring',['lie','lay','lain','lying']]]){
+    await ask(q);
+    const first=p.locator('.wb-result').first();
+    assert.equal(await first.locator('strong').innerText(),id);
+    assert.deepEqual(await first.locator('.wb-variants b').allTextContents(),forms);
+  }
+  await p.click('[data-example="personal experience"]');
+  await p.selectOption('.wb-query select','Kolokasi');
+  for(const q of ['personal experience','pengalaman pribadi']){
+    await ask(q);
+    const card=p.locator('.wb-result').first();
+    assert.equal(await card.locator('[data-term]').getAttribute('data-term'),'personal experience');
+    assert.equal(await card.locator('strong').innerText(),'pengalaman pribadi');
+    assert.match(await card.locator('small').innerText(),/Wikimedia.*WikiMatrix.*ParaCrawl/);
+    assert.match(await card.locator('.wb-evidence').innerText(),/Padanan otomatis/);
+    await fit();
+  }
+  await ask('personal experence');
+  await p.click('[data-fix="personal experience"]');
+  await ask('customer ');
+  await p.locator('[data-step="1"]').click();
+  assert.match(await p.locator('.wb-dict [role=status]').innerText(),/^21/);
+  await p.selectOption('.wb-query select','');
   await ask('recieve');
   await p.click('[data-fix=receive]');
   assert.equal(await p.inputValue('.wb-query input'),'receive');
@@ -165,6 +194,7 @@ async function check(width) {
   await p.locator('.wb-result h3').filter({hasText:'toothbrush'}).first().waitFor();
   await fit();
   assert.equal(loads.length,1);
+  assert.equal(phrases.length,1);
   await p.locator('[data-term=toothbrush]').first().click();
   await p.locator('#study-create [name=en]').waitFor();
   assert.equal(await p.inputValue('#study-create [name=meaning]'),'sikat gigi');
@@ -174,6 +204,7 @@ async function check(width) {
   await p.locator('.wb-result').first().waitFor();
   await ask('toothbrush');
   assert.match(await p.locator('.wb-result').first().innerText(),/Pribadi/);
+  assert.equal(phrases.length,1);
   await fit();
   assert.deepEqual(errors,[]);
   await p.close();

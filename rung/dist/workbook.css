@@ -79,6 +79,7 @@
 .wb-result small,.wb-result a { font-size:.83rem; font-weight:700; color:var(--violet) }
 .wb-result h3 { margin:5px 0; font-size:1.22rem }
 .wb-result i { font:normal .95rem 'Segoe UI',Arial,sans-serif; color:var(--muted) }
+.wb-result h3 i { display:inline-block; max-width:100%; letter-spacing:normal }
 .wb-result strong { font-weight:600 }
 .wb-result a { gap:3px; margin-top:6px }
 .wb-result p { font-size:.88rem; margin-top:4px }
@@ -96,6 +97,7 @@
 .wb-variants span { display:flex; flex-direction:column; font-size:.9rem }
 .wb-variants i { font-size:.85rem }
 .wb-match { margin-bottom:4px }
+.wb-result .wb-evidence { color:var(--muted); font-size:.79rem; margin-top:8px }
 .wb-example { margin:10px 0 0; padding:3px 0 5px 12px; border-left:3px solid var(--line) }
 .wb-example p:last-of-type,.wb-example small { color:var(--muted) }
 .wb-example small { font-size:.72rem; font-weight:500 }

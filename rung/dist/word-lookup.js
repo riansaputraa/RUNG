@@ -1,4 +1,4 @@
-// Only open and index the two large dictionaries on the Kamus tab.
+// Load the dictionaries only on the Kamus tab.
 const wordLookup = (() => {
   const labels={v:'Verb',n:'Noun',a:'Adjective',r:'Adverb'};
   const norm=s=>s.trim().toLowerCase().replaceAll('’',"'").replace(/\s+/g,' ');
@@ -35,8 +35,9 @@ const wordLookup = (() => {
     return [...rows.values()];
   }
   // Only inflect the head verb. Expressions such as "run out of" keep their particles.
-  function variants({forms},en,pos){
+  function variants({forms},en,{pos,id}){
     const [head,...tail]=en.split(' ');
+    if(en==='lie'&&pos==='Verb'&&id.some(w=>/bohong|dusta/.test(w)))return ['lied','lied','lying','lies'];
     if(verbType(pos)||pos==='Idiom'){
       const verb=forms.Verb[head];
       if(!verb||pos==='Idiom'&&!/^(break|set|make|burn|jog|hit|spill|call|learn|have|cost)$/.test(head))return [];
@@ -45,7 +46,7 @@ const wordLookup = (() => {
     if(pos==='Noun'||pos==='Adjective')return forms[pos][en]||[];
     return [];
   }
-  function build([data,wn]){
+  function build([data,wn,corpus],exportBase=false){
     const rows=rungWords(), core=[],other=[];
     const identity=r=>norm(r.en[0])+'|'+r.pos+'|'+r.id.map(norm).join('|');
     const originals=new Map(rows.map(row=>[identity(row),row]));
@@ -70,7 +71,7 @@ const wordLookup = (() => {
         const key=norm(en);
         link(key,row);
         if(row.pos!=='Contoh kalimat')headwords.add(key);
-        for(const form of variants(data,key,row.pos)){
+        for(const form of variants(data,key,row)){
           link(form,row);
           inflections.add(form);
         }
@@ -87,11 +88,47 @@ const wordLookup = (() => {
       }
     }
     for(const word of headwords)inflections.delete(word);
+    if(exportBase)return {words:[...headwords],forms:[...inflections]};
+    const pairs=corpus?.rows||[],reverse=corpus?.reverse||[];
+    const sources=['Wikimedia','WikiMatrix','ParaCrawl'];
+    if(pairs.length)classes.add('Kolokasi');
+    for(const [en,id] of pairs){
+      headwords.add(en);
+      translated.add(id);
+      inflections.delete(en);
+    }
     const keys=[...terms.keys()].sort();
     const stats={english:headwords.size,phrases:[...headwords].filter(w=>w.includes(' ')).length,
-      indonesian:translated.size,forms:inflections.size};
+      indonesian:translated.size,forms:inflections.size,collocations:pairs.length};
+    // Each phrase is stored once. Both languages have a sorted lookup order.
+    // Keep only references for prefix results until a page is displayed.
+    function phrase(n){
+      const [best,id,mask,contexts]=pairs[n];
+      const source=sources.filter((_,i)=>mask&(1<<i)).join(' · ');
+      const row={en:[best],id:[id],pos:'Kolokasi',source,contexts};
+      return {row,best};
+    }
+    function findPairs(q,prefix,consume){
+      const seen=new Set();
+      for(let lang=0;lang<2;lang++){
+        const ref=i=>lang?reverse[i]:i;
+        let lo=0,hi=pairs.length;
+        while(lo<hi){
+          const mid=(lo+hi)>>1;
+          if(pairs[ref(mid)][lang]<q)lo=mid+1;
+          else hi=mid;
+        }
+        for(let i=lo;i<pairs.length;i++){
+          const n=ref(i),t=pairs[n][lang];
+          if(prefix?!t.startsWith(q):t!==q)break;
+          if(seen.has(n)||prefix&&(pairs[n][0]===q||pairs[n][1]===q))continue;
+          seen.add(n);
+          consume(n);
+        }
+      }
+    }
     const matches=(row,q)=>row.en.find(en=>norm(en)===q)||
-      row.en.find(en=>variants(data,norm(en),row.pos).includes(q))||
+      row.en.find(en=>variants(data,norm(en),row).includes(q))||
       row.en.find(en=>norm(en).startsWith(q))||row.en[0];
 
     // Prefix lookup uses a sorted vocabulary. Do not fall through to substrings in names.
@@ -111,10 +148,13 @@ const wordLookup = (() => {
       if(!q){
         for(const row of [...mine,...rows,...core])append(row,'');
         if(pos)for(const row of all)append(row,'');
+        if(pos==='Kolokasi')for(let n=0;n<pairs.length;n++)hits.push(n);
         return {hits,exact:hits.length};
       }
       for(const row of mine)if(own(row,t=>t===q))append(row,q);
       for(const row of terms.get(q)||[])append(row,q);
+      const includePairs=!pos||pos==='Kolokasi';
+      if(includePairs)findPairs(q,false,n=>hits.push(phrase(n)));
       const exact=hits.length;
       if(onlyExact)return {hits,exact};
       for(const row of mine)if(own(row,t=>t.startsWith(q)))append(row,q);
@@ -127,13 +167,16 @@ const wordLookup = (() => {
       for(let i=lo;i<keys.length&&keys[i].startsWith(q);i++){
         if(keys[i]!==q)for(const row of terms.get(keys[i]))append(row,keys[i]);
       }
+      if(includePairs)findPairs(q,true,n=>hits.push(n));
       return {hits,exact};
     }
     function suggest(q,pos){
       const found=new Set();
       if(q.length<3||q.length>40)return [];
       const check=s=>{
-        if(s!==q&&terms.get(s)?.some(r=>!pos||pos===r.pos))found.add(s);
+        if(s===q)return;
+        if(terms.get(s)?.some(r=>!pos||pos===r.pos))found.add(s);
+        else if(s.includes(' ')&&(!pos||pos==='Kolokasi'))findPairs(s,false,()=>found.add(s));
       };
       for(let i=0;i<=q.length;i++){
         const a=q.slice(0,i),b=q.slice(i);
@@ -144,14 +187,14 @@ const wordLookup = (() => {
           if(b)check(a+c+b.slice(1));
         }
       }
-      const rank=s=>Number(!terms.get(s).some(w=>w.source==='RUNG'))+Number(!s.startsWith(q.slice(0,2)))+
+      const rank=s=>Number(!terms.get(s)?.some(w=>w.source==='RUNG'))+Number(!s.startsWith(q.slice(0,2)))+
         Number(!s.endsWith(q.slice(-1)));
-      return [...found].sort((a,b)=>rank(a)-rank(b)||terms.get(b).length-terms.get(a).length).slice(0,4);
+      return [...found].sort((a,b)=>rank(a)-rank(b)||(terms.get(b)?.length||0)-(terms.get(a)?.length||0)).slice(0,4);
     }
-    return {data,stats,search,suggest,classes:[...classes].sort()};
+    return {data,stats,search,suggest,phrase,classes:[...classes].sort()};
   }
   function index(){
-    if(!loading)loading=Promise.all([read('dictionary'),read('wordnet-ind')])
+    if(!loading)loading=Promise.all([read('dictionary'),read('wordnet-ind'),read('collocations').catch(()=>null)])
       .then(build).catch(e=>{loading=null;throw e});
     return loading;
   }
@@ -160,13 +203,17 @@ const wordLookup = (() => {
     const {id,gloss,pos,chapter,source}=row;
     const key=norm(best),meaning=id.find(w=>norm(w)===q)||id[0];
     const aliases=row.en.filter(w=>w!==best);
-    const conjugated=variants(data,key,pos);
+    const conjugated=variants(data,key,row);
     const level=row.level||data.levels[key+'|'+pos];
     function pronunciation(en,i){
       if(row.forms)return row.forms[i][1];
       const sounds=norm(en).split(' ').map((w,j)=>{
         if(!j&&w==='read'&&(i===1||i===2))return 'ɹɛd';
+        if(!j&&w==='lied')return 'laɪd';
         if(!j&&pos==='Verb'&&w==='lead')return 'lid';
+        if(!j&&pos==='Verb'&&w==='close')return 'kloʊz';
+        if(!j&&pos==='Verb'&&w==='present')return 'pɹɪˈzɛnt';
+        if(!j&&pos==='Verb'&&w==='address')return 'əˈdɹɛs';
         if(!j&&pos==='Noun'&&w==='use')return 'jus';
         return Object.hasOwn(data.ipa,w)?data.ipa[w]:'';
       });
@@ -185,6 +232,7 @@ const wordLookup = (() => {
         <h3 lang="en">${esc(best)} ${ipa?`<i>/${esc(ipa)}/</i>`:''}</h3>
         ${found?`<p class="wb-match">Bentuk yang dicari <b>${esc(q)}</b></p>`:''}
         <strong>${id.map(esc).join(', ')}</strong>
+        ${row.contexts?`<p class="wb-evidence">Padanan otomatis dari teks dua bahasa · sedikitnya ${row.contexts} konteks terdeteksi. Cek arti sesuai kalimatmu.</p>`:''}
         ${display.length>1?`<div class="wb-variants">${display.map((v,i)=>
           `<span>${verbs?`<small>${['V1','V2','V3','V-ing'][i]}</small> `:''}<b lang="en">${esc(v)}</b>
           ${verbs&&pronunciation(v,i)?` <i>/${esc(pronunciation(v,i))}/</i>`:''}</span>`).join('')}</div>`:''}
@@ -224,14 +272,18 @@ const wordLookup = (() => {
     const mine=study.personalWords();
     for(const pos of [...words.classes,...(mine.length?['Kata buatanku']:[])])select.add(new Option(pos,pos));
     root.querySelector('.wb-stats').innerHTML=`<b>${count(english)} kata dan frasa Inggris</b>`;
-    root.querySelector('.wb-counts').textContent=`Termasuk ${count(phrases)} frasa. Tersedia juga ${count(indonesian)} padanan Indonesia dan ${count(forms)} bentuk tambahan.`;
+    root.querySelector('.wb-counts').textContent=`Termasuk ${count(phrases)} frasa. Ada ${count(indonesian)} padanan Indonesia dan ${count(forms)} bentuk tambahan.`+
+      (words.stats.collocations?` Pilih Kolokasi untuk melihat ${count(words.stats.collocations)} frasa dari teks dua bahasa.`:'');
+    if(!words.stats.collocations){
+      root.querySelector('.wb-stats').insertAdjacentHTML('beforeend','<p>Kolokasi belum termuat. <button class="study-btn" data-retry>Coba lagi</button></p>');
+    }
     const form=root.querySelector('.wb-query');
     let hits=[],page=0,query='',timer,more=[];
     function show(){
       const start=page*20,part=hits.slice(start,start+20);
       info.textContent=hits.length?`${start+1}–${start+part.length} dari ${count(hits.length)} ${query||select.value?'hasil':'entri RUNG'}`:
         'Tidak ada hasil. Coba kata dasar atau kelas kata lain.';
-      output.innerHTML=part.map(entry=>result(entry,query,words.data)).join('')+
+      output.innerHTML=part.map(entry=>result(typeof entry==='number'?words.phrase(entry):entry,query,words.data)).join('')+
         (more.length&&start+20>=hits.length?`<div class="study-actions"><button class="study-btn" data-more>
           Lihat ${count(more.length)} hasil lain</button></div>`:'')+
         (hits.length>20?`<div class="study-actions">
@@ -262,6 +314,11 @@ const wordLookup = (() => {
     root.onclick=e=>{
       const button=e.target.closest('button');
       if(!button)return;
+      if(button.hasAttribute('data-retry')){
+        loading=null;
+        render(true);
+        return;
+      }
       if(button.hasAttribute('data-more')){
         hits=hits.concat(more);
         more=[];
@@ -314,7 +371,7 @@ const wordLookup = (() => {
         <label>${ico('search',19)}<input type="search" aria-label="Cari di kamus" placeholder="Kata atau frasa Inggris / Indonesia" maxlength="90"></label>
         <select aria-label="Kelas kata"><option value="">Semua kelas kata</option></select>
       </form>
-      <div class="wb-samples">Coba ${['went','sikat gigi','break the ice','towel','cepat'].map(w=>`<button data-example="${w}">${w}</button>`).join('')}</div>
+      <div class="wb-samples">Coba ${['went','sikat gigi','break the ice','towel','bank','personal experience'].map(w=>`<button data-example="${w}">${w}</button>`).join('')}</div>
       <div class="wb-info"><div class="wb-stats"></div>
         <details><summary>Rincian &amp; sumber</summary>
           <p class="wb-counts"></p>
@@ -330,5 +387,6 @@ const wordLookup = (() => {
       <div class="wb-results"></div>
     </div>`;
   }
-  return {page,index};
+  const baseWords=()=>Promise.all([read('dictionary'),read('wordnet-ind')]).then(files=>build(files,true));
+  return {page,index,baseWords};
 })();
