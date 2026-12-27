@@ -17,9 +17,19 @@
 | 3 · Sesuaikan dengan kebutuhan pelajar | [R08 Tes awal](#r08-tes-awal) → [R09 Rekomendasi personal](#r09-rekomendasi-personal) → [R10 Rencana harian](#r10-rencana-harian) |
 | 4 · Siapkan pengalaman ujian | [R11 Akun dan sinkronisasi](#r11-akun-dan-sinkronisasi) → [R12 Simulasi ujian](#r12-simulasi-ujian) → [R13 Dasbor kemajuan](#r13-dasbor-kemajuan) |
 | 5 · Siapkan peluncuran | [R14 Pengelolaan konten](#r14-pengelolaan-konten) → [R15 Uji sebelum rilis](#r15-uji-sebelum-rilis) |
-| Untuk nanti · Vocabulary | [R16 Hafalan kosakata bertingkat dan lembar cetak](#r16-hafalan-kosakata-bertingkat-dan-lembar-cetak) |
+| 6 · Kamus dan kosakata | [R16 Hafalan kosakata bertingkat dan lembar cetak](#r16-hafalan-kosakata-bertingkat-dan-lembar-cetak) |
 | Prioritas sebelum build · Grammar dasar | [R18 Susunan kalimat dan pemilihan predikat](#r18-susunan-kalimat-dan-pemilihan-predikat) |
-| Opsional | [O01 Kosakata dari bacaan](#o01-kosakata-dari-bacaan) · [O02 Motivasi belajar](#o02-motivasi-belajar) · [O03 Tutor AI](#o03-tutor-ai) |
+| Prioritas 1 · Migrasi setelah R18 | [R17 Bangun website dengan React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) |
+| Prioritas 2 · Kualitas dan keandalan | [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) → [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus) → [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal) → [R22 Optimalisasi performa](#r22-optimalisasi-performa) → [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data) → [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat) |
+| Prioritas 3 · Materi pembelajaran | [R25 Kurikulum bahasa Inggris lengkap](#r25-kurikulum-bahasa-inggris-lengkap) → [R26 Grammar Book](#r26-grammar-book) → [R27 Reading Corner](#r27-reading-corner) → [R28 Listening Library](#r28-listening-library) |
+| Prioritas 4 · Kenyamanan dan pengelolaan | [R29 Mode gelap dan personalisasi](#r29-mode-gelap-dan-personalisasi) → [R30 Mode offline dan PWA](#r30-mode-offline-dan-pwa) → [R31 Pencarian global](#r31-pencarian-global) → [R32 Kamus personal lanjutan](#r32-kamus-personal-lanjutan) → [R33 Masukan dan pelaporan bug](#r33-masukan-dan-pelaporan-bug) → [R34 Dasbor admin lanjutan](#r34-dasbor-admin-lanjutan) |
+| Prioritas 5 · Praktik dan ujian | [R35 Pronunciation Practice](#r35-pronunciation-practice) → [R36 Writing Practice](#r36-writing-practice) → [R37 Speaking Practice](#r37-speaking-practice) → [R38 Simulasi ujian lanjutan](#r38-simulasi-ujian-lanjutan) |
+| Prioritas 6 · Rilis | [R39 Persiapan peluncuran publik](#r39-persiapan-peluncuran-publik) |
+| Opsional | [O02 Motivasi belajar](#o02-motivasi-belajar) · [O03 Tutor AI](#o03-tutor-ai) |
+
+**Urutan kerja · 27 Desember 2026** — Ikuti urutan tabel dari atas ke bawah. R18 sudah dipakai untuk Grammar dasar sebelum migrasi R17. Sebanyak 21 usulan baru diberi kode R19–R39 sesuai prioritas pengerjaan. [O01 Kosakata dari bacaan](#o01-kosakata-dari-bacaan) masuk ke jalur utama di R27 dan R32. Kedua brief tersebut mencatat progresnya.
+
+**Navigasi** — Pertahankan enam menu utama **Beranda, Belajar, Kamus, Review, Bank Soal, dan Progres**. Tempatkan materi dan latihan baru di menu yang sesuai. Gunakan pencarian di bagian atas, pengaturan di profil, dan area admin untuk pengelola.
 
 **Cara mencatat progres** — Centang `[x]` hanya untuk langkah yang sudah terbukti. Satu brief selesai jika seluruh kotaknya tercentang, termasuk uji terakhir. Tulis hasil uji dan tanggal di bawah brief tersebut. Kalau ada kendala, tambahkan baris **Terhambat** diikuti alasan dan cara membukanya. Jalankan `node scripts/status-brief.mjs` untuk melihat rekap dari checklist ini.
 
@@ -37,6 +47,8 @@
 - [x] **Uji** — Dari satu alamat, buka Belajar, Flashcard, Review, Bank Soal, dan Progres. Selesaikan satu soal, muat ulang, lalu pastikan jawaban tetap ada. Pastikan folder `tmp/` tidak ikut dalam daftar perubahan Git.
 
 **25 Desember 2026** — Folder utama adalah [rung/dist](rung/dist/). [Panduan menjalankan website](README.md) memuat alamat lokal dan cara menguji. Kedua salinan awal tersimpan di `tmp/r01-20261225-212943/`. Pemeriksaan `git add --dry-run` mencakup seluruh kode dan aset utama serta mengecualikan berkas lokal. [Uji Chrome](tests/website.mjs) lulus pada lebar 390 dan 1366 piksel untuk lima menu, jawaban dan pembahasan setelah muat ulang, serta pemulihan data pelajaran IELTS setelah perubahan ID.
+
+**Urutan pengembangan** — Lengkapi materi [R18](#r18-susunan-kalimat-dan-pemilihan-predikat) di versi yang sudah disatukan. Setelah itu, [R17](#r17-bangun-website-dengan-react-dan-supabase) mencakup migrasi bertahap ke React dan Supabase.
 
 ### R02 Tentukan jalur ujian
 
@@ -168,6 +180,8 @@
 
 **Hasil yang dicari** — Pelajar bisa mencoba sebagai tamu, lalu membawa progres ke perangkat lain saat membuat akun.
 
+**Teknologi** — Gunakan Supabase Auth untuk akun dan PostgreSQL di Supabase untuk menyimpan progres. Ikuti [keputusan teknologi R17](#r17-bangun-website-dengan-react-dan-supabase).
+
 - [x] Petakan data lokal `rung.learn.v1` dan `rung.study.v1`. Tentukan data akun, riwayat, kartu, catatan, dan target yang perlu disimpan.
 - [x] Sediakan masuk, keluar, pemulihan akses, dan pilihan menggabungkan progres tamu. Jelaskan apa yang belum tersimpan saat koneksi terputus.
 - [x] **Uji** — Buat catatan dan selesaikan latihan sebagai tamu. Masuk di dua perangkat dan cek data muncul sekali. Setelah berganti akun, data akun pertama tidak tampil.
@@ -228,7 +242,7 @@
 
 **Uji lanjutan 26 Desember 2026** — Keempat aset lolos pemeriksaan SHA-256 dan 54 berkas ZIP cocok dengan pratinjau. `npm run test:rollback` lulus pada kedua ukuran layar. Saat berpindah R15 → R14 → R15, catatan, draf, skor dan riwayat paket yang tidak lagi ditampilkan tetap tersimpan.
 
-## Untuk nanti · Vocabulary
+## 6 · Kamus dan kosakata
 
 ### R16 Hafalan kosakata bertingkat dan lembar cetak
 
@@ -282,12 +296,208 @@
 
 **27 Desember 2026 · Perencanaan** — Kedua lembar catatan sudah dipetakan ke [rancangan R18](docs/R18-susunan-kalimat.md) dan dicocokkan dengan [urutan materi](rung/dist/lessons.js). Draf mencakup empat pola *be*, enam pasangan aktif–pasif, dan lima soal beserta pembahasan. Hasil `node scripts/status-brief.mjs --daftar` menempatkan R18 sebagai pekerjaan berikutnya. Materi belum dipasang di website.
 
+## Prioritas 1 · Migrasi setelah R18
+
+### R17 Bangun website dengan React dan Supabase
+
+**Prasyarat** — Selesaikan dan uji [R18](#r18-susunan-kalimat-dan-pemilihan-predikat) sebelum memulai build. Pertahankan materi baru, posisi di peta belajar, dan hasil latihannya saat migrasi.
+
+**Keputusan · 25 Desember 2026** — Pengguna memilih **React** untuk frontend dan **Supabase** untuk backend RUNG. Keputusan ini berlaku saat pengembangan dimulai. Migrasi belum dikerjakan.
+
+**Hasil yang dicari** — Pelajar bisa memakai website baru tanpa kehilangan catatan, jawaban, atau jadwal review dari [versi R01](#r01-satukan-website).
+
+- [ ] Siapkan proyek React. Catat cara menjalankan website secara lokal dan membuat build produksi.
+- [ ] Pindahkan Beranda, Belajar, Kamus, Review, Bank Soal, dan Progres dari `rung/dist` ke komponen React secara bertahap. Pertahankan mode tamu, data lokal lama, dan ketiga tab Kamus di [R16](#r16-hafalan-kosakata-bertingkat-dan-lembar-cetak) yaitu Cari arti, Per tema, dan Kata saya.
+- [ ] Hubungkan aplikasi React ke Supabase Auth dan skema PostgreSQL untuk data belajar. Gunakan alur akun dan sinkronisasi yang sudah diuji di [R11](#r11-akun-dan-sinkronisasi).
+- [ ] **Uji** — Jalankan hasil build produksi di HP dan laptop. Buka keenam menu dengan data tamu lama. Cari kata, buka bab dari tautan lama, lanjutkan latihan, lalu muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan, dan jadwal Review. Uji sinkronisasi lintas perangkat mengikuti R11 sebelum mengganti versi lama.
+
+**27 Desember 2026 · Perencanaan** — Acuan migrasi mengikuti menu Kamus dan alur [Per tema](docs/R16-hafalan-kosakata.md). Pembaruan ini hanya mencatat rencana. Seluruh langkah R17 dan R19–R39 masih menunggu pengerjaan.
+
+## Prioritas 2 · Kualitas dan keandalan
+
+### R19 Audit UI dan UX
+
+**Hasil yang dicari** — Dari halaman mana pun, pelajar tahu posisinya, tindakan berikutnya, dan cara kembali tanpa kehilangan pekerjaan.
+
+- [ ] Telusuri enam menu, tautan dari materi dan hasil latihan, serta alamat lama. Catat layar ganda, tujuan yang keliru, dan tombol yang tidak merespons.
+- [ ] Samakan label, ikon, ukuran teks, jarak, dan perilaku tombol. Sediakan tampilan saat memuat, kosong, gagal, dan berhasil. Periksa fokus papan ketik dan keterbacaan di HP.
+- [ ] **Uji** — Buka `#kamus/topik/daily` dari tautan lama. Pastikan Per tema membuka lembar bab lengkap, tab aktif sesuai isi, dan tombol kembali bekerja. Ulangi alur Belajar → Bank Soal → Review → Progres di HP dan laptop.
+
+### R20 Validasi akurasi Kamus
+
+**Hasil yang dicari** — Pelajar bisa memilih padanan sesuai konteks dan mengetahui arti mana yang sudah ditinjau.
+
+- [ ] Gunakan [cakupan data R16](docs/R16-kamus.md) untuk menyusun sampel per sumber dan kelas kata. Dahulukan frasa otomatis, kata bermakna ganda, dan istilah yang sering dipakai dalam materi.
+- [ ] Tinjau arti dan contoh dua bahasa. Catat sumber, status tinjauan, peninjau, dan alasan koreksi per arti. Sediakan tombol **Laporkan arti** yang membawa kata, arti, dan sumber ke alur laporan R33.
+- [ ] **Uji** — Bandingkan arti *bank* dalam *river bank* dan *bank account*, lalu cek *lie* serta *make sense* dari kedua bahasa. Catat jumlah sampel, kesalahan per kategori, dan hasil pemeriksaan ulang setelah koreksi.
+
+### R21 Penyempurnaan bank soal
+
+**Hasil yang dicari** — Pelajar yang menguasai suatu pola juga mampu menerapkannya dalam situasi baru.
+
+- [ ] Petakan [10.000 variasi drilling R03](docs/R03-bank-soal.md) menurut pola, konteks, tingkat, dan keterampilan. Cari kelompok yang berulang atau kekurangan soal.
+- [ ] Tambah pola pertanyaan, bacaan, dan pilihan pengecoh berdasarkan kesalahan umum. Jelaskan alasan jawaban benar dan letak kesalahan tiap pengecoh. Simpan versi soal dan sumbernya.
+- [ ] **Uji** — Bandingkan dua sesi pada topik yang sama. Periksa keragaman pola, ketepatan kunci, dan pembahasan. Coba soal baru pada keterampilan yang sama dan tinjau label tingkat berdasarkan hasil beserta jumlah percobaan.
+
+### R22 Optimalisasi performa
+
+**Hasil yang dicari** — Beranda, pencarian Kamus, dan audio cepat digunakan, termasuk saat koneksi lambat.
+
+- [ ] Ukur waktu sampai halaman bisa dipakai, waktu hasil pencarian pertama, waktu mulai audio, dan ukuran unduhan pada kunjungan pertama serta kunjungan ulang.
+- [ ] Muat data sesuai kebutuhan. Tampilkan hasil kamus dasar sambil memuat frasa tambahan, simpan aset yang bisa digunakan kembali, dan sediakan percobaan ulang saat unduhan gagal.
+- [ ] **Uji** — Ulangi pengukuran pada perangkat dan jaringan yang sama. Bandingkan hasil sebelum dan sesudah. Putuskan unduhan frasa atau audio lalu pulihkan tanpa kehilangan kueri, jawaban, atau posisi belajar.
+
+### R23 Keamanan dan pengelolaan data
+
+**Hasil yang dicari** — Pelajar mengendalikan data akunnya dan pengelola dapat memulihkan data saat terjadi gangguan.
+
+- [ ] Petakan akses tamu, pelajar, dan pengelola pada data belajar, laporan, serta konten. Periksa aturan akses Supabase dan pemisahan akun di perangkat bersama.
+- [ ] Sediakan ekspor progres, penjelasan dampak penghapusan akun, dan konfirmasi sebelum menghapus. Dokumentasikan jadwal pencadangan, masa simpan, serta langkah pemulihan.
+- [ ] **Uji** — Pakai dua akun uji dan satu pengelola di lingkungan terpisah. Periksa batas akses, ekspor, keluar, dan penghapusan akun uji. Pulihkan cadangan ke lingkungan uji dan cocokkan catatan, riwayat, serta jadwal Review.
+
+### R24 Pengujian lintas perangkat
+
+**Hasil yang dicari** — Alur utama dapat dipakai dengan sentuhan, papan ketik, dan pembaca layar pada berbagai ukuran perangkat.
+
+- [ ] Susun daftar perangkat, sistem operasi, dan browser. Cakup HP Android dengan Chrome, iPhone dengan Safari, tablet, dan laptop. Bedakan hasil perangkat fisik dari emulasi.
+- [ ] Periksa navigasi, formulir, tabel Kamus, audio, cetak, dan timer ketika orientasi berubah atau aplikasi berpindah ke latar belakang.
+- [ ] **Uji** — Selesaikan satu alur belajar dan satu sesi ujian per kombinasi yang diuji. Catat hasil, bagian yang belum diuji, serta langkah mengulang masalah. Uji kembali setelah perbaikan.
+
+## Prioritas 3 · Materi pembelajaran
+
+### R25 Kurikulum bahasa Inggris lengkap
+
+**Hasil yang dicari** — Pelajar bisa mengikuti jalur dari Pre-basic hingga Advanced dengan tujuan dan ukuran penguasaan yang jelas.
+
+- [ ] Petakan materi R05, bab Kamus, dan Grammar dasar R18 ke setiap tingkat. Tentukan urutan, prasyarat, tujuan, dan materi yang masih kurang.
+- [ ] Lengkapi setiap bab dengan penjelasan, contoh, latihan terbimbing, dan evaluasi mandiri. Hubungkan hasil ke Peta belajar, Review, dan rekomendasi berikutnya.
+- [ ] **Uji** — Telusuri jalur pemula dan pelajar yang sudah mengikuti tes awal. Coba hasil di bawah dan di atas syarat penguasaan. Periksa saran mengulang, akses bab berikutnya, dan pemulihan posisi.
+
+### R26 Grammar Book
+
+**Hasil yang dicari** — Pelajar dapat mencari satu aturan tata bahasa dan melihat kapan serta bagaimana memakainya.
+
+- [ ] Sediakan indeks di Belajar untuk susunan kalimat, kelas kata, tenses, kalimat aktif dan pasif, serta topik lanjutan. Gunakan materi R18 dan R25 sebagai rujukan bersama.
+- [ ] Tampilkan rumus, contoh positif, negatif, dan interogatif, arti Indonesia, serta kesalahan umum dan perbaikannya. Tautkan ke Kamus dan latihan yang tepat.
+- [ ] **Uji** — Cari *simple present*, bandingkan *She studies* dan *Does she study?*, lalu buka latihan dan kembali ke aturan yang sama. Periksa contoh dan tabel di layar sempit.
+
+### R27 Reading Corner
+
+**Hasil yang dicari** — Pelajar membaca sesuai tingkat, memahami konteks, dan menyimpan kosakata tanpa kehilangan posisi baca.
+
+- [ ] Sediakan artikel bertingkat, cerita pendek, dan berita edukatif di Belajar. Catat sumber, izin penggunaan, tingkat, topik, dan perkiraan waktu baca.
+- [ ] Tambahkan soal pemahaman tentang gagasan utama, detail, dan kesimpulan. Hubungkan pembahasan dengan kalimat bukti. Simpan posisi baca dan soal yang ditandai.
+
+#### O01 Kosakata dari bacaan
+
+- [ ] Izinkan pelajar menyorot kata atau frasa, melihat arti sesuai konteks di Kamus, dan menyimpan arti pilihan beserta kutipan, sumber, serta posisi ke **Kata saya**. Gunakan data yang sama untuk pengelolaan koleksi di [R32](#r32-kamus-personal-lanjutan).
+- [ ] **Uji** — Simpan *by heart* dua kali dari kutipan yang sama. Pastikan hanya ada satu entri. Buka kutipan dari Kata saya, kembali ke paragraf asal, lalu periksa posisi baca, jawaban, dan penanda soal setelah muat ulang.
+
+### R28 Listening Library
+
+**Hasil yang dicari** — Pelajar bisa berlatih memahami berbagai penutur dan menemukan bagian yang sulit didengar.
+
+- [ ] Perluas [latihan R07](docs/R07-listening.md) dengan percakapan dan monolog dari beragam aksen. Cantumkan sumber, izin audio, tingkat, konteks, dan durasi.
+- [ ] Sediakan transkrip bertanda waktu, pengaturan kecepatan, pemutaran per bagian, dan latihan dikte dengan perbandingan jawaban terhadap transkrip.
+- [ ] **Uji** — Kerjakan dikte, dengarkan ulang bagian yang salah, lalu lanjutkan setelah koneksi terputus. Pastikan kontrol latihan bebas tetap terpisah dari aturan audio simulasi.
+
+## Prioritas 4 · Kenyamanan dan pengelolaan
+
+### R29 Mode gelap dan personalisasi
+
+**Hasil yang dicari** — Pelajar bisa menyesuaikan tampilan dan suara agar nyaman belajar dalam waktu lama.
+
+- [ ] Tambahkan pilihan tema terang, gelap, atau mengikuti perangkat di profil. Sediakan ukuran huruf, jarak antarbaris, serta preferensi suara dan kecepatan audio latihan.
+- [ ] Simpan pilihan untuk tamu dan akun. Sediakan pratinjau dan tombol untuk kembali ke pengaturan awal. Pertahankan tata letak cetak dan aturan audio ujian.
+- [ ] **Uji** — Gunakan teks terbesar di layar HP pada kedua tema. Periksa keterbacaan tabel, grafik, transkrip, penanda jawaban, dan fokus papan ketik. Muat ulang dan ganti akun untuk memeriksa pemisahan preferensi.
+
+### R30 Mode offline dan PWA
+
+**Hasil yang dicari** — Pelajar bisa memasang RUNG di perangkat dan mengakses materi pilihan tanpa koneksi.
+
+- [ ] Sediakan petunjuk pemasangan sesuai perangkat. Tawarkan unduhan per bab, bacaan, atau audio yang boleh disimpan. Tampilkan ukuran, status unduhan, dan pilihan menghapus berkas.
+- [ ] Tampilkan materi yang tersedia saat luring dan progres yang menunggu sinkronisasi. Tangani pembaruan konten serta perubahan di dua perangkat mengikuti R11 dan R23.
+- [ ] **Uji** — Unduh materi, aktifkan mode pesawat, buka ulang RUNG, lalu kerjakan latihan. Sambungkan kembali dan pastikan hasil muncul sekali. Periksa data akun setelah keluar pada perangkat bersama.
+
+### R31 Pencarian global
+
+**Hasil yang dicari** — Pelajar menemukan materi, kata, soal, catatan, atau riwayat dari satu kolom pencarian.
+
+- [ ] Perluas pencarian di bagian atas website. Kelompokkan hasil menurut jenis, tampilkan potongan yang cocok, dan sediakan filter topik, tingkat, serta jalur ujian.
+- [ ] Buka hasil langsung pada kata, paragraf, atau latihan yang relevan. Pertahankan kueri dan filter saat kembali. Batasi hasil pribadi pada pemiliknya dan jaga agar kunci ujian aktif tetap tersembunyi.
+- [ ] **Uji** — Cari *borrow*, *meminjam*, dan potongan catatan pribadi. Coba filter, pencarian tanpa hasil, dan kembali dari halaman tujuan. Pastikan catatan serta riwayat tidak muncul setelah berganti akun.
+
+### R32 Kamus personal lanjutan
+
+**Hasil yang dicari** — Pelajar dapat mengelompokkan kosakata dan menyimpan beberapa arti dari kata yang sama dengan konteks masing-masing.
+
+- [ ] Tambahkan folder, sunting arti, contoh penggunaan, dan catatan di **Kata saya**. Pertahankan kutipan dan tautan asal dari [O01 di Reading Corner](#o01-kosakata-dari-bacaan).
+- [ ] Bedakan entri berdasarkan kata dan makna. Gabungkan kutipan untuk makna yang sama tanpa menghapus sumber. Migrasikan kata lama beserta progresnya dan pisahkan jadwal Review untuk arti berbeda.
+- [ ] Sediakan impor dan ekspor dengan pratinjau. Tandai duplikat dan kesalahan per baris sebelum menyimpan.
+- [ ] **Uji** — Simpan *bank* dengan arti lembaga keuangan dan tepi sungai, lalu tambahkan lagi kutipan untuk salah satu arti. Pastikan dua makna tetap terpisah. Ekspor, impor kembali, dan periksa folder, sumber, catatan, serta progres.
+
+### R33 Masukan dan pelaporan bug
+
+**Hasil yang dicari** — Pelajar bisa melaporkan masalah dari halaman tempat masalah ditemukan tanpa kehilangan sesi.
+
+- [ ] Sediakan tombol lapor pada soal, arti Kamus, audio, dan halaman. Bawa ID dan versi konten, arti terpilih dari R20, atau waktu audio yang relevan. Tampilkan informasi yang akan dikirim dan izinkan pelajar mengoreksinya.
+- [ ] Berikan nomor laporan dan status penanganan. Izinkan pengelola mengelompokkan laporan serupa, meminta rincian, dan mencatat hasil perbaikan. Jaga agar catatan pribadi tidak ikut terkirim otomatis.
+- [ ] **Uji** — Laporkan arti yang keliru dan audio yang terputus. Ulangi pengiriman setelah koneksi gagal, pastikan laporan tidak ganda, lalu cek bahwa pelajar bisa melanjutkan sesi dan melihat penyelesaiannya.
+
+### R34 Dasbor admin lanjutan
+
+**Hasil yang dicari** — Pengelola tahu materi mana yang paling membutuhkan pemeriksaan dan dapat menelusuri hasil koreksinya.
+
+- [ ] Perluas [pengelolaan konten R14](docs/R14-pengelolaan-konten.md) dengan statistik penggunaan, soal yang sering salah beserta jumlah percobaan, dan pencarian Kamus tanpa hasil. Sediakan filter waktu, topik, dan jalur belajar.
+- [ ] Satukan laporan R33 dan antrean tinjauan R20–R21. Tampilkan sumber, versi, penanggung jawab, status, serta alasan perubahan. Hubungkan koreksi dengan pratinjau dan penerbitan versi baru.
+- [ ] **Uji** — Cocokkan angka dengan data contoh yang diketahui. Proses satu koreksi sampai terbit. Pastikan riwayat lama tetap merujuk ke versi asal dan akun pelajar tidak dapat membuka dasbor admin.
+
+## Prioritas 5 · Praktik dan ujian
+
+### R35 Pronunciation Practice
+
+**Hasil yang dicari** — Pelajar bisa mendengar contoh, merekam pelafalannya, lalu mengenali bagian yang perlu diulang.
+
+- [ ] Sediakan contoh bunyi, kata, dan kalimat di Belajar yang terhubung ke Kamus. Tampilkan IPA, tekanan suku kata, dan pasangan bunyi yang sering tertukar.
+- [ ] Minta akses mikrofon saat pelajar memilih merekam. Sediakan putar ulang contoh dan rekaman secara bergantian, rekam ulang, hapus, serta pilihan berlatih tanpa mikrofon. Jelaskan tempat penyimpanan rekaman.
+- [ ] **Uji** — Bandingkan *ship* dan *sheep*. Coba izin diterima, ditolak, serta perangkat tanpa mikrofon. Periksa pemutaran, penghapusan, dan kemampuan melanjutkan latihan.
+
+### R36 Writing Practice
+
+**Hasil yang dicari** — Pelajar memahami alasan suatu koreksi dan bisa membandingkan tulisan sebelum serta sesudah revisi.
+
+- [ ] Susun tugas bertingkat dari menyusun kalimat, menulis paragraf, hingga esai. Jelaskan tujuan, contoh, dan kriteria penilaian untuk setiap tugas.
+- [ ] Simpan draf otomatis dan riwayat revisi. Tampilkan koreksi tata bahasa, pilihan kata, dan struktur tulisan dengan penjelasan serta pilihan menerima atau menolak saran.
+- [ ] **Uji** — Tulis paragraf dengan kesalahan subjek dan kata kerja, muat ulang saat mengetik, lalu terapkan satu koreksi. Bandingkan versi awal dan akhir serta pastikan perubahan bisa dibatalkan.
+
+### R37 Speaking Practice
+
+**Hasil yang dicari** — Pelajar berlatih menanggapi lawan bicara dalam percakapan dengan beberapa giliran.
+
+- [ ] Siapkan skenario kegiatan harian, kampus, wawancara, dan pekerjaan. Cantumkan peran, tujuan percakapan, tingkat kesulitan, serta contoh tanggapan.
+- [ ] Gunakan kontrol rekaman R35. Sediakan kesempatan mengulang giliran, mendengar kembali percakapan, dan menilai relevansi jawaban, kelancaran, serta kejelasan berdasarkan panduan.
+- [ ] **Uji** — Selesaikan percakapan kampus dan wawancara. Hentikan sesi di tengah, lanjutkan, dan ulangi satu jawaban. Periksa urutan giliran, penghapusan rekaman, dan ringkasan latihan di Progres.
+
+### R38 Simulasi ujian lanjutan
+
+**Hasil yang dicari** — Pelajar bisa berlatih dengan beberapa paket TOEFL ITP serta simulasi lengkap TOEFL iBT dan IELTS sesuai format pilihan.
+
+- [ ] Tambahkan paket ITP dengan konten baru mengikuti [R12](docs/R12-simulasi-itp.md). Tentukan format iBT dan jenis IELTS yang akan disediakan. Catat acuan resmi, tanggal pemeriksaan, bagian, durasi, dan aturan penilaian per format.
+- [ ] Siapkan soal, bacaan, audio, tugas menulis, dan tugas berbicara sesuai format. Periksa sumber dan izin. Pisahkan ringkasan latihan, umpan balik jawaban terbuka, dan estimasi skor yang memiliki dasar penilaian.
+- [ ] **Uji** — Selesaikan satu sesi penuh tiap format. Periksa timer, aturan audio, perpindahan bagian, pemulihan setelah muat ulang, dan waktu habis. Cocokkan hasil dengan jawaban serta pastikan riwayat antarpaket dan antarujian tidak tercampur.
+
+## Prioritas 6 · Rilis
+
+### R39 Persiapan peluncuran publik
+
+**Hasil yang dicari** — Pemilik RUNG bisa memutuskan siap atau tunda berdasarkan bukti dari versi yang akan diterbitkan.
+
+- [ ] Tinjau kembali [keputusan rilis R15](docs/R15-uji-sebelum-rilis.md). Catat cakupan tamu dan akun, izin materi dan aset, status paket adaptasi, serta hasil uji email, pemulihan akun, dan sinkronisasi pada konfigurasi tujuan.
+- [ ] Siapkan rencana domain, hosting, HTTPS, konfigurasi layanan, pemantauan kesalahan, pencadangan, dan cara kembali ke versi sebelumnya. Pisahkan lingkungan pengujian dan produksi.
+- [ ] Ajak pengguna mencoba alur dari memilih jalur hingga meninjau progres. Catat titik kesulitan, prioritas perbaikan, dan hasil uji ulang di perangkat sasaran.
+- [ ] **Uji** — Bangun kandidat rilis dari salinan bersih. Periksa alur tamu, akun, dan admin, simulasi gangguan, serta pemulihan versi dan data. Catat versi, bukti uji, kendala tersisa, dan keputusan siap atau tunda. Publikasi tetap keputusan terpisah.
+
 ## Opsional · Setelah alur utama stabil
-
-### O01 Kosakata dari bacaan
-
-- [ ] Izinkan pelajar menyorot kata atau frasa, melihat arti sesuai konteks, menandai soal, dan menyimpan kutipan ke kartu pribadi beserta sumbernya.
-- [ ] **Uji** — Simpan “by heart” dua kali. Hanya satu kartu baru muncul. Buka kembali konteks asal dan pastikan posisi membaca tetap tersimpan.
 
 ### O02 Motivasi belajar
 
