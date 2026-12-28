@@ -351,7 +351,9 @@
 
 **28 Desember 2026 · Pratinjau privat untuk HP** — [Pratinjau R17 di Vercel](docs/R17-react-supabase.md#uji-privat-di-hp) siap. Supabase menerima satu URL HTTPS tambahan dan tetap mengizinkan port 4190. Tanpa sesi Vercel, Beranda, kode React dan data Kamus dialihkan ke login. Di Chrome pemilik, enam menu dan formulir masuk terbuka. Uji lokal berkas pratinjau dan versi tamu lulus pada 360 dan 1280 px, termasuk pemulihan saat skrip gagal dimuat.
 
-**Terhambat** Uji HP fisik masih memerlukan pengguna. Masuk dengan akun RUNG yang sama, cek penanda *Parts of speech* dari laptop ke HP dan sebaliknya, lalu cocokkan progres setelah muat ulang dan data tamu lama di alamat asal.
+**28 Desember 2026 · Uji HP** — Foto pengguna memperlihatkan *Parts of Speech* di Tersimpan pada pratinjau pertama. [Pratinjau privat terbaru](docs/R17-react-supabase.md#uji-privat-di-hp) memuat perbaikan R19. Supabase menampilkan tiga alamat kembali setelah penambahan URL persis pratinjau baru. Kedua pratinjau dan port 4190 tetap tersedia.
+
+**Terhambat** Masih perlu konfirmasi sinkronisasi dua arah dengan HP fisik. Kembalikan penanda *Parts of Speech* ke status awal dari HP, sinkronkan di laptop, lalu cocokkan progres setelah muat ulang dan data tamu lama di alamat asal.
 
 ## Prioritas 2 · Kualitas dan keandalan
 
@@ -368,6 +370,8 @@
 **28 Desember 2026 · Regresi dan desain** — `npm test` lulus dengan 51 tes data dan rangkaian browser. `test:r17`, `test:r17:links` dan `test:preview` lulus. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan tautan 72 layar dan menambah 12 tampilan Bab 54 dan kegagalan Kamus. Pemeriksaan 84 layar dan 960 interaksi lulus, termasuk **Cari paket** serta **Coba lagi** di tiga ukuran dan dua tema.
 
 **28 Desember 2026 · Gulir pratinjau** — Aturan pemotongan konten kini hanya berlaku mendatar. Di Beranda port 4190, roda mouse dan Page Down mencapai bagian bawah sejauh 709 piksel dan bisa kembali ke atas, termasuk setelah menutup pencarian. `test:r19` menguji gulir Beranda dan Bank Soal dengan roda mouse serta simulasi sentuh. Tes R19 dan R17A lulus pada 360, 390, 757 dan 1280 px. Gulir diaktifkan di 52 bingkai tambahan pada [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma). Pemeriksaan 156 bingkai dan 1.778 interaksi lulus.
+
+**28 Desember 2026 · Tersimpan dan Pustaka materi** — [Tes R19](tests/r19.mjs) mereproduksi jarak tepi 0 px di HP. Setelah perbaikan, R17 dan R19 lulus di 360, 390, 757 dan 1280 px. Uji lokal berkas Vercel lulus di 360 dan 1280 px. Di pratinjau privat pada lebar 412 px, kedua panel memiliki jarak kiri dan kanan 16 px tanpa gulir mendatar. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) memuat 12 tampilan tambahan dengan jarak yang sama seperti website pada tiga ukuran dan dua tema. Pemeriksaan 168 bingkai dan 2.018 interaksi lulus.
 
 ### R20 Validasi akurasi Kamus
 

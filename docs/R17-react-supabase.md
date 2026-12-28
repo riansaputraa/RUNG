@@ -36,14 +36,14 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji privat di HP
 
-Pada 28 Desember 2026, build React dari `7192931` dipasang sebagai **Preview** di proyek Vercel terpisah `rung-r17-preview`. Buka [detail deployment di Vercel](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dengan akun pemilik untuk menemukan alamatnya. Proyek ini tidak terhubung ke GitHub. Push ke `main` tidak memperbarui pratinjau. Deployment produksi awal hanya berisi halaman 404. Website lama tetap berjalan di alamat semula.
+Gunakan [pratinjau dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) di proyek privat `rung-r17-preview`. Pilih **Visit** dengan akun Vercel pemilik. Buka `#tersimpan` untuk mengecek jarak tepi. [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) masih memakai build `7192931`. Setiap pratinjau punya sesi masuk dan penyimpanan tamu sendiri. Proyek ini tidak terhubung ke GitHub. Push ke `main` tidak memperbarui pratinjau. Website lama tetap berjalan di alamat semula.
 
 1. Di HP, gunakan browser utama dan masuk ke akun Vercel pemilik proyek. Buka URL HTTPS pratinjau. Jika pemindai QR memakai browser sendiri, buka alamat itu di Chrome atau Safari sebelum meminta email.
 2. Di RUNG, pilih **Profil belajar → Masuk atau daftar**. Pakai email RUNG yang sama dengan di laptop. Pilih **Kirim email masuk** lalu buka tautan terbaru di browser HP yang meminta email. Sesi laptop di port 4190 tetap bisa dipakai. Jika laptop perlu masuk lagi, minta tautan terpisah dari laptop.
 3. Tunggu **Tersinkron di akun** pada kedua perangkat. Catat status awal penanda *Parts of speech* di laptop, lalu ubah penandanya. Pilih **Sinkronkan sekarang** di halaman akun laptop. Tunggu sampai selesai, lakukan sinkronisasi di HP dan periksa penandanya. Kembalikan penanda ke status awal dari HP, sinkronkan dari HP lalu dari laptop dan periksa hasilnya setelah muat ulang.
 4. Buka keenam menu, cari *went* di Kamus dan buka `#kamus/topik/daily`. Lanjutkan latihan dan muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan dan jadwal Review. Periksa progres tamu lama di alamat dan profil browser asal sebelum mengganti versi. Setiap alamat menyimpan data tamu sendiri. Jika ragu, pilih **Tetap pisahkan**.
 
-Supabase mengizinkan dua alamat kembali, yaitu `http://127.0.0.1:4190/` dan URL HTTPS persis milik deployment ini dengan garis miring akhir. Site URL tetap `http://localhost:3000`. Jika berganti deployment, periksa perlindungan Vercel dan sesuaikan izin alamat kembali untuk URL baru tanpa wildcard. Cabut izin alamat lama saat pratinjau itu tidak lagi dipakai.
+Pada 28 Desember 2026, Supabase mengizinkan tiga alamat kembali, yaitu `http://127.0.0.1:4190/` dan URL HTTPS persis kedua pratinjau dengan garis miring akhir. Site URL tetap `http://localhost:3000`. Jika berganti deployment, periksa perlindungan Vercel dan sesuaikan izin alamat kembali untuk URL baru tanpa wildcard. Cabut izin alamat lama saat pratinjau itu tidak lagi dipakai.
 
 ## Aktifkan akun di project tujuan
 

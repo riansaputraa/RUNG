@@ -64,6 +64,20 @@ async function check(width){
   };
   const back=async s=>{await p.goBack();await visible(s)};
   const selected=()=>p.evaluate(()=>document.querySelector('#answer :checked')?.value);
+  async function checkCatalog(page,theme){
+    await go(page,`main.classic>.catalog [href="#${page}/grammar"]`);
+    await visible('main .catalog .row');
+    await p.evaluate(()=>document.fonts.ready);
+    const panel=await p.locator('main').boundingBox();
+    for(const selector of ['.page-intro','.controls','#listings','.row']){
+      const box=await el('main .catalog '+selector).boundingBox();
+      const left=box.x-panel.x,right=panel.x+panel.width-box.x-box.width;
+      assert.ok(left>=15.9&&Math.abs(left-right)<1,
+        `${page} ${width}px ${selector} · tepi kiri ${left}px, kanan ${right}px`);
+    }
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.screenshot({path:resolve(root,`${width}-${page}-${theme}.png`)});
+  }
   // scrollIntoView() can succeed even when CSS prevents users from scrolling.
   async function scrollPage(){
     assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight>innerHeight+100));
@@ -91,6 +105,11 @@ async function check(width){
   await p.keyboard.press('Escape');
   await p.locator('dialog').waitFor({state:'hidden'});
   await scrollPage();
+  const bookmark='[data-save="p-parts"]';
+  await use(bookmark);
+  await visible(bookmark+'[aria-pressed=true]');
+  await checkCatalog('tersimpan','light');
+  await checkCatalog('materi','light');
   await nav('belajar','.lesson-entry');
   await audit('belajar');
   await use('[data-study="pin/parts"]');
@@ -217,6 +236,8 @@ async function check(width){
   await use('[aria-label="Mode gelap"]');
   await visible('[data-theme=dark]');
   await p.addStyleTag({content:'*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.glass,nav,.seg{background:var(--solid)!important}'});
+  await checkCatalog('materi','dark');
+  await checkCatalog('tersimpan','dark');
   for(const [name,s] of [['belajar','.lesson-entry'],['bank','#bank-search'],['review','.review-filters'],['progres','#dashboard']]){
     await nav(name,s);
     await audit(name+'-dark');

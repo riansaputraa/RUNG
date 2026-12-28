@@ -56,6 +56,9 @@ main.modern .progress .item>small{display:block;font-weight:750;color:var(--viol
 html{scroll-padding-bottom:100px}
 /* The reading surface stays light even when the surrounding navigation is dark. */
 @media screen {
+  /* The scoped main.wrap reset removes the catalog's side gutters. Keep its safe-area padding below. */
+  main.classic:has(>.catalog){padding-inline:var(--gap)}
+  main.classic>.catalog .ed-link{min-height:44px}
   :is(.classic,dialog) :focus-visible{outline:3px solid #4323ac;outline-offset:3px}
   :is(.classic,dialog) .search:focus-within,.classic .answer:has(input:focus-visible){
     outline:3px solid #4323ac;outline-offset:2px;box-shadow:none
