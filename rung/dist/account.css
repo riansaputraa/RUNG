@@ -9,6 +9,10 @@
 .account-box button,.account-info .btn{min-height:44px;white-space:normal}
 .account-box button:disabled{opacity:.6}
 .account-box [role=alert]{color:#a33135}
+.code-option summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--violet);font-weight:700}
+.code-option summary::after{content:'+';margin-left:auto}
+.code-option[open] summary::after{content:'−'}
+.code-option .btn{width:100%;margin-top:12px}
 .guest-choice,.account-info{background:var(--soft);border:1px solid #e3dcff;border-radius:14px}
 .guest-choice{padding:18px}
 .account-info .btn,.guest-choice .soft{background:white}

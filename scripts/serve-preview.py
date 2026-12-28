@@ -13,8 +13,14 @@ class PreviewServer(ThreadingHTTPServer):
 class PreviewFiles(SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
+    def log_request(self, code='-', size='-'):
+        # A Supabase redirect may include a one-time login code.
+        path = getattr(self, 'path', '').partition('?')[0]
+        self.log_message('%s %s %s %s', self.command, path, code, size)
+
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('Referrer-Policy', 'no-referrer')
         super().end_headers()
 
 

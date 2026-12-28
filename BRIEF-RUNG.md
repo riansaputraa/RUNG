@@ -2,7 +2,7 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) menunggu uji kode email dan perangkat fisik. [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) dapat dilanjutkan pada build React.
+**Prioritas berikutnya** — [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) menunggu uji tautan email dari proyek RUNG dan sinkronisasi di perangkat fisik. [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) dapat dilanjutkan pada build React.
 
 **Cara mulai** — Kamu bisa menulis **“Kerjakan R17”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
 
@@ -345,7 +345,9 @@
 
 **28 Desember 2026 · Bukti uji** — `npm test` lulus dengan 51 tes data dan uji browser. `test:r17` dan `test:sentence` lulus pada 360, 390, 757 dan 1280 px, termasuk pemulihan data tamu setelah berganti build pada alamat yang sama. `test:r17:account` lulus dengan Auth, PostgreSQL, email lokal dan dua profil Chrome terisolasi. Migrasi R11 dan R14 sudah terpasang di Supabase RUNG. Auth email aktif, akses tamu ke progres ditolak dan `test:preview` lulus pada build terhubung di 360 dan 1280 px.
 
-**Terhambat** Uji akhir perlu email penerima dan HP serta laptop fisik. Periksa [dua templat OTP](docs/R17-react-supabase.md#project-rung--28-desember-2026), lalu uji penggabungan dan sinkronisasi dengan akun yang sama sebelum mengganti website lama.
+**28 Desember 2026 · Tautan masuk** — Alamat kembali `http://127.0.0.1:4190/` sudah terdaftar di Supabase RUNG dengan persetujuan pengguna. Kedua templat email bawaan tetap digunakan. `test:r17:links` lulus dengan Supabase Auth lokal untuk pendaftaran, login di tab baru, pemulihan, pesan kegagalan, gabung progres dan sinkronisasi dua profil. `test:r17:account`, `test:account` dan `test:preview` juga lulus. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) kini memuat 72 layar dan 798 interaksi terverifikasi.
+
+**Terhambat** Uji [tautan email dari proyek RUNG](docs/R17-react-supabase.md#masuk-lewat-tautan-email) memerlukan pengguna membuka email anggota tim di profil Chrome yang meminta tautan. Untuk uji akhir di HP dan laptop fisik, daftarkan alamat HTTPS yang bisa diakses keduanya lalu cocokkan progres akun yang sama sebelum mengganti website lama.
 
 ## Prioritas 2 · Kualitas dan keandalan
 

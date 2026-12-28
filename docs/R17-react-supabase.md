@@ -24,12 +24,20 @@ Pemeriksaan setelah migrasi menemukan lima tabel. Tiga kebijakan RLS aktif untuk
 
 Supabase Advisor memberi peringatan untuk empat fungsi `SECURITY DEFINER` di [R14](../supabase/migrations/202612260002_r14_content.sql). Akses panggilan untuk pengguna yang sudah masuk memang dipakai oleh katalog. Pemeriksaan pengelola diterapkan di dalam fungsi penyuntingan. Hak akses langsung ke skema privat tidak diberikan kepada pelajar. Belum ada pengelola yang ditetapkan.
 
-**Langkah uji online berikutnya** — Di [Email Templates](https://supabase.com/dashboard/project/_/auth/templates), pastikan **Confirm sign up** dan **Magic link or OTP** berisi `{{ .Token }}`. Jika belum, gunakan [templat kode RUNG](../supabase/templates/rung-otp.html) untuk kedua pesan. Lihat [panduan OTP Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless). Gunakan email anggota tim project saat memakai [layanan email bawaan](https://supabase.com/docs/guides/auth/auth-smtp). Kode hanya dimasukkan pada halaman akun RUNG.
+## Masuk lewat tautan email
+
+Pada 28 Desember 2026, `http://127.0.0.1:4190/` ditambahkan ke [Redirect URLs](https://supabase.com/dashboard/project/_/auth/url-configuration) dengan persetujuan pengguna. Site URL tetap `http://localhost:3000`. Kedua templat bawaan **Confirm sign up** dan **Magic link or OTP** mengirim tautan. Tidak perlu mengubah templat atau berlangganan untuk uji ini.
+
+1. Pastikan server React berjalan. Buka [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun) di Chrome. Masukkan alamat email anggota tim proyek Supabase RUNG dan pilih **Kirim email masuk**. [Pengiriman bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi untuk anggota tim. Untuk pengguna umum, siapkan SMTP sendiri.
+2. Di komputer dan profil Chrome yang sama, buka pesan terbaru dan pilih tautan konfirmasi pendaftaran atau masuk. [Alur PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) memerlukan data dari browser yang meminta tautan. Jika tautan sudah kedaluwarsa atau terbuka di aplikasi lain, minta email baru. Jangan bagikan tautan atau kode. Jika proyek lain mengirim kode angka, pilih **Emailmu berisi kode?**.
+3. Setelah kembali ke halaman akun, tunggu **Tersinkron di akun**. Jika ada progres tamu, periksa akun tujuan sebelum memilih [gabungkan atau pisahkan](R11-akun-dan-sinkronisasi.md#coba-di-komputer-ini).
+
+Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Untuk uji pada HP fisik, gunakan alamat HTTPS yang bisa diakses kedua perangkat dan daftarkan URL dasarnya di Supabase. Minta tautan terpisah pada masing-masing perangkat.
 
 ## Aktifkan akun di project tujuan
 
 1. Untuk pemasangan baru, periksa tabel dan riwayat migrasi terlebih dahulu. Terapkan hanya migrasi yang belum terpasang, sesuai urutan [R11 untuk progres](../supabase/migrations/202612260001_r11_progress.sql) lalu [R14 untuk katalog](../supabase/migrations/202612260002_r14_content.sql).
-2. Atur [kode login email dan penggabungan progres](R11-akun-dan-sinkronisasi.md). Gunakan alamat uji yang dapat menerima email.
+2. Atur [login lewat email dan penggabungan progres](R11-akun-dan-sinkronisasi.md). Gunakan alamat uji yang dapat menerima email.
 3. Jika belum ada, salin [.env.example](../.env.example) menjadi `.env.local` di akar proyek. Dari menu **Connect**, isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` dengan URL project dan [publishable key](https://supabase.com/docs/guides/api/api-keys) berawalan `sb_publishable_`. Jangan gunakan password, token CLI, secret key atau `service_role`. Kedua isian ini akan terlihat di browser.
 4. Jalankan lagi `npm run build`. Jika server sudah berjalan, muat ulang [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun). Jika belum, jalankan `npm run start:react`. Konfigurasi yang hanya terisi sebagian menghentikan build. Mengisi URL dan kunci tidak menjalankan SQL.
 5. Di HP dan laptop, periksa profil tamu sebelum masuk. Tambahkan catatan, buat kata pribadi dan jawab satu latihan. Masuk, pilih penggabungan, tunggu status **Tersinkron di akun**, lalu buka akun yang sama pada perangkat kedua. Pastikan riwayat muncul satu kali, catatan dan jadwal sama. Periksa perubahan luring, pemulihan akses dan pemisahan saat ganti akun.
@@ -39,10 +47,11 @@ Supabase Advisor memberi peringatan untuk empat fungsi `SECURITY DEFINER` di [R1
 | Pemeriksaan | Hasil |
 | --- | --- |
 | `npm run test:r17` | Chrome 360, 390, 757 dan 1280 px. Enam menu, kedua tema, tampilan tanpa blur, tautan lama, pencarian *went*, jadwal Review, catatan, kata pribadi, posisi hafalan, target, draf dan muat ulang. Uji 360 px juga menyimulasikan browser tanpa CSS Scope. |
-| `npm run test:r17:account` | Dua profil Chrome terpisah menggunakan PostgreSQL, Supabase Auth, PostgREST dan email lokal. Masuk, pemulihan, gabung, sinkronisasi, luring, keluar, pergantian akun serta izin pengelola lulus. Lihat [persiapan R11](R11-akun-dan-sinkronisasi.md#menyiapkan-ulang-pengujian). |
+| `npm run test:r17:links` | Pendaftaran dan login melalui tautan email bawaan Supabase Auth lokal di tab baru, pembaruan tab awal, pembersihan URL, kode tanpa verifier, pesan kedaluwarsa serta sinkronisasi dua profil. |
+| `npm run test:r17:account` | Kode angka di dua profil Chrome terpisah menggunakan PostgreSQL, Supabase Auth, PostgREST dan email lokal. Masuk, pemulihan, gabung, sinkronisasi, luring, keluar, pergantian akun serta izin pengelola lulus. Lihat [persiapan R11](R11-akun-dan-sinkronisasi.md#menyiapkan-ulang-pengujian). |
 | `npm run test:preview` dengan `QA_PREVIEW_URL=http://127.0.0.1:4190/` | Aset, navigasi keyboard, catatan 2.993 karakter, koreksi, pemulihan audio dan riwayat lulus di 360 dan 1280 px. |
 | `npm run test:sentence` dengan `QA_URL=http://127.0.0.1:4190/` | Empat ukuran lulus untuk materi R18, dua halaman cetak, PDF, hasil latihan, catatan, Review dan Progres. |
 | `npm test` dengan versi lama di 4173 | 51 tes data dan rangkaian browser lulus. |
-| [Figma halaman 05](R02-jalur-belajar.md#desain-website-di-figma) | 48 tampilan dan 470 interaksi. Enam menu, tiga tab Kamus dan tema terhubung dalam ukuran layar yang sama. |
+| [Figma halaman 05](R02-jalur-belajar.md#desain-website-di-figma) | 72 tampilan dan 798 interaksi. Enam menu, tiga tab Kamus, alur akun dan tema terhubung dalam ukuran layar yang sama. |
 
 Tes menggunakan profil terisolasi dan ukuran layar simulasi. Belum ada pengujian perangkat fisik, pengiriman email dari project tujuan ataupun penggantian website lama. Saat beralih ke produksi, pertahankan salinan build sebelumnya agar dapat dikembalikan pada alamat yang sama.

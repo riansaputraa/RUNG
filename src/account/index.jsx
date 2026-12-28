@@ -9,7 +9,7 @@ function Access(){
   const [email,emailSet]=useState('');
   const [sent,setSent]=useState(false);
   const [recovery,setRecovery]=useState(false);
-  const [error,setError]=useState('');
+  const [error,setError]=useState(account.accessError);
   const [busy,setBusy]=useState(false);
   async function submit(event){
     event.preventDefault();
@@ -25,23 +25,26 @@ function Access(){
     }catch(e){
       setError(e.status===429?'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.':
         sent?'Kode belum bisa diverifikasi. Periksa kode dan koneksi atau minta kode baru.':
-        'Kode belum bisa dikirim. Periksa email dan koneksi, lalu coba lagi.');
+        'Email belum bisa dikirim. Periksa alamat dan koneksi, lalu coba lagi.');
     }finally{setBusy(false)}
   }
   return <form onSubmit={submit} className="panel account-box">
     <h2>{sent?'Periksa emailmu':recovery?'Pulihkan akses':'Masuk atau daftar'}</h2>
-    <p>{sent?`Masukkan kode sekali pakai yang dikirim ke ${email}.`:
-      recovery?'Masukkan email akunmu untuk mendapatkan kode masuk baru.':
-      'Gunakan kode dari email untuk masuk tanpa kata sandi. Email baru akan membuat akun.'}</p>
+    <p role="status">{sent?`Buka tautan masuk yang dikirim ke ${email} di browser ini. Jika kamu mendaftar, pilih tombol konfirmasi di email.`:
+      recovery?'Masukkan email akunmu untuk meminta tautan masuk baru.':
+      'Masuk lewat tautan di email tanpa kata sandi. Alamat baru akan membuat akun.'}</p>
     {!sent?<label>Email<input type="email" autoComplete="email" placeholder="nama@contoh.id" required
       value={email} onChange={e=>emailSet(e.target.value)}/></label>:
-      <label>Kode dari email<input name="token" type="text" inputMode="numeric" autoComplete="one-time-code"
-        pattern="[0-9]{6,10}" required autoFocus/></label>}
+      <details className="code-option"><summary>Emailmu berisi kode?</summary>
+        <label>Kode dari email<input name="token" type="text" inputMode="numeric" autoComplete="one-time-code"
+          pattern="[0-9]{6,10}" required/></label>
+        <button type="submit" className="btn primary" disabled={busy}>{busy?'Tunggu sebentar…':'Masuk'}</button>
+      </details>}
     {error&&<p role="alert">{error}</p>}
-    <button type="submit" className="btn primary" disabled={busy}>{busy?'Tunggu sebentar…':sent?'Masuk':'Kirim kode'}</button>
+    {!sent&&<button type="submit" className="btn primary" disabled={busy}>{busy?'Tunggu sebentar…':'Kirim email masuk'}</button>}
     <button type="button" className="purple" disabled={busy} onClick={()=>{
       setError('');if(sent)setSent(false);else setRecovery(!recovery);
-    }}>{sent?'Ganti email atau minta kode baru':recovery?'Kembali ke masuk':'Pulihkan akses'}</button>
+    }}>{sent?'Ganti email atau minta tautan baru':recovery?'Kembali ke masuk':'Pulihkan akses'}</button>
   </form>;
 }
 function Panel({state}){

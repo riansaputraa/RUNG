@@ -21,6 +21,8 @@ Pilih nama jalur di bagian atas beranda atau buka **Profil belajar → Jalur bel
 
 Halaman **05 · React R17** mengikuti [build React](R17-react-supabase.md) di [desktop 1280 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-2), [tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-5852) dan [HP 390 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-11022). Layar 01–06 mengikuti urutan menu dari Beranda sampai Progres. Di layar 03, gunakan tab untuk membuka 07 Per tema dan 08 Kata saya. Ikon matahari atau bulan mengganti tema pada ukuran dan halaman yang sama. Setiap bingkai memperlihatkan area awal layar. Gunakan website untuk mencoba aktivitas belajar dan menyimpan progres.
 
+Layar 09–12 memperlihatkan alur akun di [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=110-2), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=110-1042) dan [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=110-2074). Di prototipe, ikon profil langsung membuka formulir. Coba **Kirim email masuk**, **Pulihkan akses**, atau **Lanjut sebagai tamu**. Layar 12 memperlihatkan pesan jika tautan gagal. Di website, buka **Profil belajar → Masuk atau daftar** untuk mengirim email sungguhan.
+
 Halaman **04** menyimpan [prototipe R17A yang disetujui](R17A-design-system.md#figma). Nomor berikut merujuk ke versi lama yang masih tersedia selama pengujian R17.
 
 Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=42-72), pilih ukuran layar untuk membuka beranda. Ketiga halaman memakai nomor yang sama untuk 102 layar. Buka **Present** dari layar 01 untuk mencoba navigasi.

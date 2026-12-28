@@ -11,6 +11,7 @@ import {buildAccount} from '../scripts/build-account.mjs';
 import {buildReact} from '../scripts/build-react.mjs';
 
 const demo=process.argv.includes('--demo');
+const links=process.argv.includes('--links')&&!demo;
 const port=demo?(process.argv.includes('--content')?57461:57451):57441,host='127.0.0.1',url='http://'+host+':'+port;
 const scratch=mkdtempSync(join(tmpdir(),'rung-test-'));
 const site=join(scratch,'site');
@@ -34,8 +35,10 @@ const smtp=new SMTPServer({disabledCommands:['AUTH','STARTTLS'],authOptional:tru
     let text='';
     stream.on('data',chunk=>text+=chunk);
     stream.on('end',()=>{
-      const code=text.match(/RungTest\s+(\d{6,10})/);
-      if(code)inbox.set(session.envelope.rcptTo[0].address,code[1]);
+      const body=text.replace(/=\r?\n/g,'').replaceAll('=3D','=').replaceAll('&amp;','&');
+      const value=links?body.match(/href="([^"]+)"/)?.[1]:body.match(/RungTest\s+(\d{6,10})/)?.[1];
+      if(value&&(!links||value.startsWith(url+'/auth/v1/verify?')))inbox.set(session.envelope.rcptTo[0].address,value);
+      else if(links)console.warn('Tautan uji di luar gateway lokal atau tidak terbaca.',!!value);
       done();
     });
   }
@@ -44,7 +47,7 @@ const gateway=createServer((req,res)=>{
   if(req.headers.host!==host+':'+port){res.writeHead(403);return res.end()}
   if(req.url==='/template')return res.end('<p>RungTest {{ .Token }}</p>');
   const match=req.url.match(/^\/(auth|rest)\/v1(\/.*)$/);
-  if(demo&&!match&&req.method==='GET')return demoSite(req,res);
+  if((demo||links)&&!match&&req.method==='GET')return demoSite(req,res);
   if(!match){res.writeHead(404);return res.end()}
   const proxy=request({hostname:host,port:port+(match[1]==='auth'?2:3),path:match[2],
     method:req.method,headers:req.headers},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});
@@ -55,7 +58,7 @@ const gateway=createServer((req,res)=>{
 function demoSite(req,res){
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Frame-Options','DENY');
-  if(req.url==='/kotak-uji'){
+  if(demo&&req.url==='/kotak-uji'){
     res.setHeader('Content-Type','text/html; charset=utf-8');
     return res.end(`<!doctype html><html lang="id"><meta name="viewport" content="width=device-width,initial-scale=1">
       <title>Kotak masuk demo RUNG</title><link rel="stylesheet" href="/style.css">
@@ -111,8 +114,9 @@ try{
     GOTRUE_SITE_URL:url,GOTRUE_DB_DRIVER:'postgres',DB_NAMESPACE:'auth',DATABASE_URL:uri('postgres')+'&search_path=auth',
     GOTRUE_SMTP_HOST:host,GOTRUE_SMTP_PORT:String(port+4),GOTRUE_SMTP_ADMIN_EMAIL:'rung@example.test',
     GOTRUE_MAILER_AUTOCONFIRM:'false',GOTRUE_EXTERNAL_EMAIL_ENABLED:'true',GOTRUE_SMTP_MAX_FREQUENCY:'1s',
-    GOTRUE_RATE_LIMIT_EMAIL_SENT:'100',GOTRUE_MAILER_TEMPLATES_CONFIRMATION:url+'/template',
-    GOTRUE_MAILER_TEMPLATES_MAGIC_LINK:url+'/template'
+    GOTRUE_RATE_LIMIT_EMAIL_SENT:'100',
+    ...(links?{GOTRUE_MAILER_URLPATHS_CONFIRMATION:'/auth/v1/verify',GOTRUE_MAILER_URLPATHS_RECOVERY:'/auth/v1/verify'}:
+      {GOTRUE_MAILER_TEMPLATES_CONFIRMATION:url+'/template',GOTRUE_MAILER_TEMPLATES_MAGIC_LINK:url+'/template'})
   },'/auth/v1/health');
   sql(readFileSync('supabase/migrations/202612260001_r11_progress.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612260002_r14_content.sql','utf8'));
@@ -145,7 +149,7 @@ try{
       inbox.delete(email);
       if(!code)throw Error('Email uji tidak diterima');
       return code;
-    });
+    },links);
   }
 }finally{
   for(const child of children)child.kill();

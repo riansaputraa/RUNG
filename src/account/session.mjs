@@ -3,7 +3,16 @@ import {contentCatalog} from '../content/catalog.mjs';
 import {empty,guestData,hasGuest,keys,exchange,mergeProgress,same} from './progress.mjs';
 
 export function session(url,key){
-  const client=createClient(url,key,{auth:{detectSessionInUrl:false,storageKey:'rung.auth.'+new URL(url).host}});
+  const callback=new URLSearchParams(location.search);
+  const fragment=new URLSearchParams(location.hash.slice(1));
+  const code=callback.get('code');
+  const failed=callback.has('error')||fragment.has('error');
+  // Remove callbacks before any hash navigation. Only the SDK exchanges the one-use code.
+  if(code||failed)history.replaceState(null,'',location.pathname+'#akun');
+  const client=createClient(url,key,{auth:{
+    flowType:'pkce',detectSessionInUrl:false,storageKey:'rung.auth.'+new URL(url).host
+  }});
+  let accessError='';
   let user,cacheKey,state,reload,notify=()=>{},pending,timer,stopped=false;
   let status='',guest=false;
   const shared=()=>JSON.parse(localStorage.getItem(cacheKey)||'null')||{base:empty(),data:empty()};
@@ -94,6 +103,15 @@ export function session(url,key){
     const {data,error}=await client.auth.getSession();
     if(error)throw error;
     user=data.session?.user;
+    if(!user&&(code||failed)){
+      if(code&&!failed){
+        try{
+          const result=await client.auth.exchangeCodeForSession(code);
+          if(!result.error)user=result.data.session?.user;
+        }catch{/* A failed exchange must leave the guest's data accessible. */}
+      }
+      if(!user)accessError='Tautan tidak bisa digunakan. Minta email baru dan buka tautannya di browser yang sama dengan tempat kamu meminta email.';
+    }
     client.auth.onAuthStateChange((event,session)=>{
       if(session?.user?.id!==user?.id)switchIdentity();
     });
@@ -135,6 +153,12 @@ export function session(url,key){
   }
   return {store,init,sync,transfer,snapshot,logout,content:contentCatalog(client),
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
-    request:(email,recovery)=>client.auth.signInWithOtp({email,options:{shouldCreateUser:!recovery}}),
+    accessError:()=>accessError,
+    request(email,recovery){
+      accessError='';
+      return client.auth.signInWithOtp({email,options:{
+        shouldCreateUser:!recovery,emailRedirectTo:new URL('./',location.href).href
+      }});
+    },
     verify:(email,token)=>client.auth.verifyOtp({email,token,type:'email'})};
 }

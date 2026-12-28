@@ -3,12 +3,13 @@ import {chromium} from 'playwright-core';
 import {resolve,sep} from 'node:path';
 import {verifyContent} from './content-browser.mjs';
 
-export async function verify(site,url,mail){
+export async function verify(site,url,mail,links=false){
   const browser=await chromium.launch({channel:process.env.QA_BROWSER||'chrome'});
   const errors=[];
   async function device(width){
     const mobile=width<500;
-    const p=await browser.newPage({viewport:{width,height:820},isMobile:mobile,hasTouch:mobile});
+    const context=await browser.newContext({viewport:{width,height:820},isMobile:mobile,hasTouch:mobile});
+    const p=await context.newPage();
     p.setDefaultTimeout(9000);
     p.on('pageerror',e=>{errors.push(e.message);console.warn(e.message)});
     p.on('response',r=>{
@@ -31,11 +32,26 @@ export async function verify(site,url,mail){
     await go(p,'akun');
     if(recovery)await btn(p,'Pulihkan akses').click();
     await p.fill('input[type=email]',email);
-    await btn(p,'Kirim kode').click();
-    await p.locator('input[name=token]').waitFor();
-    const token=await mail(email);
-    await p.fill('input[name=token]',token);
-    await btn(p,'Masuk').click();
+    await btn(p,'Kirim email masuk').click();
+    await p.getByText('Periksa emailmu',{exact:true}).waitFor();
+    if(links){
+      const link=await mail(email);
+      // The hosted project's Site URL differs from the preview URL.
+      assert.equal(new URL(link).searchParams.get('redirect_to'),url+'/');
+      const callback=await p.context().newPage();
+      callback.on('pageerror',e=>errors.push(e.message));
+      await callback.goto(link);
+      await callback.locator('.account-box h2').filter({hasText:email}).waitFor({timeout:9000});
+      assert.equal(await callback.evaluate(()=>location.search===''&&location.hash==='#akun'),true);
+      await synced(callback);
+      await callback.close();
+    }else{
+      await p.locator('.code-option summary').click();
+      await p.locator('input[name=token]').waitFor();
+      const token=await mail(email);
+      await p.fill('input[name=token]',token);
+      await btn(p,'Masuk').click();
+    }
     await p.locator('.account-box h2').filter({hasText:email}).waitFor();
     await synced(p);
     await fit(p);
@@ -52,6 +68,17 @@ export async function verify(site,url,mail){
   };
   try{
     const laptop=await device(1280),mobile=await device(360);
+    if(links){
+      for(const suffix of ['?code=missing-verifier','#error=access_denied&error_code=otp_expired']){
+        // Follow a full navigation from outside the app, as an email client does.
+        await mobile.goto('about:blank');
+        await mobile.goto(url+'/'+suffix);
+        await mobile.locator('[role=alert]').filter({hasText:'Tautan tidak bisa digunakan'}).waitFor();
+        assert.equal(mobile.url(),url+'/#akun');
+        await fit(mobile);
+      }
+      console.log('Lulus — kode tanpa verifier dan pesan tautan kedaluwarsa.');
+    }
     await go(laptop,'beranda');
     assert.equal(await laptop.locator('script[data-local]').count(),0);
     assert.deepEqual(await laptop.evaluate(()=>[packs.length,books.filter(b=>b.url).length]),[7,0]);

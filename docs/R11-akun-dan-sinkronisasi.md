@@ -5,7 +5,7 @@
 Buka [demo akun lokal](http://127.0.0.1:57451/#akun) saat `npm run demo:account` berjalan. Demo memakai Supabase Auth, PostgreSQL, PostgREST dan kotak masuk uji di komputer ini. Demo hanya menerima email uji untuk `satu@example.test` dan `dua@example.test`. Kotak masuk demo bisa dibuka pengguna komputer ini. Gunakan data contoh saja.
 
 1. Pilih **Lanjut sebagai tamu**. Buka materi, buat catatan, lalu selesaikan latihan.
-2. Buka **Profil belajar → Masuk atau daftar**. Masukkan `satu@example.test`, pilih **Kirim kode**, lalu buka **Kotak masuk uji** di bagian atas. Kembali ke tab pertama dan isi kode.
+2. Buka **Profil belajar → Masuk atau daftar**. Masukkan `satu@example.test`, pilih **Kirim email masuk**, lalu buka **Kotak masuk uji** di bagian atas. Kembali ke tab pertama, buka **Emailmu berisi kode?**, isi kode dan pilih **Masuk**.
 3. Pilih **Gabungkan progres tamu** untuk memindahkan progres ke akun. Salinan tamu dihapus sesudah server mengonfirmasi penyimpanan jika isinya masih sama. **Tetap pisahkan** menyimpan data tamu di browser tanpa mengirimkannya ke akun.
 4. Buka demo di profil browser lain atau jendela privat. Pilih **Pulihkan akses** untuk masuk lagi dengan email yang sama. Periksa catatan dan jumlah hasil di **Progres**.
 5. Pilih **Profil belajar → Akun dan sinkronisasi → Keluar dari akun**. Masuk sebagai `dua@example.test` untuk memeriksa pemisahan akun.
@@ -26,7 +26,7 @@ Port 57451 memiliki penyimpanan terpisah dari [mode tamu di 4173](http://127.0.0
 
 ## Perubahan luring dan penggabungan
 
-Saat masih masuk dan halaman terbuka, perubahan disimpan di perangkat di bawah `rung.progress.v1.<host>.<id>`. Pesan **Belum tersinkron** menyebut kelompok data yang masih menunggu. Hubungkan kembali perangkat dan biarkan halaman terbuka, atau pilih **Sinkronkan sekarang**. Tunggu **Tersinkron di akun** sebelum menghapus data browser. Masuk dan meminta kode memerlukan koneksi. Halaman tidak menyediakan unduhan seluruh situs untuk penggunaan luring.
+Saat masih masuk dan halaman terbuka, perubahan disimpan di perangkat di bawah `rung.progress.v1.<host>.<id>`. Pesan **Belum tersinkron** menyebut kelompok data yang masih menunggu. Hubungkan kembali perangkat dan biarkan halaman terbuka, atau pilih **Sinkronkan sekarang**. Tunggu **Tersinkron di akun** sebelum menghapus data browser. Meminta email dan masuk memerlukan koneksi. Halaman tidak menyediakan unduhan seluruh situs untuk penggunaan luring.
 
 Setiap akun memiliki satu baris `rung_progress`. Aplikasi membaca revisi terakhir, menggabungkan perubahan dengan salinan yang sudah dikonfirmasi, lalu menyimpan bila nomor revisi masih cocok. Jika perangkat lain sudah menyimpan lebih dahulu, aplikasi membaca ulang dan mengulangi penggabungan.
 
@@ -40,7 +40,7 @@ Setiap akun memiliki satu baris `rung_progress`. Aplikasi membaca revisi terakhi
 Mode tamu tetap bisa dibuka dengan Python tanpa proses build. Untuk mengaktifkan halaman akun React dengan proyek daring, gunakan Node.js 24 dan jalankan `npm ci` dari akar proyek.
 
 1. Terapkan [migrasi R11](../supabase/migrations/202612260001_r11_progress.sql) sekali pada proyek yang dipilih. Migrasi memasang [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) untuk membaca dan menulis progres milik pengguna yang sedang masuk. Lanjutkan dengan [migrasi R14](../supabase/migrations/202612260002_r14_content.sql) dan ikuti [panduan pengelola](R14-pengelolaan-konten.md) untuk mengaktifkan katalog terbit.
-2. Aktifkan login email di Supabase Auth. Gunakan `{{ .Token }}` pada templat **Confirm signup** dan **Magic Link** supaya email berisi kode yang bisa diketik. Lihat [panduan OTP email](https://supabase.com/docs/guides/auth/auth-email-passwordless) dan [verifikasi kode](https://supabase.com/docs/reference/javascript/auth-verifyotp). Siapkan layanan pengiriman email untuk penggunaan umum.
+2. Aktifkan login email di Supabase Auth. Saat memakai tautan bawaan, daftarkan URL dasar website beserta garis miring terakhir di [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls). Buka tautan email di browser dan profil yang meminta tautan. Lihat [contoh R17](R17-react-supabase.md#masuk-lewat-tautan-email). Untuk proyek yang mengirim `{{ .Token }}` lewat [templat kode](../supabase/templates/rung-otp.html), RUNG juga mendukung [verifikasi kode](https://supabase.com/docs/reference/javascript/auth-verifyotp) lewat **Emailmu berisi kode?**.
 3. Salin [.env.example](../.env.example) menjadi `.env.local`. Isi URL proyek dan [publishable key](https://supabase.com/docs/guides/api/api-keys) berawalan `sb_publishable_`. Jangan masukkan kunci rahasia, `service_role` atau kata sandi database ke build browser.
 4. Jalankan `npm run build:account` untuk menghasilkan folder `build/`. Jika port 4173 belum terpakai, `npm run start:account` membangun lalu menjalankan versi akun. Untuk membaca data tamu lama, gunakan browser, profil dan alamat yang sama dengan versi tamu. Saat menerbitkan, sajikan isi `build/` melalui HTTPS.
 5. Ulangi uji gabung, pemulihan, dan ganti akun pada proyek tujuan dengan dua alamat uji yang bisa menerima email. Demo lokal tidak memeriksa pengiriman email publik atau pengaturan proyek daring.

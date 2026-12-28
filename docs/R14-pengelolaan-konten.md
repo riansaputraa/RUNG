@@ -9,7 +9,7 @@ Jalankan `npm run demo:content` dari akar proyek setelah [penyiapan server uji](
 | Pengelola | `satu@example.test` | Menambah materi, mengimpor soal, meninjau, menerbitkan dan mengarsipkan |
 | Pelajar | `dua@example.test` | Membaca materi terbit, berlatih, melanjutkan sesi dan melihat hasilnya |
 
-1. Ketik email uji, pilih **Kirim kode** dan lihat [kotak masuk uji](http://127.0.0.1:57461/kotak-uji). Masukkan kode yang muncul untuk email itu.
+1. Ketik email uji, pilih **Kirim email masuk** dan lihat [kotak masuk uji](http://127.0.0.1:57461/kotak-uji). Di tab sebelumnya, buka **Emailmu berisi kode?**, masukkan kode dari kotak masuk uji dan pilih **Masuk**.
 2. Pilih **Kelola konten** dari halaman Akun atau Bank Soal. [Halaman pengelola](http://127.0.0.1:57461/#admin) hanya terbuka bagi akun pengelola.
 3. Untuk mencoba dua peran sekaligus, buka akun pelajar di profil browser terpisah. Pilih **Perbarui katalog** setelah pengelola menerbitkan atau mengarsipkan paket.
 
