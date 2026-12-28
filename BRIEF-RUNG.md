@@ -355,7 +355,9 @@
 
 **29 Desember 2026 · Masuk dengan kata sandi** — Log Supabase mencatat tujuh respons HTTP 429 dengan `over_email_send_rate_limit`. [Akun di port 4190](http://127.0.0.1:4190/#akun) menampilkan **Tersinkron di akun** dan **Atur kata sandi**. [Panduan R11](docs/R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali) menjelaskan masuk tanpa email berulang. Tes `test:r17:account`, `test:r17:links` dan `test:account` lulus dengan layanan lokal, termasuk simulasi 429, sandi salah, masuk di profil lain dan pemulihan catatan. Tes R17 dan pratinjau juga lulus. `test:r17:google` lulus dengan simulasi. Google One Tap menunggu konfigurasi OAuth. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan alamat layar 09–12 dan menambah 29–32. Pemeriksaan 192 bingkai dan 2.390 interaksi lulus.
 
-**Terhambat** Versi kata sandi di HP menunggu persetujuan pratinjau privat dan alamat kembali Supabase. Setelah tersedia, gunakan akun yang sama, cek penanda *Parts of Speech* dua arah, lalu cocokkan progres setelah muat ulang dan data tamu lama di alamat asal.
+**29 Desember 2026 · Alamat tetap untuk HP** — [Pratinjau privat](docs/R17-react-supabase.md#uji-privat-di-hp) memakai build `abca1cb`. Sebanyak 73 berkas cocok dengan build lokal. Beranda, kode React dan data Kamus mengembalikan HTTP 302 ke login Vercel tanpa sesi. Di Chrome pemilik, formulir **Kata sandi** terbuka dan bisa beralih ke **Tautan email** lalu kembali. Supabase menampilkan empat alamat kembali termasuk satu alamat tetap baru. Site URL tidak berubah.
+
+**Terhambat** Uji dua arah masih menunggu login pengguna di HP fisik. Gunakan akun yang sama, ubah penanda *Parts of Speech* dari laptop lalu kembalikan dari HP. Cocokkan progres setelah muat ulang serta data tamu lama di alamat asal.
 
 ## Prioritas 2 · Kualitas dan keandalan
 
