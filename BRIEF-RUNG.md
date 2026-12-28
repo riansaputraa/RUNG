@@ -349,7 +349,9 @@
 
 **28 Desember 2026 · Uji akun di laptop** — Pengguna berhasil masuk lewat email. Chrome menampilkan **Tersinkron di akun** setelah sinkronisasi manual dan muat ulang. Pemeriksaan di Supabase RUNG mengonfirmasi email terverifikasi serta penyimpanan dan penghapusan penanda uji *Parts of speech*. Keenam menu terbuka, pencarian *went* menemukan *go* (pergi), dan `#kamus/topik/daily` membuka Bab 54 dengan empat kelas kata. [Bukti dan sisa uji](docs/R17-react-supabase.md#uji-akun-di-laptop).
 
-**Terhambat** Pratinjau 4190 hanya berjalan di laptop. Siapkan alamat uji yang bisa dibuka HP fisik, masuk dengan akun yang sama di tiap perangkat, lalu cocokkan progres dan data tamu lama sebelum mengganti website lama.
+**28 Desember 2026 · Pratinjau privat untuk HP** — [Pratinjau R17 di Vercel](docs/R17-react-supabase.md#uji-privat-di-hp) siap. Supabase menerima satu URL HTTPS tambahan dan tetap mengizinkan port 4190. Tanpa sesi Vercel, Beranda, kode React dan data Kamus dialihkan ke login. Di Chrome pemilik, enam menu dan formulir masuk terbuka. Uji lokal berkas pratinjau dan versi tamu lulus pada 360 dan 1280 px, termasuk pemulihan saat skrip gagal dimuat.
+
+**Terhambat** Uji HP fisik masih memerlukan pengguna. Masuk dengan akun RUNG yang sama, cek penanda *Parts of speech* dari laptop ke HP dan sebaliknya, lalu cocokkan progres setelah muat ulang dan data tamu lama di alamat asal.
 
 ## Prioritas 2 · Kualitas dan keandalan
 

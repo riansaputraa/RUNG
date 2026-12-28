@@ -155,7 +155,8 @@ async function journey(width){
   await p.locator('.listen-toggle:enabled').waitFor();
   assert.equal(await p.inputValue('#answer input:checked'),'0');
 
-  await p.route('**/app.js',r=>r.abort(),{times:1});
+  // React adds a content version to the URL. Simulate the same failure in both builds.
+  await p.route(url=>url.pathname==='/app.js',r=>r.abort(),{times:1});
   await p.reload();
   await p.locator('.startup a').click();
   await p.locator('.hero').waitFor();

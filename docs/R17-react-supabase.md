@@ -32,7 +32,18 @@ Pada 28 Desember 2026, `http://127.0.0.1:4190/` ditambahkan ke [Redirect URLs](h
 2. Di komputer dan profil Chrome yang sama, buka pesan terbaru dan pilih tautan konfirmasi pendaftaran atau masuk. [Alur PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) memerlukan data dari browser yang meminta tautan. Jika tautan sudah kedaluwarsa atau terbuka di aplikasi lain, minta email baru. Jangan bagikan tautan atau kode. Jika proyek lain mengirim kode angka, pilih **Emailmu berisi kode?**.
 3. Setelah kembali ke halaman akun, tunggu **Tersinkron di akun**. Jika ada progres tamu, periksa akun tujuan sebelum memilih [gabungkan atau pisahkan](R11-akun-dan-sinkronisasi.md#coba-di-komputer-ini).
 
-Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Untuk uji pada HP fisik, gunakan alamat HTTPS yang bisa diakses kedua perangkat dan daftarkan URL dasarnya di Supabase. Minta tautan terpisah pada masing-masing perangkat.
+Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pratinjau privat](#uji-privat-di-hp).
+
+## Uji privat di HP
+
+Pada 28 Desember 2026, build React dari `7192931` dipasang sebagai **Preview** di proyek Vercel terpisah `rung-r17-preview`. Buka [detail deployment di Vercel](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dengan akun pemilik untuk menemukan alamatnya. Proyek ini tidak terhubung ke GitHub. Push ke `main` tidak memperbarui pratinjau. Deployment produksi awal hanya berisi halaman 404. Website lama tetap berjalan di alamat semula.
+
+1. Di HP, gunakan browser utama dan masuk ke akun Vercel pemilik proyek. Buka URL HTTPS pratinjau. Jika pemindai QR memakai browser sendiri, buka alamat itu di Chrome atau Safari sebelum meminta email.
+2. Di RUNG, pilih **Profil belajar → Masuk atau daftar**. Pakai email RUNG yang sama dengan di laptop. Pilih **Kirim email masuk** lalu buka tautan terbaru di browser HP yang meminta email. Sesi laptop di port 4190 tetap bisa dipakai. Jika laptop perlu masuk lagi, minta tautan terpisah dari laptop.
+3. Tunggu **Tersinkron di akun** pada kedua perangkat. Catat status awal penanda *Parts of speech* di laptop, lalu ubah penandanya. Pilih **Sinkronkan sekarang** di halaman akun laptop. Tunggu sampai selesai, lakukan sinkronisasi di HP dan periksa penandanya. Kembalikan penanda ke status awal dari HP, sinkronkan dari HP lalu dari laptop dan periksa hasilnya setelah muat ulang.
+4. Buka keenam menu, cari *went* di Kamus dan buka `#kamus/topik/daily`. Lanjutkan latihan dan muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan dan jadwal Review. Periksa progres tamu lama di alamat dan profil browser asal sebelum mengganti versi. Setiap alamat menyimpan data tamu sendiri. Jika ragu, pilih **Tetap pisahkan**.
+
+Supabase mengizinkan dua alamat kembali, yaitu `http://127.0.0.1:4190/` dan URL HTTPS persis milik deployment ini dengan garis miring akhir. Site URL tetap `http://localhost:3000`. Jika berganti deployment, periksa perlindungan Vercel dan sesuaikan izin alamat kembali untuk URL baru tanpa wildcard. Cabut izin alamat lama saat pratinjau itu tidak lagi dipakai.
 
 ## Aktifkan akun di project tujuan
 
@@ -64,4 +75,4 @@ Saat belum ada perubahan, akun baru dapat menampilkan status tersinkron tanpa ba
 
 Keenam menu bisa dibuka saat masuk. Kamus menampilkan *go* dengan arti “pergi” untuk pencarian *went*. Alamat lama `#kamus/topik/daily` mengarah ke `#kamus/bab/54` dengan bagian Verb, Noun, Adjective dan Adverb.
 
-Uji yang tersisa memerlukan HP fisik. Gunakan alamat yang dapat diakses HP dan [minta tautan masuk di masing-masing perangkat](#masuk-lewat-tautan-email). Cocokkan data tamu lama sebelum memilih penggabungan. Cek apakah perubahan penanda di laptop terlihat di HP dan sebaliknya setelah sinkronisasi. Lanjutkan latihan dan cocokkan jawaban, catatan, kata pribadi, posisi hafalan serta jadwal Review setelah muat ulang.
+Pada 28 Desember 2026, permintaan tanpa sesi Vercel ke Beranda, `react-ui.js` dan `assets/dictionary.json` dialihkan ke Vercel (HTTP 302). Di Chrome yang sudah masuk Vercel, keenam menu dan formulir masuk RUNG terbuka. Pengujian lokal berkas pratinjau dan versi tamu lulus di 360 dan 1280 px, termasuk pemulihan saat `app.js` gagal dimuat. [Uji dua arah dengan HP fisik](#uji-privat-di-hp) masih menunggu konfirmasi.
