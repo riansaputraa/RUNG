@@ -1,0 +1,44 @@
+import {build} from 'esbuild';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {buildPreview} from './build-preview.mjs';
+import {accountDefines} from './build-account.mjs';
+
+const read=file=>readFileSync(file,'utf8');
+export const reactDir='tmp/rung-react';
+
+export async function buildReact(url,key,out=reactDir){
+  // A partial configuration must fail before we touch the last valid build.
+  const online=Boolean(url||key);
+  const define=online?accountDefines(url,key):{};
+  const bundle=await build({
+    stdin:{contents:(online?'import "./src/account/index.jsx";':'')+'import "./src/ui/index.jsx";',resolveDir:process.cwd()},
+    bundle:true,write:false,format:'iife',jsx:'automatic',minify:true,legalComments:'eof',target:'es2022',
+    define:{...define,'process.env.NODE_ENV':'"production"'}
+  });
+  buildPreview(out,{react:true});
+  writeFileSync(join(out,'react-ui.js'),bundle.outputFiles[0].contents);
+  // Keep the old reader, drills and printable sheets independent of glass components.
+  const old=read(join(out,'style.css'));
+  const boundary=old.indexOf('*{box-sizing');
+  if(boundary<0)throw Error('Periksa batas gaya dasar RUNG.');
+  writeFileSync(join(out,'react-base.css'),old.slice(0,boundary)+'@scope (:root, .classic) to (.modern) {\n'+old.slice(boundary)+'\n}');
+  const glass=read('design/r17a/glass.css').replace(/^@import .*$/m,'');
+  const css=[read('design/r17a/tokens.css'),'@scope (:root) to (.classic, dialog, #toast, #account-status) {',
+    glass,'}',read('src/ui/site.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
+  writeFileSync(join(out,'react-ui.css'),css);
+  const index=join(out,'index.html');
+  writeFileSync(index,read(index)
+    .replace('href="./style.css"','href="./react-base.css"')
+    .replace('</head>','  <link rel="stylesheet" href="./react-ui.css">\n</head>')
+    .replace('<script defer src="./drill.js">','<script defer src="./react-ui.js"></script>\n  <script defer src="./drill.js">')
+    .replace('<body>','<body class="page"><div class="sky" aria-hidden="true"></div>')
+    .replace('<header id="header">','<header id="header" class="modern glass">'));
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const {SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key}=process.env;
+  await buildReact(url,key);
+  console.log('RUNG React · '+(url?'Supabase':'tamu')+' · '+reactDir);
+}

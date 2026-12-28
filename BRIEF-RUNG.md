@@ -2,7 +2,7 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R17 Bangun website dengan React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) memakai desain [R17A yang disetujui](#r17a-design-system--liquid-glass-ui).
+**Prioritas berikutnya** — [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) menunggu uji kode email dan perangkat fisik. [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) dapat dilanjutkan pada build React.
 
 **Cara mulai** — Kamu bisa menulis **“Kerjakan R17”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
 
@@ -332,16 +332,20 @@
 
 **Prasyarat terpenuhi** — Desain [R17A](#r17a-design-system--liquid-glass-ui) disetujui dan materi [R18](#r18-susunan-kalimat-dan-pemilihan-predikat) sudah diuji. Pertahankan materi baru, posisi di peta belajar, dan hasil latihannya saat migrasi.
 
-**Keputusan · 25 Desember 2026** — Pengguna memilih **React** untuk frontend dan **Supabase** untuk backend RUNG. Keputusan ini berlaku saat pengembangan dimulai. Migrasi belum dikerjakan.
+**Keputusan · 25 Desember 2026** — Pengguna memilih **React** untuk frontend dan **Supabase** untuk backend RUNG.
 
 **Hasil yang dicari** — Pelajar bisa memakai website baru tanpa kehilangan catatan, jawaban, atau jadwal review dari [versi R01](#r01-satukan-website).
 
-- [ ] Siapkan proyek React. Catat cara menjalankan website secara lokal dan membuat build produksi.
-- [ ] Pindahkan Beranda, Belajar, Kamus, Review, Bank Soal, dan Progres dari `rung/dist` ke komponen React secara bertahap. Pertahankan mode tamu, data lokal lama, dan ketiga tab Kamus di [R16](#r16-hafalan-kosakata-bertingkat-dan-lembar-cetak) yaitu Cari arti, Per tema, dan Kata saya.
-- [ ] Hubungkan aplikasi React ke Supabase Auth dan skema PostgreSQL untuk data belajar. Gunakan alur akun dan sinkronisasi yang sudah diuji di [R11](#r11-akun-dan-sinkronisasi).
+- [x] Siapkan proyek React. Catat cara menjalankan website secara lokal dan membuat build produksi.
+- [x] Pindahkan Beranda, Belajar, Kamus, Review, Bank Soal, dan Progres dari `rung/dist` ke komponen React secara bertahap. Pertahankan mode tamu, data lokal lama, dan ketiga tab Kamus di [R16](#r16-hafalan-kosakata-bertingkat-dan-lembar-cetak) yaitu Cari arti, Per tema, dan Kata saya.
+- [x] Hubungkan aplikasi React ke Supabase Auth dan skema PostgreSQL untuk data belajar. Gunakan alur akun dan sinkronisasi yang sudah diuji di [R11](#r11-akun-dan-sinkronisasi).
 - [ ] **Uji** — Jalankan hasil build produksi di HP dan laptop. Buka keenam menu dengan data tamu lama. Cari kata, buka bab dari tautan lama, lanjutkan latihan, lalu muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan, dan jadwal Review. Uji sinkronisasi lintas perangkat mengikuti R11 sebelum mengganti versi lama.
 
-**27 Desember 2026 · Perencanaan** — Acuan migrasi mengikuti menu Kamus dan alur [Per tema](docs/R16-hafalan-kosakata.md). Pembaruan ini hanya mencatat rencana. Seluruh langkah R17 dan R19–R39 masih menunggu pengerjaan.
+**28 Desember 2026 · Migrasi bertahap** — [Panduan R17](docs/R17-react-supabase.md) dan [pratinjau React](http://127.0.0.1:4190/) tersedia. Enam menu menggunakan data asli dan mempertahankan pembaca, sesi, cetak serta grafik lama. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) memuat 48 tampilan. Perbandingan desktop, tablet dan HP serta pemeriksaan 470 interaksi lulus. Versi sebelumnya masih tersedia.
+
+**28 Desember 2026 · Bukti uji** — `npm test` lulus dengan 51 tes data dan uji browser. `test:r17` dan `test:sentence` lulus pada 360, 390, 757 dan 1280 px, termasuk pemulihan data tamu setelah berganti build pada alamat yang sama. `test:r17:account` lulus dengan Auth, PostgreSQL, email lokal dan dua profil Chrome terisolasi. Migrasi R11 dan R14 sudah terpasang di Supabase RUNG. Auth email aktif, akses tamu ke progres ditolak dan `test:preview` lulus pada build terhubung di 360 dan 1280 px.
+
+**Terhambat** Uji akhir perlu email penerima dan HP serta laptop fisik. Periksa [dua templat OTP](docs/R17-react-supabase.md#project-rung--28-desember-2026), lalu uji penggabungan dan sinkronisasi dengan akun yang sama sebelum mengganti website lama.
 
 ## Prioritas 2 · Kualitas dan keandalan
 

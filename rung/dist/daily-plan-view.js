@@ -145,5 +145,5 @@ const dailyPlanView=(()=>{
     render();
     $('.plan-overview h2').focus({preventScroll:true});
   }
-  return {banner,page,handle,submit};
+  return {banner,page,handle,submit,current,describe};
 })();

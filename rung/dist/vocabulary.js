@@ -48,15 +48,15 @@ const vocabulary = (() => {
     if(book.started)return 'Lanjut dari kata ke-'+(book.index+1);
     return book.topic?'Latih '+book.words.length+' kata':'Mulai hafalan';
   }
-  function catalog(book,customForm) {
+  function catalog(book,customForm,embedded=false) {
     const {scope,words,index,started}=book;
     const next = index<words.length ? index : 0;
     return `<div class="v-library">
-      <div class="study-head">
+      ${embedded?'':`<div class="study-head">
         <h1>Kamus</h1>
         ${words.length?printLink(scope):''}
       </div>
-      ${workbook.navigation('mine')}
+      ${workbook.navigation('mine')}`}
       <div class="v-single v-main">
           <section class="s-panel v-add">${customForm()}</section>
           ${!words.length?'<p class="v-caption">Kata yang kamu simpan akan muncul di sini.</p>':`
@@ -181,5 +181,5 @@ const vocabulary = (() => {
     render(true);
     document.querySelector('.v-options').elements.namedItem(focus)?.focus({preventScroll:true});
   }
-  return {collection,actionLabel,position,pages,page,status,finished,changeOptions,search};
+  return {catalog,collection,actionLabel,position,pages,page,status,finished,changeOptions,search};
 })();

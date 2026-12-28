@@ -275,6 +275,11 @@ const wordLookup = (() => {
     const {english,phrases,indonesian,forms}=words.stats;
     const mine=study.personalWords();
     for(const pos of [...words.classes,...(mine.length?['Kata saya']:[])])select.add(new Option(pos,pos));
+    if(globalThis.rungUI && !location.hash.startsWith('#kamus/cari/')){
+      const previous=rungUI.lastSearch();
+      if(!search.value)search.value=previous.query;
+      if([...select.options].some(o=>o.value===previous.filter))select.value=previous.filter;
+    }
     root.querySelector('.wb-stats').innerHTML=`<b>${count(english)} kata dan frasa Inggris</b>`;
     root.querySelector('.wb-counts').textContent=`Termasuk ${count(phrases)} frasa. Ada ${count(indonesian)} padanan Indonesia dan ${count(forms)} bentuk tambahan.`+
       (words.stats.collocations?` Pilih Kolokasi untuk melihat ${count(words.stats.collocations)} frasa dari teks dua bahasa.`:'');
@@ -297,6 +302,7 @@ const wordLookup = (() => {
     }
     function lookup(){
       clearTimeout(timer);
+      if(root.isConnected)globalThis.rungUI?.rememberSearch(search.value,select.value);
       page=0;
       query=norm(search.value);
       const found=words.search(query,select.value,mine);
@@ -392,5 +398,5 @@ const wordLookup = (() => {
     </div>`;
   }
   const baseWords=()=>Promise.all([read('dictionary'),read('wordnet-ind')]).then(files=>build(files,true));
-  return {page,index,baseWords};
+  return {page,mount,index,baseWords};
 })();

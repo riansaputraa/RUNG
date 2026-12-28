@@ -19,7 +19,9 @@ Pilih nama jalur di bagian atas beranda atau buka **Profil belajar → Jalur bel
 
 ## Desain website di Figma
 
-[Prototipe R17A](R17A-design-system.md#figma) berada di halaman terpisah untuk peninjauan. Nomor di bawah ini tetap merujuk ke website saat ini.
+Halaman **05 · React R17** mengikuti [build React](R17-react-supabase.md) di [desktop 1280 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-2), [tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-5852) dan [HP 390 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-11022). Layar 01–06 mengikuti urutan menu dari Beranda sampai Progres. Di layar 03, gunakan tab untuk membuka 07 Per tema dan 08 Kata saya. Ikon matahari atau bulan mengganti tema pada ukuran dan halaman yang sama. Setiap bingkai memperlihatkan area awal layar. Gunakan website untuk mencoba aktivitas belajar dan menyimpan progres.
+
+Halaman **04** menyimpan [prototipe R17A yang disetujui](R17A-design-system.md#figma). Nomor berikut merujuk ke versi lama yang masih tersedia selama pengujian R17.
 
 Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=42-72), pilih ukuran layar untuk membuka beranda. Ketiga halaman memakai nomor yang sama untuk 102 layar. Buka **Present** dari layar 01 untuk mencoba navigasi.
 

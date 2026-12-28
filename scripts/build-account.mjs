@@ -2,18 +2,22 @@ import {build} from 'esbuild';
 import {cpSync,readFileSync,writeFileSync} from 'node:fs';
 import {buildPreview} from './build-preview.mjs';
 
-export async function buildAccount(url,key,out='build',{preview=false}={}){
+export function accountDefines(url,key){
   if(!url||!key)throw Error('Isi SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY di .env.local.');
   const host=new URL(url);
   if(host.protocol!=='https:'&&!['127.0.0.1','localhost'].includes(host.hostname))
     throw Error('Gunakan HTTPS untuk Supabase.');
   if(!key.startsWith('sb_publishable_'))throw Error('Gunakan publishable key Supabase untuk browser.');
+  return {SUPABASE_URL:JSON.stringify(host.origin),SUPABASE_KEY:JSON.stringify(key)};
+}
+export async function buildAccount(url,key,out='build',{preview=false}={}){
+  const define=accountDefines(url,key);
   if(preview)buildPreview(out,{account:true});
   else cpSync('rung/dist',out,{recursive:true});
   await build({
     entryPoints:['src/account/index.jsx'],bundle:true,minify:true,format:'iife',target:'es2022',
     outfile:out+'/account.js',legalComments:'eof',
-    define:{SUPABASE_URL:JSON.stringify(host.origin),SUPABASE_KEY:JSON.stringify(key)}
+    define
   });
   const file=out+'/index.html';
   const index=readFileSync(file,'utf8');

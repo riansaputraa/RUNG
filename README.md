@@ -2,7 +2,11 @@
 
 Website belajar bahasa Inggris dengan materi singkat, kamus Inggris–Indonesia, review terjadwal, dan latihan soal. [Versi tamu](rung/dist/) berjalan langsung di browser. [Versi akun](docs/R11-akun-dan-sinkronisasi.md) menambahkan halaman React, Supabase Auth dan sinkronisasi PostgreSQL.
 
-## Buka website di komputer
+## Coba RUNG React
+
+Jalankan `npm ci` dan `npm run start:react` lalu buka [RUNG React](http://127.0.0.1:4190/). Enam menu memakai desain R17A dan data belajar asli. [Panduan R17](docs/R17-react-supabase.md) mencakup build produksi, mode tamu, akun Supabase, data lama dan hasil uji. Port 4190 memakai penyimpanan tamu tersendiri.
+
+## Buka versi sebelumnya di komputer
 
 Dari folder utama proyek, jalankan perintah berikut dengan Python 3.
 

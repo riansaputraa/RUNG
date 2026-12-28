@@ -89,6 +89,7 @@ function streak() {
 function header(page) {
   const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['kamus','book-a','Kamus'],['review','history','Review'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
   const active=({baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',simulasi:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres',rencana:'progres'})[page]||page;
+  if(globalThis.rungUI)return rungUI.header(links,active);
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
     <nav aria-label="Utama">${links.map(([url,icon,label])=>`<a href="#${url}" ${active===url?'aria-current="page"':''} aria-label="${label}">${ico(icon,20)}<span>${label}</span>${url==='bank'?'<span class="nav-short">Soal</span>':''}</a>`).join('')}</nav>
@@ -563,6 +564,7 @@ function openModal(type) {
       <label>Target soal per hari<input type="number" min="1" max="200" step="1" required name="target" value="${db.target}"></label>
       <p>${account?.signedIn()?'Nama, target, dan progres mengikuti akunmu.':'Sebagai tamu, progres tersimpan di browser ini.'}</p>
       ${goal?'':'<a class="data-link" href="#data">Cara RUNG menyimpan data</a>'}
+      ${!goal&&globalThis.rungUI?'<a class="btn soft" href="#tersimpan">Materi dan latihan tersimpan</a>':''}
       <button class="btn primary">Simpan</button>
       ${goal?'':`<a class="btn soft" href="#akun">${ico('user-round',18)} ${account&&!account.signedIn()?'Masuk atau daftar':'Akun dan sinkronisasi'}</a>`}
       <a class="btn soft" href="#rencana">${ico('calendar-days',18)} Atur rencana harian</a>
@@ -637,7 +639,10 @@ function render(keep=false){
   const cat=category(param)?param:'';
   const h=page==='hasil'&&allAttempts().find(x=>String(x.time)===param);
   header(page);
-  if(page==='data')main.innerHTML=dataInfo();
+  if(globalThis.rungUI?.show(page,param,cat)){
+    if(page==='progres')dashboardView.mount(allAttempts());
+  }
+  else if(page==='data')main.innerHTML=dataInfo();
   else if(page==='admin'){
     const intro=pageHead('Kelola konten','Siapkan materi dan soal, periksa jawaban, lalu terbitkan ke katalog pelajar.');
     main.innerHTML=editorial?.editor?intro+'<div id="editor-view"></div>':
@@ -774,6 +779,7 @@ document.addEventListener('submit',e=>{
   }
 });
 function loadProgress(){
+  globalThis.rungUI?.resetSearch();
   loadLearn();
   study.reload();
   drilling.reload();

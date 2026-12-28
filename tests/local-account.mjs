@@ -8,6 +8,7 @@ import {createServer,request} from 'node:http';
 import {setTimeout as wait} from 'node:timers/promises';
 import {SMTPServer} from 'smtp-server';
 import {buildAccount} from '../scripts/build-account.mjs';
+import {buildReact} from '../scripts/build-react.mjs';
 
 const demo=process.argv.includes('--demo');
 const port=demo?(process.argv.includes('--content')?57461:57451):57441,host='127.0.0.1',url='http://'+host+':'+port;
@@ -135,7 +136,8 @@ try{
     await new Promise(r=>{process.once('SIGINT',r);process.once('SIGTERM',r)});
   }else if(!process.argv.includes('--check')){
     // Serve the generated build and API together to avoid relying on a hosted project.
-    await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
+    if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
+    else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
     const {verify}=await import('./account-browser.mjs');
     await verify(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);

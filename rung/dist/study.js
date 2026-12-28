@@ -322,7 +322,7 @@ const study = (() => {
       ${checkLink(l)}
       ${link('review', 'Buka review', 'history', 'quiet')}`;
   }
-  function reviewPage() {
+  function reviewModel() {
     const ready = dueLessons();
     const words = dueWords().length;
     const collected = lessons.filter(l => data.notes[l.id] || noteSaved(l.id) || data.memory[lessonKey(l)]);
@@ -333,6 +333,10 @@ const study = (() => {
     ];
     const list = filters.find(([id]) => id === reviewFilter)[2];
     const next = Object.values(data.memory).filter(r => r.due > recall.dateKey()).map(r => r.due).sort()[0];
+    return {ready,words,filters,list,next,reviewFilter};
+  }
+  function reviewPage() {
+    const {ready,words,filters,list,next}=reviewModel();
     return heading('Review', 'Coba jawab dari ingatan, lalu buka ringkasan untuk mengecek jawabanmu.',
       link('belajar', 'Pilih materi', 'book-open')) +
       `<section class="study-hero">
@@ -572,7 +576,7 @@ const study = (() => {
     const found = byLesson(detail);
     return found ? lessonPage(found) : catalog();
   }
-  function page(name, param) {
+  function enter(name, param) {
     section = name;
     detail = param;
     filter = categories.some(c => c.id === param) ? param : 'all';
@@ -584,12 +588,15 @@ const study = (() => {
       const pending=data.sessions.due;
       if (pending && (pending.day!==recall.dateKey() || pending.index===pending.order.length)) delete data.sessions.due;
     }
+  }
+  function page(name,param) {
+    enter(name,param);
     return `<div class="study-page">${content()}</div>`;
   }
   function refresh(focus) {
     const root = document.querySelector('.study-page');
     if (!root) return;
-    root.innerHTML = content();
+    if(!globalThis.rungUI?.refreshStudy(section))root.innerHTML = content();
     header(section);
     if (focus) root.querySelector('[data-study="' + focus + '"]')?.focus({preventScroll:true});
   }
@@ -628,7 +635,7 @@ const study = (() => {
         data.saved = already ? data.saved.filter(id => id !== value) : [...data.saved, value];
         save();
         if (route()[0] === 'tersimpan') $('#listings').innerHTML = listings('tersimpan', route()[1], $('main input').value);
-        else if (route()[0] === 'review') refresh();
+        else if (route()[0] === 'review' || globalThis.rungUI?.catalogOpen()) refresh();
         else button.outerHTML = bookmark(byLesson(value));
         toast(already ? 'Penanda dihapus.' : 'Tersimpan di Review dan Tersimpan.');
         break;
@@ -690,6 +697,15 @@ const study = (() => {
     }
   });
   return {page,activity,journey,pathSummary,resultSummary,dueCount,reviewDue,stats,savedRows,practiceLinks,search,studied,
+    enter,reviewModel,currentDeck,
+    dictionaryBody(deck){
+      return deck.chapter?workbook.reader(deck,rememberedWord,true):vocabulary.catalog(deck,customForm,true);
+    },
+    lessonState(l){
+      const rec=data.memory[lessonKey(l)];
+      return {pinned:noteSaved(l.id),note:data.notes[l.id],read:!!rec,
+        status:!rec?'Belum dinilai':isDue(lessonKey(l))?'Ulangi hari ini':'Review '+date(rec.due)};
+    },
     personalWords:()=>data.custom.map(([en,type,id,example])=>({en,type,id,example})),
     reload(){data=readData();undo=null},
     dayKeys:day=>new Set(data.days[day]),dueWordKeys,get plans(){return data.plans},

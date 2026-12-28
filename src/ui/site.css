@@ -1,0 +1,79 @@
+/* Keep readable paper and the old palette inside interactive module boundaries. */
+.classic,dialog,#toast,#account-status {
+  --ink:#202139;--muted:#535b77;--violet:#5839c1;--line:#e6e7f0;
+  color-scheme:light
+}
+.classic,dialog{color:var(--ink)}
+main.classic,.inset,.supplement{
+  padding:clamp(15px,2.3vw,30px);border-radius:var(--curve);background:#fbfbff;
+  box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere
+}
+main.classic{margin-top:24px;margin-bottom:36px;max-width:1160px}
+.supplement,.extras,.subheading,.progress,.groups,.inset{margin-block:var(--gap)}
+.supplement>:first-child,.inset>:first-child{margin-top:0}
+.supplement>:last-child,.inset>:last-child{margin-bottom:0}
+.modern .groups{display:grid;gap:var(--gap);min-width:0;margin-top:0}
+.modern .heading,.modern .row,.modern .buttons{flex-wrap:wrap}
+.modern .heading h1,.modern .item,.modern .review-card{overflow-wrap:anywhere}
+.modern .item{width:100%;text-align:left}
+.modern .item:disabled{opacity:.72}
+.modern .hero .track-switch{min-height:44px}
+.modern .dial circle:first-of-type{stroke:var(--line)}
+.modern .dial circle[stroke-dasharray="0 100"]{stroke:none}
+.modern .dial>div{text-align:center}
+.modern .extras{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.extras .supplement{padding:0;background:none;box-shadow:none;margin:0}
+.extras .placement-banner{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px}
+.extras .placement-actions{grid-column:1/-1;flex-wrap:wrap}
+.extras .placement-banner .btn{min-height:44px}
+.modern .dial b{font-size:clamp(21px,2.1vw,28px)}
+.modern .meter{flex-wrap:nowrap}
+.modern .topic[aria-current]{outline:2px solid var(--violet);outline-offset:1px}
+.lesson-entry,.queue,.review-filters,.summaries .list{display:flex;gap:10px;align-items:center}
+.lesson-entry+.lesson-entry{border-top:1px solid var(--line)}
+.lesson-entry .item{flex:1;min-width:0}
+.pin{color:var(--muted);flex:none}
+.pin[aria-pressed=true]{color:var(--violet);background:var(--tint)}
+.queue,.review-filters{flex-wrap:wrap}
+.queue>div{flex:1 1 260px}
+.queue h2,.review-card h2{margin-block:7px}
+.review-filters{margin:18px 0}
+.review-filters button[aria-pressed=true]{background:var(--action);color:white}
+.review-card blockquote{border-left:3px solid var(--violet);padding-left:16px;white-space:pre-wrap}
+.review-card summary{font-weight:700}
+.summaries{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.summaries .list>svg{color:var(--violet)}
+.summaries+.hint{margin-top:14px}
+main.modern .progress{align-items:start}
+main.modern .progress .item>small{display:block;font-weight:750;color:var(--violet)}
+.modern .wb-tabs{margin:0;border:1px solid var(--shine)}
+.modern .wb-tabs a{margin:0;border:0}
+.wb-dict .wb-samples button,.wb-dict .wb-query :is(input,select),.classic .study-btn,.classic .btn,.classic .filters a{min-height:44px}
+.inset .controls{margin:0 0 16px}
+html{scroll-padding-bottom:100px}
+@media(max-width:1160px){.modern nav a{padding-inline:6px}}
+@media(max-width:720px){
+  .modern .extras{grid-template-columns:minmax(0,1fr)}
+  .modern .hero .scene{mask-image:linear-gradient(transparent calc(100% - 126px),#000 calc(100% - 95px))}
+  .modern .hero:not(.long) .copy{padding-bottom:52px}
+  .modern .hero:not(.long) .scene{background-size:auto 126px}
+  .modern .hero.long .copy{padding-bottom:92px}
+  .modern .saved{display:none}
+  main.modern .heading:has(.seg){flex-direction:column;align-items:start}
+  .summaries{grid-template-columns:1fr;gap:10px}
+  .summaries .list{padding-block:10px}
+  .summaries .list div{display:flex;align-items:center;justify-content:space-between;flex:1}
+  .modern .heading .seg{width:100%}
+  .modern .row{gap:6px}
+  .inset,.supplement,main.classic{padding:14px 12px}
+  .modern .study .list .item{padding-inline:0}
+  .modern .study .lesson-entry .item>svg{display:none}
+  .classic .controls{flex-wrap:wrap}
+  .classic .filters{max-width:100%}
+  #toast.visible{bottom:98px}
+}
+@media(max-width:385px){.modern .tools .streak .fire{display:block}}
+@media print {
+  body.page,main.classic{padding:0;margin:0;background:white;box-shadow:none;overflow:visible;width:auto}
+  body.page #header,body.page .sky,body.page #account-status{display:none}
+}

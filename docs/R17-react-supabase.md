@@ -1,0 +1,48 @@
+# R17 · React dan Supabase
+
+## Jalankan di komputer
+
+Gunakan Node.js 24, npm dan Python 3. Dari akar repo, jalankan `npm ci` sekali, kemudian `npm run start:react`. Buka [RUNG React](http://127.0.0.1:4190/). Untuk membuat berkas produksi saja, jalankan `npm run build`. Hasilnya ada di `tmp/rung-react/`. Server lokal hanya menyajikan folder itu.
+
+Tanpa konfigurasi akun, build memakai mode tamu. Versi lama di `rung/dist/` masih bisa dijalankan dengan `npm start` di port 4173. Prototipe R17A di port 4187 memakai contoh sementara.
+
+**Penting untuk progres tamu** — Alamat 4190 memiliki penyimpanan sendiri. Saat melihat pratinjau, data dari port 4173 tidak otomatis muncul. Begitu website diperbarui pada alamat asal, gunakan browser dan profil yang sama, termasuk protokol, nama host dan port. Jangan hapus data browser. [Uji migrasi](../tests/r17.mjs) mengganti versi di alamat uji yang sama tanpa mengubah penyimpanan secara manual.
+
+## Apa yang berpindah
+
+[Komponen React](../src/ui/) menangani navigasi, Beranda, katalog Belajar, tiga tab Kamus, Review, Bank Soal dan Progres. Tampilan memakai token, ilustrasi dan aturan tata letak dari [R17A](R17A-design-system.md). Target harian mengikuti jumlah soal yang tersimpan. Menit di agenda mengikuti rencana belajar. Pilihan tema disimpan pada perangkat di `rung.theme`.
+
+Router lama tetap mengenali tautan yang dibagikan, termasuk `#kamus/topik/daily` dan `#vocabulary/bab/1`. Peta belajar, isi pelajaran, sesi latihan, pembaca bab, daftar kata pribadi, indeks kamus, grafik dan cetak memakai modul yang sudah diuji sebelumnya. Modul tersebut tetap menggunakan permukaan baca terang pada kedua tema. React melepaskan halaman sebelum latihan atau pembaca mengambil alih. Jika browser belum mengenali CSS `@scope`, RUNG memuat antarmuka lama.
+
+Build memakai daftar berkas publik [R15](R15-uji-sebelum-rilis.md). Berkas bacaan lokal dan tautan Drive pribadi tetap berada di luar build. Riwayat paket yang belum tersedia tetap disimpan.
+
+## Project RUNG · 28 Desember 2026
+
+Build lokal terhubung ke project **RUNG**. URL dan kunci publik disimpan di `.env.local` yang diabaikan Git. Saat diperiksa, belum ada tabel aplikasi, migrasi, ataupun pengguna. Migrasi `r11_progress` dan `r14_content` telah diterapkan sekali melalui konektor Supabase. Riwayat project memberi versi `20261228020830` dan `20261228020834`. Nama dan isi skema sesuai dengan skrip repo, tetapi nomor versi remote berbeda dari awalan berkas lokal. Cocokkan riwayat migrasi sebelum memakai Supabase CLI. Jangan jalankan ulang kedua skrip pada project ini.
+
+Pemeriksaan setelah migrasi menemukan lima tabel. Tiga kebijakan RLS aktif untuk `rung_progress`. Layanan Auth mengembalikan HTTP 200 dengan email aktif. Permintaan tanpa login ke tabel progres ditolak dengan HTTP 401 dan kode PostgreSQL `42501`. Formulir akun tampil dan mode tamu lulus uji pratinjau setelah koneksi.
+
+Supabase Advisor memberi peringatan untuk empat fungsi `SECURITY DEFINER` di [R14](../supabase/migrations/202612260002_r14_content.sql). Akses panggilan untuk pengguna yang sudah masuk memang dipakai oleh katalog. Pemeriksaan pengelola diterapkan di dalam fungsi penyuntingan. Hak akses langsung ke skema privat tidak diberikan kepada pelajar. Belum ada pengelola yang ditetapkan.
+
+**Langkah uji online berikutnya** — Di [Email Templates](https://supabase.com/dashboard/project/_/auth/templates), pastikan **Confirm sign up** dan **Magic link or OTP** berisi `{{ .Token }}`. Jika belum, gunakan [templat kode RUNG](../supabase/templates/rung-otp.html) untuk kedua pesan. Lihat [panduan OTP Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless). Gunakan email anggota tim project saat memakai [layanan email bawaan](https://supabase.com/docs/guides/auth/auth-smtp). Kode hanya dimasukkan pada halaman akun RUNG.
+
+## Aktifkan akun di project tujuan
+
+1. Untuk pemasangan baru, periksa tabel dan riwayat migrasi terlebih dahulu. Terapkan hanya migrasi yang belum terpasang, sesuai urutan [R11 untuk progres](../supabase/migrations/202612260001_r11_progress.sql) lalu [R14 untuk katalog](../supabase/migrations/202612260002_r14_content.sql).
+2. Atur [kode login email dan penggabungan progres](R11-akun-dan-sinkronisasi.md). Gunakan alamat uji yang dapat menerima email.
+3. Jika belum ada, salin [.env.example](../.env.example) menjadi `.env.local` di akar proyek. Dari menu **Connect**, isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` dengan URL project dan [publishable key](https://supabase.com/docs/guides/api/api-keys) berawalan `sb_publishable_`. Jangan gunakan password, token CLI, secret key atau `service_role`. Kedua isian ini akan terlihat di browser.
+4. Jalankan lagi `npm run build`. Jika server sudah berjalan, muat ulang [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun). Jika belum, jalankan `npm run start:react`. Konfigurasi yang hanya terisi sebagian menghentikan build. Mengisi URL dan kunci tidak menjalankan SQL.
+5. Di HP dan laptop, periksa profil tamu sebelum masuk. Tambahkan catatan, buat kata pribadi dan jawab satu latihan. Masuk, pilih penggabungan, tunggu status **Tersinkron di akun**, lalu buka akun yang sama pada perangkat kedua. Pastikan riwayat muncul satu kali, catatan dan jadwal sama. Periksa perubahan luring, pemulihan akses dan pemisahan saat ganti akun.
+
+## Bukti lokal · 28 Desember 2026
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm run test:r17` | Chrome 360, 390, 757 dan 1280 px. Enam menu, kedua tema, tampilan tanpa blur, tautan lama, pencarian *went*, jadwal Review, catatan, kata pribadi, posisi hafalan, target, draf dan muat ulang. Uji 360 px juga menyimulasikan browser tanpa CSS Scope. |
+| `npm run test:r17:account` | Dua profil Chrome terpisah menggunakan PostgreSQL, Supabase Auth, PostgREST dan email lokal. Masuk, pemulihan, gabung, sinkronisasi, luring, keluar, pergantian akun serta izin pengelola lulus. Lihat [persiapan R11](R11-akun-dan-sinkronisasi.md#menyiapkan-ulang-pengujian). |
+| `npm run test:preview` dengan `QA_PREVIEW_URL=http://127.0.0.1:4190/` | Aset, navigasi keyboard, catatan 2.993 karakter, koreksi, pemulihan audio dan riwayat lulus di 360 dan 1280 px. |
+| `npm run test:sentence` dengan `QA_URL=http://127.0.0.1:4190/` | Empat ukuran lulus untuk materi R18, dua halaman cetak, PDF, hasil latihan, catatan, Review dan Progres. |
+| `npm test` dengan versi lama di 4173 | 51 tes data dan rangkaian browser lulus. |
+| [Figma halaman 05](R02-jalur-belajar.md#desain-website-di-figma) | 48 tampilan dan 470 interaksi. Enam menu, tiga tab Kamus dan tema terhubung dalam ukuran layar yang sama. |
+
+Tes menggunakan profil terisolasi dan ukuran layar simulasi. Belum ada pengujian perangkat fisik, pengiriman email dari project tujuan ataupun penggantian website lama. Saat beralih ke produksi, pertahankan salinan build sebelumnya agar dapat dikembalikan pada alamat yang sama.

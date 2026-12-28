@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import sys
 
 
 class PreviewServer(ThreadingHTTPServer):
@@ -18,9 +19,11 @@ class PreviewFiles(SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    directory = Path(__file__).resolve().parents[1] / 'tmp' / 'rung-preview'
+    react = '--react' in sys.argv
+    directory = Path(__file__).resolve().parents[1] / 'tmp' / ('rung-react' if react else 'rung-preview')
+    port = 4190 if react else 4175
     if not (directory / 'index.html').is_file():
-        raise SystemExit('Jalankan npm run build:preview terlebih dahulu.')
-    with PreviewServer(('127.0.0.1', 4175), partial(PreviewFiles, directory=str(directory))) as server:
-        print('Pratinjau RUNG di http://127.0.0.1:4175/', flush=True)
+        raise SystemExit('Jalankan npm run build terlebih dahulu.' if react else 'Jalankan npm run build:preview terlebih dahulu.')
+    with PreviewServer(('127.0.0.1', port), partial(PreviewFiles, directory=str(directory))) as server:
+        print(f'Pratinjau RUNG di http://127.0.0.1:{port}/', flush=True)
         server.serve_forever()

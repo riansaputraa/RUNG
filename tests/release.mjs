@@ -56,9 +56,9 @@ async function journey(width){
   await fit();
 
   // Open the actual lesson, use the skip link and modal with a keyboard.
-  await p.click('.hero a.btn.primary');
+  await p.click('.hero a.btn.primary, .hero a.cta');
   await p.locator('[data-study-note="parts"]').waitFor();
-  await p.locator('.brand').focus();
+  await p.locator('header a[href="#beranda"]').first().focus();
   await press('Shift+Tab');
   assert.ok(await focus(p.locator('a.skip')));
   await press('Enter');
@@ -104,7 +104,7 @@ async function journey(width){
   for(let i=0;i<4;i++)await answer(true);
   assert.equal(await p.locator('.finish .ring b').innerText(),'80%');
   await menu('review');
-  assert.equal(await p.locator('.study-note p').innerText(),long);
+  assert.equal(await p.locator('.study-note p, .review-card blockquote p').innerText(),long);
   await p.locator('.mistake-banner a.study-btn').click();
   const mistake=p.locator('.mistake-item');
   assert.equal(await mistake.getAttribute('data-mistake'),missed);
@@ -116,7 +116,7 @@ async function journey(width){
   await p.locator('.mistake-empty').waitFor();
   await menu('progres');
   await p.reload();
-  assert.deepEqual(await p.locator('.progress .score').allTextContents(),['100%','80%']);
+  assert.deepEqual(await p.locator('.progress .score, .progress .item > small').allTextContents(),['100%','80%']);
   assert.deepEqual(await p.locator('.trend-bars strong').allTextContents(),['4/5','1/1']);
   await fit();
 
@@ -125,7 +125,8 @@ async function journey(width){
   await p.locator('.data-info').waitFor();
   assert.match(await p.locator('.data-info').innerText(),/progres tamu/);
   await fit();
-  await p.click('a[href="#tersimpan"]');
+  if(!await p.locator('header a[href="#tersimpan"]').isVisible())await p.click('[data-action=profile]');
+  await p.click('a[href="#tersimpan"]:visible');
   await p.locator('.empty').waitFor();
   await p.click('.empty a');
   await p.locator('#listings').waitFor();
@@ -135,7 +136,7 @@ async function journey(width){
   await menu('bank');
   await p.click('.filters [href="#bank/ielts"]');
   await p.click('.empty [href="#belajar/ielts"]');
-  await p.locator('.lesson-group').waitFor();
+  await p.locator('.lesson-group, .groups .lesson-entry').first().waitFor();
   await menu('bank');
   await p.click('.listen-banner a');
   await p.locator('.listen-toggle:enabled').waitFor();
@@ -159,7 +160,7 @@ async function journey(width){
   await p.locator('.startup a').click();
   await p.locator('.hero').waitFor();
   await menu('progres');
-  assert.equal(await p.locator('.progress .score').count(),2);
+  assert.equal(await p.locator('.progress .score, .progress .item > small').count(),2);
   assert.deepEqual(errors,[]);
   assert.deepEqual(external,[]);
   await p.close();

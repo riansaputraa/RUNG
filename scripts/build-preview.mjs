@@ -10,7 +10,7 @@ const assets=['a-change-of-plans.mp3','itp-01.mp3','itp-check.mp3','jakarta.woff
   'wordnet-ind.json','vocabulary-LICENSE.txt','dictionary.json','dictionary-LICENSE.txt','collocations.json'];
 
 // Export just the browser entry points and reviewed assets, never the project directory.
-export function buildPreview(out=previewDir,{account=false}={}){
+export function buildPreview(out=previewDir,{account=false,react=false}={}){
   const source=readFileSync(join(root,'index.html'),'utf8');
   const html=source.replace(/^[ \t]*<script defer data-local src="\.\/[\w-]+\.js"><\/script>\r?\n/gm,'');
   const scripts=[...html.matchAll(/<script defer src="\.\/([\w-]+\.js)"><\/script>/g)].map(m=>m[1]);
@@ -21,6 +21,7 @@ export function buildPreview(out=previewDir,{account=false}={}){
   assert.doesNotMatch(html,/data-local|\.\/(reading|drive-links)\.js/);
   const expected=new Set(['index.html','assets',...files]);
   if(account)expected.add('account.js');
+  if(react)for(const file of ['react-ui.js','react-ui.css','react-base.css'])expected.add(file);
   if(existsSync(out)){
     for(const entry of readdirSync(out,{recursive:true,withFileTypes:true})){
       const path=relative(out,join(entry.parentPath,entry.name)).replaceAll('\\','/');

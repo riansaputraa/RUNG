@@ -45,6 +45,8 @@ Mode tamu tetap bisa dibuka dengan Python tanpa proses build. Untuk mengaktifkan
 4. Jalankan `npm run build:account` untuk menghasilkan folder `build/`. Jika port 4173 belum terpakai, `npm run start:account` membangun lalu menjalankan versi akun. Untuk membaca data tamu lama, gunakan browser, profil dan alamat yang sama dengan versi tamu. Saat menerbitkan, sajikan isi `build/` melalui HTTPS.
 5. Ulangi uji gabung, pemulihan, dan ganti akun pada proyek tujuan dengan dua alamat uji yang bisa menerima email. Demo lokal tidak memeriksa pengiriman email publik atau pengaturan proyek daring.
 
+Untuk antarmuka React R17, gunakan pengaturan project yang sama dan [perintah build React](R17-react-supabase.md#aktifkan-akun-di-project-tujuan). Perintah `build:account` di atas tetap membangun antarmuka sebelumnya.
+
 ## Menyiapkan ulang pengujian
 
 `npm test` menjalankan [tes penggabungan](../scripts/test-account.mjs) serta tes data dan navigasi sebelumnya. [Tes integrasi akun](../tests/local-account.mjs) dijalankan terpisah karena memerlukan tiga program server lokal.

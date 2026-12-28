@@ -83,15 +83,15 @@ const workbook = (() => {
         <span>IPA Amerika · CMUdict</span><b>${number(c.number)}</b></div>
     </article>`;
   }
-  function reader(d,remembered) {
+  function reader(d,remembered,embedded=false) {
     const c=d.chapter,n=c.number;
     const position=readingOrder.indexOf(c);
     const button=(num,label)=>`<a class="study-btn study-square" aria-label="${label}"
       ${chapterAt(num)?'href="'+link(num)+'"':'aria-disabled="true"'}>${ico('chevron-right',20)}</a>`;
     return `<div class="wb-reader">
-      <div class="study-head"><div><h1>Kamus</h1></div>
+      ${embedded?'':`<div class="study-head"><div><h1>Kamus</h1></div>
         <a class="study-btn" href="#kamus/cetak/${n}">${ico('printer',18)}Cetak / PDF</a></div>
-      ${navigation('bab',c)}
+      ${navigation('bab',c)}`}
       <div class="wb-toolbar"><div class="wb-switch">${button(readingOrder[position-1]?.number,'Bab sebelumnya')}${picker(c)}${button(readingOrder[position+1]?.number,'Bab berikutnya')}</div>
         <label><input type="checkbox" id="wb-hide">Sembunyikan arti</label>
         <button class="study-btn solid" data-study="memorize/${d.index%25}">${ico('play',17)}${d.index===25?'Ulangi bab':d.started?'Lanjut hafalan':'Mulai hafalan'}</button>
@@ -142,5 +142,5 @@ const workbook = (() => {
       document.querySelector('.wb-options').elements.namedItem(el.name||el.id)?.focus({preventScroll:true});
     }
   });
-  return {chapters,extraWords,related,deck,page,navigation,pronunciation,back};
+  return {reader,chapters,extraWords,related,deck,page,navigation,pronunciation,back};
 })();
