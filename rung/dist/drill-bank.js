@@ -237,6 +237,36 @@ const drillBank = (() => {
 
   function build() {
     const items = new Map();
+    const register=(version,scene,verb,site)=>(topic,level,code,lesson,prompt,answers,why,context='',notes)=>{
+      const id = [version,scene,verb,topic,code].join('/');
+      if (items.has(id)) throw Error('ID soal ganda '+id);
+      const [solution] = answers;
+      const options = answers.slice();
+      if (topic==='proof') options.splice(0,3,'True','False','Not Given');
+      else {
+        // Reproducible order across reloads, independent of the global list.
+        let seed=1;
+        for (const ch of id) seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+        for(let i=options.length-1;i>0;i--) {
+          seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+          const j=Math.floor((seed/4294967296)*(i+1));
+          [options[i],options[j]]=[options[j],options[i]];
+        }
+      }
+      const cat = topic==='vocab'?'vocab':topic==='proof'?'ielts':
+        ['detail','order','infer','logic'].includes(topic)?'toefl':'grammar';
+      const tracks = cat==='grammar'?['general','itp']:cat==='vocab'?['general','itp','ibt','ielts']:
+        cat==='ielts'?['ielts']:['itp','ibt','ielts'];
+      const answer=options.indexOf(solution);
+      const reasons=notes&&options.map(text=>notes[answers.indexOf(text)]);
+      if(reasons){
+        const wrong=options.flatMap((_,i)=>i===answer?[]:['ABCD'[i]+' · '+reasons[i]]);
+        why=[reasons[answer],...wrong].join('\n');
+      }
+      items.set(id,{id,version,topic,level,lesson,prompt,context,options,answer,reasons,
+        why,cat,tracks,code,scene,source:notes?'RUNG · '+site+' · '+version:'RUNG · Drilling orisinal',
+        skill:cat==='grammar'||cat==='vocab'?cat:'reading',publication:'original'});
+    };
     const byKey=new Map(vocabDecks.flatMap(deck=>deck.cards.map(c=>[deck.id+'/'+c[0],c])));
     const cards=[];
     for (const event of drillScenes.flatMap(scene=>scene.events)) {
@@ -249,35 +279,13 @@ const drillBank = (() => {
         const around = [0,1,2,3,4].map(n=>events[(index+n)%5]);
         const offset = event.slot;
         const nearby = Array.from({length:4},(_,k)=>cards[Math.floor(offset/10)*10+(offset+k*3)%10]);
-        function add(topic,level,code,lesson,prompt,answers,why,context='') {
-          const id = 'v1/'+scene.code+'/'+event.verb+'/'+topic+'/'+code;
-          if (items.has(id)) throw Error('ID soal ganda '+id);
-          const [solution] = answers;
-          const options = answers.slice();
-          if (topic==='proof') options.splice(0,3,'True','False','Not Given');
-          else {
-            // Reproducible order across reloads, independent of the global list.
-            let seed=1;
-            for (const ch of id) seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
-            for(let i=options.length-1;i>0;i--) {
-              seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-              const j=Math.floor((seed/4294967296)*(i+1));
-              [options[i],options[j]]=[options[j],options[i]];
-            }
-          }
-          const cat = topic==='vocab'?'vocab':topic==='proof'?'ielts':
-            ['detail','order','infer','logic'].includes(topic)?'toefl':'grammar';
-          const tracks = cat==='grammar'?['general','itp']:cat==='vocab'?['general','itp','ibt','ielts']:
-            cat==='ielts'?['ielts']:['itp','ibt','ielts'];
-          items.set(id,{id,topic,level,lesson,prompt,context,options,answer:options.indexOf(solution),
-            why,cat,tracks,code,scene:scene.code,source:'RUNG · Drilling orisinal',
-            skill:cat==='grammar'||cat==='vocab'?cat:'reading',publication:'original'});
-        }
+        const add=register('v1',scene.code,event.verb);
         grammar(event,add);
         vocabulary(around,nearby,add);
         reading(around,scene.place,add);
       }
     }
+    addTransferQuestions(register,forms);
     return items;
   }
   let cache;

@@ -790,7 +790,11 @@ document.addEventListener('input',e=>{
     if(draft&&draft.answers.length===draft.index){
       draft.pending=Number(e.target.value);
       saveDraft(id);
-      $('#answer [type=submit]').disabled=false;
+      const submit=$('#answer [type=submit]');
+      submit.disabled=false;
+      if(id==='drill'&&globalThis.rungUI&&innerWidth<=720&&submit.getBoundingClientRect().top<innerHeight){
+        submit.scrollIntoView({block:'nearest'});
+      }
     }
   }
   if(e.target.type!=='search'||!e.target.closest('label.search'))return;

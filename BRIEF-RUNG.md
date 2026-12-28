@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal) setelah [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus). [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) masih menunggu uji sinkronisasi dengan HP fisik.
+**Prioritas berikutnya** — [R22 Optimalisasi performa](#r22-optimalisasi-performa) setelah [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal). [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) masih menunggu uji sinkronisasi dengan HP fisik.
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R21”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R22”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -381,9 +381,15 @@
 
 **Hasil yang dicari** — Pelajar yang menguasai suatu pola juga mampu menerapkannya dalam situasi baru.
 
-- [ ] Petakan [10.000 variasi drilling R03](docs/R03-bank-soal.md) menurut pola, konteks, tingkat, dan keterampilan. Cari kelompok yang berulang atau kekurangan soal.
-- [ ] Tambah pola pertanyaan, bacaan, dan pilihan pengecoh berdasarkan kesalahan umum. Jelaskan alasan jawaban benar dan letak kesalahan tiap pengecoh. Simpan versi soal dan sumbernya.
-- [ ] **Uji** — Bandingkan dua sesi pada topik yang sama. Periksa keragaman pola, ketepatan kunci, dan pembahasan. Coba soal baru pada keterampilan yang sama dan tinjau label tingkat berdasarkan hasil beserta jumlah percobaan.
+- [x] Petakan [10.000 variasi drilling R03](docs/R03-bank-soal.md) menurut pola, konteks, tingkat, dan keterampilan. Cari kelompok yang berulang atau kekurangan soal.
+- [x] Tambah pola pertanyaan, bacaan, dan pilihan pengecoh berdasarkan kesalahan umum. Jelaskan alasan jawaban benar dan letak kesalahan tiap pengecoh. Simpan versi soal dan sumbernya.
+- [x] **Uji** — Bandingkan dua sesi pada topik yang sama. Periksa keragaman pola, ketepatan kunci, dan pembahasan. Coba soal baru pada keterampilan yang sama dan tinjau label tingkat berdasarkan hasil beserta jumlah percobaan.
+
+**28 Desember 2026 · Pemetaan dan perluasan** — [Audit R21](docs/R21-bank-soal.md) menemukan dua pola di setiap kombinasi topik dan tingkat R03. Sebanyak 50 pola baru pada 20 latar menambah 1.000 soal dengan pembahasan tiap opsi. Katalog dan CSV memuat 11.000 variasi. Seluruh isi dan kunci 10.000 ID lama cocok dengan commit `ec5fdd7`.
+
+**28 Desember 2026 · Pengujian** — `npm run test:r21` memeriksa kunci 1.000 soal dan dua sesi 15 pola per topik tanpa duplikasi ID. Tes Chrome pada 360, 390, 757 dan 1280 px mencatat 48 jawaban simulasi termasuk 16 soal baru dengan empat kesalahan disengaja. Label tingkat tetap berdasarkan rancangan dan belum dikalibrasi dengan pelajar. Rangkaian browser `npm test`, 55 tes data, `test:r17`, `test:r19`, `test:r20` dan tes rilis dengan server terpisah lulus.
+
+**28 Desember 2026 · Desain** — [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan enam layar Bank Soal dan menambah alur 19–22. Pembahasan dan tombol dibandingkan dengan website desktop, tablet dan HP emulasi. Pemeriksaan 132 layar dan 1.436 interaksi lulus.
 
 ### R22 Optimalisasi performa
 

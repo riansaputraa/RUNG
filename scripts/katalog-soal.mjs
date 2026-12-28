@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const read = (file, encoding='utf8') => readFileSync(new URL(file, root), encoding);
-const source = ['vocab.js', 'scenarios.js', 'drill-bank.js']
+const source = ['vocab.js', 'scenarios.js', 'drill-transfer.js', 'drill-bank.js']
   .map(file => read('rung/dist/' + file)).join('\n');
 if (/<\/script/i.test(source)) throw Error('Periksa isi skrip sebelum menyisipkannya ke katalog.');
 const html = read('scripts/katalog-soal.html')

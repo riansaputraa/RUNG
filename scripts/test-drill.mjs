@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createContext,runInContext} from 'node:vm';
+import {audit,results} from './audit-drill.mjs';
 
 function load(reorder=false, hostname='localhost') {
   const context=createContext({location:{hostname},window:{addEventListener(){}},localStorage:{getItem(){return null}}});
-  for (const file of ['library','drive-links','reading','lessons','vocab','scenarios','drill-bank','drill']){
+  for (const file of ['library','drive-links','reading','lessons','vocab','scenarios','drill-transfer','drill-bank','drill']){
     const url=new URL('../rung/dist/'+file+'.js',import.meta.url);
     runInContext(readFileSync(url,'utf8'),context,{filename:file+'.js'});
   }
@@ -17,7 +18,7 @@ function load(reorder=false, hostname='localhost') {
   return runInContext('({packs,books,lessons,vocabDecks,drillScenes,availablePacks,legacyQuestions,drillBank,drilling})',context);
 }
 const {packs,books,lessons,vocabDecks,drillScenes,legacyQuestions,drillBank,drilling}=load();
-const questions=[...drillBank.items.values()];
+const questions=[...drillBank.items.values()].filter(q=>q.id.startsWith('v1/'));
 const checkQuestion=q=>{
   assert.ok(q.source&&q.skill&&q.level&&q.topic&&q.prompt&&q.why.length>15,q.id);
   assert.ok(lessons.some(l=>l.id===q.lesson),q.id);
@@ -73,7 +74,9 @@ test('10.000 kombinasi unik tanpa menghitung opsi, angka atau tanda baca',()=>{
   assert.equal(patterns.size,100);
   assert.ok([...patterns.values()].every(n=>n===100));
   for(const [track,n] of Object.entries({general:5000,itp:9000,ibt:5000,ielts:6000})){
-    assert.equal(drilling.pool({track},new Map()).length,n);
+    const items=drilling.pool({track},new Map());
+    assert.equal(items.filter(q=>q.version==='v1').length,n);
+    assert.equal(items.length,n+n/10);
   }
 });
 
@@ -91,7 +94,7 @@ test('Dua putaran tanpa pengulangan, stok habis, prioritas baru dan pengulangan 
   const seen=new Map(first.map(id=>[id,true]));
   const second=drilling.select(cfg,seen);
   assert.equal(new Set([...first,...second]).size,200);
-  for(const id of second.slice(1))seen.set(id,true);
+  for(const {id} of drilling.pool(cfg,seen))if(id!==second[0])seen.set(id,true);
   const last=drilling.select(cfg,seen);
   assert.equal(last[0],second[0]);
   assert.equal(new Set(last).size,100);
@@ -184,4 +187,137 @@ test('Kunci untuk 100 pola sesuai bentuk kata, tugas, kartu atau pernyataan yang
     assert.equal(answer,key,q.id);
   }
   assert.equal(proofs.size,30);
+});
+
+const all=[...drillBank.items.values()];
+const fresh=all.filter(q=>q.version==='v2');
+test('R21 · 50 kelompok masing-masing tiga pola dan 220 soal, tanpa duplikat',()=>{
+  const signature=q=>(q.context+' '+q.prompt).toLowerCase().replace(/[^\p{L}]/gu,'');
+  assert.equal(new Set(all.map(signature)).size,11000);
+  assert.equal(fresh.length,1000);
+  const {cells}=audit(all),{patterns,summary}=audit(fresh);
+  assert.equal(cells.length,50);
+  assert.ok(cells.every(c=>c.count===220&&c.patterns===3&&c.scenes===40));
+  assert.ok(patterns.every(p=>p.count===20&&p.answers>1&&p.scenes===20));
+  assert.equal(patterns.length,50);
+  assert.equal(summary.skills.reading,500);
+  for(const q of fresh){
+    checkQuestion(q);
+    assert.equal(q.version,q.id.split('/')[0]);
+    assert.match(q.source,/^RUNG · .+ · v2$/);
+    assert.equal(q.reasons.length,q.options.length);
+    assert.equal(new Set(q.reasons).size,q.options.length);
+    assert.ok(q.why.startsWith(q.reasons[q.answer]));
+    for(const [j,reason] of q.reasons.entries()){
+      assert.ok(reason.trim().length>15,q.id);
+      if(j!==q.answer)assert.ok(q.why.includes('ABCD'[j]+' · '+reason),q.id);
+    }
+    if(q.skill==='reading')assert.ok(q.context.length>=40,q.id);
+  }
+});
+
+// A second key from the facts in each setting, independent of option order.
+const fixtures=`pier test lampu isyarat
+bakery clean mangkuk adonan
+shelter inspect tangki air
+clinic repair jam ruang tunggu
+gallery polish lemari pajangan
+arena install papan skor
+market calibrate timbangan
+ferry check mesin tiket
+inn assemble rak bagasi
+garden print label tanaman
+hall adjust proyektor
+lab disinfect baki sampel
+station update peta rute
+diner replace penggiling kopi
+press service mesin cetak
+museum paint papan penyambutan
+camp mount panel surya
+school varnish meja baca
+stagehouse hang tirai panggung
+rental wash kano`.split('\n');
+const tasks=[
+  'guide boats','mix the dough','store drinking water','show the time','display rare coins',
+  'show the results','weigh fresh produce','sell boarding tickets','hold heavy bags','identify the plant',
+  'show a short film','hold samples','help passengers','grind coffee','produce posters',
+  'greet visitors','generate electricity','support large books','hide scene changes','carry two passengers'
+];
+const actions='menguji membersihkan memeriksa memperbaiki memoles memasang mengalibrasi mengecek merakit mencetak menyetel mendisinfeksi memperbarui mengganti merawat mengecat memasang memernis menggantung mencuci'.split(' ');
+test('R21 · kunci 1.000 soal baru cocok dengan referensi terpisah setelah pengacakan',()=>{
+  const claims=['False|Not Given|True|False|Not Given','Not Given|True|False|Not Given|True','True|False|Not Given|True|False'];
+  const names='Ari Bella Chen Dina Evan Farah Gita Hugo Indra Jo Kai Lina'.split(' ');
+  const rooms=['Blue Room','Green Room','Red Room','Gold Room'];
+  fixtures.forEach((setting,i)=>{
+    const [scene,v,...id]=setting.split(' ');
+    const prefix='v2/'+scene+'/'+v+'/';
+    const qs=fresh.filter(q=>q.id.startsWith(prefix));
+    assert.equal(qs.length,50,scene);
+    const pick=(...choices)=>choices[i%choices.length];
+    const third=v+(/sh$|ch$/.test(v)?'es':'s');
+    const ing=v.replace(/e$/,'')+'ing';
+    const participle=v==='hang'?'hung':v+(v.endsWith('e')?'d':'ed');
+    const [a,b,c,d]=[0,1,2,3].map(k=>names[(k+i)%12]);
+    const item=qs.find(q=>q.code==='inventory').context.split('one ')[1].slice(0,-1);
+    const keys={
+      describer:pick('damaged','dirty','new','old'),command:v,'purpose-link':pick('so that','in order to'),
+      'preposition-complement':ing,'perfect-infinitive':'to have '+participle,
+      ready:pick('are','is'),'question-tag':pick("can't they","won't they"),number:pick('are','is'),
+      'relative-head':pick('are','is'),fraction:pick('are','is'),
+      routine:third,ended:v,duration:pick('have been ','has been ')+ing,'future-clause':pick(v,third),
+      'wish-past':'had '+participle,receiver:'The '+item,'passive-command':'be '+participle,
+      'past-progress':'was being '+participle,'past-perfect-passive':'had already been '+participle,
+      reporting:'to have '+participle,inventory:id.join(' '),'work-note':(v==='mount'?'memasang pada penyangga':actions[i])+' '+id.join(' '),
+      available:pick('sedang dipamerkan','sedang dipinjam','tersimpan di gudang','sudah dipesan'),
+      defer:pick('ditunda','dimajukan','dibatalkan','diserahkan'),
+      reservation:pick('memberi izin','mengesampingkan','tetap terbuka','menyampaikan keraguan'),
+      desk:a,collection:rooms[(i+1)%4],substitute:c,amendment:pick('Tuesday','Wednesday'),minutes:c,
+      handoff:b,stops:rooms[i%4],timeline:pick('Monday','Tuesday'),reassign:d,adjacent:c,
+      use:'To '+tasks[i],label:pick('To prevent','To require','To get visitors','To set'),
+      caution:pick('Unconvinced','Hopeful'),comparison:pick('Setup time','The groups received different'),
+      nonresponse:pick('The user base','Enough nonrespondents'),
+      reason:pick('The room was flooded','The tutor was sick'),eligibility:b,alternative:pick('Find a guide','The guide is sufficient'),
+      contrapositive:pick('Its approval status is uncertain','The request has not been approved'),exceptions:b
+    };
+    for(const q of qs){
+      const expected=q.topic==='proof'?claims[i%3].split('|')[q.level-1]:keys[q.code];
+      const partial=['use','label','caution','comparison','nonresponse','reason','alternative','contrapositive','reservation','available','defer'].includes(q.code);
+      const valid=q.options.filter(o=>partial?o.startsWith(expected):o===expected);
+      assert.equal(valid.length,1,q.id+' '+expected);
+      assert.equal(q.options[q.answer],valid[0],q.id);
+      if(q.code==='work-note')assert.ok(valid[0].endsWith(id.join(' ')),q.id);
+    }
+  });
+});
+
+test('R21 · dua sesi per topik memakai 15 pola tanpa mengulang ID, sesi pendek berganti pola',()=>{
+  for(const topic of Object.keys(drillBank.topics)){
+    const cfg={topic,count:15,level:'up',mode:'fresh'},seen=new Map();
+    for(let n=0;n<2;n++){
+      const ids=drilling.select(cfg,seen);
+      const rows=ids.map(id=>drillBank.items.get(id));
+      assert.equal(new Set(rows.map(q=>q.code)).size,15,topic);
+      assert.equal(rows.filter(q=>q.version==='v2').length,5);
+      for(const q of rows){
+        assert.ok(!seen.has(q.id));
+        seen.set(q.id,true);
+      }
+    }
+    const used=new Map();
+    for(let n=0;n<3;n++){
+      const [id]=drilling.select({...cfg,level:'3',count:1},used);
+      used.set(id,true);
+    }
+    assert.equal(new Set([...used.keys()].map(id=>drillBank.items.get(id).code)).size,3);
+  }
+});
+
+test('R21 · pisahkan percobaan pertama, pengulangan, penerapan dan sesi belum lengkap',()=>{
+  const old=questions.find(q=>q.topic==='order'&&q.level===5);
+  const next=drillBank.items.get('v2/pier/test/order/adjacent');
+  const trial=(q,answer)=>({pack:'drill',order:[q.id],answers:[answer]});
+  const history=[{pack:'drill',order:[next.id],answers:[]},trial(next,next.answer),
+    trial(next,(next.answer+1)%4),trial(old,old.answer)];
+  const row=results(drillBank,history)[4];
+  assert.deepEqual({...row},{label:'Sangat sulit',attempts:2,first:1,correct:0,transfer:1,passed:0});
 });

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rung · Katalog 10.000 soal</title>
+<title>Rung · Katalog soal drilling</title>
 <style>
 @font-face{font-family:Jakarta;src:url(data:font/woff2;base64,__FONT__);font-weight:100 900}
 *{box-sizing:border-box}body{margin:0;background:#f7f8fc;color:#161c39;font:500 15px/1.6 Jakarta,system-ui,sans-serif}
@@ -43,7 +43,7 @@ dialog{width:min(650px,95vw);padding:22px;max-height:94dvh;color:inherit}dialog:
 <div class="row"><button id="prev" aria-label="Sebelumnya">←</button><select id="page" aria-label="Pilih halaman"></select><button id="next" aria-label="Berikutnya">→</button></div></nav>
 <div class="box" id="results"></div>
 <div class="row" style="margin-top:16px"><small>Klik soal untuk membuka pilihan, kunci, dan pembahasan.</small><button id="top">Kembali ke atas ↑</button></div>
-<footer>Data drilling R03 · 123 soal paket lama terpisah. CSV mengikuti filter aktif. Katalog ini tidak mengubah progres atau menerbitkan soal ke RUNG.</footer>
+<footer>Data drilling R03 dan R21 · 123 soal paket lama terpisah. CSV mengikuti filter aktif. Katalog ini tidak mengubah progres atau menerbitkan soal ke RUNG.</footer>
 </main>
 <dialog id="draft"><form id="form">
 <div class="row"><h2>Buat draf soal</h2><button type="button" id="close" aria-label="Tutup">Tutup</button></div>
@@ -86,7 +86,7 @@ function show(n){
   $('page').disabled=$('download').disabled=!hits.length;
   $('results').innerHTML=hits.slice(offset,offset+size).map((q,i)=>{
     const opts=q.options.map((v,j)=>'<div class="option '+(q.answer===j?'correct':'')+'"><b>'+letters[j]+'.</b> '+escapeText(v)+'</div>').join('');
-    return '<details '+(i===0?'open':'')+'><summary><span class="serial">'+fmt(offset+i+1)+'</span><div><div class="meta"><span class="pill">'+topics[q.topic]+'</span> '+levels[q.level-1]+' · '+label(q)+'</div><strong>'+escapeText(q.prompt)+'</strong></div></summary><div class="inner">'+(q.context?'<blockquote>'+escapeText(q.context)+'</blockquote>':'')+'<div class="grid answer">'+opts+'</div><div class="explain"><b>Kunci '+letters[q.answer]+' · '+escapeText(q.options[q.answer])+'</b><br>'+escapeText(q.why)+'</div><div class="row"><code>'+escapeText(q.id)+'</code><small>Materi · '+escapeText(q.lesson)+'</small></div></div></details>';
+    return '<details '+(i===0?'open':'')+'><summary><span class="serial">'+fmt(offset+i+1)+'</span><div><div class="meta"><span class="pill">'+topics[q.topic]+'</span> '+levels[q.level-1]+' · '+label(q)+'</div><strong>'+escapeText(q.prompt)+'</strong></div></summary><div class="inner">'+(q.context?'<blockquote>'+escapeText(q.context)+'</blockquote>':'')+'<div class="grid answer">'+opts+'</div><div class="explain"><b>Kunci '+letters[q.answer]+' · '+escapeText(q.options[q.answer])+'</b><br>'+escapeText(q.why).replaceAll('\n','<br>')+'</div><div class="row"><code>'+escapeText(q.id)+'</code><small>'+escapeText(q.source)+' · Materi · '+escapeText(q.lesson)+'</small></div></div></details>';
   }).join('')||'<div id="none">Tidak ada soal yang cocok. Coba kata lain atau atur ulang filter.</div>';
 }
 function search(){

@@ -5,7 +5,7 @@ import {createContext,runInContext} from 'node:vm';
 
 const ctx=createContext({window:{addEventListener(){}},localStorage:{getItem(){return null}}});
 // Public installation without any local previews.
-for(const name of ['library','lessons','vocab','recall','scenarios','drill-bank','drill','lesson-checks','mastery']){
+for(const name of ['library','lessons','vocab','recall','scenarios','drill-transfer','drill-bank','drill','lesson-checks','mastery']){
   runInContext(readFileSync(new URL('../rung/dist/'+name+'.js',import.meta.url),'utf8'),ctx,{filename:name+'.js'});
 }
 const {lessons,lessonChecks,mastery}=runInContext('({lessons,lessonChecks,mastery})',ctx);

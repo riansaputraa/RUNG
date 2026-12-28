@@ -46,21 +46,45 @@ const drilling = (() => {
       (!Number(config.level) || q.level===Number(config.level)) &&
       (config.mode!=='wrong' || latest.get(q.id)===false));
   }
-  function varied(items){
-    const copy=items.slice();
-    for(let i=copy.length-1;i>0;i--){
+  function shuffle(items){
+    for(let i=items.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));
-      [copy[i],copy[j]]=[copy[j],copy[i]];
+      [items[i],items[j]]=[items[j],items[i]];
     }
-    // Alternate exercise types instead of repeating a template back to back.
-    const counts=new Map();
-    const ranked=copy.map(q=>{
-      const k=q.topic+'/'+q.code;
-      const rank=counts.get(k)||0;
-      counts.set(k,rank+1);
-      return {q,rank};
-    });
-    return ranked.sort((a,b)=>a.rank-b.rank).map(x=>x.q);
+    return items;
+  }
+  const pattern=q=>q.topic+'/'+q.code;
+  function varied(items,limit,ordered,played,scenes){
+    // One opportunity per pattern per round, irrespective of the size of
+    // its pool. Prefer a different setting and less practiced patterns.
+    const buckets=new Map();
+    for(const q of shuffle(items)){
+      const key=pattern(q);
+      if(!buckets.has(key))buckets.set(key,[]);
+      buckets.get(key).push(q);
+    }
+    const groups=shuffle([...buckets.values()]).map(rows=>({rows,used:0,prior:played.get(pattern(rows[0]))||0}));
+    const picked=[],perLevel=levels.map(()=>0);
+    let last;
+    while(picked.length<limit){
+      let best,score;
+      for(const group of groups){
+        const q=group.rows.at(-1);
+        if(!q)continue;
+        const rank=[ordered?perLevel[q.level-1]:0,group.used,Number(group===last),group.prior];
+        const diff=score&&rank.findIndex((v,i)=>v!==score[i]);
+        if(!score||diff>=0&&rank[diff]<score[diff]){best=group;score=rank}
+      }
+      // splice(-1,1) falls back to a random remaining item if all settings have appeared.
+      const index=best.rows.findIndex(q=>!scenes.has(q.scene));
+      const [q]=best.rows.splice(index,1);
+      scenes.add(q.scene);
+      perLevel[q.level-1]++;
+      best.used++;
+      last=best;
+      picked.push(q);
+    }
+    return picked;
   }
   function select(config,latest) {
     const choices=pool(config,latest);
@@ -68,16 +92,9 @@ const drilling = (() => {
     const count=Math.min(config.count,choices.length);
     const seen=[], fresh=[];
     for (const q of choices) (latest.has(q.id)?seen:fresh).push(q);
-    const pick=(items,n)=>{
-      const shuffled=varied(items);
-      if(!ordered) return shuffled.slice(0,n);
-      const groups=levels.map((_,i)=>shuffled.filter(q=>q.level===i+1).reverse());
-      const selected=[];
-      while(selected.length<n) {
-        for (const row of groups) if (row.length && selected.length<n) selected.push(row.pop());
-      }
-      return selected;
-    };
+    const played=new Map(), scenes=new Set();
+    for(const q of seen)played.set(pattern(q),(played.get(pattern(q))||0)+1);
+    const pick=(items,n)=>varied(items,n,ordered,played,scenes);
     const questions=pick(fresh,Math.min(count,fresh.length));
     if(questions.length<count)questions.push(...pick(seen,count-questions.length));
     if(ordered)questions.sort((a,b)=>a.level-b.level);

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createContext,runInContext} from 'node:vm';
 
 const ctx=createContext({location:{hostname:'example.org'},window:{addEventListener(){}},localStorage:{getItem(){return null}}});
-for(const file of ['library','reading','lessons','vocab','scenarios','drill-bank','drill','lesson-checks','mastery','placement']){
+for(const file of ['library','reading','lessons','vocab','scenarios','drill-transfer','drill-bank','drill','lesson-checks','mastery','placement']){
   runInContext(readFileSync(new URL('../rung/dist/'+file+'.js',import.meta.url),'utf8'),ctx,{filename:file+'.js'});
 }
 const {placement,lessons,mastery}=runInContext('({placement,lessons,mastery})',ctx);

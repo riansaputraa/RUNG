@@ -1,5 +1,7 @@
 # R03 · Bank soal dan drilling
 
+**Pembaruan 28 Desember 2026** — [R21](R21-bank-soal.md) menambah 1.000 variasi. Saat ini tersedia 11.000 soal drilling dari 150 pola. Tabel R03 di bawah mencatat versi awal.
+
 Buka **Bank Soal → Atur drilling** atau [langsung ke latihan lokal](http://127.0.0.1:4173/#drilling). Pilih jalur, topik, tingkat dan 1–100 soal. Satu sesi bisa bertahan di satu tingkat, mengambil semua tingkat secara acak, atau naik dari tingkat termudah. Sesi bertahap membagi jatah ke tingkat yang tersedia sebelum mengurutkannya. Untuk melihat kelimanya dalam satu sesi, pilih sedikitnya lima soal baru.
 
 **Utamakan soal baru** mendahulukan ID yang belum muncul di sesi yang sudah selesai. Jika stok baru kurang, halaman menampilkan jumlah pengulangan. **Ulangi yang salah** mengambil jawaban terakhir yang masih salah untuk filter tersebut. Setelah dijawab benar dan sesi selesai, soal keluar dari daftar ini. Jika hanya satu yang tersedia meski pengguna meminta sepuluh, aplikasi menawarkan satu soal. Tidak ada duplikat dalam satu sesi.
@@ -67,4 +69,4 @@ Dengan server lokal aktif, jalankan `npm test`. Pemeriksaan cepat tanpa Chrome t
 
 - Seluruh paket lama ditinjau pada tingkat soal. Kunci, pertanyaan, pilihan dan pembahasan 123 soal juga dicocokkan dengan versi sebelum R03.
 - Peninjauan variasi dilakukan per pola dan dengan uji otomatis untuk semua ID. Uji membandingkan jawaban dengan bentuk kata, kartu, peran dan kegiatan, serta hubungan klaim dengan bacaan. Uji memeriksa isi pembahasan, rujukan pelajaran dan keunikan gabungan bacaan dan pertanyaan setelah angka, tanda baca dan spasi diabaikan. Pemeriksaan ini belum mencakup penyuntingan manual 10.000 soal satu per satu.
-- Uji data membalik urutan sumber, mengambil dua sesi penuh dari kelompok 200 soal dan memeriksa prioritas saat hanya tersisa satu soal baru. Chrome menguji simpan, muat ulang, sesi kedua, koreksi kesalahan, peringatan stok, posisi soal lama setelah dipindahkan dan penggunaan tanpa paket adaptasi.
+- Uji data membalik urutan sumber, mengambil dua sesi masing-masing 100 soal dari kelompok yang kini memuat 220 soal dan memeriksa prioritas saat hanya tersisa satu soal baru. Chrome menguji simpan, muat ulang, sesi kedua, koreksi kesalahan, peringatan stok, posisi soal lama setelah dipindahkan dan penggunaan tanpa paket adaptasi.

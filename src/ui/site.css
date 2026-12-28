@@ -4,6 +4,9 @@
   color-scheme:light
 }
 .classic,dialog{color:var(--ink)}
+main.classic .drill-page .crumb{display:inline-flex;align-items:center;min-height:44px}
+main.classic .session:has([data-question^="v"]) .session-title .btn{min-height:44px}
+main.classic #answer[data-question^="v"] .feedback p{line-height:1.7}
 main.classic,.inset,.supplement{
   padding:clamp(15px,2.3vw,30px);border-radius:var(--curve);background:#fbfbff;
   box-shadow:var(--shadow);min-width:0;overflow-wrap:anywhere
@@ -85,6 +88,8 @@ html{scroll-padding-bottom:100px}
 }
 @media(max-width:1160px){.modern nav a{padding-inline:6px}}
 @media(max-width:720px){
+  main.classic .drill-page>:is(.crumb,.page-intro),main.classic .session:has([data-question^="v"]) .session-title{padding-inline:12px}
+  main.classic #answer[data-question^="v"] .question-actions button{scroll-margin-bottom:96px}
   .modern nav a{font-size:clamp(10px,2.7vw,12px);letter-spacing:-.025em}
   .modern .seg.wb-tabs a{min-height:44px}
   .classic .wb-toolbar .solid{padding-inline:9px}

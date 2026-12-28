@@ -47,7 +47,7 @@ async function journey(width){
   await checkVisuals(p.request);
   assert.deepEqual(await p.evaluate(()=>[lessons.length,vocabDecks.flatMap(d=>d.cards).length,
     packs.length,packs.reduce((total,p)=>total+p.questions.length,0),drillBank.size,itpExam.items.length,
-    books.filter(b=>b.url).length,folders.length]),[20,100,7,63,10000,140,0,0]);
+    books.filter(b=>b.url).length,folders.length]),[20,100,7,63,11000,140,0,0]);
   assert.equal(await p.locator('script[data-local]').count(),0);
   for(const path of ['reading.js','drive-links.js']){
     const response=await p.request.get(new URL(path,base).href);

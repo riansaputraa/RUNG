@@ -32,7 +32,7 @@ async function check(width) {
     await item.locator('button').click();
   }
   await go('bank');
-  assert.match(await page.locator('.drill-banner').innerText(),/10\.000 variasi/);
+  assert.match(await page.locator('.drill-banner').innerText(),/11\.000 variasi/);
   await page.click('a[href="#drilling"]');
   await form.waitFor();
   await fit();
@@ -42,7 +42,7 @@ async function check(width) {
   await form.locator('[name=topic]').selectOption('tense');
   await form.locator('[name=level]').selectOption('2');
   await form.locator('[name=count]').fill('3');
-  assert.match(await summary.innerText(),/200 soal tersedia · 200 baru/);
+  assert.match(await summary.innerText(),/220 soal tersedia · 220 baru/);
   const first=await start();
   assert.equal(new Set(first).size,3);
   await answer(first[0],true);
@@ -56,7 +56,7 @@ async function check(width) {
   assert.equal(await page.locator('.finish .ring b').innerText(),'67%');
   assert.equal(await page.locator('.results details.review').count(),3);
   await page.click('.finish a[href="#drilling"]');
-  assert.match(await summary.innerText(),/200 soal tersedia · 197 baru/);
+  assert.match(await summary.innerText(),/220 soal tersedia · 217 baru/);
   const second=await start();
   assert.equal(new Set([...first,...second]).size,6);
   for(const id of second) await answer(id);
@@ -137,7 +137,7 @@ async function checkWithoutPreviews() {
   });
   await page.goto(new URL('#beranda',url).href);
   await page.click('a[href="#drilling/ielts"]');
-  assert.match(await page.locator('#drill-summary').innerText(),/6\.000 soal tersedia/);
+  assert.match(await page.locator('#drill-summary').innerText(),/6\.600 soal tersedia/);
   await page.goto(new URL('#progres',url).href);
   assert.match(await page.locator('.drill-hint').innerText(),/Sebagian riwayat/);
   await page.goto(new URL('#bank',url).href);

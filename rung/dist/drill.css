@@ -1,3 +1,4 @@
+.feedback p,.review p,.mistake-why { white-space:pre-line }
 .drill-banner {
   display:flex; gap:18px; align-items:center; padding:21px 24px; margin-bottom:26px;
   border-radius:20px; border:1px solid #ded6ff; background:linear-gradient(105deg,#f5f2ff,#e9e4ff)
