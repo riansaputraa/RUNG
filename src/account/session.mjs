@@ -154,6 +154,9 @@ export function session(url,key){
   return {store,init,sync,transfer,snapshot,logout,content:contentCatalog(client),
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     accessError:()=>accessError,
+    signIn:(email,password)=>client.auth.signInWithPassword({email,password}),
+    google:(token,nonce)=>client.auth.signInWithIdToken({provider:'google',token,nonce}),
+    setPassword:password=>client.auth.updateUser({password}),
     request(email,recovery){
       accessError='';
       return client.auth.signInWithOtp({email,options:{

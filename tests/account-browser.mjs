@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
 import {resolve,sep} from 'node:path';
+import {randomBytes} from 'node:crypto';
 import {verifyContent} from './content-browser.mjs';
 
 export async function verify(site,url,mail,links=false){
@@ -30,7 +31,7 @@ export async function verify(site,url,mail,links=false){
   const fit=async p=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const login=async(p,email,recovery=false)=>{
     await go(p,'akun');
-    if(recovery)await btn(p,'Pulihkan akses').click();
+    await btn(p,recovery?'Pulihkan akses':'Tautan email').click();
     await p.fill('input[type=email]',email);
     await btn(p,'Kirim email masuk').click();
     await p.getByText('Periksa emailmu',{exact:true}).waitFor();
@@ -121,6 +122,47 @@ export async function verify(site,url,mail,links=false){
     await synced(laptop);
     await laptop.waitForFunction(()=>localStorage.getItem('rung.learn.v1')===null);
     await history(laptop,1);
+    // Set the password on an already verified login. Use a new browser profile without email access.
+    await go(laptop,'akun');
+    await synced(laptop);
+    await btn(laptop,'Atur kata sandi').click();
+    const password=randomBytes(20).toString('base64url')+'!9aA';
+    await laptop.fill('[name=password]',password);
+    await laptop.fill('[name=confirmation]',password+'x');
+    await btn(laptop,'Simpan kata sandi').click();
+    await laptop.getByText('Kedua kata sandi belum sama.').waitFor();
+    await laptop.fill('[name=confirmation]',password);
+    await btn(laptop,'Simpan kata sandi').click();
+    await laptop.getByText(/Kata sandi tersimpan/).waitFor();
+    const phone=await device(390);
+    await go(phone,'akun');
+    assert.equal(await phone.locator('script[src*="accounts.google.com"]').count(),0);
+    let emails=0;
+    await phone.route(url+'/auth/v1/otp**',route=>{
+      emails++;
+      return route.fulfill({status:429,json:{code:429,error_code:'over_email_send_rate_limit',msg:'Rate limit'}});
+    });
+    await btn(phone,'Tautan email').tap();
+    await phone.fill('[type=email]',first);
+    await btn(phone,'Kirim email masuk').tap();
+    await phone.getByText(/Batas pengiriman email tercapai/).waitFor();
+    await btn(phone,'Kata sandi').tap();
+    assert.equal(await phone.inputValue('[type=email]'),first);
+    await phone.fill('[name=password]','salah');
+    await btn(phone,'Masuk').tap();
+    await phone.getByText(/Email atau kata sandi tidak cocok/).waitFor();
+    await phone.fill('[name=password]',password);
+    await phone.press('[name=password]','Enter');
+    await synced(phone);
+    assert.equal(emails,1);
+    assert.equal(await phone.evaluate(p=>Object.values(localStorage).some(v=>v.includes(p))||location.href.includes(p),password),false);
+    await fit(phone);
+    await phone.reload();
+    await synced(phone);
+    await history(phone,1);
+    await note(phone,'Catatan dari tamu');
+    await phone.context().close();
+    console.log('Lulus — atur kata sandi, batas email, tolak sandi salah, masuk tanpa email dan muat ulang progres.');
     await login(mobile,first,true);
     await go(mobile,'belajar/present');
     await mobile.getByRole('button',{name:'Lanjut dari kata ke-2',exact:true}).click();

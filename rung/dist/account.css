@@ -9,6 +9,13 @@
 .account-box button,.account-info .btn{min-height:44px;white-space:normal}
 .account-box button:disabled{opacity:.6}
 .account-box [role=alert]{color:#a33135}
+.auth-methods{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--soft);border-radius:14px}
+.auth-methods button{font-size:.9rem;border-radius:10px;color:var(--muted)}
+.auth-methods [aria-pressed=true]{background:white;box-shadow:0 1px 5px #2424481a;color:var(--violet)}
+.auth-help{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;font-size:.9rem}
+.password-settings{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px}
+.password-settings p{font-size:.9rem}
+.google-login{min-width:0;min-height:44px;display:grid;justify-content:center;align-items:center}
 .code-option summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--violet);font-weight:700}
 .code-option summary::after{content:'+';margin-left:auto}
 .code-option[open] summary::after{content:'−'}

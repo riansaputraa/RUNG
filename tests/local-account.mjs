@@ -12,6 +12,8 @@ import {buildReact} from '../scripts/build-react.mjs';
 
 const demo=process.argv.includes('--demo');
 const links=process.argv.includes('--links')&&!demo;
+// The disposable project has no Google credentials. Never load Google during email tests.
+delete process.env.GOOGLE_WEB_CLIENT_ID;
 const port=demo?(process.argv.includes('--content')?57461:57451):57441,host='127.0.0.1',url='http://'+host+':'+port;
 const scratch=mkdtempSync(join(tmpdir(),'rung-test-'));
 const site=join(scratch,'site');

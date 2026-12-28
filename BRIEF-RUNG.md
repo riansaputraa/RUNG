@@ -353,7 +353,9 @@
 
 **28 Desember 2026 · Uji HP** — Foto pengguna memperlihatkan *Parts of Speech* di Tersimpan pada pratinjau pertama. [Pratinjau privat terbaru](docs/R17-react-supabase.md#uji-privat-di-hp) memuat perbaikan R19. Supabase menampilkan tiga alamat kembali setelah penambahan URL persis pratinjau baru. Kedua pratinjau dan port 4190 tetap tersedia.
 
-**Terhambat** Masih perlu konfirmasi sinkronisasi dua arah dengan HP fisik. Kembalikan penanda *Parts of Speech* ke status awal dari HP, sinkronkan di laptop, lalu cocokkan progres setelah muat ulang dan data tamu lama di alamat asal.
+**29 Desember 2026 · Masuk dengan kata sandi** — Log Supabase mencatat tujuh respons HTTP 429 dengan `over_email_send_rate_limit`. [Akun di port 4190](http://127.0.0.1:4190/#akun) menampilkan **Tersinkron di akun** dan **Atur kata sandi**. [Panduan R11](docs/R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali) menjelaskan masuk tanpa email berulang. Tes `test:r17:account`, `test:r17:links` dan `test:account` lulus dengan layanan lokal, termasuk simulasi 429, sandi salah, masuk di profil lain dan pemulihan catatan. Tes R17 dan pratinjau juga lulus. `test:r17:google` lulus dengan simulasi. Google One Tap menunggu konfigurasi OAuth. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan alamat layar 09–12 dan menambah 29–32. Pemeriksaan 192 bingkai dan 2.390 interaksi lulus.
+
+**Terhambat** Versi kata sandi di HP menunggu persetujuan pratinjau privat dan alamat kembali Supabase. Setelah tersedia, gunakan akun yang sama, cek penanda *Parts of Speech* dua arah, lalu cocokkan progres setelah muat ulang dan data tamu lama di alamat asal.
 
 ## Prioritas 2 · Kualitas dan keandalan
 

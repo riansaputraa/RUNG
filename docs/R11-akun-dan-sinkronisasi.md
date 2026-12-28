@@ -5,12 +5,28 @@
 Buka [demo akun lokal](http://127.0.0.1:57451/#akun) saat `npm run demo:account` berjalan. Demo memakai Supabase Auth, PostgreSQL, PostgREST dan kotak masuk uji di komputer ini. Demo hanya menerima email uji untuk `satu@example.test` dan `dua@example.test`. Kotak masuk demo bisa dibuka pengguna komputer ini. Gunakan data contoh saja.
 
 1. Pilih **Lanjut sebagai tamu**. Buka materi, buat catatan, lalu selesaikan latihan.
-2. Buka **Profil belajar → Masuk atau daftar**. Masukkan `satu@example.test`, pilih **Kirim email masuk**, lalu buka **Kotak masuk uji** di bagian atas. Kembali ke tab pertama, buka **Emailmu berisi kode?**, isi kode dan pilih **Masuk**.
+2. Buka **Profil belajar → Masuk atau daftar → Tautan email**. Masukkan `satu@example.test`, pilih **Kirim email masuk**, lalu buka **Kotak masuk uji** di bagian atas. Kembali ke tab pertama, buka **Emailmu berisi kode?**, isi kode dan pilih **Masuk**.
 3. Pilih **Gabungkan progres tamu** untuk memindahkan progres ke akun. Salinan tamu dihapus sesudah server mengonfirmasi penyimpanan jika isinya masih sama. **Tetap pisahkan** menyimpan data tamu di browser tanpa mengirimkannya ke akun.
 4. Buka demo di profil browser lain atau jendela privat. Pilih **Pulihkan akses** untuk masuk lagi dengan email yang sama. Periksa catatan dan jumlah hasil di **Progres**.
 5. Pilih **Profil belajar → Akun dan sinkronisasi → Keluar dari akun**. Masuk sebagai `dua@example.test` untuk memeriksa pemisahan akun.
 
 Port 57451 memiliki penyimpanan terpisah dari [mode tamu di 4173](http://127.0.0.1:4173/). Data di server demo dihapus saat proses dihentikan dengan Ctrl+C. Gunakan profil sementara yang baru jika demo dimulai ulang. Jangan memasukkan email pribadi atau data belajar asli ke demo.
+
+## Masuk tanpa meminta email setiap kali
+
+1. Di perangkat yang sudah masuk, periksa email pada **Akun dan sinkronisasi**. Tunggu **Tersinkron di akun**. Pilih **Atur kata sandi**, masukkan kata sandi unik minimal 12 karakter dua kali dan pilih **Simpan kata sandi**. Perangkat lain mungkin perlu masuk lagi.
+2. Di perangkat kedua buka **Profil belajar → Masuk atau daftar → Kata sandi**. Gunakan email RUNG yang sama dan kata sandi tadi. [Supabase Auth](https://supabase.com/docs/guides/auth/passwords) memeriksa kata sandi. RUNG tidak memasukkannya ke data progres.
+3. Untuk akun baru, pilih **Daftar lewat email** dan konfirmasikan alamat sebelum mengatur kata sandi. Jika lupa kata sandi dan semua sesi sudah berakhir, pilih **Pulihkan akses**. Buka tautan di browser yang meminta email, lalu pilih **Atur kata sandi**. Pemulihan memakai tautan masuk untuk akun yang sudah ada.
+
+Bila muncul `over_email_send_rate_limit`, server menolak permintaan email. Hindari mengulang permintaan saat batas masih berlaku. [Layanan email bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi untuk anggota tim proyek dan saat ini mengizinkan dua pesan per jam per proyek. Untuk pengguna umum, siapkan SMTP khusus. Konfirmasi alamat tetap aktif.
+
+## Google One Tap opsional
+
+Sebelum mengaktifkan [Google di Supabase Auth](https://supabase.com/docs/guides/auth/social-login/auth-google), siapkan klien Google OAuth jenis Web. Daftarkan origin aplikasi yang dipakai pada **Authorized JavaScript origins** dan alamat callback yang ditampilkan Supabase pada **Authorized redirect URIs**. Isi konfigurasi Google di dashboard Supabase dan pertahankan pemeriksaan nonce. Simpan rahasia klien hanya di dashboard penyedia.
+
+Masukkan Client ID publik ke `GOOGLE_WEB_CLIENT_ID` di `.env.local` lalu bangun ulang. Kosongkan jika penyedia belum siap. Tanpa ID, RUNG tidak memuat skrip Google. Jika tersedia, RUNG menampilkan tombol Google serta meminta One Tap di halaman masuk. Browser dapat membatasi tampilan One Tap. Gunakan akun Google dengan alamat yang sesuai dan periksa progres sebelum memilih penggabungan.
+
+Jalankan `npm run test:r17:google` untuk simulasi klien Google dan respons penolakan dari Supabase. Uji tersebut memeriksa nonce, pergantian metode, dan penanganan kegagalan. Keberhasilan masuk Google dengan akun asli masih perlu diuji setelah konfigurasi.
 
 ## Apa yang tersimpan
 

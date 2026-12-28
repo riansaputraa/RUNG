@@ -24,11 +24,15 @@ Pemeriksaan setelah migrasi menemukan lima tabel. Tiga kebijakan RLS aktif untuk
 
 Supabase Advisor memberi peringatan untuk empat fungsi `SECURITY DEFINER` di [R14](../supabase/migrations/202612260002_r14_content.sql). Akses panggilan untuk pengguna yang sudah masuk memang dipakai oleh katalog. Pemeriksaan pengelola diterapkan di dalam fungsi penyuntingan. Hak akses langsung ke skema privat tidak diberikan kepada pelajar. Belum ada pengelola yang ditetapkan.
 
+## Masuk dengan kata sandi
+
+Mulai 29 Desember 2026, build lokal membuka pilihan **Kata sandi** terlebih dahulu. Jika masih masuk di [laptop pada port 4190](http://127.0.0.1:4190/#akun), muat ulang pada profil browser yang sama. Pilih **Atur kata sandi** untuk akun yang sudah diverifikasi. Ikuti [panduan login R11](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali) untuk perangkat kedua, pendaftaran dan pemulihan.
+
 ## Masuk lewat tautan email
 
 Pada 28 Desember 2026, `http://127.0.0.1:4190/` ditambahkan ke [Redirect URLs](https://supabase.com/dashboard/project/_/auth/url-configuration) dengan persetujuan pengguna. Site URL tetap `http://localhost:3000`. Kedua templat bawaan **Confirm sign up** dan **Magic link or OTP** mengirim tautan. Tidak perlu mengubah templat atau berlangganan untuk uji ini.
 
-1. Pastikan server React berjalan. Buka [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun) di Chrome. Masukkan alamat email anggota tim proyek Supabase RUNG dan pilih **Kirim email masuk**. [Pengiriman bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi untuk anggota tim. Untuk pengguna umum, siapkan SMTP sendiri.
+1. Pastikan server React berjalan. Buka [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun) di Chrome. Pilih **Tautan email**, masukkan alamat email anggota tim proyek Supabase RUNG dan pilih **Kirim email masuk**. [Pengiriman bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi untuk anggota tim. Untuk pengguna umum, siapkan SMTP sendiri.
 2. Di komputer dan profil Chrome yang sama, buka pesan terbaru dan pilih tautan konfirmasi pendaftaran atau masuk. [Alur PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) memerlukan data dari browser yang meminta tautan. Jika tautan sudah kedaluwarsa atau terbuka di aplikasi lain, minta email baru. Jangan bagikan tautan atau kode. Jika proyek lain mengirim kode angka, pilih **Emailmu berisi kode?**.
 3. Setelah kembali ke halaman akun, tunggu **Tersinkron di akun**. Jika ada progres tamu, periksa akun tujuan sebelum memilih [gabungkan atau pisahkan](R11-akun-dan-sinkronisasi.md#coba-di-komputer-ini).
 

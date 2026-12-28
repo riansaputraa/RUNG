@@ -2,13 +2,16 @@ import {build} from 'esbuild';
 import {cpSync,readFileSync,writeFileSync} from 'node:fs';
 import {buildPreview} from './build-preview.mjs';
 
-export function accountDefines(url,key){
+export function accountDefines(url,key,googleId=process.env.GOOGLE_WEB_CLIENT_ID?.trim()||''){
   if(!url||!key)throw Error('Isi SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY di .env.local.');
   const host=new URL(url);
   if(host.protocol!=='https:'&&!['127.0.0.1','localhost'].includes(host.hostname))
     throw Error('Gunakan HTTPS untuk Supabase.');
   if(!key.startsWith('sb_publishable_'))throw Error('Gunakan publishable key Supabase untuk browser.');
-  return {SUPABASE_URL:JSON.stringify(host.origin),SUPABASE_KEY:JSON.stringify(key)};
+  if(googleId&&!/^\d+-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(googleId))
+    throw Error('Gunakan Client ID web Google yang berakhiran .apps.googleusercontent.com.');
+  return {SUPABASE_URL:JSON.stringify(host.origin),SUPABASE_KEY:JSON.stringify(key),
+    GOOGLE_WEB_CLIENT_ID:JSON.stringify(googleId)};
 }
 export async function buildAccount(url,key,out='build',{preview=false}={}){
   const define=accountDefines(url,key);
