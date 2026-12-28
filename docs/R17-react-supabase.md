@@ -54,4 +54,14 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Untuk uji pada HP 
 | `npm test` dengan versi lama di 4173 | 51 tes data dan rangkaian browser lulus. |
 | [Figma halaman 05](R02-jalur-belajar.md#desain-website-di-figma) | 72 tampilan dan 798 interaksi. Enam menu, tiga tab Kamus, alur akun dan tema terhubung dalam ukuran layar yang sama. |
 
-Tes menggunakan profil terisolasi dan ukuran layar simulasi. Belum ada pengujian perangkat fisik, pengiriman email dari project tujuan ataupun penggantian website lama. Saat beralih ke produksi, pertahankan salinan build sebelumnya agar dapat dikembalikan pada alamat yang sama.
+Tes otomatis di atas menggunakan profil terisolasi dan ukuran layar simulasi. Website lama tetap tersedia. Saat beralih ke produksi, pertahankan salinan build sebelumnya agar dapat dikembalikan pada alamat yang sama.
+
+## Uji akun di laptop
+
+Pada 28 Desember 2026, pengguna masuk melalui email dari proyek Supabase RUNG di Chrome pada port 4190. Supabase mencatat email terverifikasi dan sesi masuk. Halaman akun menampilkan **Tersinkron di akun** setelah memilih **Sinkronkan sekarang** dan kembali setelah muat ulang.
+
+Saat belum ada perubahan, akun baru dapat menampilkan status tersinkron tanpa baris di `rung_progress`. [Fungsi sinkronisasi](../src/account/progress.mjs) hanya menulis saat ada perbedaan. Penanda *Parts of speech* yang awalnya kosong diaktifkan sementara. Penanda tetap terlihat setelah muat ulang dan tercatat di server pada revisi 2. Setelah penanda dikembalikan ke kondisi awal, revisi 3 di server dan tampilan setelah muat ulang sama-sama menunjukkan penanda tidak aktif.
+
+Keenam menu bisa dibuka saat masuk. Kamus menampilkan *go* dengan arti “pergi” untuk pencarian *went*. Alamat lama `#kamus/topik/daily` mengarah ke `#kamus/bab/54` dengan bagian Verb, Noun, Adjective dan Adverb.
+
+Uji yang tersisa memerlukan HP fisik. Gunakan alamat yang dapat diakses HP dan [minta tautan masuk di masing-masing perangkat](#masuk-lewat-tautan-email). Cocokkan data tamu lama sebelum memilih penggabungan. Cek apakah perubahan penanda di laptop terlihat di HP dan sebaliknya setelah sinkronisasi. Lanjutkan latihan dan cocokkan jawaban, catatan, kata pribadi, posisi hafalan serta jadwal Review setelah muat ulang.

@@ -2,7 +2,7 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) menunggu uji tautan email dari proyek RUNG dan sinkronisasi di perangkat fisik. [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) dapat dilanjutkan pada build React.
+**Prioritas berikutnya** — [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) sudah lulus uji masuk lewat email di laptop. Uji sinkronisasi dengan HP fisik masih terbuka. [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) dapat dilanjutkan pada build React.
 
 **Cara mulai** — Kamu bisa menulis **“Kerjakan R17”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
 
@@ -347,7 +347,9 @@
 
 **28 Desember 2026 · Tautan masuk** — Alamat kembali `http://127.0.0.1:4190/` sudah terdaftar di Supabase RUNG dengan persetujuan pengguna. Kedua templat email bawaan tetap digunakan. `test:r17:links` lulus dengan Supabase Auth lokal untuk pendaftaran, login di tab baru, pemulihan, pesan kegagalan, gabung progres dan sinkronisasi dua profil. `test:r17:account`, `test:account` dan `test:preview` juga lulus. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) kini memuat 72 layar dan 798 interaksi terverifikasi.
 
-**Terhambat** Uji [tautan email dari proyek RUNG](docs/R17-react-supabase.md#masuk-lewat-tautan-email) memerlukan pengguna membuka email anggota tim di profil Chrome yang meminta tautan. Untuk uji akhir di HP dan laptop fisik, daftarkan alamat HTTPS yang bisa diakses keduanya lalu cocokkan progres akun yang sama sebelum mengganti website lama.
+**28 Desember 2026 · Uji akun di laptop** — Pengguna berhasil masuk lewat email. Chrome menampilkan **Tersinkron di akun** setelah sinkronisasi manual dan muat ulang. Pemeriksaan di Supabase RUNG mengonfirmasi email terverifikasi serta penyimpanan dan penghapusan penanda uji *Parts of speech*. Keenam menu terbuka, pencarian *went* menemukan *go* (pergi), dan `#kamus/topik/daily` membuka Bab 54 dengan empat kelas kata. [Bukti dan sisa uji](docs/R17-react-supabase.md#uji-akun-di-laptop).
+
+**Terhambat** Pratinjau 4190 hanya berjalan di laptop. Siapkan alamat uji yang bisa dibuka HP fisik, masuk dengan akun yang sama di tiap perangkat, lalu cocokkan progres dan data tamu lama sebelum mengganti website lama.
 
 ## Prioritas 2 · Kualitas dan keandalan
 
