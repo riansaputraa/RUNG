@@ -64,8 +64,33 @@ async function check(width){
   };
   const back=async s=>{await p.goBack();await visible(s)};
   const selected=()=>p.evaluate(()=>document.querySelector('#answer :checked')?.value);
+  // scrollIntoView() can succeed even when CSS prevents users from scrolling.
+  async function scrollPage(){
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight>innerHeight+100));
+    if(touch){
+      const client=await p.context().newCDPSession(p);
+      const swipe=(type,y)=>client.send('Input.dispatchTouchEvent',{
+        type,touchPoints:y?[{x:Math.round(width/2),y}]:[]
+      });
+      await swipe('touchStart',600);
+      for(const y of [550,480,400,320,240])await swipe('touchMove',y);
+      await swipe('touchEnd');
+      await client.detach();
+    }else{
+      await p.mouse.move(width/2,450);
+      await p.mouse.wheel(0,480);
+    }
+    await p.waitForFunction(()=>scrollY>100);
+    await p.keyboard.press('Home');
+    await p.waitForFunction(()=>scrollY===0);
+  }
   await go('beranda','.hero');
   await audit('beranda');
+  await use('[data-action="search"]');
+  await visible('dialog[open]');
+  await p.keyboard.press('Escape');
+  await p.locator('dialog').waitFor({state:'hidden'});
+  await scrollPage();
   await nav('belajar','.lesson-entry');
   await audit('belajar');
   await use('[data-study="pin/parts"]');
@@ -78,6 +103,7 @@ async function check(width){
   await visible('.lesson-entry');
   await nav('bank','#bank-search');
   await audit('bank');
+  await scrollPage();
   await use('.catalog .heading button');
   await focused('#bank-search');
   await p.fill('#bank-search','xxx R19');

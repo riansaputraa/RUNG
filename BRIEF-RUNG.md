@@ -365,6 +365,8 @@
 
 **28 Desember 2026 · Regresi dan desain** — `npm test` lulus dengan 51 tes data dan rangkaian browser. `test:r17`, `test:r17:links` dan `test:preview` lulus. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan tautan 72 layar dan menambah 12 tampilan Bab 54 dan kegagalan Kamus. Pemeriksaan 84 layar dan 960 interaksi lulus, termasuk **Cari paket** serta **Coba lagi** di tiga ukuran dan dua tema.
 
+**28 Desember 2026 · Gulir pratinjau** — Aturan pemotongan konten kini hanya berlaku mendatar. Di Beranda port 4190, roda mouse dan Page Down mencapai bagian bawah sejauh 709 piksel dan bisa kembali ke atas, termasuk setelah menutup pencarian. `test:r19` menguji gulir Beranda dan Bank Soal dengan roda mouse serta simulasi sentuh. Tes R19 dan R17A lulus pada 360, 390, 757 dan 1280 px. Gulir diaktifkan di 52 bingkai tambahan pada [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma). Pemeriksaan 156 bingkai dan 1.778 interaksi lulus.
+
 ### R20 Validasi akurasi Kamus
 
 **Hasil yang dicari** — Pelajar bisa memilih padanan sesuai konteks dan mengetahui arti mana yang sudah ditinjau.
