@@ -7,6 +7,14 @@ Data dari sumber terbuka disaring, dinormalisasi dan digabung saat pencarian.
 Lisensi di bawah ini berlaku untuk bagian data masing-masing. Tidak ada dukungan
 atau verifikasi atas hasil RUNG oleh penyedia data.
 
+Tinjauan arti (dictionary-reviews.json)
+Versi 28 Desember 2026. RUNG menyimpan padanan asal, konteks, contoh dan
+alasan perubahan per arti. Kolom source merujuk pada sumber padanan asal.
+Bagian turunan WikDict, Wiktionary dan kolokasi mengikuti CC BY-SA 4.0.
+Untuk WordNet lihat vocabulary-LICENSE.txt. Contoh beratribusi Tatoeba
+tetap mencantumkan nomor dan kontributor sesuai keterangan di bawah.
+Pemeriksaan dilakukan oleh Codex (AI). Belum ada validasi ahli bahasa.
+
 Kolokasi Inggris–Indonesia (collocations.json)
 © 2026 RUNG dan kontributor sumber di bawah ini. Lisensi basis data adaptasi
 Creative Commons Attribution-ShareAlike 4.0 International.

@@ -19,7 +19,8 @@ assert.equal(base.stats.collocations,0);
 assert.ok(!base.classes.includes('Kolokasi'));
 assert.equal(base.search('heavy rain','',[],true).hits[0].row.id[0],'hujan deras');
 const lookup=dictionary(true);
-const {search,suggest,stats,classes,phrase,data}=await lookup.index();
+const {search,suggest,stats,classes,phrase,data,reviews}=await lookup.index();
+const corrected=new Map(reviews.rows.filter(r=>r.pos==='Kolokasi'&&r.replacement).map(r=>[r.en,r]));
 assert.ok(classes.includes('Kolokasi'));
 assert.equal(stats.english,base.stats.english+corpus.rows.length);
 assert.equal(stats.forms,base.stats.forms);
@@ -50,9 +51,12 @@ for(let i=0;i<corpus.rows.length;i++){
   const extra=!!(mask & (mask-1));
   if(extra)multi++;
   assert.ok(Number.isInteger(c)&&c<=32&&c>=(extra?2:3),en);
-  for(const q of [en,id]){
+  const fix=corrected.get(en);
+  if(fix)assert.deepEqual(fix.original,[id]);
+  const meaning=fix?.replacement[0]||id;
+  for(const q of [en,meaning]){
     const {hits,exact}=search(q,'Kolokasi',[],true);
-    assert.ok(exact && hits.some(({best,row})=>best===en&&row.id[0]===id&&row.contexts===c),q);
+    assert.ok(exact && hits.some(({best,row})=>best===en&&row.id[0]===meaning&&row.contexts===c),q);
   }
 }
 // Independent regression examples, separate from the full index round trip.

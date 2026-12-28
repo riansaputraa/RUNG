@@ -4,6 +4,7 @@ Buka [Kamus → Cari arti](http://127.0.0.1:4177/?v=kamus-utama#kamus). Kolom ya
 
 ## Arti mana yang tampil?
 
+- [Tinjauan R20](R20-akurasi-kamus.md) memberi label per arti dan membedakan penggunaannya lewat contoh. Mulai 28 Desember 2026, indeks setelah koreksi memuat 220.856 padanan Indonesia. Angka R16 di bawah mencatat versi sebelumnya.
 - Kecocokan persis dari kata pribadi dan materi RUNG tampil dahulu. **Lihat hasil lain** membuka arti dari sumber lain dan kecocokan awal kata. Padanan WordNet berbagi satu kelompok makna. Perhatikan kelas kata dan penjelasan Inggris untuk memilih arti yang sesuai.
 - Tombol **Dengar** memakai suara bahasa Inggris pada perangkat jika tersedia. Pelafalan IPA dan contoh ditampilkan jika datanya tersedia. Label A1–C2 berasal dari materi RUNG atau pencocokan kata beserta kelas katanya. Tingkat satu kata dapat berbeda menurut arti.
 - **Simpan kata** mengisi formulir yang masih bisa disunting. Tinjau arti sebelum menyimpan. Kata pribadi dibaca saat membuka Kamus dan dipisahkan dari berkas kamus bersama.

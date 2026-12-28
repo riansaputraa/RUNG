@@ -8,6 +8,7 @@
     "test:r17:account": "node tests/local-account.mjs --react",
     "test:r17:links": "node tests/local-account.mjs --react --links",
     "test:r19": "node tests/r19.mjs",
+    "test:r20": "node tests/dictionary-reviews.mjs && node tests/r20.mjs",
     "pdf:sentence": "node scripts/build-sentence-pdf.mjs",
     "build:preview": "node scripts/build-preview.mjs",
     "build:preview:account": "node --env-file-if-exists=.env.local scripts/build-account.mjs --preview",

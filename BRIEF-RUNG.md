@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus) setelah [R19 Audit UI dan UX](#r19-audit-ui-dan-ux). [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) masih menunggu uji sinkronisasi dengan HP fisik.
+**Prioritas berikutnya** — [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal) setelah [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus). [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) masih menunggu uji sinkronisasi dengan HP fisik.
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R20”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R21”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -369,9 +369,13 @@
 
 **Hasil yang dicari** — Pelajar bisa memilih padanan sesuai konteks dan mengetahui arti mana yang sudah ditinjau.
 
-- [ ] Gunakan [cakupan data R16](docs/R16-kamus.md) untuk menyusun sampel per sumber dan kelas kata. Dahulukan frasa otomatis, kata bermakna ganda, dan istilah yang sering dipakai dalam materi.
-- [ ] Tinjau arti dan contoh dua bahasa. Catat sumber, status tinjauan, peninjau, dan alasan koreksi per arti. Sediakan tombol **Laporkan arti** yang membawa kata, arti, dan sumber ke alur laporan R33.
-- [ ] **Uji** — Bandingkan arti *bank* dalam *river bank* dan *bank account*, lalu cek *lie* serta *make sense* dari kedua bahasa. Catat jumlah sampel, kesalahan per kategori, dan hasil pemeriksaan ulang setelah koreksi.
+- [x] Gunakan [cakupan data R16](docs/R16-kamus.md) untuk menyusun sampel per sumber dan kelas kata. Dahulukan frasa otomatis, kata bermakna ganda, dan istilah yang sering dipakai dalam materi.
+- [x] Tinjau arti dan contoh dua bahasa. Catat sumber, status tinjauan, peninjau, dan alasan koreksi per arti. Sediakan tombol **Laporkan arti** yang membawa kata, arti, dan sumber ke alur laporan R33.
+- [x] **Uji** — Bandingkan arti *bank* dalam *river bank* dan *bank account*, lalu cek *lie* serta *make sense* dari kedua bahasa. Catat jumlah sampel, kesalahan per kategori, dan hasil pemeriksaan ulang setelah koreksi.
+
+**28 Desember 2026 · Tinjauan** — [Audit R20](docs/R20-akurasi-kamus.md) mencakup 133 arti dari 57 kelompok, termasuk 37 frasa otomatis. Codex (AI) mengoreksi 23 arti atau contoh. Hasil uji `npm run test:r20` mencakup 273 pencarian, tampilan seluruh contoh, status per arti, privasi dan isi draf laporan. Peninjauan ini belum mencakup keseluruhan 250.000 entri atau validasi ahli bahasa.
+
+**28 Desember 2026 · Regresi dan desain** — `test:dictionary`, `test:workbook`, `test:r17` dan `test:r19` lulus. Tes rilis lulus pada build baru dengan server terpisah karena port 4175 masih menyajikan versi 19 materi. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan enam tautan layar 03 dan menambah layar 15–18. Pemeriksaan 108 layar dan 1.192 interaksi lulus. Perbandingan dengan Chrome mencakup desktop, tablet dan HP emulasi dalam dua tema.
 
 ### R21 Penyempurnaan bank soal
 
@@ -485,6 +489,8 @@
 - [ ] Sediakan tombol lapor pada soal, arti Kamus, audio, dan halaman. Bawa ID dan versi konten, arti terpilih dari R20, atau waktu audio yang relevan. Tampilkan informasi yang akan dikirim dan izinkan pelajar mengoreksinya.
 - [ ] Berikan nomor laporan dan status penanganan. Izinkan pengelola mengelompokkan laporan serupa, meminta rincian, dan mencatat hasil perbaikan. Jaga agar catatan pribadi tidak ikut terkirim otomatis.
 - [ ] **Uji** — Laporkan arti yang keliru dan audio yang terputus. Ulangi pengiriman setelah koneksi gagal, pastikan laporan tidak ganda, lalu cek bahwa pelajar bisa melanjutkan sesi dan melihat penyelesaiannya.
+
+**28 Desember 2026 · Masukan R20** — Tombol **Laporkan arti** membuka [draf Kamus](docs/R20-akurasi-kamus.md#draf-laporan-r33) yang dapat diunduh. Hubungkan data tersebut ke pengiriman, nomor dan status laporan saat R33. Checklist keseluruhan tetap terbuka.
 
 ### R34 Dasbor admin lanjutan
 

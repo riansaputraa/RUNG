@@ -46,7 +46,27 @@ const wordLookup = (() => {
     if(pos==='Noun'||pos==='Adjective')return forms[pos][en]||[];
     return [];
   }
-  function build([data,wn,corpus],exportBase=false){
+  // Match the source sense before indexing either language. A shared spelling
+  // alone must never transfer a correction or its review badge to another row.
+  function reviewIndex(reviews){
+    const byHead=new Map();
+    for(const item of reviews?.rows||[]){
+      if(!byHead.has(item.en))byHead.set(item.en,[]);
+      byHead.get(item.en).push(item);
+    }
+    return row=>{
+      const review=byHead.get(row.en[0])?.find(r=>r.pos===row.pos&&r.source===row.source&&
+        r.synset===row.synset&&r.contexts===row.contexts&&(r.gloss||'')===(row.gloss||'')&&
+        r.original.length===row.id.length&&r.original.every((v,i)=>v===row.id[i]));
+      if(review){
+        row.review=review;
+        row.id=review.replacement||row.id;
+      }
+      return row;
+    };
+  }
+  function build([data,wn,corpus,reviews],exportBase=false){
+    const review=reviewIndex(reviews);
     const rows=rungWords(), core=[],other=[];
     const identity=r=>norm(r.en[0])+'|'+r.pos+'|'+r.id.map(norm).join('|');
     const originals=new Map(rows.map(row=>[identity(row),row]));
@@ -55,7 +75,7 @@ const wordLookup = (() => {
       if(source==='RUNG')core.push(originals.get(identity(row))||row);
       else other.push(row);
     }
-    const net=wn.map(([key,en,id,gloss])=>({pos:labels[key.slice(-1)],en,id,gloss,source:'WordNet'}));
+    const net=wn.map(([key,en,id,gloss])=>({pos:labels[key.slice(-1)],en,id,gloss,source:'WordNet',synset:key}));
     const all=[...new Set([...core,...rows]),...other.filter(w=>w.source==='WikDict'),...net,
       ...other.filter(w=>w.source!=='WikDict')];
     const terms=new Map(),headwords=new Set(),translated=new Set(),inflections=new Set(),classes=new Set();
@@ -66,6 +86,7 @@ const wordLookup = (() => {
       else if(bucket.at(-1)!==row)bucket.push(row);
     };
     for(const row of all){
+      review(row);
       if(row.pos)classes.add(row.pos);
       for(const en of row.en){
         const key=norm(en);
@@ -89,13 +110,37 @@ const wordLookup = (() => {
     }
     for(const word of headwords)inflections.delete(word);
     if(exportBase)return {words:[...headwords],forms:[...inflections]};
-    const pairs=corpus?.rows||[],reverse=corpus?.reverse||[];
+    const pairs=corpus?.rows||[];
+    let reverse=corpus?.reverse||[];
     const sources=['Wikimedia','WikiMatrix','ParaCrawl'];
+    const phraseSource=mask=>sources.filter((_,i)=>mask&(1<<i)).join(' · ');
+    const selected=new Set(reviews?.rows.filter(r=>r.pos==='Kolokasi').map(r=>r.en));
+    const reviewedPairs=new Map();
+    const translation=n=>reviewedPairs.get(n)?.id[0]||pairs[n][1];
     if(pairs.length)classes.add('Kolokasi');
-    for(const [en,id] of pairs){
+    for(const [n,[en,id,mask,contexts]] of pairs.entries()){
+      if(selected.has(en)){
+        const row=review({en:[en],id:[id],pos:'Kolokasi',source:phraseSource(mask),contexts});
+        if(row.review)reviewedPairs.set(n,row);
+      }
       headwords.add(en);
-      translated.add(id);
+      translated.add(translation(n));
       inflections.delete(en);
+    }
+    // Reinsert just the corrected translations into the reverse lookup.
+    // Keep the raw corpus and its attribution intact.
+    const changed=[...reviewedPairs.keys()].filter(n=>translation(n)!==pairs[n][1]);
+    if(changed.length){
+      reverse=reverse.filter(n=>!changed.includes(n));
+      for(const n of changed){
+        let lo=0,hi=reverse.length;
+        while(lo<hi){
+          const mid=(lo+hi)>>1;
+          if(translation(reverse[mid])<translation(n))lo=mid+1;
+          else hi=mid;
+        }
+        reverse.splice(lo,0,n);
+      }
     }
     const keys=[...terms.keys()].sort();
     const stats={english:headwords.size,phrases:[...headwords].filter(w=>w.includes(' ')).length,
@@ -104,24 +149,24 @@ const wordLookup = (() => {
     // Keep only references for prefix results until a page is displayed.
     function phrase(n){
       const [best,id,mask,contexts]=pairs[n];
-      const source=sources.filter((_,i)=>mask&(1<<i)).join(' · ');
-      const row={en:[best],id:[id],pos:'Kolokasi',source,contexts};
+      const row=reviewedPairs.get(n)||{en:[best],id:[id],pos:'Kolokasi',source:phraseSource(mask),contexts};
       return {row,best};
     }
     function findPairs(q,prefix,consume){
       const seen=new Set();
       for(let lang=0;lang<2;lang++){
         const ref=i=>lang?reverse[i]:i;
+        const term=n=>lang?translation(n):pairs[n][0];
         let lo=0,hi=pairs.length;
         while(lo<hi){
           const mid=(lo+hi)>>1;
-          if(pairs[ref(mid)][lang]<q)lo=mid+1;
+          if(term(ref(mid))<q)lo=mid+1;
           else hi=mid;
         }
         for(let i=lo;i<pairs.length;i++){
-          const n=ref(i),t=pairs[n][lang];
+          const n=ref(i),t=term(n);
           if(prefix?!t.startsWith(q):t!==q)break;
-          if(seen.has(n)||prefix&&(pairs[n][0]===q||pairs[n][1]===q))continue;
+          if(seen.has(n)||prefix&&(pairs[n][0]===q||translation(n)===q))continue;
           seen.add(n);
           consume(n);
         }
@@ -155,6 +200,9 @@ const wordLookup = (() => {
       for(const row of terms.get(q)||[])append(row,q);
       const includePairs=!pos||pos==='Kolokasi';
       if(includePairs)findPairs(q,false,n=>hits.push(phrase(n)));
+      // Keep personal words and course material first, then checked external senses.
+      const rank=({row,best})=>row.source==='Pribadi'?0:row.source==='RUNG'?1:row.review?.en===best?2:3;
+      hits.sort((a,b)=>rank(a)-rank(b));
       const exact=hits.length;
       if(onlyExact)return {hits,exact};
       for(const row of mine)if(own(row,t=>t.startsWith(q)))append(row,q);
@@ -191,16 +239,17 @@ const wordLookup = (() => {
         Number(!s.endsWith(q.slice(-1)));
       return [...found].sort((a,b)=>rank(a)-rank(b)||(terms.get(b)?.length||0)-(terms.get(a)?.length||0)).slice(0,4);
     }
-    return {data,stats,search,suggest,phrase,classes:[...classes].sort()};
+    return {data,stats,search,suggest,phrase,classes:[...classes].sort(),reviews};
   }
   function index(){
-    if(!loading)loading=Promise.all([read('dictionary'),read('wordnet-ind'),read('collocations').catch(()=>null)])
+    if(!loading)loading=Promise.all([read('dictionary'),read('wordnet-ind'),read('collocations').catch(()=>null),read('dictionary-reviews')])
       .then(build).catch(e=>{loading=null;throw e});
     return loading;
   }
 
   function result({row,best},q,data){
     const {id,gloss,pos,chapter,source}=row;
+    const review=row.review?.en===best?row.review:null;
     const key=norm(best),meaning=id.find(w=>norm(w)===q)||id[0];
     const aliases=row.en.filter(w=>w!==best);
     const conjugated=variants(data,key,row);
@@ -220,7 +269,7 @@ const wordLookup = (() => {
       return sounds.every(Boolean)?sounds.join(' '):'';
     }
     const ipa=pronunciation(best,0);
-    const example=row.example?[row.example,row.translation]:data.examples[key+'|'+norm(meaning)];
+    const example=review?.example||(row.example?[row.example,row.translation]:data.examples[key+'|'+norm(meaning)]);
     const verbs=row.forms?.length===4?row.forms.map(([w])=>w):
       conjugated.length>=3&&(verbType(pos)||pos==='Idiom')?[best,...conjugated.slice(0,3)]:null;
     const display=verbs||[best,...conjugated];
@@ -229,10 +278,14 @@ const wordLookup = (() => {
     const say=found?q:best;
     return `<article class="wb-result">
       <div><small>${[pos||'Padanan',level,source].filter(Boolean).map(esc).join(' · ')}</small>
+        ${source==='Pribadi'?'':review?
+          `<span class="wb-reviewed">${ico('badge-check',15)}${review.status==='corrected'?'Dikoreksi AI':'Ditinjau AI'}</span>`:
+          '<span class="wb-unchecked">Belum ditinjau</span>'}
         <h3 lang="en">${esc(best)} ${ipa?`<i>/${esc(ipa)}/</i>`:''}</h3>
         ${found?`<p class="wb-match">Bentuk yang dicari <b>${esc(q)}</b></p>`:''}
         <strong>${id.map(esc).join(', ')}</strong>
-        ${row.contexts?`<p class="wb-evidence">Padanan otomatis dari teks dua bahasa · sedikitnya ${row.contexts} konteks terdeteksi. Cek arti sesuai kalimatmu.</p>`:''}
+        ${review?`<span class="wb-context">${esc(review.context)}</span>`:''}
+        ${row.contexts?`<p class="wb-evidence">Padanan otomatis dari teks dua bahasa · sedikitnya ${row.contexts} konteks terdeteksi.${review?'':' Cek arti sesuai kalimatmu.'}</p>`:''}
         ${display.length>1?`<div class="wb-variants">${display.map((v,i)=>
           `<span>${verbs?`<small>${['V1','V2','V3','V-ing'][i]}</small> `:''}<b lang="en">${esc(v)}</b>
           ${verbs&&pronunciation(v,i)?` <i>/${esc(pronunciation(v,i))}/</i>`:''}</span>`).join('')}</div>`:''}
@@ -247,9 +300,72 @@ const wordLookup = (() => {
         ${'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window?
           `<button type="button" class="study-btn" data-say="${esc(say)}" aria-label="Dengarkan ${esc(say)}">${ico('audio-lines',16)}Dengar</button>`:''}
         ${source!=='Pribadi'?`<button type="button" class="study-btn" data-term="${esc(best)}" data-meaning="${esc(meaning)}"
-          data-sample="${esc(example&&!example[2]?example[0]:'')}">${ico('pencil',16)}Simpan kata</button>`:''}
+          data-sample="${esc(example&&!example[2]?example[0]:'')}">${ico('pencil',16)}Simpan kata</button>
+          <button type="button" class="study-btn" data-report aria-expanded="false">${ico('flag',16)}Laporkan arti</button>`:''}
       </div>
     </article>`;
+  }
+
+  // R33 handoff. Export only the chosen public sense and the student's own
+  // description. No account, personal vocabulary, history or automatic upload.
+  function reportForm(button,{best,row},query,version){
+    const card=button.closest('.wb-result');
+    const root=card.closest('.wb-results');
+    const active=root.querySelector('.wb-report');
+    const closing=button.getAttribute('aria-expanded')==='true';
+    active?.querySelector('[data-close-report]').click();
+    if(closing)return;
+    const form=document.createElement('form');
+    form.className='wb-report';
+    form.id='dictionary-report';
+    button.setAttribute('aria-controls',form.id);
+    form.setAttribute('aria-label','Laporkan arti');
+    form.innerHTML=`<h3>Laporkan arti</h3>
+      <p><b lang="en">${esc(best)}</b> · ${esc(row.pos||'Padanan')} · ${esc(row.source)}</p>
+      <label>Arti yang dilaporkan
+        <select name="sense">${row.id.map(id=>`<option${norm(id)===query?' selected':''}>${esc(id)}</option>`).join('')}</select>
+      </label>
+      <label>Apa yang perlu diperbaiki?
+        <textarea name="note" required maxlength="700" rows="2" placeholder="Jelaskan konteks atau usulkan terjemahan"></textarea>
+      </label>
+      <p>Unduh draf untuk dibagikan ke pengelola. Laporan belum dikirim. Hindari data pribadi.</p>
+      <div><button type="submit" class="study-btn">Unduh draf</button>
+        <button type="button" class="study-btn" data-close-report>Tutup</button></div>
+      <p role="status"></p>`;
+    card.after(form);
+    button.setAttribute('aria-expanded','true');
+    const close=()=>{
+      form.remove();
+      button.setAttribute('aria-expanded','false');
+      button.removeAttribute('aria-controls');
+      button.focus({preventScroll:true});
+      button.scrollIntoView({block:'nearest'});
+    };
+    form.querySelector('[data-close-report]').onclick=close;
+    form.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
+    const {note,sense}=form.elements;
+    const status=form.querySelector('[role=status]');
+    form.oninput=()=>{status.textContent=''};
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(!note.value.trim()){
+        status.textContent='Tulis usulan atau konteks kata ini.';
+        note.focus();
+        return;
+      }
+      const {source,pos,synset,gloss}=row;
+      const contentId=JSON.stringify([source,best,pos,synset||gloss||'',sense.value]);
+      const report={type:'dictionary-sense',version,contentId,source,en:best,pos,meaning:sense.value,note:note.value.trim()};
+      const file=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(file);
+      a.download='rung-laporan-arti.json';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      status.textContent='Draf siap. Periksa folder unduhanmu.';
+    };
+    note.focus();
+    form.scrollIntoView({block:'nearest'});
   }
 
   async function mount(){
@@ -296,6 +412,9 @@ const wordLookup = (() => {
     examples.forEach(button=>button.disabled=false);
     select.disabled=false;
     const {english,phrases,indonesian,forms}=words.stats;
+    const {version,reviewer}=words.reviews;
+    root.querySelector('.wb-counts').insertAdjacentHTML('afterend',
+      `<p>Tinjauan per arti oleh ${esc(reviewer)} · ${esc(version)}. Label AI hanya berlaku untuk arti dan contoh yang ditampilkan. Arti lain masih perlu diperiksa.</p>`);
     const mine=study.personalWords();
     for(const pos of [...words.classes,...(mine.length?['Kata saya']:[])])select.add(new Option(pos,pos));
     if(previous&&[...select.options].some(o=>o.value===previous.filter))select.value=previous.filter;
@@ -344,6 +463,12 @@ const wordLookup = (() => {
     root.onclick=e=>{
       const button=e.target.closest('button');
       if(!button)return;
+      if(button.hasAttribute('data-report')){
+        const index=[...output.querySelectorAll('.wb-result')].indexOf(button.closest('.wb-result'));
+        const entry=hits[page*20+index];
+        reportForm(button,typeof entry==='number'?words.phrase(entry):entry,query,version);
+        return;
+      }
       if(button.hasAttribute('data-retry-dictionary')){
         retry();
         return;
