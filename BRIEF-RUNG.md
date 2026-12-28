@@ -357,6 +357,8 @@
 
 **29 Desember 2026 · Alamat tetap untuk HP** — [Pratinjau privat](docs/R17-react-supabase.md#uji-privat-di-hp) memakai build `abca1cb`. Sebanyak 73 berkas cocok dengan build lokal. Beranda, kode React dan data Kamus mengembalikan HTTP 302 ke login Vercel tanpa sesi. Di Chrome pemilik, formulir **Kata sandi** terbuka dan bisa beralih ke **Tautan email** lalu kembali. Supabase menampilkan empat alamat kembali termasuk satu alamat tetap baru. Site URL tidak berubah.
 
+**29 Desember 2026 · Pemulihan port 4190** — Setelah server pratinjau dimulai ulang, halaman utama, `react-ui.js` dan `react-ui.css` mengembalikan HTTP 200 dan cocok dengan build lokal. [Akun di Chrome laptop](http://127.0.0.1:4190/#akun) tetap **Tersinkron di akun**. Formulir **Atur kata sandi** terbuka tanpa perlu meminta email baru. Kata sandi diisi dan disimpan sendiri oleh pengguna.
+
 **Terhambat** Uji dua arah masih menunggu login pengguna di HP fisik. Gunakan akun yang sama, ubah penanda *Parts of Speech* dari laptop lalu kembalikan dari HP. Cocokkan progres setelah muat ulang serta data tamu lama di alamat asal.
 
 ## Prioritas 2 · Kualitas dan keandalan
