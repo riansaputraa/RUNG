@@ -30,7 +30,8 @@ function Lookup(){
 export function Dictionary({param}){
   const deck=study.currentDeck();
   const tab=deck?param:'cari';
-  const tabs=[['cari','#kamus','Cari arti','search'],['bab','#kamus/bab'+(deck?.chapter?'/'+deck.chapter.number:''),'Per tema','layers'],
+  const chapter=deck?.chapter?.number??rungUI.chapter;
+  const tabs=[['cari','#kamus','Cari arti','search'],['bab','#kamus/bab'+(chapter?'/'+chapter:''),'Per tema','layers'],
     ['mine','#kamus/mine','Kata saya','bookmark']];
   const print=deck?.chapter?'#kamus/cetak/'+deck.chapter.number:'#kamus/mine/cetak';
   return <div className="study-page dictionary">
@@ -44,8 +45,15 @@ export function Dictionary({param}){
 }
 
 export function Bank({cat}){
+  const query=rungUI.view.query||'';
+  function focusSearch(){
+    const input=document.getElementById('bank-search');
+    input.focus({preventScroll:true});
+    input.scrollIntoView({block:'center'});
+  }
   return <div className="catalog">
-    <Heading title="Bank Soal"><Go to="drilling" kind="small-btn">Drilling</Go></Heading>
+    <Heading title="Bank Soal"><button className="small-btn" onClick={focusSearch}>
+      <Icon name="search" size={17}/>Cari paket</button></Heading>
     <p>Pilih dari {catalogPacks().length} paket latihan dengan pembahasan di setiap soal.</p>
     {account?.signedIn()&&<div className="buttons">
       {editorial.editor&&<a className="small-btn" href="#admin">Kelola konten</a>}
@@ -57,9 +65,9 @@ export function Bank({cat}){
       <div className="controls">
         <div className="filters">{[{id:'',name:'Semua'},...categories].map(c=>
           <a key={c.id} href={'#bank'+(c.id?'/'+c.id:'')} aria-current={cat===c.id?'true':undefined}>{c.name}</a>)}</div>
-        <label className="search"><Icon name="search" size={21}/><input aria-label="Cari" type="search" placeholder="Cari materi atau latihan…"/></label>
+        <label className="search"><Icon name="search" size={21}/><input id="bank-search" aria-label="Cari paket latihan" type="search" placeholder="Cari paket latihan…" defaultValue={query}/></label>
       </div>
-      <Classic id="listings" html={listings('bank',cat)}/>
+      <Classic id="listings" html={listings('bank',cat,query)}/>
     </div>
   </div>;
 }
@@ -88,7 +96,7 @@ export function Progress({attempts}){
             new Date(h.time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})} side={h.score+'%'}/>)}
         {!attempts.length&&<><p>Selesaikan satu paket untuk melihat skor dan pembahasannya.</p><Go to="bank" kind="text-link">Pilih latihan</Go></>}
       </section>
-      <Goal/>
+      <Goal onProgress/>
     </div>
   </>;
 }

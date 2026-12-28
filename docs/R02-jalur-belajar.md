@@ -23,6 +23,8 @@ Halaman **05 · React R17** mengikuti [build React](R17-react-supabase.md) di [d
 
 Layar 09–12 memperlihatkan alur akun di [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=110-2), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=110-1042) dan [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=110-2074). Di prototipe, ikon profil langsung membuka formulir. Coba **Kirim email masuk**, **Pulihkan akses**, atau **Lanjut sebagai tamu**. Layar 12 memperlihatkan pesan jika tautan gagal. Di website, buka **Profil belajar → Masuk atau daftar** untuk mengirim email sungguhan.
 
+[Audit R19](R19-audit-ui-ux.md) memperbarui halaman 05 di file yang sama. Pada layar 05, **Cari paket** menggulir ke kolom pencarian. Layar 13 menampilkan Bab 54 dari tautan lama di [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=114-2882), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=114-9997) dan [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=114-16057). Di [layar 14](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=114-16366), tekan **Coba lagi** untuk melihat hasil *went* di layar 03. Figma memakai data contoh. Coba pencarian bebas, tombol Kembali dan penyimpanan draf di website.
+
 Halaman **04** menyimpan [prototipe R17A yang disetujui](R17A-design-system.md#figma). Nomor berikut merujuk ke versi lama yang masih tersedia selama pengujian R17.
 
 Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=42-72), pilih ukuran layar untuk membuka beranda. Ketiga halaman memakai nomor yang sama untuk 102 layar. Buka **Present** dari layar 01 untuk mencoba navigasi.

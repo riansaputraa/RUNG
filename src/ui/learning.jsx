@@ -100,7 +100,7 @@ export function Learn({cat,plan}){
                 <a className={'item '+(current?'selected':'')} href={'#belajar/'+lesson.id}>
                   <span className={'number '+(read?'checked':'')}>{read?<Icon name="check" size={18}/>:i+1}</span>
                   <span className="grow"><strong>{lesson.title}</strong><small>{lesson.summary}</small></span>
-                  {(current||read||mastered)&&<span className={'tag '+(mastered?'green':'')}>{mastered?'Dikuasai':current?'Lanjutkan':'Dibaca'}</span>}
+                  {(current||read||mastered)&&<span className={'tag '+(mastered?'green':'')}>{mastered?'Dikuasai':current?(plan.started?'Lanjutkan':'Mulai'):'Dibaca'}</span>}
                   <Icon name="chevron-right" size={18}/>
                 </a>
                 <Pin lesson={lesson} pinned={pinned}/>

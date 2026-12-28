@@ -3,10 +3,11 @@ import {flushSync} from 'react-dom';
 import {Header} from './shared.jsx';
 import {Home,Learn,Review} from './learning.jsx';
 import {Dictionary,Bank,Progress} from './reference.jsx';
+import {navigationState,startNavigation} from './navigation.mjs';
 
 // The established hash router, storage and authentication stay in charge of navigation.
 // One owner per DOM subtree. Unmount React before the old reader or quiz takes over.
-let bar,screen,active,revision=0,last={query:'',filter:''};
+let bar,screen,active,revision=0;
 try{
   document.documentElement.dataset.theme=localStorage.getItem('rung.theme')==='dark'?'dark':'light';
 }catch{document.documentElement.dataset.theme='light'}
@@ -31,6 +32,7 @@ function show(page,param,cat){
     return false;
   }
   if(['belajar','review','kamus'].includes(page))study.enter(page,param);
+  if(page==='kamus'&&param==='bab')navigationState.rememberChapter(study.currentDeck().chapter.number);
   const props={param,cat};
   if(Page===Home||Page===Learn)props.plan=study.journey();
   if(Page===Home)props.agenda=dailyPlanView.current(props.plan);
@@ -51,19 +53,19 @@ if(!window.CSSScopeRule){
   document.querySelector('.sky').remove();
   document.getElementById('header').className='';
   delete document.documentElement.dataset.theme;
-}else globalThis.rungUI={
-  show,
-  header(links,active){
-    bar??=createRoot(document.getElementById('header'));
-    flushSync(()=>bar.render(<Header links={links} active={active}/>));
-  },
-  catalogOpen:()=>active?.Page===Learn,
-  refreshStudy(section){
-    if(active?.page!==section)return false;
-    draw();
-    return true;
-  },
-  lastSearch:()=>last,
-  resetSearch(){last={query:'',filter:''}},
-  rememberSearch(query,filter){last={query,filter}}
-};
+}else{
+  startNavigation();
+  globalThis.rungUI=Object.assign(navigationState,{
+    show,
+    header(links,active){
+      bar??=createRoot(document.getElementById('header'));
+      flushSync(()=>bar.render(<Header links={links} active={active}/>));
+    },
+    catalogOpen:()=>active?.Page===Learn,
+    refreshStudy(section){
+      if(active?.page!==section)return false;
+      draw();
+      return true;
+    }
+  });
+}

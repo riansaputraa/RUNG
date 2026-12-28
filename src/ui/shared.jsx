@@ -57,7 +57,7 @@ export function Header({links,active}){
   </>;
 }
 
-export function Goal(){
+export function Goal({onProgress=false}){
   const today=db.dates[dateKey()]||0, rest=Math.max(0,db.target-today);
   return <section className="glass goal">
     <div className="row"><h2>Target hari ini</h2>
@@ -72,7 +72,7 @@ export function Goal(){
       </div>
       <div><strong>{rest?rest+' soal lagi':'Target tercapai!'}</strong>
         <p>{rest?'untuk mencapai targetmu.':'Kamu konsisten hari ini.'}</p>
-        <Go to="progres" kind="text-link">Lihat progres</Go></div>
+        {onProgress?<Go to="bank" kind="text-link">Pilih latihan</Go>:<Go to="progres" kind="text-link">Lihat progres</Go>}</div>
     </div>
     <div className="week">{Array.from({length:7},(_,i)=>{
       const day=dateKey(i-6),date=new Date(day+'T12:00:00');

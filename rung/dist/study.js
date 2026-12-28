@@ -582,8 +582,9 @@ const study = (() => {
     filter = categories.some(c => c.id === param) ? param : 'all';
     undo = null;
     wordList = revealed = false;
-    if (section === 'review') reviewFilter = dueLessons().length ? 'due' :
-      (studied().length || data.saved.length || Object.keys(data.notes).length) ? 'mine' : 'all';
+    if (section === 'review') reviewFilter = globalThis.rungUI?.view.reviewFilter ||
+      (dueLessons().length ? 'due' :
+      (studied().length || data.saved.length || Object.keys(data.notes).length) ? 'mine' : 'all');
     if (section==='review' && detail==='kata') {
       const pending=data.sessions.due;
       if (pending && (pending.day!==recall.dateKey() || pending.index===pending.order.length)) delete data.sessions.due;
@@ -610,7 +611,14 @@ const study = (() => {
       document.querySelector('#lesson-status').innerHTML = lessonStatus(l);
       header(section);
     } else {
+      const cards=[...document.querySelectorAll('.review-card')];
+      const index=cards.findIndex(card=>card.contains(document.activeElement));
       refresh();
+      const updated=document.querySelectorAll('.review-card');
+      if(index!==-1){
+        const next=updated[Math.min(index,updated.length-1)]?.querySelector('summary');
+        (next||document.querySelector('[data-study^="review-filter/"][aria-pressed=true]'))?.focus();
+      }
       toast(known ? 'Review berikutnya pada ' + date(data.memory[key].due) + '.' : 'Masuk antrean review hari ini.');
     }
   }
@@ -635,9 +643,16 @@ const study = (() => {
         data.saved = already ? data.saved.filter(id => id !== value) : [...data.saved, value];
         save();
         if (route()[0] === 'tersimpan') $('#listings').innerHTML = listings('tersimpan', route()[1], $('main input').value);
-        else if (route()[0] === 'review' || globalThis.rungUI?.catalogOpen()) refresh();
-        else button.outerHTML = bookmark(byLesson(value));
-        toast(already ? 'Penanda dihapus.' : 'Tersimpan di Review dan Tersimpan.');
+        else if (route()[0] === 'review' || globalThis.rungUI?.catalogOpen()) {
+          refresh('pin/'+value);
+          if(!button.isConnected&&document.activeElement===document.body)
+            document.querySelector('.review-filters [aria-pressed=true]')?.focus();
+        }else{
+          const row=button.parentElement;
+          button.outerHTML = bookmark(byLesson(value));
+          row.querySelector('[data-study^="pin/"]')?.focus({preventScroll:true});
+        }
+        toast(already ? 'Penanda dihapus.' : 'Materi disimpan untuk Review.');
         break;
       }
       case 'rate-lesson': rateLesson(byLesson(detail), value === 'known'); break;
@@ -645,6 +660,7 @@ const study = (() => {
       case 'review-again': rateLesson(byLesson(value), action === 'review-known'); break;
       case 'review-filter':
         reviewFilter = value;
+        if(globalThis.rungUI)rungUI.view.reviewFilter=value;
         refresh(action + '/' + value);
         if (value === 'due') document.getElementById('saved-lessons').scrollIntoView({block:'nearest'});
         break;

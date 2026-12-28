@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) sudah lulus uji masuk lewat email di laptop. Uji sinkronisasi dengan HP fisik masih terbuka. [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) dapat dilanjutkan pada build React.
+**Prioritas berikutnya** — [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus) setelah [R19 Audit UI dan UX](#r19-audit-ui-dan-ux). [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) masih menunggu uji sinkronisasi dengan HP fisik.
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R17”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R20”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -357,9 +357,13 @@
 
 **Hasil yang dicari** — Dari halaman mana pun, pelajar tahu posisinya, tindakan berikutnya, dan cara kembali tanpa kehilangan pekerjaan.
 
-- [ ] Telusuri enam menu, tautan dari materi dan hasil latihan, serta alamat lama. Catat layar ganda, tujuan yang keliru, dan tombol yang tidak merespons.
-- [ ] Samakan label, ikon, ukuran teks, jarak, dan perilaku tombol. Sediakan tampilan saat memuat, kosong, gagal, dan berhasil. Periksa fokus papan ketik dan keterbacaan di HP.
-- [ ] **Uji** — Buka `#kamus/topik/daily` dari tautan lama. Pastikan Per tema membuka lembar bab lengkap, tab aktif sesuai isi, dan tombol kembali bekerja. Ulangi alur Belajar → Bank Soal → Review → Progres di HP dan laptop.
+- [x] Telusuri enam menu, tautan dari materi dan hasil latihan, serta alamat lama. Catat layar ganda, tujuan yang keliru, dan tombol yang tidak merespons.
+- [x] Samakan label, ikon, ukuran teks, jarak, dan perilaku tombol. Sediakan tampilan saat memuat, kosong, gagal, dan berhasil. Periksa fokus papan ketik dan keterbacaan di HP.
+- [x] **Uji** — Buka `#kamus/topik/daily` dari tautan lama. Pastikan Per tema membuka lembar bab lengkap, tab aktif sesuai isi, dan tombol kembali bekerja. Ulangi alur Belajar → Bank Soal → Review → Progres di HP dan laptop.
+
+**28 Desember 2026 · Audit dan perbaikan** — [Catatan R19](docs/R19-audit-ui-ux.md) memuat temuan dan cara mengujinya. Pencarian, tab, filter Review, posisi bab dan fokus kembali saat menelusuri riwayat. Pilihan sebelum **Cek jawaban** tersimpan sebagai draf. [Tes R19](tests/r19.mjs) lulus di Chrome desktop 1280 px serta emulasi sentuh HP 360 dan 390 px dan tablet 757 px. Tautan lama membuka Bab 54 lengkap, dan kegagalan HTTP 503 dapat dipulihkan tanpa mengetik ulang. Uji perangkat fisik tetap di R17 dan R24.
+
+**28 Desember 2026 · Regresi dan desain** — `npm test` lulus dengan 51 tes data dan rangkaian browser. `test:r17`, `test:r17:links` dan `test:preview` lulus. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan tautan 72 layar dan menambah 12 tampilan Bab 54 dan kegagalan Kamus. Pemeriksaan 84 layar dan 960 interaksi lulus, termasuk **Cari paket** serta **Coba lagi** di tiga ukuran dan dua tema.
 
 ### R20 Validasi akurasi Kamus
 

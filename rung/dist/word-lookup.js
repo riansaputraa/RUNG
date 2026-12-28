@@ -258,37 +258,56 @@ const wordLookup = (() => {
     const search=root.querySelector('input'),select=root.querySelector('select');
     const info=root.querySelector('[role=status]'),output=root.querySelector('.wb-results');
     const suggestions=root.querySelector('.wb-suggest');
-    if(location.hash.startsWith('#kamus/cari/')){
+    const previous=globalThis.rungUI?.lastSearch();
+    if(previous)search.value=previous.query;
+    else if(location.hash.startsWith('#kamus/cari/')){
       try{search.value=decodeURIComponent(location.hash.split('/')[2]).slice(0,90)}
       catch{search.value=''}
     }
+    const form=root.querySelector('.wb-query');
+    form.setAttribute('aria-busy','true');
+    select.disabled=true;
+    const examples=root.querySelectorAll('[data-example]');
+    examples.forEach(button=>button.disabled=true);
+    const remember=(offset=0,expanded=false)=>{
+      if(root.isConnected)globalThis.rungUI?.rememberSearch(search.value,select.disabled?previous?.filter||'':select.value,offset,expanded);
+    };
+    search.oninput=()=>remember();
+    form.onsubmit=e=>e.preventDefault();
     let words;
+    const retry=()=>{
+      loading=null;
+      remember();
+      render(true);
+      document.querySelector('.wb-query input')?.focus();
+    };
     try{
       words=await index();
     }catch{
+      if(!root.isConnected)return;
       info.textContent='Kamus gagal dimuat. Periksa koneksi lalu coba lagi.';
       output.innerHTML='<button class="study-btn">Coba lagi</button>';
-      output.firstChild.onclick=()=>render(true);
+      output.firstChild.onclick=retry;
       return;
+    }finally{
+      form.removeAttribute('aria-busy');
     }
     if(!root.isConnected)return;
+    examples.forEach(button=>button.disabled=false);
+    select.disabled=false;
     const {english,phrases,indonesian,forms}=words.stats;
     const mine=study.personalWords();
     for(const pos of [...words.classes,...(mine.length?['Kata saya']:[])])select.add(new Option(pos,pos));
-    if(globalThis.rungUI && !location.hash.startsWith('#kamus/cari/')){
-      const previous=rungUI.lastSearch();
-      if(!search.value)search.value=previous.query;
-      if([...select.options].some(o=>o.value===previous.filter))select.value=previous.filter;
-    }
+    if(previous&&[...select.options].some(o=>o.value===previous.filter))select.value=previous.filter;
     root.querySelector('.wb-stats').innerHTML=`<b>${count(english)} kata dan frasa Inggris</b>`;
     root.querySelector('.wb-counts').textContent=`Termasuk ${count(phrases)} frasa. Ada ${count(indonesian)} padanan Indonesia dan ${count(forms)} bentuk tambahan.`+
       (words.stats.collocations?` Pilih Kolokasi untuk melihat ${count(words.stats.collocations)} frasa dari teks dua bahasa.`:'');
     if(!words.stats.collocations){
       root.querySelector('.wb-stats').insertAdjacentHTML('beforeend','<p>Kolokasi belum termuat. <button class="study-btn" data-retry-dictionary>Coba lagi</button></p>');
     }
-    const form=root.querySelector('.wb-query');
-    let hits=[],page=0,query='',timer,more=[];
+    let hits=[],page=0,query='',timer,more=[],expanded=false;
     function show(){
+      remember(page,expanded);
       const start=page*20,part=hits.slice(start,start+20);
       info.textContent=hits.length?`${start+1}–${start+part.length} dari ${count(hits.length)} ${query||select.value?'hasil':'entri RUNG'}`:
         'Tidak ada hasil. Coba kata dasar atau kelas kata lain.';
@@ -300,39 +319,42 @@ const wordLookup = (() => {
           <button class="study-btn" data-step="1" ${start+20<hits.length?'':'disabled'}>Berikutnya</button>
         </div>`:'');
     }
-    function lookup(){
+    function lookup(restore=false){
       clearTimeout(timer);
-      if(root.isConnected)globalThis.rungUI?.rememberSearch(search.value,select.value);
-      page=0;
+      const resume=restore===true&&previous?.query===search.value&&previous.filter===select.value;
+      expanded=resume&&previous.expanded;
       query=norm(search.value);
       const found=words.search(query,select.value,mine);
       hits=found.hits;
       more=[];
-      if(query&&found.exact){
+      if(query&&found.exact&&!expanded){
         const preferred=hits.slice(0,found.exact).filter(({row})=>['RUNG','Pribadi'].includes(row.source));
         const limit=preferred.length||found.exact;
         more=hits.slice(limit);
         hits=hits.slice(0,limit);
       }
+      page=resume?Math.min(previous.page,Math.max(0,Math.ceil(hits.length/20)-1)):0;
       const tips=found.exact?[]:words.suggest(query,select.value);
       suggestions.innerHTML=tips.length?'Maksudmu '+tips.map(w=>`<button data-fix="${esc(w)}">${esc(w)}</button>`).join(''):'';
       show();
     }
-    search.oninput=()=>{clearTimeout(timer);timer=setTimeout(lookup,130)};
+    search.oninput=()=>{remember();clearTimeout(timer);timer=setTimeout(lookup,130)};
     select.onchange=lookup;
     form.onsubmit=e=>{e.preventDefault();lookup()};
     root.onclick=e=>{
       const button=e.target.closest('button');
       if(!button)return;
       if(button.hasAttribute('data-retry-dictionary')){
-        loading=null;
-        render(true);
+        retry();
         return;
       }
       if(button.hasAttribute('data-more')){
         hits=hits.concat(more);
         more=[];
+        expanded=true;
         show();
+        info.tabIndex=-1;
+        info.focus({preventScroll:true});
         return;
       }
       const {example,fix,term,meaning,step,say,sample}=button.dataset;
@@ -355,6 +377,8 @@ const wordLookup = (() => {
       if(step){
         page+=Number(step);
         show();
+        info.tabIndex=-1;
+        info.focus({preventScroll:true});
         form.scrollIntoView({block:'start'});
       }
       if(term){
@@ -370,7 +394,8 @@ const wordLookup = (() => {
         location.hash='kamus/mine';
       }
     };
-    lookup();
+    lookup(true);
+    globalThis.rungUI?.restoreView();
   }
   function page(){
     queueMicrotask(mount);

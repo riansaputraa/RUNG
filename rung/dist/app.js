@@ -239,7 +239,8 @@ function listings(page,cat,q='') {
   if(page!=='bank') html+=block('Ringkasan materi',lessons)+block('Koleksi Google Drive',volumes);
   if(!html&&cat&&!q.trim()&&!saved)return empty('Belum ada paket tetap','Materi dan latihan per topik tetap tersedia.',
     `<a class="btn primary" href="#belajar/${cat}">Belajar ${category(cat).name}</a>`);
-  if(!html) return saved&&!db.saved.length?empty('Belum ada yang disimpan','Ketuk ikon penanda di materi atau paket latihan untuk menyimpannya di sini.','<a class="btn primary" href="#materi">Jelajahi materi</a>'):empty('Tidak ada hasil','Coba kata kunci lain atau pilih semua kategori.');
+  if(!html) return saved&&!cat&&!q.trim()?empty('Belum ada yang disimpan','Ketuk ikon penanda di materi atau paket latihan untuk menyimpannya di sini.','<a class="btn primary" href="#materi">Jelajahi materi</a>'):empty('Tidak ada hasil','Coba kata kunci lain atau pilih semua kategori.',
+    q.trim()?'<button class="btn soft" data-clear-search>Kosongkan pencarian</button>':'');
   if(page==='materi'&&folders.length){
     html+=`<div class="folder-links">${folders.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${ico('library-big',18)} ${label}</a>`).join('')}</div>`;
   }
@@ -256,7 +257,8 @@ function catalog(page,cat){
     ${editorial.editor?'<a class="btn soft" href="#admin">Kelola konten</a>':''}
     <button class="ed-link" data-reload-catalog>Perbarui katalog</button>
     ${editorial.failed?'<p role="alert">Katalog pengelola belum bisa dimuat. Periksa koneksi lalu coba lagi.</p>':''}</div>`:'';
-  return `<div class="catalog">${pageHead(title,body)}${manage}${page==='bank'?`${itpView.banner()}<div class="practice-banners">${drilling.banner()}${listening.banner()}</div>`:''}<div class="controls">${filters(cat,page)}${searchBar()}</div><div id="listings">${listings(page,cat)}</div></div>`;
+  const query=globalThis.rungUI?.view.query||'';
+  return `<div class="catalog">${pageHead(title,body)}${manage}${page==='bank'?`${itpView.banner()}<div class="practice-banners">${drilling.banner()}${listening.banner()}</div>`:''}<div class="controls">${filters(cat,page)}${searchBar(query)}</div><div id="listings">${listings(page,cat,query)}</div></div>`;
 }
 function sourceLine(p){
   if(p.record)return `<div class="source">${ico('book-open',19)}<span>Sumber · ${escapeHTML(p.ref)} · v${p.record.revision}</span></div>`;
@@ -420,6 +422,7 @@ function workout(id){
   const title=focus?(a.focus||'Perbaiki jawabanmu'):retry?lesson.title:drill?p.title:titleFor(id,a);
   const chosen=a.answers[i];
   const checked=chosen!==undefined;
+  const selected=checked?chosen:a.pending;
   const ok=correct(a,i);
   const text=p.passage?`<details class="panel passage" open><summary>${ico('book-open-text')} Teks bacaan ${ico('chevron-down',18)}</summary><div lang="en">${p.passage.map(s=>`<p>${s}</p>`).join('')}</div></details>`:'';
   return `<div class="session ${audio?'listening-session':text?'reading':'narrow'}">
@@ -433,12 +436,12 @@ function workout(id){
       <form id="answer" data-question="${q.id}"><fieldset ${checked?'disabled':''}><legend lang="en">${questionText(q)}</legend>
         ${q.options.map((v,n)=>{
           const state=checked?(n===q.answer?'right':n===chosen?'wrong':''):'';
-          return `<label class="answer ${state}"><input type="radio" name="option" value="${n}" required ${chosen===n?'checked':''}><b>${'ABCD'[n]}</b><span lang="en">${escapeHTML(v)}</span>${state?ico(state==='right'?'circle-check':'circle-x'):''}</label>`
+          return `<label class="answer ${state}"><input type="radio" name="option" value="${n}" required ${selected===n?'checked':''}><b>${'ABCD'[n]}</b><span lang="en">${escapeHTML(v)}</span>${state?ico(state==='right'?'circle-check':'circle-x'):''}</label>`
         }).join('')}
       </fieldset>
       ${checked?`<div class="feedback ${ok?'right':'wrong'}" role="status"><strong>${ok?'Jawabanmu benar!':'Jawaban yang tepat adalah '+ 'ABCD'[q.answer]+'.'}</strong><p>${escapeHTML(q.why)}</p>${audio?listening.evidence(q):''}</div>`:''}
       <div class="question-actions">
-        <button type="submit" class="btn primary" ${checked?'':'disabled'}>${checked?(i+1===a.order.length?'Lihat hasil':'Soal berikutnya'):'Cek jawaban'}</button>
+        <button type="submit" class="btn primary" ${selected===undefined?'disabled':''}>${checked?(i+1===a.order.length?'Lihat hasil':'Soal berikutnya'):'Cek jawaban'}</button>
       </div></form>
       ${practiceSource(p,q,targeted,checked)}
     </article></div></div>`;
@@ -450,6 +453,7 @@ function respond(form) {
   if(a.answers.length===i){
     const n=new FormData(form).get('option');
     if(n===null)return;
+    delete a.pending;
     a.answers.push(Number(n));
     const day=dateKey();
     // Stable per-attempt counters allow two devices to contribute on the same day.
@@ -636,6 +640,7 @@ function render(keep=false){
     history.replaceState(null,'','#beranda');
     return render(keep);
   }
+  globalThis.rungUI?.enterView();
   const cat=category(param)?param:'';
   const h=page==='hasil'&&allAttempts().find(x=>String(x.time)===param);
   header(page);
@@ -679,11 +684,18 @@ function render(keep=false){
   }
   else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||recommendations.get(param)||lessonChecks.get(param)||fixedPacks.includes(byId(param))||editorial?.get(param)?.questions.length))main.innerHTML=workout(param);
   else if(page==='hasil'&&h)main.innerHTML=results(h);
-  else main.innerHTML=home();
+  else if(page==='beranda')main.innerHTML=home();
+  else main.innerHTML=`<section class="panel empty"><h1>Halaman tidak ditemukan</h1>
+    <p>Alamat ini sudah berubah atau belum tersedia. Progresmu tetap tersimpan.</p>
+    <a href="#beranda" class="btn primary">Kembali ke Beranda</a></section>`;
   listeningPlayer.mount();
   itpView.mount(page);
   document.title=(page==='beranda'?'Belajar Bahasa Inggris':$('main h1')?.textContent||'Belajar Bahasa Inggris')+' · Rung';
-  if(!keep){main.focus({preventScroll:true});window.scrollTo(0,0)}
+  if(!keep){
+    main.focus({preventScroll:true});
+    window.scrollTo(0,0);
+    globalThis.rungUI?.restoreView();
+  }
   if(page==='belajar'&&location.hash.split('/')[2]==='review'&&!keep){
     const prompt=$('#study-question');
     if(prompt){
@@ -721,9 +733,22 @@ document.addEventListener('click',e=>{
   }
   if(modal.open&&e.target.closest('a'))modal.close();
   if(!button)return;
+  if(button.hasAttribute('data-clear-search')){
+    const search=$('main .controls input');
+    search.value='';
+    search.dispatchEvent(new Event('input',{bubbles:true}));
+    search.focus();
+    return;
+  }
   if(button.hasAttribute('data-reload-catalog')){
     button.disabled=true;
-    editorial.refresh().then(()=>{if(button.isConnected)render(true)});
+    button.textContent='Memuat katalog…';
+    editorial.refresh().then(()=>{
+      if(!button.isConnected)return;
+      render(true);
+      $('[data-reload-catalog]')?.focus({preventScroll:true});
+      if(!editorial.failed)toast('Katalog sudah diperbarui.');
+    });
     return;
   }
   if(button.dataset.exam)return itpView.handle(button);
@@ -749,16 +774,32 @@ document.addEventListener('click',e=>{
     if(canSave)toast(was?'Dihapus dari tersimpan':'Berhasil disimpan');
     const [page,cat]=route();
     if(page==='tersimpan')$('#listings').innerHTML=listings(page,cat,$('main input').value);
-    else button.outerHTML=bookmark(id);
+    else {
+      const focused=button===document.activeElement;
+      const row=button.parentElement;
+      button.outerHTML=bookmark(id);
+      if(focused)row.querySelector('[data-save]')?.focus({preventScroll:true});
+    }
   }
 });
 document.addEventListener('input',e=>{
   if(e.target.name==='exam-answer')return itpView.choose(e.target);
   if(e.target.form?.id==='placement-answer')return placementView.choose(e.target);
-  if(e.target.closest('#answer'))$('#answer [type=submit]').disabled=false;
+  if(e.target.matches('#answer input[name=option]:checked')){
+    const id=route()[1], draft=draftFor(id);
+    if(draft&&draft.answers.length===draft.index){
+      draft.pending=Number(e.target.value);
+      saveDraft(id);
+      $('#answer [type=submit]').disabled=false;
+    }
+  }
   if(e.target.type!=='search'||!e.target.closest('label.search'))return;
   if(modal.open)$('#hits').innerHTML=searchResults(e.target.value);
-  else {const [page,cat]=route();$('#listings').innerHTML=listings(page,cat,e.target.value)}
+  else {
+    const [page,cat]=route();
+    if(globalThis.rungUI)rungUI.view.query=e.target.value;
+    $('#listings').innerHTML=listings(page,category(cat)?cat:'',e.target.value);
+  }
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
@@ -779,14 +820,13 @@ document.addEventListener('submit',e=>{
   }
 });
 function loadProgress(){
-  globalThis.rungUI?.resetSearch();
   loadLearn();
   study.reload();
   drilling.reload();
 }
 async function startRung(){
   if(account){
-    main.textContent='Memuat progres…';
+    main.innerHTML='<p role="status">Memuat progres…</p>';
     try{
       await account.init(()=>{
         loadProgress();
@@ -795,7 +835,8 @@ async function startRung(){
       },lessons);
       loadProgress();
     }catch{
-      main.innerHTML='<p>Progres belum bisa dimuat. Periksa penyimpanan browser dan koneksi, lalu muat ulang.</p>';
+      main.innerHTML='<section class="panel empty"><h1>Progres belum bisa dimuat</h1><p role="alert">Periksa penyimpanan browser dan koneksi, lalu coba lagi.</p><button class="btn primary">Muat ulang</button></section>';
+      main.querySelector('button').onclick=()=>location.reload();
       return;
     }
   }
