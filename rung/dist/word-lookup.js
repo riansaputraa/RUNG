@@ -6,9 +6,11 @@ const wordLookup = (() => {
   const count=n=>n.toLocaleString('id-ID');
   const title=s=>s.replace(/^\w/,c=>c.toUpperCase());
   const verbType=pos=>['Verb','Phrasal verb','Verb phrase'].includes(pos);
-  let loading;
+  let loading,supplement;
   async function read(name){
-    const response=await fetch('./assets/'+name+'.json');
+    const response=await fetch('./assets/'+name+'.json',{
+      priority:name==='collocations'?'low':'auto'
+    });
     if(!response.ok)throw Error('Kamus belum tersedia');
     return response.json();
   }
@@ -65,7 +67,7 @@ const wordLookup = (() => {
       return row;
     };
   }
-  function build([data,wn,corpus,reviews],exportBase=false){
+  function build([data,wn,reviews],exportBase=false){
     const review=reviewIndex(reviews);
     const rows=rungWords(), core=[],other=[];
     const identity=r=>norm(r.en[0])+'|'+r.pos+'|'+r.id.map(norm).join('|');
@@ -110,41 +112,57 @@ const wordLookup = (() => {
     }
     for(const word of headwords)inflections.delete(word);
     if(exportBase)return {words:[...headwords],forms:[...inflections]};
-    const pairs=corpus?.rows||[];
-    let reverse=corpus?.reverse||[];
+    let pairs=[],reverse=[];
     const sources=['Wikimedia','WikiMatrix','ParaCrawl'];
     const phraseSource=mask=>sources.filter((_,i)=>mask&(1<<i)).join(' · ');
     const selected=new Set(reviews?.rows.filter(r=>r.pos==='Kolokasi').map(r=>r.en));
     const reviewedPairs=new Map();
     const translation=n=>reviewedPairs.get(n)?.id[0]||pairs[n][1];
-    if(pairs.length)classes.add('Kolokasi');
-    for(const [n,[en,id,mask,contexts]] of pairs.entries()){
-      if(selected.has(en)){
-        const row=review({en:[en],id:[id],pos:'Kolokasi',source:phraseSource(mask),contexts});
-        if(row.review)reviewedPairs.set(n,row);
-      }
-      headwords.add(en);
-      translated.add(translation(n));
-      inflections.delete(en);
-    }
-    // Reinsert just the corrected translations into the reverse lookup.
-    // Keep the raw corpus and its attribution intact.
-    const changed=[...reviewedPairs.keys()].filter(n=>translation(n)!==pairs[n][1]);
-    if(changed.length){
-      reverse=reverse.filter(n=>!changed.includes(n));
-      for(const n of changed){
-        let lo=0,hi=reverse.length;
-        while(lo<hi){
-          const mid=(lo+hi)>>1;
-          if(translation(reverse[mid])<translation(n))lo=mid+1;
-          else hi=mid;
-        }
-        reverse.splice(lo,0,n);
-      }
-    }
     const keys=[...terms.keys()].sort();
-    const stats={english:headwords.size,phrases:[...headwords].filter(w=>w.includes(' ')).length,
-      indonesian:translated.size,forms:inflections.size,collocations:pairs.length};
+    function counts(){
+      return {english:headwords.size,phrases:[...headwords].filter(w=>w.includes(' ')).length,
+        indonesian:translated.size,forms:inflections.size,collocations:pairs.length};
+    }
+    const dictionary={data,stats:counts(),search,suggest,phrase,classes:[...classes].sort(),reviews};
+    // Attach once to the existing search maps. The basic index stays usable during the download.
+    dictionary.addPhrases=corpus=>{
+      if(!Array.isArray(corpus?.rows)||!corpus.rows.length||!Array.isArray(corpus.reverse)||
+        corpus.reverse.length!==corpus.rows.length||corpus.rows.some(row=>!Array.isArray(row)||
+          typeof row[0]!=='string'||typeof row[1]!=='string')||
+        corpus.reverse.some(n=>!Number.isInteger(n)||!corpus.rows[n]))throw Error('Berkas frasa tidak lengkap');
+      pairs=corpus.rows;
+      reverse=corpus.reverse;
+      for(const [n,[en,id,mask,contexts]] of pairs.entries()){
+        if(selected.has(en)){
+          const row=review({en:[en],id:[id],pos:'Kolokasi',source:phraseSource(mask),contexts});
+          if(row.review)reviewedPairs.set(n,row);
+        }
+        headwords.add(en);
+        translated.add(translation(n));
+        inflections.delete(en);
+      }
+      // Reinsert just the corrected translations into the reverse lookup.
+      // Keep the raw corpus and its attribution intact.
+      const changed=[...reviewedPairs.keys()].filter(n=>translation(n)!==pairs[n][1]);
+      if(changed.length){
+        reverse=reverse.filter(n=>!changed.includes(n));
+        for(const n of changed){
+          let lo=0,hi=reverse.length;
+          while(lo<hi){
+            const mid=(lo+hi)>>1;
+            if(translation(reverse[mid])<translation(n))lo=mid+1;
+            else hi=mid;
+          }
+          reverse.splice(lo,0,n);
+        }
+      }
+      dictionary.classes.push('Kolokasi');
+      dictionary.stats=counts();
+      delete dictionary.addPhrases;
+      headwords.clear();
+      translated.clear();
+      inflections.clear();
+    };
     // Each phrase is stored once. Both languages have a sorted lookup order.
     // Keep only references for prefix results until a page is displayed.
     function phrase(n){
@@ -239,12 +257,20 @@ const wordLookup = (() => {
         Number(!s.endsWith(q.slice(-1)));
       return [...found].sort((a,b)=>rank(a)-rank(b)||(terms.get(b)?.length||0)-(terms.get(a)?.length||0)).slice(0,4);
     }
-    return {data,stats,search,suggest,phrase,classes:[...classes].sort(),reviews};
+    return dictionary;
   }
-  function index(){
-    if(!loading)loading=Promise.all([read('dictionary'),read('wordnet-ind'),read('collocations').catch(()=>null),read('dictionary-reviews')])
-      .then(build).catch(e=>{loading=null;throw e});
+  function baseIndex(){
+    if(!loading)loading=Promise.all([read('dictionary'),read('wordnet-ind'),read('dictionary-reviews')])
+      .then(files=>build(files)).catch(e=>{loading=null;throw e});
     return loading;
+  }
+  async function index(){
+    const words=await baseIndex();
+    if(!supplement){
+      supplement=read('collocations').then(words.addPhrases).catch(()=>{supplement=null});
+    }
+    await supplement;
+    return words;
   }
 
   function result({row,best},q,data){
@@ -308,7 +334,7 @@ const wordLookup = (() => {
 
   // R33 handoff. Export only the chosen public sense and the student's own
   // description. No account, personal vocabulary, history or automatic upload.
-  function reportForm(button,{best,row},query,version){
+  function reportForm(button,{best,row},query,version,onClose){
     const card=button.closest('.wb-result');
     const root=card.closest('.wb-results');
     const active=root.querySelector('.wb-report');
@@ -340,6 +366,7 @@ const wordLookup = (() => {
       button.removeAttribute('aria-controls');
       button.focus({preventScroll:true});
       button.scrollIntoView({block:'nearest'});
+      queueMicrotask(onClose);
     };
     form.querySelector('[data-close-report]').onclick=close;
     form.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
@@ -392,13 +419,12 @@ const wordLookup = (() => {
     form.onsubmit=e=>e.preventDefault();
     let words;
     const retry=()=>{
-      loading=null;
       remember();
       render(true);
       document.querySelector('.wb-query input')?.focus();
     };
     try{
-      words=await index();
+      words=await baseIndex();
     }catch{
       if(!root.isConnected)return;
       info.textContent='Kamus gagal dimuat. Periksa koneksi lalu coba lagi.';
@@ -411,37 +437,63 @@ const wordLookup = (() => {
     if(!root.isConnected)return;
     examples.forEach(button=>button.disabled=false);
     select.disabled=false;
-    const {english,phrases,indonesian,forms}=words.stats;
     const {version,reviewer}=words.reviews;
     root.querySelector('.wb-counts').insertAdjacentHTML('afterend',
       `<p>Tinjauan per arti oleh ${esc(reviewer)} · ${esc(version)}. Label AI hanya berlaku untuk arti dan contoh yang ditampilkan. Arti lain masih perlu diperiksa.</p>`);
     const mine=study.personalWords();
     for(const pos of [...words.classes,...(mine.length?['Kata saya']:[])])select.add(new Option(pos,pos));
     if(previous&&[...select.options].some(o=>o.value===previous.filter))select.value=previous.filter;
-    root.querySelector('.wb-stats').innerHTML=`<b>${count(english)} kata dan frasa Inggris</b>`;
-    root.querySelector('.wb-counts').textContent=`Termasuk ${count(phrases)} frasa. Ada ${count(indonesian)} padanan Indonesia dan ${count(forms)} bentuk tambahan.`+
-      (words.stats.collocations?` Pilih Kolokasi untuk melihat ${count(words.stats.collocations)} frasa dari teks dua bahasa.`:'');
-    if(!words.stats.collocations){
-      root.querySelector('.wb-stats').insertAdjacentHTML('beforeend','<p>Kolokasi belum termuat. <button class="study-btn" data-retry-dictionary>Coba lagi</button></p>');
+    const stats=root.querySelector('.wb-stats');
+    stats.setAttribute('aria-live','polite');
+    function describe(message=''){
+      const {english,phrases,indonesian,forms,collocations}=words.stats;
+      stats.innerHTML=`<b>${count(english)} kata dan frasa Inggris</b>${message}`;
+      root.querySelector('.wb-counts').textContent=`Termasuk ${count(phrases)} frasa. Ada ${count(indonesian)} padanan Indonesia dan ${count(forms)} bentuk tambahan.`+
+        (collocations?` Pilih Kolokasi untuk melihat ${count(collocations)} frasa dari teks dua bahasa.`:'');
     }
+    async function loadPhrases(){
+      describe('<span class="wb-extra">Memuat frasa tambahan…</span>');
+      await index();
+      if(!root.isConnected)return;
+      if(!words.stats.collocations){
+        describe('<span class="wb-extra">Frasa tambahan belum termuat. <button type="button" class="study-btn" data-retry-dictionary>Coba lagi</button></span>');
+        return;
+      }
+      describe();
+      select.add(new Option('Kolokasi','Kolokasi'));
+      // A learner may already be typing a report or exploring a later result page.
+      if(output.querySelector('.wb-report'))refreshAfterReport=true;
+      else if(!select.value)lookup(false,true);
+    }
+    let refreshAfterReport=false,rendered='';
     let hits=[],page=0,query='',timer,more=[],expanded=false;
-    function show(){
+    function show(refresh=false){
       remember(page,expanded);
       const start=page*20,part=hits.slice(start,start+20);
       info.textContent=hits.length?`${start+1}–${start+part.length} dari ${count(hits.length)} ${query||select.value?'hasil':'entri RUNG'}`:
-        'Tidak ada hasil. Coba kata dasar atau kelas kata lain.';
-      output.innerHTML=part.map(entry=>result(typeof entry==='number'?words.phrase(entry):entry,query,words.data)).join('')+
-        (more.length&&start+20>=hits.length?`<div class="study-actions"><button class="study-btn" data-more>
+        !words.stats.collocations?'Belum ada hasil di kamus dasar.':'Tidak ada hasil. Coba kata dasar atau kelas kata lain.';
+      const cards=part.map(entry=>result(typeof entry==='number'?words.phrase(entry):entry,query,words.data)).join('');
+      const actions=(more.length&&start+20>=hits.length?`<div class="study-actions"><button class="study-btn" data-more>
           Lihat ${count(more.length)} hasil lain</button></div>`:'')+
         (hits.length>20?`<div class="study-actions">
           <button class="study-btn" data-step="-1" ${page?'':'disabled'}>Sebelumnya</button>
           <button class="study-btn" data-step="1" ${start+20<hits.length?'':'disabled'}>Berikutnya</button>
         </div>`:'');
+      // Keep focus on the current result when only the number of extra hits changed.
+      if(refresh&&cards===rendered){
+        output.querySelectorAll(':scope > .study-actions').forEach(node=>node.remove());
+        output.insertAdjacentHTML('beforeend',actions);
+      }else{
+        output.innerHTML=cards+actions;
+        rendered=cards;
+      }
     }
-    function lookup(restore=false){
+    function lookup(restore=false,refresh=false){
       clearTimeout(timer);
       const resume=restore===true&&previous?.query===search.value&&previous.filter===select.value;
-      expanded=resume&&previous.expanded;
+      const keep=refresh&&query===norm(search.value);
+      refreshAfterReport=false;
+      expanded=keep?expanded:resume&&previous.expanded;
       query=norm(search.value);
       const found=words.search(query,select.value,mine);
       hits=found.hits;
@@ -452,10 +504,10 @@ const wordLookup = (() => {
         more=hits.slice(limit);
         hits=hits.slice(0,limit);
       }
-      page=resume?Math.min(previous.page,Math.max(0,Math.ceil(hits.length/20)-1)):0;
+      page=Math.min(keep?page:resume?previous.page:0,Math.max(0,Math.ceil(hits.length/20)-1));
       const tips=found.exact?[]:words.suggest(query,select.value);
       suggestions.innerHTML=tips.length?'Maksudmu '+tips.map(w=>`<button data-fix="${esc(w)}">${esc(w)}</button>`).join(''):'';
-      show();
+      show(keep);
     }
     search.oninput=()=>{remember();clearTimeout(timer);timer=setTimeout(lookup,130)};
     select.onchange=lookup;
@@ -466,11 +518,14 @@ const wordLookup = (() => {
       if(button.hasAttribute('data-report')){
         const index=[...output.querySelectorAll('.wb-result')].indexOf(button.closest('.wb-result'));
         const entry=hits[page*20+index];
-        reportForm(button,typeof entry==='number'?words.phrase(entry):entry,query,version);
+        reportForm(button,typeof entry==='number'?words.phrase(entry):entry,query,version,()=>{
+          if(root.isConnected&&refreshAfterReport&&!output.querySelector('.wb-report'))lookup(false,true);
+        });
         return;
       }
       if(button.hasAttribute('data-retry-dictionary')){
-        retry();
+        search.focus({preventScroll:true});
+        loadPhrases();
         return;
       }
       if(button.hasAttribute('data-more')){
@@ -519,6 +574,8 @@ const wordLookup = (() => {
         location.hash='kamus/mine';
       }
     };
+    if(words.stats.collocations)describe();
+    else loadPhrases();
     lookup(true);
     globalThis.rungUI?.restoreView();
   }

@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R22 Optimalisasi performa](#r22-optimalisasi-performa) setelah [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal). [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) masih menunggu uji sinkronisasi dengan HP fisik.
+**Prioritas berikutnya** — [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data) setelah [R22 Optimalisasi performa](#r22-optimalisasi-performa). [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) masih menunggu uji sinkronisasi dengan HP fisik.
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R22”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R23”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -395,9 +395,15 @@
 
 **Hasil yang dicari** — Beranda, pencarian Kamus, dan audio cepat digunakan, termasuk saat koneksi lambat.
 
-- [ ] Ukur waktu sampai halaman bisa dipakai, waktu hasil pencarian pertama, waktu mulai audio, dan ukuran unduhan pada kunjungan pertama serta kunjungan ulang.
-- [ ] Muat data sesuai kebutuhan. Tampilkan hasil kamus dasar sambil memuat frasa tambahan, simpan aset yang bisa digunakan kembali, dan sediakan percobaan ulang saat unduhan gagal.
-- [ ] **Uji** — Ulangi pengukuran pada perangkat dan jaringan yang sama. Bandingkan hasil sebelum dan sesudah. Putuskan unduhan frasa atau audio lalu pulihkan tanpa kehilangan kueri, jawaban, atau posisi belajar.
+- [x] Ukur waktu sampai halaman bisa dipakai, waktu hasil pencarian pertama, waktu mulai audio, dan ukuran unduhan pada kunjungan pertama serta kunjungan ulang.
+- [x] Muat data sesuai kebutuhan. Tampilkan hasil kamus dasar sambil memuat frasa tambahan, simpan aset yang bisa digunakan kembali, dan sediakan percobaan ulang saat unduhan gagal.
+- [x] **Uji** — Ulangi pengukuran pada perangkat dan jaringan yang sama. Bandingkan hasil sebelum dan sesudah. Putuskan unduhan frasa atau audio lalu pulihkan tanpa kehilangan kueri, jawaban, atau posisi belajar.
+
+**28 Desember 2026 · Performa** — [Pengukuran R22](docs/R22-performa.md) membandingkan tiga pasang kunjungan di Chrome, build React tamu dan simulasi unduh 10 Mbps. Median kunjungan pertama turun dari 1.617 ke 1.110 ms untuk Beranda, 17.960 ke 3.856 ms untuk hasil *went* dan 938 ke 496 ms untuk audio. Transfer seluruh alur turun dari 23,16 ke 7,32 MB pada kunjungan pertama dan menjadi 9.546 byte pada kunjungan ulang.
+
+**28 Desember 2026 · Pemulihan** — `test:r22` menguji cache dan gangguan unduhan di empat lebar layar dan dua tema. Kamus tetap melayani 72.104 entri dasar dan mencapai 250.000 entri setelah frasa pulih. Kueri, halaman, laporan, pilihan jawaban dan posisi audio tetap terjaga. Sebanyak 55 tes data, rangkaian browser `npm test`, tes Kamus, R17, R19–R22 dan uji rilis terpisah lulus.
+
+**28 Desember 2026 · Desain** — [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) menambah layar 23–26 dalam dua tema untuk desktop, tablet dan HP emulasi. Tampilan dibandingkan dengan website. Pemeriksaan 156 layar dan 1.778 interaksi lulus, termasuk 18 tujuan tombol **Coba lagi**.
 
 ### R23 Keamanan dan pengelolaan data
 

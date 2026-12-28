@@ -117,6 +117,7 @@ async function check(width){
   await menu('kamus','.wb-query');
   assert.equal(await page.locator('.wb-tabs a').count(),3);
   await page.locator('.wb-result').first().waitFor({timeout:45000});
+  await page.locator('.wb-stats').filter({hasText:'250.000'}).waitFor({timeout:45000});
   assert.match(await page.innerText('.wb-stats'),/250\.000/);
   await page.fill('.wb-query input','went');
   await page.press('.wb-query input','Enter');
@@ -182,6 +183,7 @@ async function check(width){
     await go('latihan/present','#answer');
     assert.equal(await page.innerText('.feedback'),feedback);
     assert.equal(await page.locator('link[href="./style.css"]').count(),1);
+    assert.equal(await page.locator('link[href^="./react-ui.css"]').count(),0);
   }
   assert.deepEqual(errors,[]);
   await page.close();

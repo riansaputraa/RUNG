@@ -1,8 +1,22 @@
 """Serve only the generated preview on this machine."""
-from functools import partial
+from functools import lru_cache, partial
+from gzip import compress
+from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
+from urllib.parse import urlsplit
 import sys
+
+
+@lru_cache(maxsize=96)
+def asset(path, modified_ns, size):
+    # Reuse compression across requests, not across changes to the build.
+    data = path.read_bytes()
+    zipped = None
+    if path.suffix in {'.css', '.js', '.json', '.svg'}:
+        zipped = compress(data, compresslevel=4, mtime=0)
+    return sha256(data).hexdigest()[:20], zipped
 
 
 class PreviewServer(ThreadingHTTPServer):
@@ -19,9 +33,39 @@ class PreviewFiles(SimpleHTTPRequestHandler):
         self.log_message('%s %s %s %s', self.command, path, code, size)
 
     def end_headers(self):
-        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Cache-Control', getattr(self, 'policy', 'no-store'))
         self.send_header('Referrer-Policy', 'no-referrer')
         super().end_headers()
+
+    def send_head(self):
+        # A connection may serve multiple GET/HEAD requests. Never cache HTML,
+        # sign-in redirects or errors using the preceding asset's policy.
+        self.policy = 'no-store'
+        path = Path(self.translate_path(self.path))
+        if path.suffix not in {'.js', '.css', '.json', '.svg', '.woff2', '.webp', '.mp3'} or not path.is_file():
+            return super().send_head()
+        stat = path.stat()
+        version, zipped = asset(path, stat.st_mtime_ns, stat.st_size)
+        etag = f'W/"{version}"'
+        versioned = urlsplit(self.path).query == 'v=' + version
+        self.policy = 'private, max-age=31536000, immutable' if versioned else 'private, no-cache'
+        unchanged = self.headers.get('If-None-Match') == etag
+        self.send_response(304 if unchanged else 200)
+        self.send_header('ETag', etag)
+        if zipped:
+            self.send_header('Vary', 'Accept-Encoding')
+        if unchanged:
+            self.end_headers()
+            return None
+        self.send_header('Content-Type', self.guess_type(str(path)))
+        if zipped and 'gzip' in self.headers.get('Accept-Encoding', '').lower().replace(' ', '').split(','):
+            self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Content-Length', str(len(zipped)))
+            self.end_headers()
+            return BytesIO(zipped)
+        self.send_header('Content-Length', str(stat.st_size))
+        self.end_headers()
+        return path.open('rb')
 
 
 if __name__ == '__main__':

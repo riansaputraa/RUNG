@@ -47,8 +47,8 @@ function show(page,param,cat){
 
 // Browsers without scoped styles can still load their saved answers and sign in.
 if(!window.CSSScopeRule){
-  document.querySelector('link[href="./react-base.css"]').href='./style.css';
-  document.querySelector('link[href="./react-ui.css"]').remove();
+  document.querySelector('link[href^="./react-base.css"]').href='./style.css';
+  document.querySelector('link[href^="./react-ui.css"]').remove();
   document.body.classList.remove('page');
   document.querySelector('.sky').remove();
   document.getElementById('header').className='';

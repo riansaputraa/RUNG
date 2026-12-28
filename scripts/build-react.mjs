@@ -1,4 +1,5 @@
 import {build} from 'esbuild';
+import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -34,7 +35,11 @@ export async function buildReact(url,key,out=reactDir){
     .replace('</head>','  <link rel="stylesheet" href="./react-ui.css">\n</head>')
     .replace('<script defer src="./drill.js">','<script defer src="./react-ui.js"></script>\n  <script defer src="./drill.js">')
     .replace('<body>','<body class="page"><div class="sky" aria-hidden="true"></div>')
-    .replace('<header id="header">','<header id="header" class="modern glass">'));
+    .replace('<header id="header">','<header id="header" class="modern glass">')
+    .replace(/(href|src)="\.\/([\w-]+\.(?:css|js))"/g,(_,attr,file)=>{
+      const version=createHash('sha256').update(readFileSync(join(out,file))).digest('hex').slice(0,20);
+      return `${attr}="./${file}?v=${version}"`;
+    }));
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

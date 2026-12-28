@@ -17,6 +17,7 @@
 .listen-banner a { margin-left:auto; background:#08766f; color:white }
 .listen-banner a:hover { background:#055d58 }
 .listening-session .work { align-items:start; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:22px }
+.listening-session .session-title .btn { min-height:44px }
 .listen-player {
   --played:0%; padding:24px 26px 0; border-color:#dbd5f8;
   background:linear-gradient(162deg,#f1edff,white 80%); overflow:hidden
@@ -46,10 +47,11 @@
 .listen-wave:focus-within { outline:3px solid #937aff; outline-offset:4px; border-radius:6px }
 .listen-tools { gap:14px; color:var(--violet); font-weight:750; font-size:.88rem }
 .listen-clock { margin-right:auto; font-size:.84rem; font-variant-numeric:tabular-nums; color:#51496f }
-.listen-tools button { min-height:42px; gap:6px }
-.listen-tools select { min-height:38px; padding:0 8px; border:1px solid #dad4f5; background:white; font:inherit; color:inherit; border-radius:11px; cursor:pointer }
+.listen-tools button { min-height:44px; gap:6px }
+.listen-tools select { min-height:44px; padding:0 8px; border:1px solid #dad4f5; background:white; font:inherit; color:inherit; border-radius:11px; cursor:pointer }
 .listen-notice { margin-top:8px; font-size:.88rem; color:#813637 }
-.listen-notice button { margin-left:4px; font-weight:800; color:var(--violet); text-decoration:underline; min-height:40px }
+.listen-notice button { margin-left:4px; font-weight:800; color:var(--violet); text-decoration:underline; min-height:44px }
+.listen-notice button:focus-visible { outline:3px solid var(--violet); outline-offset:2px }
 .listen-script { border-top:1px solid #e3dff4; margin-top:15px }
 .listen-script summary { color:#4a4268; padding:17px 0; font-size:.94rem }
 .listen-script[open] { padding-bottom:15px }

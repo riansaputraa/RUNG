@@ -11,6 +11,8 @@
     "test:r20": "node tests/dictionary-reviews.mjs && node tests/r20.mjs",
     "audit:drill": "node scripts/audit-drill.mjs",
     "test:r21": "node --test scripts/test-drill.mjs && node tests/r21.mjs",
+    "bench:r22": "node tests/performance.mjs",
+    "test:r22": "python tests/preview-cache.py && node tests/r22.mjs",
     "pdf:sentence": "node scripts/build-sentence-pdf.mjs",
     "build:preview": "node scripts/build-preview.mjs",
     "build:preview:account": "node --env-file-if-exists=.env.local scripts/build-account.mjs --preview",

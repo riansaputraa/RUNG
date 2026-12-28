@@ -88,6 +88,9 @@
 .wb-info,.wb-variants,.wb-save { display:flex; flex-wrap:wrap; gap:8px }
 .wb-info { align-items:baseline; justify-content:space-between; line-height:1.65; color:var(--muted) }
 .wb-info b { color:var(--text) }
+.wb-extra { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; font-weight:550 }
+.wb-extra button { min-height:44px }
+.wb-extra button:focus-visible { outline:3px solid var(--violet); outline-offset:2px }
 .wb-info details { margin:0; border:0; padding:0 }
 .wb-info details[open] { flex:1 1 100% }
 .wb-info details summary { padding:0 }

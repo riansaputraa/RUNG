@@ -15,7 +15,7 @@ const listeningPlayer=(()=>{
     const notice=root.querySelector('.listen-notice');
     const retry=notice.querySelector('button');
     const lines=[...root.querySelectorAll('[data-cue]')];
-    let request,timeout,frame,clip=null,ready=false;
+    let request,timeout,frame,clip=null,ready=false,position=0,retrying=false;
     speed.value=String(rate);
 
     function report(text,failed=false){
@@ -43,7 +43,8 @@ const listeningPlayer=(()=>{
       }
     }
     function update(){
-      const t=audio.currentTime;
+      if(ready&&!audio.error)position=audio.currentTime;
+      const t=position;
       const total=audio.duration||listening.duration;
       const elapsed=listening.stamp(t>=total?Math.round(total):t);
       slider.value=t;
@@ -63,10 +64,12 @@ const listeningPlayer=(()=>{
       if(!audio.paused&&clip!==null)frame=requestAnimationFrame(tick);
     }
     function failed(){
+      if(request?.signal.aborted)return;
       clearTimeout(timeout);
+      cancelAnimationFrame(frame);
       request?.abort();
-      audio.pause();
       controls(false);
+      audio.pause();
       if(source?.startsWith('blob:'))URL.revokeObjectURL(source);
       source=null;
       report('Audio gagal dimuat. Jawabanmu tetap ada.',true);
@@ -81,7 +84,7 @@ const listeningPlayer=(()=>{
         // A local static server may ignore byte ranges. Load this short MP3
         // once as a seekable blob so every replay starts at the right word.
         if(!source&&location.protocol!=='file:'){
-          const response=await fetch(listening.pack.src,{signal,cache:'no-cache'});
+          const response=await fetch(listening.pack.src,{signal,priority:'high',cache:retrying?'reload':'default'});
           if(!response.ok)throw Error('Audio unavailable');
           const data=await response.blob();
           if(signal.aborted)return;
@@ -98,9 +101,12 @@ const listeningPlayer=(()=>{
       clearTimeout(timeout);
       controls(true);
       slider.max=audio.duration;
+      if(position)audio.currentTime=Math.min(position,audio.duration);
       audio.playbackRate=rate;
       report('');
       update();
+      if(retrying&&document.activeElement===document.body)toggle.focus({preventScroll:true});
+      retrying=false;
     };
     audio.onerror=failed;
     audio.onplay=()=>{buttonState();tick()};
@@ -147,7 +153,7 @@ const listeningPlayer=(()=>{
       update();
     };
     speed.onchange=()=>{rate=audio.playbackRate=Number(speed.value)};
-    retry.onclick=load;
+    retry.onclick=()=>{retrying=true;load()};
     dispose=()=>{
       request.abort();
       clearTimeout(timeout);
