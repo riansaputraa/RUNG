@@ -9,6 +9,7 @@ import {accountDefines} from '../scripts/build-account.mjs';
 const clientId='123456-test.apps.googleusercontent.com';
 const url='http://127.0.0.1:57509',key='sb_publishable_local_test',site=resolve('tmp/google-auth-qa');
 assert.throws(()=>accountDefines(url,key,'invalid'),/Client ID/);
+delete process.env.GOOGLE_OAUTH_ENABLED;
 process.env.GOOGLE_WEB_CLIENT_ID=clientId;
 await buildReact(url,key,site);
 const browser=await chromium.launch({channel:process.env.QA_BROWSER||'chrome'});
@@ -70,4 +71,71 @@ try{
   assert.equal(googleLoads,1);
   assert.deepEqual(errors,[]);
   console.log('Lulus — simulasi Google One Tap, nonce, penolakan token, pembatalan dan pilihan email.');
+  await p.close();
+
+  delete process.env.GOOGLE_WEB_CLIENT_ID;
+  process.env.GOOGLE_OAUTH_ENABLED='true';
+  await buildReact(url,key,site);
+  const phone=await browser.newPage({viewport:{width:360,height:820},hasTouch:true,isMobile:true});
+  phone.setDefaultTimeout(10000);
+  phone.on('pageerror',e=>errors.push(e.message));
+  const calls=[],redirects=[];
+  let answer='denied',token;
+  await phone.route('**/*',route=>{
+    const req=route.request(),u=new URL(req.url());
+    if(u.origin!==url){errors.push(u.origin);return route.abort()}
+    if(u.pathname.startsWith('/auth/'))calls.push(u.pathname);
+    if(u.pathname==='/auth/v1/authorize'){
+      redirects.push(u.searchParams);
+      const result=answer==='denied'?'error=access_denied&error_description=private-error':'code='+answer;
+      return route.fulfill({status:302,headers:{location:url+'/?'+result}});
+    }
+    if(u.pathname==='/auth/v1/token'){
+      token={grant:u.searchParams.get('grant_type'),...req.postDataJSON()};
+      if(answer==='expired')return route.fulfill({status:400,json:{error_code:'bad_code_verifier',msg:'Test failure'}});
+      return route.fulfill({json:{access_token:'fixture',refresh_token:'fixture',expires_in:3600,token_type:'bearer',
+        user:{id:'fixture',email:'pelajar@example.test',app_metadata:{provider:'google'},user_metadata:{}}}});
+    }
+    if(u.pathname.startsWith('/rest/v1/'))return route.fulfill({json:u.pathname.endsWith('rung_can_edit')?false:[]});
+    const path=resolve(site,u.pathname==='/'?'index.html':u.pathname.slice(1));
+    assert.ok(path.startsWith(site+sep));
+    return route.fulfill({path});
+  });
+  await phone.goto(url+'/?preview=1#akun');
+  const oauth=phone.getByRole('button',{name:'Continue with Google',exact:true});
+  await oauth.waitFor();
+  assert.equal(await phone.locator('.account-box button').first().textContent(),'Continue with Google');
+  await phone.context().setOffline(true);
+  await oauth.tap();
+  await phone.getByRole('alert').filter({hasText:'Periksa koneksi'}).waitFor();
+  await phone.context().setOffline(false);
+  await phone.waitForFunction(()=>navigator.onLine);
+  await oauth.tap();
+  const retry=phone.getByRole('alert').filter({hasText:'Masuk dengan Google belum selesai'});
+  await retry.waitFor();
+  assert.equal(phone.url(),url+'/#akun');
+  assert.equal(await phone.getByText('private-error').count(),0);
+  assert.ok(await phone.locator('[type=email]').isEditable());
+  answer='expired';
+  await Promise.all([phone.waitForEvent('domcontentloaded'),oauth.press('Enter')]);
+  await retry.waitFor();
+  assert.equal(phone.url(),url+'/#akun');
+  answer='signup';
+  await phone.getByRole('button',{name:'Daftar akun',exact:true}).tap();
+  await phone.getByRole('heading',{name:'Daftar ke RUNG'}).waitFor();
+  await oauth.tap();
+  await phone.locator('.account-box').getByText('Tersinkron di akun',{exact:true}).waitFor();
+  assert.equal(phone.url(),url+'/#akun');
+  assert.equal(await oauth.count(),0);
+  assert.deepEqual(calls,['/auth/v1/authorize','/auth/v1/authorize','/auth/v1/token','/auth/v1/authorize','/auth/v1/token']);
+  for(const params of redirects){
+    assert.equal(params.get('provider'),'google');
+    assert.equal(params.get('redirect_to'),url+'/');
+    assert.equal(params.get('code_challenge_method').toLowerCase(),'s256');
+  }
+  assert.equal(token.grant,'pkce');
+  assert.equal(token.auth_code,'signup');
+  assert.equal(createHash('sha256').update(token.code_verifier).digest('base64url'),redirects.at(-1).get('code_challenge'));
+  assert.deepEqual(errors,[]);
+  console.log('Lulus — tombol Google di masuk dan daftar, luring, batal, kode gagal, PKCE, sinkronisasi tanpa email.');
 }finally{await browser.close()}

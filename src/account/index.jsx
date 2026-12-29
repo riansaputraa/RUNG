@@ -1,7 +1,7 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {session} from './session.mjs';
-import {GoogleLogin} from './GoogleLogin.jsx';
+import {GoogleLogin,GoogleRedirect} from './GoogleLogin.jsx';
 import {Editor} from '../content/Editor.jsx';
 
 const account=session(SUPABASE_URL,SUPABASE_KEY);
@@ -44,14 +44,36 @@ function passwordsMatch(fields,setError){
   return false;
 }
 
-function Access(){
+function Access({mode,setMode,showGoogle}){
   const [email,setEmail]=useState('');
-  const [mode,setMode]=useState('password');
   const [error,setError]=useState(account.accessError);
   const [busy,setBusy]=useState(false);
   const [resent,setResent]=useState(false);
   const signup=mode==='signup',confirm=mode==='confirm',sent=mode==='code'||confirm;
   const password=mode==='password',recovery=mode==='recover';
+  useEffect(()=>{
+    function restore(event){
+      if(event.persisted){
+        account.clearGooglePending();
+        setBusy(false);
+      }
+    }
+    window.addEventListener('pageshow',restore);
+    return ()=>window.removeEventListener('pageshow',restore);
+  },[]);
+  async function continueWithGoogle(){
+    if(busy)return;
+    setBusy(true);
+    setError('');
+    try{
+      if(!navigator.onLine)throw new Error('offline');
+      await account.startGoogle();
+    }catch{
+      setBusy(false);
+      setError('Google belum bisa dibuka. Periksa koneksi atau gunakan email.');
+      account.clearGooglePending();
+    }
+  }
   function change(next){
     setError('');
     setResent(false);
@@ -93,6 +115,13 @@ function Access(){
   }
   return <form onSubmit={submit} className="panel account-box" method="post">
     <h2 aria-live="polite">{accessTitles[mode]}</h2>
+    {showGoogle&&<>
+      {GOOGLE_OAUTH_ENABLED
+        ?<GoogleRedirect disabled={busy} onClick={continueWithGoogle}/>
+        :!busy&&<GoogleLogin clientId={GOOGLE_WEB_CLIENT_ID}
+          signIn={account.google} onBusy={setBusy} onError={setError}/>}
+      <div className="auth-divider">atau gunakan email</div>
+    </>}
     {(password||mode==='link')&&<div className="auth-methods" role="group" aria-label="Cara masuk">
       <button type="button" aria-pressed={password} disabled={busy} onClick={()=>change('password')}>Kata sandi</button>
       <button type="button" aria-pressed={!password} disabled={busy} onClick={()=>change('link')}>Tautan email</button>
@@ -119,8 +148,6 @@ function Access(){
       <button type="button" className="purple" disabled={busy} onClick={()=>change('signup')}>Daftar akun</button>
     </div>:<button type="button" className="purple" disabled={busy} onClick={()=>change('password')}>Kembali ke masuk</button>}
     {mode==='code'&&<button type="button" className="purple" disabled={busy} onClick={()=>change('link')}>Ganti email atau minta tautan baru</button>}
-    {GOOGLE_WEB_CLIENT_ID&&password&&!busy&&<GoogleLogin clientId={GOOGLE_WEB_CLIENT_ID}
-      signIn={account.google} onBusy={setBusy} onError={setError}/>}
   </form>;
 }
 
@@ -168,6 +195,8 @@ function PasswordSettings({email}){
 }
 function Panel({state}){
   const {user,guest,status,busy,dirty}=state;
+  const [mode,setMode]=useState('password');
+  const showGoogle=(mode==='password'||mode==='signup')&&(GOOGLE_OAUTH_ENABLED||GOOGLE_WEB_CLIENT_ID);
   const [error,setError]=useState('');
   const [working,setWorking]=useState(false);
   async function perform(action){
@@ -192,10 +221,11 @@ function Panel({state}){
       <button className="btn soft" disabled={busy||working} onClick={()=>perform(account.sync)}>Sinkronkan sekarang</button>
       <PasswordSettings email={user.email}/>
       <button className="purple" disabled={busy||working} onClick={()=>perform(account.logout)}>Keluar dari akun</button>
-    </section>:<Access/>}
+    </section>:<Access mode={mode} setMode={setMode} showGoogle={showGoogle}/>}
     <aside className="account-info">
       <h2>{user?'Progres belajar':'Belajar di perangkat lain'}</h2>
       <p>{user?'Masuk dengan email yang sama di perangkat lain. Gunakan Sinkronkan sekarang untuk mengambil perubahan terbaru.':
+        showGoogle?'Pilih akun Google untuk masuk atau mendaftar tanpa tautan email. Sudah punya akun RUNG? Pilih alamat email yang sama agar progresmu tetap terhubung.':
         'Sudah masuk di perangkat lain? Buka Akun dan sinkronisasi di sana, lalu pilih Atur kata sandi. Gunakan email yang sama di sini.'}</p>
       {!user&&<p>Progres tamu tersimpan di browser ini. Setelah masuk, kamu bisa memilih untuk menggabungkannya.</p>}
       <a className="btn soft" href={user?'#progres':'#beranda'}>{user?'Lihat progres':'Lanjut sebagai tamu'}</a>

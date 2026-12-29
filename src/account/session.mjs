@@ -7,12 +7,20 @@ export function session(url,key){
   const fragment=new URLSearchParams(location.hash.slice(1));
   const code=callback.get('code');
   const failed=callback.has('error')||fragment.has('error');
+  // The two PKCE flows share a callback. Keep only a per-tab hint for error copy.
+  const googlePending='rung.google.pending';
+  let fromGoogle=false;
+  function clearGooglePending(){
+    try{sessionStorage.removeItem(googlePending)}catch{}
+  }
+  try{fromGoogle=sessionStorage.getItem(googlePending)==='1'}catch{}
+  clearGooglePending();
   // Remove callbacks before any hash navigation. Only the SDK exchanges the one-use code.
   if(code||failed)history.replaceState(null,'',location.pathname+'#akun');
   const client=createClient(url,key,{auth:{
     flowType:'pkce',detectSessionInUrl:false,storageKey:'rung.auth.'+new URL(url).host
   }});
-  const emailRedirectTo=new URL('./',location.href).href;
+  const redirectTo=new URL('./',location.href).href;
   let accessError='';
   let user,cacheKey,state,reload,notify=()=>{},pending,timer,stopped=false;
   let status='',guest=false;
@@ -111,7 +119,9 @@ export function session(url,key){
           if(!result.error)user=result.data.session?.user;
         }catch{/* A failed exchange must leave the guest's data accessible. */}
       }
-      if(!user)accessError='Tautan tidak bisa digunakan. Minta email baru dan buka tautannya di browser yang sama dengan tempat kamu meminta email.';
+      if(!user)accessError=fromGoogle
+        ?'Masuk dengan Google belum selesai. Coba lagi atau gunakan email.'
+        :'Tautan tidak bisa digunakan. Minta email baru dan buka tautannya di browser yang sama dengan tempat kamu meminta email.';
     }
     client.auth.onAuthStateChange((event,session)=>{
       if(session?.user?.id!==user?.id)switchIdentity();
@@ -156,14 +166,23 @@ export function session(url,key){
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     accessError:()=>accessError,
     signIn:(email,password)=>client.auth.signInWithPassword({email,password}),
-    signUp:(email,password)=>client.auth.signUp({email,password,options:{emailRedirectTo}}),
-    resendConfirmation:email=>client.auth.resend({type:'signup',email,options:{emailRedirectTo}}),
+    signUp:(email,password)=>client.auth.signUp({email,password,options:{emailRedirectTo:redirectTo}}),
+    resendConfirmation:email=>client.auth.resend({type:'signup',email,options:{emailRedirectTo:redirectTo}}),
+    async startGoogle(){
+      const {data,error}=await client.auth.signInWithOAuth({
+        provider:'google',options:{redirectTo,skipBrowserRedirect:true}
+      });
+      if(error||!data.url)throw error||new Error('Google OAuth');
+      try{sessionStorage.setItem(googlePending,'1')}catch{}
+      location.assign(data.url);
+    },
+    clearGooglePending,
     google:(token,nonce)=>client.auth.signInWithIdToken({provider:'google',token,nonce}),
     setPassword:password=>client.auth.updateUser({password}),
     request(email,recovery){
       accessError='';
       return client.auth.signInWithOtp({email,options:{
-        shouldCreateUser:!recovery,emailRedirectTo
+        shouldCreateUser:!recovery,emailRedirectTo:redirectTo
       }});
     },
     verify:(email,token)=>client.auth.verifyOtp({email,token,type:'email'})};

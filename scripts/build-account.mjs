@@ -11,6 +11,7 @@ export function accountDefines(url,key,googleId=process.env.GOOGLE_WEB_CLIENT_ID
   if(googleId&&!/^\d+-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i.test(googleId))
     throw Error('Gunakan Client ID web Google yang berakhiran .apps.googleusercontent.com.');
   return {SUPABASE_URL:JSON.stringify(host.origin),SUPABASE_KEY:JSON.stringify(key),
+    GOOGLE_OAUTH_ENABLED:JSON.stringify(process.env.GOOGLE_OAUTH_ENABLED==='true'),
     GOOGLE_WEB_CLIENT_ID:JSON.stringify(googleId)};
 }
 export async function buildAccount(url,key,out='build',{preview=false}={}){

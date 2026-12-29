@@ -29,13 +29,24 @@ Pada 29 Desember 2026, RUNG masih memakai pengirim bawaan Supabase untuk penguji
 
 Bila muncul `over_email_send_rate_limit`, server menolak permintaan email. Hindari mengulang permintaan saat batas masih berlaku. [Layanan email bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi untuk anggota tim proyek dan saat ini mengizinkan dua pesan per jam per proyek. Untuk pengguna umum, siapkan SMTP khusus. Konfirmasi alamat tetap aktif.
 
-## Google One Tap opsional
+## Daftar dan masuk dengan Google
 
-Sebelum mengaktifkan [Google di Supabase Auth](https://supabase.com/docs/guides/auth/social-login/auth-google), siapkan klien Google OAuth jenis Web. Daftarkan origin aplikasi yang dipakai pada **Authorized JavaScript origins** dan alamat callback yang ditampilkan Supabase pada **Authorized redirect URIs**. Isi konfigurasi Google di dashboard Supabase dan pertahankan pemeriksaan nonce. Simpan rahasia klien hanya di dashboard penyedia.
+1. Buka **Profil belajar → Masuk atau daftar** dan tekan **Continue with Google**. Tombol yang sama tersedia di **Daftar akun**. Kamu bisa melewati kolom email dan kata sandi.
+2. Pilih akun Google yang dipakai untuk belajar. Pada penggunaan pertama, periksa izin yang diminta Google. Nama tujuan bisa berupa domain proyek Supabase RUNG. Jalur ini tidak mengirim tautan lewat email.
+3. Jika sebelumnya sudah memakai RUNG, pilih alamat yang sama dengan email akun RUNG yang terverifikasi. [Supabase dapat menghubungkan identitas secara otomatis](https://supabase.com/docs/guides/auth/auth-identity-linking). Pastikan alamat dan progres yang muncul sesuai sebelum memilih **Gabungkan progres tamu**. Jika ragu, pilih **Tetap pisahkan**.
+4. Tunggu **Tersinkron di akun**. Jika membatalkan atau muncul pesan gagal, coba kembali dari halaman akun. Login kata sandi tetap tersedia.
 
-Masukkan Client ID publik ke `GOOGLE_WEB_CLIENT_ID` di `.env.local` lalu bangun ulang. Kosongkan jika penyedia belum siap. Tanpa ID, RUNG tidak memuat skrip Google. Jika tersedia, RUNG menampilkan tombol Google serta meminta One Tap di halaman masuk. Browser dapat membatasi tampilan One Tap. Gunakan akun Google dengan alamat yang sesuai dan periksa progres sebelum memilih penggabungan.
+### Konfigurasi pengelola
 
-Jalankan `npm run test:r17:google` untuk simulasi klien Google dan respons penolakan dari Supabase. Uji tersebut memeriksa nonce, pergantian metode, dan penanganan kegagalan. Keberhasilan masuk Google dengan akun asli masih perlu diuji setelah konfigurasi.
+Pada 29 Desember 2026, klien web **RUNG Web** berada dalam mode **Testing** di Google Auth Platform. Akun pemilik terdaftar sebagai penguji. Di Google Cloud, masukkan callback proyek dari panel [Google di Supabase Auth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) ke **Authorized redirect URIs**. Isi Client ID dan Client Secret di panel tersebut. Pertahankan pemeriksaan nonce dan syarat alamat email. Jangan menyalin rahasia ke berkas aplikasi, log atau repositori.
+
+Daftarkan URL dasar setiap website yang dipercaya di **Redirect URLs** Supabase dengan garis miring akhir. Atur `GOOGLE_OAUTH_ENABLED=true` di `.env.local` lalu jalankan `npm run build`. RUNG menggunakan OAuth dengan PKCE di tab yang sama dan menghapus parameter callback dari alamat browser. Untuk menonaktifkan tombol, matikan opsi ini dan kosongkan `GOOGLE_WEB_CLIENT_ID` sebelum membangun ulang.
+
+### Google One Tap opsional
+
+Untuk build One Tap, nonaktifkan `GOOGLE_OAUTH_ENABLED`, tambahkan origin aplikasi pada **Authorized JavaScript origins** di Google Cloud, lalu isi `GOOGLE_WEB_CLIENT_ID` dengan Client ID publik dan bangun ulang. Hanya mode ini yang memuat skrip Google Identity Services. Browser dapat membatasi tampilan One Tap.
+
+`npm run test:r17:google` menyimulasikan pengalihan, pembatalan, kode gagal, sesi berhasil, sinkronisasi serta penolakan token One Tap dan verifikasi nonce. Login akhir dengan akun penguji asli perlu diperiksa langsung di perangkat tujuan.
 
 ## Apa yang tersimpan
 

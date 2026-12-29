@@ -16,6 +16,13 @@
 .password-settings{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:18px}
 .password-settings p{font-size:.9rem}
 .google-login{min-width:0;min-height:44px;display:grid;justify-content:center;align-items:center}
+.account-box .google-continue{display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;
+  padding:10px 12px;background:#131314;color:#fff;border:1px solid #747775;border-radius:11px;
+  font:500 16px/1.4 Roboto,Arial,sans-serif;letter-spacing:.1px}
+.google-continue svg{flex:none}
+.account-box .google-continue:hover:not(:disabled){background:#28292a}
+.auth-divider{display:flex;align-items:center;gap:12px;font-size:.82rem;color:var(--muted)}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
 .code-option summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--violet);font-weight:700}
 .code-option summary::after{content:'+';margin-left:auto}
 .code-option[open] summary::after{content:'−'}

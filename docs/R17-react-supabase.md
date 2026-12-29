@@ -40,12 +40,12 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji privat di HP
 
-Simpan alamat tetap privat dari QR di browser HP. Alamat itu mengarah ke [versi dengan pendaftaran dan login kata sandi](https://vercel.com/rung10/rung-r17-preview/EqC7H4T9oKg4YQjsXg1YuNMsQhBf) di proyek `rung-r17-preview`. Untuk akun baru, ikuti [panduan pendaftaran](R11-akun-dan-sinkronisasi.md#daftar-dengan-email-dan-kata-sandi). Untuk uji sinkronisasi, gunakan akun yang sama di kedua perangkat.
+Simpan alamat tetap privat dari QR di browser HP. Alamat itu mengarah ke [versi dengan Google dan kata sandi](https://vercel.com/rung10/rung-r17-preview/7jMXRUw9mMDm6j9FKVgpKxDjxrVh) di proyek `rung-r17-preview`. Untuk uji sinkronisasi, gunakan akun yang sama di kedua perangkat.
 
 [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 
-1. Jika belum punya kata sandi, buka [Akun di laptop](http://127.0.0.1:4190/#akun) di profil Chrome yang sudah masuk ke RUNG. Pilih **Atur kata sandi**, ketik kata sandi unik minimal 12 karakter dua kali lalu pilih **Simpan kata sandi**.
-2. Di HP, buka alamat tetap dengan Chrome atau Safari. Masuk ke Vercel dengan akun pemilik proyek jika diminta. Di halaman **Akun dan sinkronisasi** (`#akun`), pilih **Kata sandi**. Gunakan email RUNG yang sama dengan di laptop dan kata sandi tadi, lalu pilih **Masuk**. [Panduan R11](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali) juga menjelaskan pemulihan akses.
+1. Di laptop, buka [Akun](http://127.0.0.1:4190/#akun) di profil Chrome yang sudah masuk ke RUNG. Periksa email dan pastikan sinkronisasi selesai.
+2. Di HP, buka alamat tetap dengan Chrome atau Safari. Masuk ke Vercel dengan akun pemilik proyek jika diminta. Di halaman **Akun dan sinkronisasi** (`#akun`), pilih [Continue with Google](R11-akun-dan-sinkronisasi.md#daftar-dan-masuk-dengan-google) dan gunakan akun penguji yang sesuai dengan email di laptop. Jika sudah punya [kata sandi](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali), kamu juga bisa memilih **Kata sandi**.
 3. Tunggu **Tersinkron di akun** pada kedua perangkat. Catat status awal penanda *Parts of speech* di laptop, lalu ubah penandanya. Pilih **Sinkronkan sekarang** di halaman akun laptop. Tunggu sampai selesai, lakukan sinkronisasi di HP dan periksa penandanya. Kembalikan penanda ke status awal dari HP, sinkronkan dari HP lalu dari laptop dan periksa hasilnya setelah muat ulang.
 4. Buka keenam menu, cari *went* di Kamus dan buka `#kamus/topik/daily`. Lanjutkan latihan dan muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan dan jadwal Review. Periksa progres tamu lama di alamat dan profil browser asal sebelum mengganti versi. Setiap alamat menyimpan data tamu sendiri. Jika ragu, pilih **Tetap pisahkan**.
 
@@ -56,17 +56,18 @@ Proyek pratinjau tidak terhubung ke GitHub. Untuk memperbaruinya, unggah build k
 ## Aktifkan akun di project tujuan
 
 1. Untuk pemasangan baru, periksa tabel dan riwayat migrasi terlebih dahulu. Terapkan hanya migrasi yang belum terpasang, sesuai urutan [R11 untuk progres](../supabase/migrations/202612260001_r11_progress.sql) lalu [R14 untuk katalog](../supabase/migrations/202612260002_r14_content.sql).
-2. Atur [login lewat email dan penggabungan progres](R11-akun-dan-sinkronisasi.md). Gunakan alamat uji yang dapat menerima email.
+2. Atur [login lewat email dan penggabungan progres](R11-akun-dan-sinkronisasi.md). Untuk tombol Google, ikuti [konfigurasi OAuth](R11-akun-dan-sinkronisasi.md#konfigurasi-pengelola) dan sertakan `GOOGLE_OAUTH_ENABLED=true` saat build.
 3. Jika belum ada, salin [.env.example](../.env.example) menjadi `.env.local` di akar proyek. Dari menu **Connect**, isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` dengan URL project dan [publishable key](https://supabase.com/docs/guides/api/api-keys) berawalan `sb_publishable_`. Jangan gunakan password, token CLI, secret key atau `service_role`. Kedua isian ini akan terlihat di browser.
 4. Jalankan lagi `npm run build`. Jika server sudah berjalan, muat ulang [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun). Jika belum, jalankan `npm run start:react`. Konfigurasi yang hanya terisi sebagian menghentikan build. Mengisi URL dan kunci tidak menjalankan SQL.
 5. Di HP dan laptop, periksa profil tamu sebelum masuk. Tambahkan catatan, buat kata pribadi dan jawab satu latihan. Masuk, pilih penggabungan, tunggu status **Tersinkron di akun**, lalu buka akun yang sama pada perangkat kedua. Pastikan riwayat muncul satu kali, catatan dan jadwal sama. Periksa perubahan luring, pemulihan akses dan pemisahan saat ganti akun.
 
-## Bukti lokal · 28 Desember 2026
+## Bukti lokal · 28–29 Desember 2026
 
 | Pemeriksaan | Hasil |
 | --- | --- |
 | `npm run test:r17` | Chrome 360, 390, 757 dan 1280 px. Enam menu, kedua tema, tampilan tanpa blur, tautan lama, pencarian *went*, jadwal Review, catatan, kata pribadi, posisi hafalan, target, draf dan muat ulang. Uji 360 px juga menyimulasikan browser tanpa CSS Scope. |
 | `npm run test:r17:links` | Daftar dengan kata sandi, simulasi batas kirim dan alamat tidak diizinkan, login sebelum konfirmasi, kirim ulang dan konfirmasi lewat tautan di tab baru, pembersihan URL, pesan kedaluwarsa serta sinkronisasi dua profil. |
+| `npm run test:r17:google` | Simulasi OAuth dengan PKCE lewat sentuhan dan keyboard, luring, pembatalan, kode gagal, sesi akun dan sinkronisasi tanpa email. Mencakup uji One Tap opsional. |
 | `npm run test:r17:account` | Kode angka di dua profil Chrome terpisah menggunakan PostgreSQL, Supabase Auth, PostgREST dan email lokal. Masuk, pemulihan, gabung, sinkronisasi, luring, keluar, pergantian akun serta izin pengelola lulus. Lihat [persiapan R11](R11-akun-dan-sinkronisasi.md#menyiapkan-ulang-pengujian). |
 | `npm run test:preview` dengan `QA_PREVIEW_URL=http://127.0.0.1:4190/` | Aset, navigasi keyboard, catatan 2.993 karakter, koreksi, pemulihan audio dan riwayat lulus di 360 dan 1280 px. |
 | `npm run test:sentence` dengan `QA_URL=http://127.0.0.1:4190/` | Empat ukuran lulus untuk materi R18, dua halaman cetak, PDF, hasil latihan, catatan, Review dan Progres. |
