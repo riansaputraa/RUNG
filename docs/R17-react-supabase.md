@@ -36,11 +36,13 @@ RUNG memakai email untuk mengonfirmasi pendaftaran manual dan mengatur ulang kat
 2. Di profil browser yang sama, buka pesan terbaru dan pilih tautan konfirmasi atau pemulihan. [Alur PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) memerlukan data dari browser yang memulai proses. Jangan bagikan tautan atau kode. Jika proyek lain mengirim kode angka, pilih **Emailmu berisi kode?**. Saat pemulihan, isi formulir **Atur kata sandi** yang terbuka dan pilih **Simpan kata sandi**.
 3. Setelah kembali ke halaman akun, tunggu **Tersinkron di akun**. Jika ada progres tamu, periksa akun tujuan sebelum memilih [gabungkan atau pisahkan](R11-akun-dan-sinkronisasi.md#coba-di-komputer-ini).
 
-Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pratinjau privat](#uji-privat-di-hp).
+Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pratinjau RUNG](https://rung-r17-hp-rung10.vercel.app/).
 
-## Uji privat di HP
+<a id="uji-privat-di-hp"></a>
 
-Simpan alamat tetap privat dari QR di browser HP. Alamat itu mengarah ke [versi R23 dengan ekspor dan pengelolaan akun](https://vercel.com/rung10/rung-r17-preview/CqrTQh9f9KrTYG6MQdxy4AMn8DAe) di proyek `rung-r17-preview`. Untuk uji sinkronisasi, gunakan akun yang sama di kedua perangkat.
+## Uji pratinjau di HP
+
+Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada pemeriksaan 29 Desember 2026, siapa pun yang memiliki alamat ini bisa mencoba [versi R23](https://vercel.com/rung10/rung-r17-preview/CqrTQh9f9KrTYG6MQdxy4AMn8DAe) tanpa akun Vercel. Progres tamu disimpan di browser masing-masing. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
 
 [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 

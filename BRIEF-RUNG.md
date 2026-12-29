@@ -441,6 +441,8 @@
 
 **Figma 29 Desember 2026** — [Layar 31–32 dan 37–38](docs/R02-jalur-belajar.md#desain-website-di-figma) diselaraskan dengan website untuk HP, tablet dan desktop pada dua tema. Perbandingan visual serta 102 interaksi diperiksa. Audit halaman 05 mencatat 228 bingkai, 2.870 interaksi dan nol tujuan navigasi putus.
 
+**Akses berbagi 29 Desember 2026** — Saat diperiksa kembali, [alamat tetap R23](https://rung-r17-hp-rung10.vercel.app/) sudah bisa dibuka tanpa akun Vercel. Halaman, skrip React dan Kamus merespons HTTP 200 tanpa sesi. Uji tamu di Chrome pada 360 dan 1280 piksel lulus, termasuk catatan, Review, audio dan muat ulang. Uji awal melewati batas delapan detik saat memuat ulang. Uji ulang memakai batas 45 detik di salinan tes sementara. Status ini berlaku untuk pratinjau. Keputusan rilis R39 tetap terbuka.
+
 ### R24 Pengujian lintas perangkat
 
 **Hasil yang dicari** — Alur utama dapat dipakai dengan sentuhan, papan ketik, dan pembaca layar pada berbagai ukuran perangkat.
