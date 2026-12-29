@@ -62,6 +62,8 @@ Untuk build One Tap, nonaktifkan `GOOGLE_OAUTH_ENABLED`, tambahkan origin aplika
 
 ## Perubahan luring dan penggabungan
 
+Lihat [panduan R23](R23-keamanan-data.md) untuk mengekspor progres, keluar dari perangkat bersama atau menghapus akun sendiri.
+
 Saat masih masuk dan halaman terbuka, perubahan disimpan di perangkat di bawah `rung.progress.v1.<host>.<id>`. Pesan **Belum tersinkron** menyebut kelompok data yang masih menunggu. Hubungkan kembali perangkat dan biarkan halaman terbuka, atau pilih **Sinkronkan sekarang**. Tunggu **Tersinkron di akun** sebelum menghapus data browser. Meminta email dan masuk memerlukan koneksi. Halaman tidak menyediakan unduhan seluruh situs untuk penggunaan luring.
 
 Setiap akun memiliki satu baris `rung_progress`. Aplikasi membaca revisi terakhir, menggabungkan perubahan dengan salinan yang sudah dikonfirmasi, lalu menyimpan bila nomor revisi masih cocok. Jika perangkat lain sudah menyimpan lebih dahulu, aplikasi membaca ulang dan mengulangi penggabungan.
@@ -75,7 +77,7 @@ Setiap akun memiliki satu baris `rung_progress`. Aplikasi membaca revisi terakhi
 
 Mode tamu tetap bisa dibuka dengan Python tanpa proses build. Untuk mengaktifkan halaman akun React dengan proyek daring, gunakan Node.js 24 dan jalankan `npm ci` dari akar proyek.
 
-1. Terapkan [migrasi R11](../supabase/migrations/202612260001_r11_progress.sql) sekali pada proyek yang dipilih. Migrasi memasang [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) untuk membaca dan menulis progres milik pengguna yang sedang masuk. Lanjutkan dengan [migrasi R14](../supabase/migrations/202612260002_r14_content.sql) dan ikuti [panduan pengelola](R14-pengelolaan-konten.md) untuk mengaktifkan katalog terbit.
+1. Terapkan [migrasi R11](../supabase/migrations/202612260001_r11_progress.sql) sekali pada proyek yang dipilih. Migrasi memasang [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) untuk membaca dan menulis progres milik pengguna yang sedang masuk. Lanjutkan dengan [migrasi R14](../supabase/migrations/202612260002_r14_content.sql) dan [pemasangan R23](R23-keamanan-data.md#pemasangan-dan-pemeriksaan) untuk pemeriksaan sesi serta fungsi hapus akun. Ikuti [panduan pengelola](R14-pengelolaan-konten.md) untuk mengaktifkan katalog terbit.
 2. Aktifkan email dan kata sandi di Supabase Auth. Daftarkan URL dasar website beserta garis miring terakhir di [Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls). Lihat [konfirmasi dan pemulihan R17](R17-react-supabase.md#konfirmasi-dan-pemulihan). Untuk proyek yang mengirim `{{ .Token }}` lewat [templat kode](../supabase/templates/rung-otp.html), RUNG juga mendukung [verifikasi kode](https://supabase.com/docs/reference/javascript/auth-verifyotp) saat konfirmasi pendaftaran dan pemulihan kata sandi.
 3. Salin [.env.example](../.env.example) menjadi `.env.local`. Isi URL proyek dan [publishable key](https://supabase.com/docs/guides/api/api-keys) berawalan `sb_publishable_`. Jangan masukkan kunci rahasia, `service_role` atau kata sandi database ke build browser.
 4. Jalankan `npm run build:account` untuk menghasilkan folder `build/`. Jika port 4173 belum terpakai, `npm run start:account` membangun lalu menjalankan versi akun. Untuk membaca data tamu lama, gunakan browser, profil dan alamat yang sama dengan versi tamu. Saat menerbitkan, sajikan isi `build/` melalui HTTPS.

@@ -3,7 +3,9 @@ import {spawn,execFileSync} from 'node:child_process';
 import {mkdtempSync,writeFileSync,readFileSync,unlinkSync,rmSync} from 'node:fs';
 import {join,resolve,extname,sep} from 'node:path';
 import {tmpdir} from 'node:os';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,createHmac} from 'node:crypto';
+import {createClient} from '@supabase/supabase-js';
+import {deletionHandler} from '../supabase/functions/rung-delete-account/handler.mjs';
 import {createServer,request} from 'node:http';
 import {setTimeout as wait} from 'node:timers/promises';
 import {SMTPServer} from 'smtp-server';
@@ -11,6 +13,7 @@ import {buildAccount} from '../scripts/build-account.mjs';
 import {buildReact} from '../scripts/build-react.mjs';
 
 const demo=process.argv.includes('--demo');
+const privacy=process.argv.includes('--r23')&&!demo;
 const links=process.argv.includes('--links')&&!demo;
 // The disposable project has no Google credentials. Never load Google during email tests.
 delete process.env.GOOGLE_WEB_CLIENT_ID;
@@ -30,6 +33,36 @@ const sql=input=>run('psql',['-X','-q','-v','ON_ERROR_STOP=1'],{env,input});
 const uri=user=>`postgres://${user}:${password}@${host}:${port+1}/postgres?sslmode=disable`;
 const inbox=new Map(),children=[];
 const fixtures=['satu@example.test','dua@example.test'];
+if(privacy)fixtures.push('tiga@example.test');
+// Short-lived service credential for the disposable loopback Auth server only.
+function localService(){
+  const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
+  const payload=encode({alg:'HS256',typ:'JWT'})+'.'+encode({role:'service_role',exp:Math.floor(Date.now()/1000)+600});
+  return payload+'.'+createHmac('sha256',secret).update(payload).digest('base64url');
+}
+const handler=(privacy||demo)&&deletionHandler(createClient,url,'sb_publishable_local_test',localService());
+async function serveFunction(req,res){
+  const chunks=[];
+  for await(const part of req)chunks.push(part);
+  const result=await handler(new Request(url+req.url,{method:req.method,headers:req.headers,
+    body:chunks.length?Buffer.concat(chunks):undefined}));
+  res.writeHead(result.status,Object.fromEntries(result.headers));
+  res.end(await result.text());
+}
+const dump=join(scratch,'r23.dump');
+const dbTest={
+  backup(){run('pg_dump',['-Fc','-f',dump,'-d','postgres'],{env})},
+  restore(){
+    run('createdb',['rung_restore'],{env});
+    run('pg_restore',['--exit-on-error','--no-owner','-d','rung_restore',dump],{env});
+  },
+  records(database='postgres'){
+    const query=`select json_agg(json_build_object('id',u.id,'payload',p.payload) order by u.id)
+      from auth.users u left join public.rung_progress p on p.user_id=u.id`;
+    return JSON.parse(run('psql',['-X','-tA','-d',database,'-c',query],{env}));
+  },
+  ageSession(){sql("update auth.sessions set created_at=now()-interval '16 minutes' where user_id=(select id from auth.users where email='dua@example.test')")}
+};
 const smtp=new SMTPServer({disabledCommands:['AUTH','STARTTLS'],authOptional:true,disableReverseLookup:true,
   onRcptTo(address,session,done){
     done(fixtures.includes(address.address)?null:Error('Gunakan alamat uji'));
@@ -49,15 +82,16 @@ const smtp=new SMTPServer({disabledCommands:['AUTH','STARTTLS'],authOptional:tru
 const gateway=createServer((req,res)=>{
   if(req.headers.host!==host+':'+port){res.writeHead(403);return res.end()}
   if(req.url==='/template')return res.end('<p>RungTest {{ .Token }}</p>');
+  if(handler&&req.url==='/functions/v1/rung-delete-account')return serveFunction(req,res);
   const match=req.url.match(/^\/(auth|rest)\/v1(\/.*)$/);
-  if((demo||links)&&!match&&req.method==='GET')return demoSite(req,res);
+  if((demo||links||privacy)&&!match&&req.method==='GET')return demoSite(req,res);
   if(!match){res.writeHead(404);return res.end()}
   const proxy=request({hostname:host,port:port+(match[1]==='auth'?2:3),path:match[2],
     method:req.method,headers:req.headers},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});
   proxy.on('error',()=>{res.writeHead(502);res.end()});
   req.pipe(proxy);
 });
-// Only the two fictitious addresses in this disposable instance have a mailbox.
+// Only fictitious addresses in this disposable instance have a mailbox.
 function demoSite(req,res){
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Frame-Options','DENY');
@@ -123,6 +157,7 @@ try{
   },'/auth/v1/health');
   sql(readFileSync('supabase/migrations/202612260001_r11_progress.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612260002_r14_content.sql','utf8'));
+  sql(readFileSync('supabase/migrations/202612290001_r23_access.sql','utf8'));
   // Fixtures only. No email-based grants in the deployed migration.
   sql(`create function rung_private.test_editor() returns trigger language plpgsql as $$
        begin insert into rung_private.editors(user_id) values(new.id); return new; end $$;
@@ -145,14 +180,14 @@ try{
     // Serve the generated build and API together to avoid relying on a hosted project.
     if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
     else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
-    const {verify}=await import('./account-browser.mjs');
+    const {verify}=await import(privacy?'./r23.mjs':'./account-browser.mjs');
     await verify(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);
       const code=inbox.get(email);
       inbox.delete(email);
       if(!code)throw Error('Email uji tidak diterima');
       return code;
-    },links);
+    },privacy?dbTest:links);
   }
 }finally{
   for(const child of children)child.kill();

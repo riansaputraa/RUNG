@@ -6,6 +6,7 @@
     "start:react": "npm run build && python scripts/serve-preview.py --react",
     "test:r17": "node tests/r17.mjs",
     "test:r17:account": "node tests/local-account.mjs --react",
+    "test:r23": "node tests/local-account.mjs --react --r23",
     "test:r17:links": "node tests/local-account.mjs --react --links",
     "test:r17:google": "node tests/google-login.mjs",
     "test:r19": "node tests/r19.mjs",

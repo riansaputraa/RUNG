@@ -1,0 +1,3 @@
+# Require the gateway check as well as server-side user and session validation.
+[functions.rung-delete-account]
+verify_jwt = true

@@ -21,6 +21,12 @@
 .account-box button,.account-info .btn{min-height:44px;white-space:normal}
 .account-box button:disabled{opacity:.6}
 .account-box [role=alert]{color:var(--account-danger)}
+.account-page .account-danger{background:var(--account-card);color:var(--account-danger);border:1px solid currentColor}
+.account-page .account-danger:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}
+.account-box .account-danger{background:#a32a38;color:#fff;border-color:#a32a38}
+.account-box .account-ack{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:44px}
+.account-box .account-ack input{width:21px;min-height:21px;flex-shrink:0;accent-color:var(--violet);padding:0}
+.account-box #delete-title{scroll-margin-top:110px}
 .account-box .purple{color:var(--violet)}
 .account-box .purple:hover{text-decoration:underline;text-underline-offset:4px}
 .account-page .primary{background:var(--account-action);color:#fff}

@@ -22,7 +22,7 @@ Build lokal terhubung ke project **RUNG**. URL dan kunci publik disimpan di `.en
 
 Pemeriksaan setelah migrasi menemukan lima tabel. Tiga kebijakan RLS aktif untuk `rung_progress`. Layanan Auth mengembalikan HTTP 200 dengan email aktif. Permintaan tanpa login ke tabel progres ditolak dengan HTTP 401 dan kode PostgreSQL `42501`. Formulir akun tampil dan mode tamu lulus uji pratinjau setelah koneksi.
 
-Supabase Advisor memberi peringatan untuk empat fungsi `SECURITY DEFINER` di [R14](../supabase/migrations/202612260002_r14_content.sql). Akses panggilan untuk pengguna yang sudah masuk memang dipakai oleh katalog. Pemeriksaan pengelola diterapkan di dalam fungsi penyuntingan. Hak akses langsung ke skema privat tidak diberikan kepada pelajar. Belum ada pengelola yang ditetapkan.
+Pada 29 Desember 2026, [R23](R23-keamanan-data.md) memasang migrasi `r23_access` versi `20261229064227` dan fungsi `rung-delete-account`. Empat peringatan fungsi katalog di Supabase Advisor sudah hilang. Pemeriksaan pengelola tetap berlaku. Satu peringatan tersisa mengenai pemeriksaan kata sandi bocor.
 
 ## Masuk dengan kata sandi
 
@@ -40,7 +40,7 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji privat di HP
 
-Simpan alamat tetap privat dari QR di browser HP. Alamat itu mengarah ke [versi dua metode dengan tema terang dan gelap](https://vercel.com/rung10/rung-r17-preview/3sJzNhs4Cjg8guTuPSaVWvoH6JaM) di proyek `rung-r17-preview`. Untuk uji sinkronisasi, gunakan akun yang sama di kedua perangkat.
+Simpan alamat tetap privat dari QR di browser HP. Alamat itu mengarah ke [versi R23 dengan ekspor dan pengelolaan akun](https://vercel.com/rung10/rung-r17-preview/CqrTQh9f9KrTYG6MQdxy4AMn8DAe) di proyek `rung-r17-preview`. Untuk uji sinkronisasi, gunakan akun yang sama di kedua perangkat.
 
 [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 
@@ -55,7 +55,7 @@ Proyek pratinjau tidak terhubung ke GitHub. Untuk memperbaruinya, unggah build k
 
 ## Aktifkan akun di project tujuan
 
-1. Untuk pemasangan baru, periksa tabel dan riwayat migrasi terlebih dahulu. Terapkan hanya migrasi yang belum terpasang, sesuai urutan [R11 untuk progres](../supabase/migrations/202612260001_r11_progress.sql) lalu [R14 untuk katalog](../supabase/migrations/202612260002_r14_content.sql).
+1. Untuk pemasangan baru, periksa tabel dan riwayat migrasi terlebih dahulu. Terapkan hanya migrasi yang belum terpasang, sesuai urutan [R11 untuk progres](../supabase/migrations/202612260001_r11_progress.sql), [R14 untuk katalog](../supabase/migrations/202612260002_r14_content.sql), lalu [R23 untuk sesi dan penghapusan akun](R23-keamanan-data.md#pemasangan-dan-pemeriksaan).
 2. Atur [login lewat email dan penggabungan progres](R11-akun-dan-sinkronisasi.md). Untuk tombol Google, ikuti [konfigurasi OAuth](R11-akun-dan-sinkronisasi.md#konfigurasi-pengelola) dan sertakan `GOOGLE_OAUTH_ENABLED=true` saat build.
 3. Jika belum ada, salin [.env.example](../.env.example) menjadi `.env.local` di akar proyek. Dari menu **Connect**, isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` dengan URL project dan [publishable key](https://supabase.com/docs/guides/api/api-keys) berawalan `sb_publishable_`. Jangan gunakan password, token CLI, secret key atau `service_role`. Kedua isian ini akan terlihat di browser.
 4. Jalankan lagi `npm run build`. Jika server sudah berjalan, muat ulang [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun). Jika belum, jalankan `npm run start:react`. Konfigurasi yang hanya terisi sebagian menghentikan build. Mengisi URL dan kunci tidak menjalankan SQL.

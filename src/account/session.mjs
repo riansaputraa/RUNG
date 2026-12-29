@@ -23,8 +23,9 @@ export function session(url,key){
   clearGooglePending();
   // Remove callbacks before any hash navigation. Only the SDK exchanges the one-use code.
   if(code||failed)history.replaceState(null,'',location.pathname+'#akun');
+  const storageKey='rung.auth.'+new URL(url).host;
   const client=createClient(url,key,{auth:{
-    flowType:'pkce',detectSessionInUrl:false,storageKey:'rung.auth.'+new URL(url).host
+    flowType:'pkce',detectSessionInUrl:false,storageKey
   }});
   const redirectTo=new URL('./',location.href).href;
   let accessError='';
@@ -32,12 +33,14 @@ export function session(url,key){
   let status='',guest=false;
   const shared=()=>JSON.parse(localStorage.getItem(cacheKey)||'null')||{base:empty(),data:empty()};
   const dirty=()=>!!state&&!same(state.data,state.base);
-  const snapshot=()=>({user,status,guest,busy:!!pending,dirty:dirty()});
+  const snapshot=()=>({user,status,guest,busy:!!pending,dirty:dirty(),cached:!!cacheKey&&!!localStorage.getItem(cacheKey)});
+  const current=()=>!stopped&&!!user&&JSON.parse(localStorage.getItem(storageKey)||'null')?.user?.id===user.id;
   function report(message){
     status=message;
     notify(snapshot());
   }
   function persist(next){
+    if(!current())return;
     localStorage.setItem(cacheKey,JSON.stringify(next));
     state=next;
   }
@@ -71,8 +74,12 @@ export function session(url,key){
   async function send(){
     const start=shared();
     try{
+      const session=await client.rpc('rung_session_status');
+      if(!current())return;
+      if(session.data==='inactive')return await endSession();
+      if(session.error)throw session.error;
       const saved=await exchange(client,user.id,start);
-      if(stopped)return;
+      if(!current())return;
       const latest=shared();
       const data=mergeProgress(start.data,latest.data,saved);
       const next={...latest,base:saved,data};
@@ -107,6 +114,7 @@ export function session(url,key){
     if(stopped)return;
     stopped=true;
     clearTimeout(timer);
+    if(cacheKey)localStorage.removeItem(cacheKey);
     document.body.replaceChildren();
     try{sessionStorage.removeItem('rung.suggestion.v1')}catch{}
     history.replaceState(null,'','#akun');
@@ -138,8 +146,18 @@ export function session(url,key){
       }
       if(session?.user?.id!==user?.id)switchIdentity();
     });
+    // A session may expire while this browser is closed. Preserve any unsent
+    // edits from older versions for the original owner on next sign-in.
+    const cachePrefix='rung.progress.v1.'+new URL(url).host+'.';
+    for(const key of Object.keys(localStorage)){
+      if(!key.startsWith(cachePrefix)||key===cachePrefix+user?.id)continue;
+      try{
+        const old=JSON.parse(localStorage.getItem(key));
+        if(!old.transfer&&same(old.base,old.data))localStorage.removeItem(key);
+      }catch{/* Leave unknown formats intact. */}
+    }
     if(!user)return;
-    cacheKey='rung.progress.v1.'+new URL(url).host+'.'+user.id;
+    cacheKey=cachePrefix+user.id;
     state=shared();
     guest=hasGuest(guestData(localStorage))&&!state.transfer&&!state.separate;
     report('Memuat progres akun…');
@@ -148,6 +166,7 @@ export function session(url,key){
     window.addEventListener('offline',showPending);
     window.addEventListener('focus',sync);
     window.addEventListener('storage',event=>{
+      if((event.key===storageKey||event.key===null)&&!current())return switchIdentity();
       if(event.key!==cacheKey||stopped)return;
       const latest=shared(),changed=!same(state.data,latest.data);
       state=latest;
@@ -168,13 +187,48 @@ export function session(url,key){
   }
   async function logout(){
     if(pending)await pending;
-    if(dirty())await sync();
-    const {error}=await client.auth.signOut({scope:'local'});
-    if(error)throw error;
-    if(!dirty()&&!state.transfer)localStorage.removeItem(cacheKey);
-    switchIdentity();
+    if(dirty()||state.transfer)await sync();
+    if(!current())return;
+    if((dirty()||state.transfer)&&!window.confirm('Progres belum tersinkron. Keluar akan membuang perubahan di perangkat ini. Pilih Batal untuk mengekspor progres terlebih dahulu. Tetap keluar?'))return;
+    await endSession();
   }
-  return {store,init,sync,transfer,snapshot,logout,content:contentCatalog(client),
+  async function endSession(){
+    if(!current())return;
+    // Even if Auth is unreachable or the user has already been removed,
+    // no account cache or refresh token should remain on a shared device.
+    try{await client.auth.signOut({scope:'local'})}finally{
+      if(current()){
+        localStorage.removeItem(storageKey);
+        localStorage.removeItem(storageKey+'-user');
+        localStorage.removeItem(storageKey+'-code-verifier');
+      }
+      switchIdentity();
+    }
+  }
+  function exportProgress(){
+    if(!current()||!localStorage.getItem(cacheKey))return;
+    const {data:{learn,study,drill},base}=shared();
+    const exportedAt=new Date().toISOString();
+    const file={version:1,exportedAt,pending:!same({learn,study,drill},base),progress:{learn,study,drill}};
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'}));
+    link.download='rung-progres-'+exportedAt.slice(0,10)+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  }
+  async function deleteAccount(confirmation,acknowledged){
+    if(!current())throw Error('identity');
+    const {data,error}=await client.functions.invoke('rung-delete-account',{
+      body:{expectedUser:user.id,confirmation,acknowledged}
+    });
+    if(error){
+      const response=await error.context?.json?.().catch(()=>null);
+      throw Error(response?.code||'unavailable');
+    }
+    if(data?.code!=='deleted')throw Error('unavailable');
+    await endSession();
+  }
+  return {store,init,sync,transfer,snapshot,logout,exportProgress,deleteAccount,content:contentCatalog(client),
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     accessError:()=>accessError,
     signIn:(email,password)=>client.auth.signInWithPassword({email,password}),

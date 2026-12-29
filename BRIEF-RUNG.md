@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data) setelah [R22 Optimalisasi performa](#r22-optimalisasi-performa). [R17 React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) masih menunggu uji sinkronisasi dengan HP fisik.
+**Prioritas berikutnya** — [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat) setelah [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R23”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R17”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R24”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R24”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -431,9 +431,15 @@
 
 **Hasil yang dicari** — Pelajar mengendalikan data akunnya dan pengelola dapat memulihkan data saat terjadi gangguan.
 
-- [ ] Petakan akses tamu, pelajar, dan pengelola pada data belajar, laporan, serta konten. Periksa aturan akses Supabase dan pemisahan akun di perangkat bersama.
-- [ ] Sediakan ekspor progres, penjelasan dampak penghapusan akun, dan konfirmasi sebelum menghapus. Dokumentasikan jadwal pencadangan, masa simpan, serta langkah pemulihan.
-- [ ] **Uji** — Pakai dua akun uji dan satu pengelola di lingkungan terpisah. Periksa batas akses, ekspor, keluar, dan penghapusan akun uji. Pulihkan cadangan ke lingkungan uji dan cocokkan catatan, riwayat, serta jadwal Review.
+- [x] Petakan akses tamu, pelajar, dan pengelola pada data belajar, laporan, serta konten. Periksa aturan akses Supabase dan pemisahan akun di perangkat bersama.
+- [x] Sediakan ekspor progres, penjelasan dampak penghapusan akun, dan konfirmasi sebelum menghapus. Dokumentasikan jadwal pencadangan, masa simpan, serta langkah pemulihan.
+- [x] **Uji** — Pakai dua akun uji dan satu pengelola di lingkungan terpisah. Periksa batas akses, ekspor, keluar, dan penghapusan akun uji. Pulihkan cadangan ke lingkungan uji dan cocokkan catatan, riwayat, serta jadwal Review.
+
+**29 Desember 2026** — [Panduan akses dan pemulihan](docs/R23-keamanan-data.md). `npm run test:r23` lulus dengan dua pelajar dan satu pengelola lokal. Ekspor, dua tab, ganti akun, batas sesi 15 menit dan hapus satu pelajar uji terverifikasi. `pg_restore` ke database baru menghasilkan catatan, riwayat dan jadwal Review yang sama. Jadwal pencadangan dan retensi tujuh hari sudah didokumentasikan. Otomatisasi cadangan proyek privat belum dipasang.
+
+**Pemasangan 29 Desember 2026** — Supabase `r23_access` dan `rung-delete-account` v1 aktif setelah uji lokal. Empat peringatan fungsi katalog hilang. Pemeriksaan kata sandi bocor masih nonaktif. [Pratinjau tetap privat](https://rung-r17-hp-rung10.vercel.app/#akun) menampilkan status tersinkron dan tombol akun. Uji R17 akun, tautan konfirmasi, Google serta pratinjau 360 dan 1280 px lulus. Akun asli tidak dihapus.
+
+**Figma 29 Desember 2026** — [Layar 31–32 dan 37–38](docs/R02-jalur-belajar.md#desain-website-di-figma) diselaraskan dengan website untuk HP, tablet dan desktop pada dua tema. Perbandingan visual serta 102 interaksi diperiksa. Audit halaman 05 mencatat 228 bingkai, 2.870 interaksi dan nol tujuan navigasi putus.
 
 ### R24 Pengujian lintas perangkat
 

@@ -188,6 +188,54 @@ function PasswordSettings({email}){
     <button type="button" className="purple" disabled={busy} onClick={()=>setOpen(false)}>Batal</button>
   </form>;
 }
+function ExportProgress({state}){
+  return <>
+    <p>File JSON berisi progres dan catatan pribadi di perangkat ini. Simpan di tempat aman.</p>
+    <button type="button" className="btn soft" disabled={!state.cached} onClick={account.exportProgress}>Ekspor progres</button>
+  </>;
+}
+function DeleteAccount({state,cancel}){
+  const [text,setText]=useState('');
+  const [ack,setAck]=useState(false);
+  const [working,setWorking]=useState(false);
+  const [error,setError]=useState('');
+  useEffect(()=>{document.getElementById('delete-title')?.focus()},[]);
+  async function remove(event){
+    event.preventDefault();
+    if(working||!ack||text!=='HAPUS AKUN')return;
+    setWorking(true);
+    setError('');
+    try{await account.deleteAccount(text,ack)}
+    catch(e){
+      setError(['reauth_required','unauthorized','identity_changed'].includes(e.message)
+        ?'Batal dulu, lalu keluar dan masuk kembali untuk memastikan identitasmu.'
+        :'Penghapusan belum bisa dikonfirmasi. Periksa koneksi dan muat ulang halaman untuk mengecek akun.');
+      setWorking(false);
+    }
+  }
+  return <div className="account-grid">
+    <form className="panel account-box" aria-labelledby="delete-title" onSubmit={remove} method="post">
+      <h2 id="delete-title" tabIndex={-1}>Hapus akun RUNG?</h2>
+      <p>Akun <strong>{state.user.email}</strong>, profil, riwayat latihan, catatan, kosakata pribadi dan jadwal Review akan dihapus permanen.</p>
+      <p>Demi keamanan, konfirmasi hanya berlaku dalam 15 menit sejak masuk.</p>
+      <label htmlFor="delete-phrase">Ketik HAPUS AKUN untuk melanjutkan</label>
+      <input id="delete-phrase" autoComplete="off" spellCheck={false} required disabled={working}
+        value={text} onChange={e=>setText(e.target.value)}/>
+      <label className="account-ack"><input type="checkbox" required disabled={working} checked={ack}
+        onChange={e=>setAck(e.target.checked)}/>Saya paham akun ini tidak bisa dipulihkan.</label>
+      {error&&<p role="alert">{error}</p>}
+      <button className="btn account-danger" type="submit" disabled={working||state.busy||text!=='HAPUS AKUN'||!ack}>
+        {working?'Menghapus…':'Hapus akun permanen'}
+      </button>
+      <button className="btn soft" type="button" disabled={working} onClick={cancel}>Batal</button>
+    </form>
+    <aside className="account-info">
+      <h2>Simpan salinan dulu</h2>
+      <ExportProgress state={state}/>
+      <p>Akun Google, progres tamu yang terpisah, konten terbit dan file unduhan tetap ada. Perangkat lain perlu terhubung kembali untuk membersihkan salinan lokal.</p>
+    </aside>
+  </div>;
+}
 function Panel({state}){
   const {user,guest,status,busy,dirty}=state;
   const [mode,setMode]=useState('password');
@@ -200,6 +248,9 @@ function Panel({state}){
     catch{setError('Perubahan belum tersimpan. Periksa koneksi dan ruang penyimpanan sebelum mencoba lagi.')}
     finally{setWorking(false)}
   }
+  if(user&&mode==='delete')return <DeleteAccount state={state} cancel={()=>{
+    setMode('password');requestAnimationFrame(()=>document.getElementById('open-delete')?.focus());
+  }}/>;
   return <div className="account-grid">
     {user?<section className="panel account-box">
       <h2>{user.email}</h2>
@@ -223,6 +274,10 @@ function Panel({state}){
         'Gunakan alamat email yang sama di HP dan laptop agar progres belajarmu tetap terhubung.'}</p>
       {!user&&<p>Progres tamu tersimpan di browser ini. Setelah masuk, kamu bisa memilih untuk menggabungkannya.</p>}
       <a className="btn soft" href={user?'#progres':'#beranda'}>{user?'Lihat progres':'Lanjut sebagai tamu'}</a>
+      {user&&<>
+        <ExportProgress state={state}/>
+        <button id="open-delete" className="btn account-danger" disabled={working} onClick={()=>setMode('delete')}>Hapus akun</button>
+      </>}
     </aside>
   </div>;
 }
