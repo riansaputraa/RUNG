@@ -359,7 +359,9 @@
 
 **29 Desember 2026 · Pemulihan port 4190** — Setelah server pratinjau dimulai ulang, halaman utama, `react-ui.js` dan `react-ui.css` mengembalikan HTTP 200 dan cocok dengan build lokal. [Akun di Chrome laptop](http://127.0.0.1:4190/#akun) tetap **Tersinkron di akun**. Formulir **Atur kata sandi** terbuka tanpa perlu meminta email baru. Kata sandi diisi dan disimpan sendiri oleh pengguna.
 
-**Terhambat** Uji dua arah masih menunggu login pengguna di HP fisik. Gunakan akun yang sama, ubah penanda *Parts of Speech* dari laptop lalu kembalikan dari HP. Cocokkan progres setelah muat ulang serta data tamu lama di alamat asal.
+**29 Desember 2026 · Pendaftaran dengan kata sandi** — [Pratinjau privat](docs/R17-react-supabase.md#uji-privat-di-hp) memakai alamat tetap yang sama. Chrome menampilkan **Daftar akun** dan tiga kolom formulir. Uji lokal `test:r17:links`, `test:r17:account` dan `test:account` lulus, termasuk konfirmasi lewat tautan dan kode, kirim ulang, penolakan alamat, batas kirim, serta login di profil lain. `test:r17`, `test:preview` dan simulasi Google lulus. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan layar 09 dan 12, menambah layar 33–36 dan mencocokkan tampilan HP, tablet dan desktop dengan website. Pemeriksaan 216 bingkai dan 2.712 interaksi lulus.
+
+**Terhambat** [Pendaftaran di luar tim](docs/R11-akun-dan-sinkronisasi.md#daftar-dengan-email-dan-kata-sandi) memerlukan SMTP khusus dan uji pengiriman nyata. Untuk uji dua arah di HP fisik, pakai akun yang sama, ubah penanda *Parts of Speech* dari laptop lalu kembalikan dari HP. Cocokkan progres setelah muat ulang serta data tamu lama di alamat asal.
 
 ## Prioritas 2 · Kualitas dan keandalan
 

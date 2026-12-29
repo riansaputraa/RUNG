@@ -29,12 +29,7 @@ export async function verify(site,url,mail,links=false){
   const btn=(p,name)=>p.getByRole('button',{name,exact:true});
   const synced=p=>p.locator('.account-box [role=status]').filter({hasText:'Tersinkron di akun'}).waitFor();
   const fit=async p=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  const login=async(p,email,recovery=false)=>{
-    await go(p,'akun');
-    await btn(p,recovery?'Pulihkan akses':'Tautan email').click();
-    await p.fill('input[type=email]',email);
-    await btn(p,'Kirim email masuk').click();
-    await p.getByText('Periksa emailmu',{exact:true}).waitFor();
+  const confirmEmail=async(p,email)=>{
     if(links){
       const link=await mail(email);
       // The hosted project's Site URL differs from the preview URL.
@@ -56,6 +51,75 @@ export async function verify(site,url,mail,links=false){
     await p.locator('.account-box h2').filter({hasText:email}).waitFor();
     await synced(p);
     await fit(p);
+  };
+  const login=async(p,email,recovery=false)=>{
+    await go(p,'akun');
+    await btn(p,recovery?'Pulihkan akses':'Tautan email').click();
+    await p.fill('input[type=email]',email);
+    await btn(p,'Kirim email masuk').click();
+    await p.getByText('Periksa emailmu',{exact:true}).waitFor();
+    await confirmEmail(p,email);
+  };
+  const register=async(p,email)=>{
+    const password=randomBytes(20).toString('base64url')+'!9aA';
+    const signup=url+'/auth/v1/signup**';
+    let requests=0;
+    await p.route(signup,route=>{
+      requests++;
+      if(requests===1)return route.fulfill({status:429,json:{error_code:'over_email_send_rate_limit',msg:'limit'}});
+      if(requests===2)return route.fulfill({status:400,json:{error_code:'email_address_not_authorized',msg:'Not allowed'}});
+      return route.continue();
+    });
+    await go(p,'akun');
+    await p.fill('[type=email]',email);
+    await p.fill('[name=password]','not-reused');
+    await btn(p,'Daftar akun').tap();
+    assert.equal(await p.inputValue('[type=email]'),email);
+    assert.equal(await p.inputValue('[name=password]'),'');
+    assert.equal(await p.locator('[autocomplete=new-password]').count(),2);
+    await fit(p);
+    for(const name of ['password','confirmation'])await p.fill('[name='+name+']','short');
+    await btn(p,'Buat akun').tap();
+    assert.equal(await p.locator('[name=password]').evaluate(el=>el.validity.tooShort),true);
+    await p.fill('[name=password]',password);
+    await p.fill('[name=confirmation]',password+'x');
+    await btn(p,'Buat akun').tap();
+    await p.getByText('Kedua kata sandi belum sama.').waitFor();
+    assert.equal(requests,0);
+    await p.fill('[name=confirmation]',password);
+    await p.press('[name=confirmation]','Enter');
+    await p.getByText(/Batas pengiriman email tercapai/).waitFor();
+    await btn(p,'Buat akun').tap();
+    await p.getByText(/terbatas untuk tim penguji/).waitFor();
+    await btn(p,'Buat akun').tap();
+    const confirm=p.getByRole('heading',{name:'Konfirmasi emailmu',exact:true});
+    await confirm.waitFor();
+    assert.equal(requests,3);
+    assert.equal(await p.locator('[type=password]').count(),0);
+    assert.equal(await p.evaluate(p=>[...Object.values(localStorage),...Object.values(sessionStorage),location.href].some(v=>v.includes(p)),password),false);
+    await fit(p);
+    if(links){
+      // Exercise the unconfirmed sign-in path and use only the newest PKCE link.
+      await mail(email);
+      await btn(p,'Kembali ke masuk').tap();
+      await p.fill('[name=password]',password);
+      await btn(p,'Masuk').tap();
+      await confirm.waitFor();
+      // The isolated local mail server enforces a one-second delay between sends.
+      await new Promise(r=>setTimeout(r,1100));
+      await btn(p,'Kirim ulang konfirmasi').tap();
+      await p.getByText(/Periksa email terbaru/).waitFor();
+    }
+    await confirmEmail(p,email);
+    const other=await device(757);
+    await go(other,'akun');
+    await other.fill('[type=email]',email);
+    await other.fill('[name=password]',password);
+    await btn(other,'Masuk').click();
+    await synced(other);
+    await fit(other);
+    await other.context().close();
+    console.log('Lulus — daftar email dan kata sandi, validasi, 429, konfirmasi, lalu masuk di profil lain.');
   };
   const history=async(p,n)=>{
     await go(p,'progres');
@@ -209,7 +273,7 @@ export async function verify(site,url,mail,links=false){
     await btn(mobile,'Keluar dari akun').click();
     await mobile.locator('input[type=email]').waitFor();
     await note(mobile,'');
-    await login(mobile,second);
+    await register(mobile,second);
     await btn(mobile,'Tetap pisahkan').click();
     await go(mobile,'belajar/present');
     await mobile.getByRole('button',{name:'Latih 10 kata',exact:true}).waitFor();

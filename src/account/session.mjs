@@ -12,6 +12,7 @@ export function session(url,key){
   const client=createClient(url,key,{auth:{
     flowType:'pkce',detectSessionInUrl:false,storageKey:'rung.auth.'+new URL(url).host
   }});
+  const emailRedirectTo=new URL('./',location.href).href;
   let accessError='';
   let user,cacheKey,state,reload,notify=()=>{},pending,timer,stopped=false;
   let status='',guest=false;
@@ -155,12 +156,14 @@ export function session(url,key){
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     accessError:()=>accessError,
     signIn:(email,password)=>client.auth.signInWithPassword({email,password}),
+    signUp:(email,password)=>client.auth.signUp({email,password,options:{emailRedirectTo}}),
+    resendConfirmation:email=>client.auth.resend({type:'signup',email,options:{emailRedirectTo}}),
     google:(token,nonce)=>client.auth.signInWithIdToken({provider:'google',token,nonce}),
     setPassword:password=>client.auth.updateUser({password}),
     request(email,recovery){
       accessError='';
       return client.auth.signInWithOtp({email,options:{
-        shouldCreateUser:!recovery,emailRedirectTo:new URL('./',location.href).href
+        shouldCreateUser:!recovery,emailRedirectTo
       }});
     },
     verify:(email,token)=>client.auth.verifyOtp({email,token,type:'email'})};

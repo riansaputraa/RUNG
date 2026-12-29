@@ -40,7 +40,9 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji privat di HP
 
-Simpan alamat tetap privat dari QR di browser HP. Alamat itu mengarah ke [versi dengan login kata sandi](https://vercel.com/rung10/rung-r17-preview/CiLgQqD1BJQ2HtwR3f7B5BfD4iwi) di proyek `rung-r17-preview`. [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
+Simpan alamat tetap privat dari QR di browser HP. Alamat itu mengarah ke [versi dengan pendaftaran dan login kata sandi](https://vercel.com/rung10/rung-r17-preview/EqC7H4T9oKg4YQjsXg1YuNMsQhBf) di proyek `rung-r17-preview`. Untuk akun baru, ikuti [panduan pendaftaran](R11-akun-dan-sinkronisasi.md#daftar-dengan-email-dan-kata-sandi). Untuk uji sinkronisasi, gunakan akun yang sama di kedua perangkat.
+
+[Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 
 1. Jika belum punya kata sandi, buka [Akun di laptop](http://127.0.0.1:4190/#akun) di profil Chrome yang sudah masuk ke RUNG. Pilih **Atur kata sandi**, ketik kata sandi unik minimal 12 karakter dua kali lalu pilih **Simpan kata sandi**.
 2. Di HP, buka alamat tetap dengan Chrome atau Safari. Masuk ke Vercel dengan akun pemilik proyek jika diminta. Di halaman **Akun dan sinkronisasi** (`#akun`), pilih **Kata sandi**. Gunakan email RUNG yang sama dengan di laptop dan kata sandi tadi, lalu pilih **Masuk**. [Panduan R11](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali) juga menjelaskan pemulihan akses.
@@ -64,7 +66,7 @@ Proyek pratinjau tidak terhubung ke GitHub. Untuk memperbaruinya, unggah build k
 | Pemeriksaan | Hasil |
 | --- | --- |
 | `npm run test:r17` | Chrome 360, 390, 757 dan 1280 px. Enam menu, kedua tema, tampilan tanpa blur, tautan lama, pencarian *went*, jadwal Review, catatan, kata pribadi, posisi hafalan, target, draf dan muat ulang. Uji 360 px juga menyimulasikan browser tanpa CSS Scope. |
-| `npm run test:r17:links` | Pendaftaran dan login melalui tautan email bawaan Supabase Auth lokal di tab baru, pembaruan tab awal, pembersihan URL, kode tanpa verifier, pesan kedaluwarsa serta sinkronisasi dua profil. |
+| `npm run test:r17:links` | Daftar dengan kata sandi, simulasi batas kirim dan alamat tidak diizinkan, login sebelum konfirmasi, kirim ulang dan konfirmasi lewat tautan di tab baru, pembersihan URL, pesan kedaluwarsa serta sinkronisasi dua profil. |
 | `npm run test:r17:account` | Kode angka di dua profil Chrome terpisah menggunakan PostgreSQL, Supabase Auth, PostgREST dan email lokal. Masuk, pemulihan, gabung, sinkronisasi, luring, keluar, pergantian akun serta izin pengelola lulus. Lihat [persiapan R11](R11-akun-dan-sinkronisasi.md#menyiapkan-ulang-pengujian). |
 | `npm run test:preview` dengan `QA_PREVIEW_URL=http://127.0.0.1:4190/` | Aset, navigasi keyboard, catatan 2.993 karakter, koreksi, pemulihan audio dan riwayat lulus di 360 dan 1280 px. |
 | `npm run test:sentence` dengan `QA_URL=http://127.0.0.1:4190/` | Empat ukuran lulus untuk materi R18, dua halaman cetak, PDF, hasil latihan, catatan, Review dan Progres. |

@@ -12,11 +12,20 @@ Buka [demo akun lokal](http://127.0.0.1:57451/#akun) saat `npm run demo:account`
 
 Port 57451 memiliki penyimpanan terpisah dari [mode tamu di 4173](http://127.0.0.1:4173/). Data di server demo dihapus saat proses dihentikan dengan Ctrl+C. Gunakan profil sementara yang baru jika demo dimulai ulang. Jangan memasukkan email pribadi atau data belajar asli ke demo.
 
+## Daftar dengan email dan kata sandi
+
+1. Di browser yang belum masuk ke RUNG, buka **Profil belajar → Masuk atau daftar → Daftar akun**. Jika sudah punya akun untuk email tersebut, pilih **Masuk**. Gunakan profil browser lain untuk mencoba pendaftaran tanpa keluar dari akun utama.
+2. Isi email, kata sandi unik minimal 12 karakter dan ulangi kata sandi. Tekan **Buat akun**. [Supabase Auth](https://supabase.com/docs/reference/javascript/auth-signup) menangani pendaftaran. Kata sandi tidak ikut disimpan dalam progres belajar.
+3. Buka tautan konfirmasi terbaru di browser dan profil yang dipakai mendaftar. Jika menerima kode angka, pilih **Emailmu berisi kode?**, masukkan kode lalu tekan **Masuk**. Setelah berhasil, periksa akun tujuan sebelum menggabungkan progres tamu.
+4. Jika email belum sampai, cek alamat dan folder spam. Pilih **Kirim ulang konfirmasi** jika perlu. Saat masuk dengan kata sandi sebelum konfirmasi, RUNG membuka kembali langkah ini. Jika batas pengiriman tercapai, tunggu sebelum meminta lagi.
+
+Pada 29 Desember 2026, RUNG masih memakai pengirim bawaan Supabase untuk pengujian internal. Konfirmasi email tetap aktif. Siapkan [SMTP khusus](https://supabase.com/docs/guides/auth/auth-smtp) sebelum mengundang pengguna di luar tim. Simpan kredensial pengirim hanya di pengaturan SMTP Supabase. Uji pendaftaran, konfirmasi dan pemulihan dengan alamat uji di luar tim setelah pengirim aktif.
+
 ## Masuk tanpa meminta email setiap kali
 
 1. Di perangkat yang sudah masuk, periksa email pada **Akun dan sinkronisasi**. Tunggu **Tersinkron di akun**. Pilih **Atur kata sandi**, masukkan kata sandi unik minimal 12 karakter dua kali dan pilih **Simpan kata sandi**. Perangkat lain mungkin perlu masuk lagi.
 2. Di perangkat kedua buka **Profil belajar → Masuk atau daftar → Kata sandi**. Gunakan email RUNG yang sama dan kata sandi tadi. [Supabase Auth](https://supabase.com/docs/guides/auth/passwords) memeriksa kata sandi. RUNG tidak memasukkannya ke data progres.
-3. Untuk akun baru, pilih **Daftar lewat email** dan konfirmasikan alamat sebelum mengatur kata sandi. Jika lupa kata sandi dan semua sesi sudah berakhir, pilih **Pulihkan akses**. Buka tautan di browser yang meminta email, lalu pilih **Atur kata sandi**. Pemulihan memakai tautan masuk untuk akun yang sudah ada.
+3. Jika lupa kata sandi dan semua sesi sudah berakhir, pilih **Pulihkan akses**. Buka tautan di browser yang meminta email, lalu pilih **Atur kata sandi**. Pemulihan memakai tautan masuk untuk akun yang sudah ada.
 
 Bila muncul `over_email_send_rate_limit`, server menolak permintaan email. Hindari mengulang permintaan saat batas masih berlaku. [Layanan email bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi untuk anggota tim proyek dan saat ini mengizinkan dua pesan per jam per proyek. Untuk pengguna umum, siapkan SMTP khusus. Konfirmasi alamat tetap aktif.
 
