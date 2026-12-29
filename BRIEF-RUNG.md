@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat) setelah [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data).
+**Prioritas berikutnya** — [R23A Beranda ringkas dan alur setelah masuk](#r23a-beranda-ringkas-dan-alur-setelah-masuk) sebelum [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R24”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R24”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R23A”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R23A”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -21,7 +21,7 @@
 | Prioritas sebelum build · Grammar dasar | [R18 Susunan kalimat dan pemilihan predikat](#r18-susunan-kalimat-dan-pemilihan-predikat) |
 | Desain sebelum migrasi | [R17A Design System & Liquid Glass UI](#r17a-design-system--liquid-glass-ui) |
 | Prioritas 1 · Migrasi setelah R17A | [R17 Bangun website dengan React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) |
-| Prioritas 2 · Kualitas dan keandalan | [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) → [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus) → [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal) → [R22 Optimalisasi performa](#r22-optimalisasi-performa) → [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data) → [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat) |
+| Prioritas 2 · Kualitas dan keandalan | [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) → [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus) → [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal) → [R22 Optimalisasi performa](#r22-optimalisasi-performa) → [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data) → [R23A Beranda ringkas dan alur setelah masuk](#r23a-beranda-ringkas-dan-alur-setelah-masuk) → [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat) |
 | Prioritas 3 · Materi pembelajaran | [R25 Kurikulum bahasa Inggris lengkap](#r25-kurikulum-bahasa-inggris-lengkap) → [R26 Grammar Book](#r26-grammar-book) → [R27 Reading Corner](#r27-reading-corner) → [R28 Listening Library](#r28-listening-library) |
 | Prioritas 4 · Kenyamanan dan pengelolaan | [R29 Mode gelap dan personalisasi](#r29-mode-gelap-dan-personalisasi) → [R30 Mode offline dan PWA](#r30-mode-offline-dan-pwa) → [R31 Pencarian global](#r31-pencarian-global) → [R32 Kamus personal lanjutan](#r32-kamus-personal-lanjutan) → [R33 Masukan dan pelaporan bug](#r33-masukan-dan-pelaporan-bug) → [R34 Dasbor admin lanjutan](#r34-dasbor-admin-lanjutan) |
 | Prioritas 5 · Praktik dan ujian | [R35 Pronunciation Practice](#r35-pronunciation-practice) → [R36 Writing Practice](#r36-writing-practice) → [R37 Speaking Practice](#r37-speaking-practice) → [R38 Simulasi ujian lanjutan](#r38-simulasi-ujian-lanjutan) |
@@ -442,6 +442,17 @@
 **Figma 29 Desember 2026** — [Layar 31–32 dan 37–38](docs/R02-jalur-belajar.md#desain-website-di-figma) diselaraskan dengan website untuk HP, tablet dan desktop pada dua tema. Perbandingan visual serta 102 interaksi diperiksa. Audit halaman 05 mencatat 228 bingkai, 2.870 interaksi dan nol tujuan navigasi putus.
 
 **Akses berbagi 29 Desember 2026** — Saat diperiksa kembali, [alamat tetap R23](https://rung-r17-hp-rung10.vercel.app/) sudah bisa dibuka tanpa akun Vercel. Halaman, skrip React dan Kamus merespons HTTP 200 tanpa sesi. Uji tamu di Chrome pada 360 dan 1280 piksel lulus, termasuk catatan, Review, audio dan muat ulang. Uji awal melewati batas delapan detik saat memuat ulang. Uji ulang memakai batas 45 detik di salinan tes sementara. Status ini berlaku untuk pratinjau. Keputusan rilis R39 tetap terbuka.
+
+### R23A Beranda ringkas dan alur setelah masuk
+
+**Hasil yang dicari** — Pengunjung baru langsung tahu harus mulai dari mana. Setelah daftar atau masuk, pelajar tiba di Beranda dan bisa langsung belajar.
+
+- [ ] Tampilkan satu langkah utama tanpa perlu menggulir. Untuk pemula, beri judul materi pertama, penjelasan singkat dan tombol **Mulai belajar**. Untuk pelajar lama, tampilkan **Lanjut belajar** sesuai jalur dan progres terakhir.
+- [ ] Ringkas target dan agenda. Pindahkan rincian, daftar materi serta paket latihan ke menu terkait. Pertahankan enam menu utama dan akses ke tes awal tanpa menumpuk tombol di Beranda.
+- [ ] Setelah daftar atau masuk lewat Google maupun email dan kata sandi, arahkan ke `#beranda` sekali saat sesi aktif. Tunggu konfirmasi email bila perlu. Pertahankan pemulihan sandi, pesan gagal dan akses **Akun dan sinkronisasi** dari profil. Tawarkan pilihan gabung atau pisahkan progres tamu tanpa menghalangi belajar.
+- [ ] **Uji** — Minta pengguna baru memulai materi tanpa arahan. Uji daftar, masuk, batal dan lanjut belajar di HP, tablet dan desktop. Pastikan muat ulang tidak mengalihkan halaman lain, progres tetap utuh dan tautan prototipe Figma sesuai.
+
+**29 Desember 2026** — Brief ditambahkan sebelum R24 agar alur baru ikut diuji lintas perangkat. Implementasi belum dimulai.
 
 ### R24 Pengujian lintas perangkat
 
