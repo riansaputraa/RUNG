@@ -5,20 +5,39 @@ const itpPlayer=(()=>{
   const sound=new Audio();
   let pending,url,owner=null,blocked=false,failed=false;
   const status=()=>failed?'error':!url?'loading':blocked?'blocked':'ready';
+  function loadTrack(value){
+    return new Promise((resolve,reject)=>{
+      const done=error=>{
+        sound.onloadedmetadata=sound.onerror=null;
+        clearTimeout(timeout);
+        if(error)reject(error);
+        else resolve(value);
+      };
+      const timeout=setTimeout(()=>done(Error('Audio timeout')),15000);
+      sound.onloadedmetadata=()=>done();
+      sound.onerror=()=>done(sound.error);
+      sound.preload='auto';
+      sound.src=value;
+      sound.load();
+    });
+  }
   function prepare(){
     if(pending)return pending;
     failed=false;
     // A local blob allows an exact resume even on static hosts without Range.
     pending=(async()=>{
-      if(location.protocol==='file:')return src;
+      if(location.protocol==='file:')return loadTrack(src);
       const response=await fetch(src);
       if(!response.ok)throw Error();
-      return URL.createObjectURL(await response.blob());
-    })().then(value=>{
-      url=value;
-      sound.src=value;
-      sound.preload='auto';
-    }).catch(()=>{failed=true;pending=null});
+      const blob=URL.createObjectURL(await response.blob());
+      try{return await loadTrack(blob)}
+      catch(error){
+        URL.revokeObjectURL(blob);
+        if(error.code!==4)throw error;
+        // WebKit can reject blob MP3s. Verify the direct file before starting the timer.
+        return loadTrack(src);
+      }
+    })().then(value=>{url=value}).catch(()=>{failed=true;pending=null});
     return pending;
   }
   function stop(){
@@ -57,7 +76,7 @@ const itpPlayer=(()=>{
     if(owner!==d.started)play(d);
     follow(d);
   }
-  sound.addEventListener('error',()=>{failed=true});
+  sound.addEventListener('error',()=>{if(url)failed=true});
   sound.addEventListener('pause',()=>{if(owner&&!sound.ended)blocked=true});
   sound.addEventListener('playing',()=>{blocked=false});
   return {mount,status,prepare,retry,follow};

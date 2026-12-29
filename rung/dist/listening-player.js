@@ -108,7 +108,15 @@ const listeningPlayer=(()=>{
       if(retrying&&document.activeElement===document.body)toggle.focus({preventScroll:true});
       retrying=false;
     };
-    audio.onerror=failed;
+    audio.onerror=()=>{
+      // Some media engines decode MP3 over HTTP but reject the same bytes as a blob.
+      if(!request.signal.aborted&&source?.startsWith('blob:')&&audio.error?.code===4){
+        URL.revokeObjectURL(source);
+        source=listening.pack.src;
+        audio.src=source;
+        audio.load();
+      }else failed();
+    };
     audio.onplay=()=>{buttonState();tick()};
     audio.onpause=()=>{buttonState();update()};
     audio.onended=()=>{clip=null;buttonState();update()};

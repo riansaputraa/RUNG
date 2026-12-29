@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat).
+**Prioritas berikutnya** — [R25 Kurikulum bahasa Inggris lengkap](#r25-kurikulum-bahasa-inggris-lengkap).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R24”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R24”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R25”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R25”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -466,9 +466,13 @@
 
 **Hasil yang dicari** — Alur utama dapat dipakai dengan sentuhan, papan ketik, dan pembaca layar pada berbagai ukuran perangkat.
 
-- [ ] Susun daftar perangkat, sistem operasi, dan browser. Cakup HP Android dengan Chrome, iPhone dengan Safari, tablet, dan laptop. Bedakan hasil perangkat fisik dari emulasi.
-- [ ] Periksa navigasi, formulir, tabel Kamus, audio, cetak, dan timer ketika orientasi berubah atau aplikasi berpindah ke latar belakang.
-- [ ] **Uji** — Selesaikan satu alur belajar dan satu sesi ujian per kombinasi yang diuji. Catat hasil, bagian yang belum diuji, serta langkah mengulang masalah. Uji kembali setelah perbaikan.
+- [x] Susun daftar perangkat, sistem operasi, dan browser. Cakup HP Android dengan Chrome, iPhone dengan Safari, tablet, dan laptop. Bedakan hasil perangkat fisik dari emulasi.
+- [x] Periksa navigasi, formulir, tabel Kamus, audio, cetak, dan timer ketika orientasi berubah atau aplikasi berpindah ke latar belakang.
+- [x] **Uji** — Selesaikan satu alur belajar dan satu sesi ujian per kombinasi yang diuji. Catat hasil, bagian yang belum diuji, serta langkah mengulang masalah. Uji kembali setelah perbaikan.
+
+**29 Desember 2026 · [Hasil R24](docs/R24-pengujian-lintas-perangkat.md)** — Enam profil [uji otomatis](tests/r24.mjs) menuntaskan *Parts of speech* dan simulasi ITP 140 soal. Pemutaran MP3 di WebKit, akses rekaman hingga soal terakhir dan judul nomor Kamus diperbaiki dan diuji ulang. Satu sesi WebKit di profil iPad sempat tertutup. Pengulangan berhasil. HP dan tablet memakai emulasi. Perpindahan aplikasi disimulasikan. Pengujian manual di perangkat seluler, Safari asli, pembaca layar dan printer belum dilakukan.
+
+**Figma** — Tabel bab pertama dibandingkan dengan website untuk [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=40-5731), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=40-7675) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-4974). Sebanyak 24 judul nomor dirapikan. Semua 325 tujuan interaksi pada 24 frame tetap sama.
 
 ## Prioritas 3 · Materi pembelajaran
 

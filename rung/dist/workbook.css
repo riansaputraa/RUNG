@@ -62,6 +62,15 @@
 .wb-reader .wb-group td svg { color:#01855d }
 .wb-reader .wb-paper { font-size:max(1cqw,12px) }
 .wb-reader .wb-group table { height:auto }
+.wb-reader .wb-group th:first-child { white-space:nowrap; padding-right:.15em }
+@media screen and (max-width:540px), screen and (min-width:1051px) {
+  .wb-reader .wb-columns>div th:first-child { width:2.2em }
+}
+@media screen and (max-width:440px) {
+  .wb-reader .wb-columns>div th:nth-child(2) { width:30% }
+  .wb-reader .wb-columns>div th:nth-child(3) { width:33% }
+  .wb-reader .wb-columns>div td:nth-child(3) { padding-right:.25em }
+}
 .wb-hidden .wb-id { visibility:hidden }
 .wb-forms { display:flex; gap:12px 22px; justify-content:center; flex-wrap:wrap }
 .wb-forms i { margin-top:4px }
