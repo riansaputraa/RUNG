@@ -78,6 +78,11 @@ async function check(width){
   site=react;
   await page.reload();
   await page.waitForSelector('header.modern nav');
+  assert.equal(await page.getAttribute('html','data-theme'),'dark');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('rung.theme')),null);
+  await use('[aria-label="Mode terang"]');
+  await page.reload();
+  await page.waitForSelector('html[data-theme="light"] header.modern nav');
   assert.equal(await page.innerText('.feedback'),feedback);
   assert.deepEqual(await read(),before);
 

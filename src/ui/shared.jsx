@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 
 // Only icon paths bundled with RUNG are inserted into the SVG.
 const symbols={
@@ -35,6 +35,10 @@ export function Item({to,icon,tone='',title,detail,side,...props}){
 
 export function Header({links,active}){
   const [dark,setDark]=useState(document.documentElement.dataset.theme==='dark');
+  useEffect(()=>{
+    const color=getComputedStyle(document.documentElement).getPropertyValue('--base').trim();
+    document.querySelector('meta[name="theme-color"]').content=color;
+  },[dark]);
   function toggle(){
     const theme=dark?'light':'dark';
     document.documentElement.dataset.theme=theme;

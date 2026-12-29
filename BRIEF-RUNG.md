@@ -458,6 +458,8 @@
 
 **Figma** — [Panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui. Layar 01 dan 02 mempertahankan tautan lama. Layar 39–44 memuat Beranda setelah masuk, materi, agenda, tes awal dan pilihan progres tamu. Beranda dibandingkan dengan website pada HP, tablet dan desktop. Pemeriksaan ulang 294 tautan prototipe R23A dan enam menu lulus untuk kedua tema.
 
+**29 Desember 2026 · Tema bawaan** — [Versi terbaru di Vercel](https://vercel.com/rung10/rung-r17-preview/D4fNQ8nC7tZ8BkLewgPNaqJJ8Ghc) membuka mode gelap saat belum ada pilihan. Uji Chrome lokal dan di [alamat tetap](https://rung-r17-hp-rung10.vercel.app/) lulus pada lebar 360, 390, 757 dan 1280 px dengan preferensi sistem terang. Pilihan terang dan gelap bertahan setelah berpindah halaman dan memuat ulang. R17, simulasi Google, R19–R22 dan R23A lulus. Beranda gelap dibandingkan dengan [Figma](docs/R02-jalur-belajar.md#desain-website-di-figma) untuk HP, tablet dan desktop. Seluruh 19 titik awal prototipe memakai mode gelap. Semua 264 tombol tema mengarah ke layar yang sama dalam tema lainnya.
+
 **Terhambat** Belum ada pengguna baru yang mencoba. Minta satu pengguna baru membuka pratinjau sebagai tamu dan mulai belajar tanpa petunjuk. Catat langkah pertama dan apakah materi berhasil terbuka.
 
 ### R24 Pengujian lintas perangkat

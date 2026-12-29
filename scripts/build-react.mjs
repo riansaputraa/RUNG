@@ -30,7 +30,16 @@ export async function buildReact(url,key,out=reactDir){
     glass,'}',read('src/ui/site.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
   writeFileSync(join(out,'react-ui.css'),css);
   const index=join(out,'index.html');
+  // Resolve the preference before styles load, even on a slow connection.
+  const theme=`<script>
+    if(window.CSSScopeRule){
+      let theme='dark';
+      try{if(localStorage.getItem('rung.theme')==='light')theme='light'}catch{}
+      document.documentElement.dataset.theme=theme;
+    }
+  </script>`;
   writeFileSync(index,read(index)
+    .replace('<link rel="icon"',theme+'\n  <link rel="icon"')
     .replace('href="./style.css"','href="./react-base.css"')
     .replace('</head>','  <link rel="stylesheet" href="./react-ui.css">\n</head>')
     .replace('<script defer src="./drill.js">','<script defer src="./react-ui.js"></script>\n  <script defer src="./drill.js">')

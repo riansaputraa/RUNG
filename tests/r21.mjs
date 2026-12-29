@@ -89,7 +89,7 @@ async function run(width){
       await page.reload();
       await use(page.locator('.finish a[href="#drilling"]'));
       assert.equal(await form.locator('[name=topic]').inputValue(),'order');
-      if(!full)await use(page.locator('[aria-label="Mode gelap"]'));
+      if(!full)await use(page.locator('[aria-label="Mode terang"]'));
     }
   }
   const history=await page.evaluate(()=>drilling.history);

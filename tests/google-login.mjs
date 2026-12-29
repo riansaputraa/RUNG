@@ -59,9 +59,9 @@ try{
   });
   assert.ok(prompted);
   assert.equal(id,clientId);
-  assert.equal(await p.evaluate(()=>google.accounts.id.theme),'outline');
-  await p.getByRole('button',{name:'Mode gelap'}).tap();
-  await p.waitForFunction(()=>google.accounts.id.theme==='filled_black');
+  assert.equal(await p.evaluate(()=>google.accounts.id.theme),'filled_black');
+  await p.getByRole('button',{name:'Mode terang'}).tap();
+  await p.waitForFunction(()=>google.accounts.id.theme==='outline');
   await google.tap();
   await p.getByRole('alert').filter({hasText:'Belum bisa masuk dengan Google'}).waitFor();
   assert.equal(exchange.grant,'id_token');
@@ -119,16 +119,16 @@ try{
   async function checkThemes(){
     const email=phone.locator('[name=email]');
     await email.fill('pelajar@example.test');
-    const light=await palette();
-    await phone.getByRole('button',{name:'Mode gelap'}).tap();
     const dark=await palette();
+    await phone.getByRole('button',{name:'Mode terang'}).tap();
+    const light=await palette();
     assert.ok(dark.length>=5);
     for(const [i,[background,color]] of dark.entries()){
       assert.notEqual(background,light[i][0]);
       assert.notEqual(color,light[i][1]);
     }
-    await phone.getByRole('button',{name:'Mode terang'}).tap();
-    assert.deepEqual(await palette(),light);
+    await phone.getByRole('button',{name:'Mode gelap'}).tap();
+    assert.deepEqual(await palette(),dark);
     assert.equal(await email.inputValue(),'pelajar@example.test');
     await email.clear();
   }

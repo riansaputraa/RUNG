@@ -38,9 +38,6 @@ async function check(width,theme){
     assert.ok(file.startsWith(site+sep));
     return route.fulfill({path:file});
   });
-  await page.addInitScript(([origin,value])=>{
-    if(location.origin===origin)localStorage.setItem('rung.theme',value);
-  },[url,theme]);
   const home=async(started=false)=>{
     await visible('.hero .cta');
     await page.evaluate(()=>document.fonts.ready);
@@ -55,6 +52,8 @@ async function check(width,theme){
     assert.equal(await page.locator('main .topics,main .tasks,main .daily,main .list').count(),0);
   };
   await at('beranda');
+  await visible('html[data-theme="dark"] .hero');
+  if(theme==='light')await use('[aria-label="Mode terang"]');
   if(theme==='dark')await page.addStyleTag({content:'*{backdrop-filter:none!important}.glass{background:var(--solid)!important}'});
   await home();
   assert.equal(await page.innerText('.hero h2'),'Parts of speech');
@@ -71,6 +70,7 @@ async function check(width,theme){
   await visible('[data-study-note="present"]');
   await page.reload();
   await visible('[data-study-note="present"]');
+  assert.equal(await page.getAttribute('html','data-theme'),theme);
   assert.equal(await page.inputValue('[data-study-note]'),'Catatan tamu');
   for(const hash of ['tes-awal','rencana']){
     await at('beranda');

@@ -53,8 +53,8 @@ async function check(width,theme){
   };
   await p.goto(base+'#beranda');
   await el('.home-summary').waitFor();
-  if(theme==='dark'){
-    await use('[aria-label="Mode gelap"]');
+  if(theme==='light')await use('[aria-label="Mode terang"]');
+  else{
     await p.addStyleTag({content:'*{backdrop-filter:none!important}'});
   }
   assert.ok(!requests.some(v=>/\.(json|mp3)$/.test(v)));

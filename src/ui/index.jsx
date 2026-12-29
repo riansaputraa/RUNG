@@ -8,9 +8,6 @@ import {navigationState,startNavigation} from './navigation.mjs';
 // The established hash router, storage and authentication stay in charge of navigation.
 // One owner per DOM subtree. Unmount React before the old reader or quiz takes over.
 let bar,screen,active,revision=0;
-try{
-  document.documentElement.dataset.theme=localStorage.getItem('rung.theme')==='dark'?'dark':'light';
-}catch{document.documentElement.dataset.theme='light'}
 
 function draw(){
   const {Page,props}=active;

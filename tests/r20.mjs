@@ -49,6 +49,7 @@ async function check(width){
   };
   await p.goto(base+'#kamus/cari/bank');
   await p.locator('.wb-reviewed').first().waitFor();
+  await use(p.locator('[aria-label="Mode terang"]'));
   const results=p.locator('.wb-result');
   const meanings=p.locator('.wb-result strong');
   const button=results.nth(1).locator('[data-report]');

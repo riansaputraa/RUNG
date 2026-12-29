@@ -99,6 +99,7 @@ async function check(width){
     await p.waitForFunction(()=>scrollY===0);
   }
   await go('beranda','.hero');
+  await use('[aria-label="Mode terang"]');
   await audit('beranda');
   await use('[data-action="search"]');
   await visible('dialog[open]');

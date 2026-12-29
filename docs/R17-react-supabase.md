@@ -10,7 +10,7 @@ Tanpa konfigurasi akun, build memakai mode tamu. Versi lama di `rung/dist/` masi
 
 ## Apa yang berpindah
 
-[Komponen React](../src/ui/) menangani navigasi, Beranda, katalog Belajar, tiga tab Kamus, Review, Bank Soal dan Progres. Tampilan memakai token, ilustrasi dan aturan tata letak dari [R17A](R17A-design-system.md). Target harian mengikuti jumlah soal yang tersimpan. Menit di agenda mengikuti rencana belajar. Pilihan tema disimpan pada perangkat di `rung.theme`.
+[Komponen React](../src/ui/) menangani navigasi, Beranda, katalog Belajar, tiga tab Kamus, Review, Bank Soal dan Progres. Tampilan memakai token, ilustrasi dan aturan tata letak dari [R17A](R17A-design-system.md). Target harian mengikuti jumlah soal yang tersimpan. Menit di agenda mengikuti rencana belajar. RUNG membuka mode gelap saat kunjungan pertama. Pilih ikon matahari untuk beralih ke mode terang atau ikon bulan untuk kembali ke mode gelap. RUNG membaca pilihan tersimpan di `rung.theme` sebelum menampilkan halaman. Pilihan ini berlaku per browser dan alamat situs.
 
 Sejak R23A, **Mulai belajar** membuka materi pertama dan **Lanjut belajar** mengikuti jalur serta progres pelajar. **Agenda** memuat rencana lengkap. Pilih target untuk mengubah jumlah soal atau buka **Progres** untuk melihat rinciannya. Katalog, kata hari ini dan saran belajar ada di **Belajar**. Paket latihan ada di **Bank Soal**. Beranda hanya membaca ringkasan agenda saat dibuka.
 
@@ -46,7 +46,7 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji pratinjau di HP
 
-Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada pemeriksaan 29 Desember 2026, siapa pun yang memiliki alamat ini bisa mencoba [versi R23A](https://vercel.com/rung10/rung-r17-preview/J6MLQcsdQhYRkcws4Z6cawhEbw5z) tanpa akun Vercel. Progres tamu disimpan di browser masing-masing. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
+Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada pemeriksaan 29 Desember 2026, siapa pun yang memiliki alamat ini bisa mencoba [versi R23A](https://vercel.com/rung10/rung-r17-preview/D4fNQ8nC7tZ8BkLewgPNaqJJ8Ghc) tanpa akun Vercel. Progres tamu disimpan di browser masing-masing. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
 
 [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 
