@@ -18,8 +18,8 @@ export function Icon({name,size=20}){
 export function Classic({html,className='',id}){
   return html?<div id={id} className={'classic '+className} dangerouslySetInnerHTML={{__html:html}}/>:null;
 }
-export function Go({to,children,kind='cta'}){
-  return <a className={kind} href={'#'+to}>{children}<Icon name="arrow" size={18}/></a>;
+export function Go({to,children,kind='cta',onClick}){
+  return <a className={kind} href={'#'+to} onClick={onClick}>{children}<Icon name="arrow" size={18}/></a>;
 }
 export function Heading({title,children}){
   return <div className="heading"><h1>{title}</h1>{children}</div>;

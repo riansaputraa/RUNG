@@ -52,7 +52,7 @@ async function check(width,theme){
     await p.press('.wb-query input','Enter');
   };
   await p.goto(base+'#beranda');
-  await el('.goal').waitFor();
+  await el('.home-summary').waitFor();
   if(theme==='dark'){
     await use('[aria-label="Mode gelap"]');
     await p.addStyleTag({content:'*{backdrop-filter:none!important}'});

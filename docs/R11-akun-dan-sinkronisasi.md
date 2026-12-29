@@ -6,11 +6,17 @@ Buka [demo akun lokal](http://127.0.0.1:57451/#akun) saat `npm run demo:account`
 
 1. Pilih **Lanjut sebagai tamu**. Buka materi, buat catatan, lalu selesaikan latihan.
 2. Buka **Profil belajar → Masuk atau daftar → Daftar akun**. Gunakan `satu@example.test` dan kata sandi khusus demo minimal 12 karakter. Pilih **Buat akun**, lalu buka **Kotak masuk uji** di bagian atas. Kembali ke tab pertama, buka **Emailmu berisi kode?**, isi kode dan pilih **Konfirmasi email**.
-3. Pilih **Gabungkan progres tamu** untuk memindahkan progres ke akun. Salinan tamu dihapus sesudah server mengonfirmasi penyimpanan jika isinya masih sama. **Tetap pisahkan** menyimpan data tamu di browser tanpa mengirimkannya ke akun.
+3. Dari Beranda, buka **Profil belajar**, lalu **Akun dan sinkronisasi**. Pilih **Gabungkan progres tamu** untuk memindahkan progres ke akun. Salinan tamu dihapus sesudah server mengonfirmasi penyimpanan jika isinya masih sama. **Tetap pisahkan** menyimpan data tamu di browser tanpa mengirimkannya ke akun.
 4. Buka demo di profil browser lain atau jendela privat. Masukkan email dan kata sandi tadi, lalu pilih **Masuk**. Periksa catatan dan jumlah hasil di **Progres**.
 5. Pilih **Profil belajar → Akun dan sinkronisasi → Keluar dari akun**. Ulangi pendaftaran dengan `dua@example.test` untuk memeriksa pemisahan akun.
 
 Port 57451 memiliki penyimpanan terpisah dari [mode tamu di 4173](http://127.0.0.1:4173/). Data di server demo dihapus saat proses dihentikan dengan Ctrl+C. Gunakan profil sementara yang baru jika demo dimulai ulang. Jangan memasukkan email pribadi atau data belajar asli ke demo.
+
+## Setelah masuk
+
+RUNG membuka **Beranda** sekali saat sesi baru aktif. Jika pendaftaran membutuhkan konfirmasi, selesaikan konfirmasi terlebih dahulu. Saat memulihkan kata sandi, RUNG tetap membuka pengaturan sandi. Kamu bisa memuat ulang materi tanpa kehilangan halaman yang sedang dibaca.
+
+Dalam versi React, pilih **Mulai belajar** atau **Lanjut belajar**. Jika ada progres tamu, kamu bisa langsung belajar dan memutuskan nanti. Pilih **Gabungkan atau pisahkan** di Beranda atau buka **Profil belajar** lalu **Akun dan sinkronisasi**. Periksa email tujuan sebelum menggabungkan data.
 
 ## Daftar dengan email dan kata sandi
 
@@ -34,7 +40,7 @@ Bila muncul `over_email_send_rate_limit`, server menolak permintaan email. Hinda
 1. Buka **Profil belajar → Masuk atau daftar** dan tekan **Continue with Google**. Tombol yang sama tersedia di **Daftar akun**. Kamu bisa melewati kolom email dan kata sandi.
 2. Pilih akun Google yang dipakai untuk belajar. Pada penggunaan pertama, periksa izin yang diminta Google. Nama tujuan bisa berupa domain proyek Supabase RUNG. Jalur ini tidak mengirim tautan lewat email.
 3. Jika sebelumnya sudah memakai RUNG, pilih alamat yang sama dengan email akun RUNG yang terverifikasi. [Supabase dapat menghubungkan identitas secara otomatis](https://supabase.com/docs/guides/auth/auth-identity-linking). Pastikan alamat dan progres yang muncul sesuai sebelum memilih **Gabungkan progres tamu**. Jika ragu, pilih **Tetap pisahkan**.
-4. Tunggu **Tersinkron di akun**. Jika membatalkan atau muncul pesan gagal, coba kembali dari halaman akun. Login kata sandi tetap tersedia.
+4. Setelah tiba di Beranda, buka **Profil belajar** lalu **Akun dan sinkronisasi** untuk memeriksa status **Tersinkron di akun**. Jika membatalkan atau muncul pesan gagal, coba kembali dari halaman akun. Login kata sandi tetap tersedia.
 
 ### Konfigurasi pengelola
 

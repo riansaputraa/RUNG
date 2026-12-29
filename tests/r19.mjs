@@ -104,6 +104,7 @@ async function check(width){
   await visible('dialog[open]');
   await p.keyboard.press('Escape');
   await p.locator('dialog').waitFor({state:'hidden'});
+  await nav('bank','#bank-search');
   await scrollPage();
   const bookmark='[data-save="p-parts"]';
   await use(bookmark);

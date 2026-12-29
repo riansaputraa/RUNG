@@ -290,6 +290,7 @@ function lesson(p){
     </article></div>`;
 }
 function canReview(attempt){
+  if(!Array.isArray(attempt?.order)||!attempt.order.length||typeof attempt.pack!=='string')return false;
   if(attempt.pack?.startsWith('ed_'))return attempt.order.length>0&&attempt.order.every(key=>editorial?.resolve(key)?.[0].id===attempt.pack);
   const focus=recommendations.get(attempt.pack);
   if(focus)return attempt.order.length>0&&attempt.order.every(key=>mistakeBook.resolve(key)?.[1].lesson===focus.lesson);
@@ -297,7 +298,8 @@ function canReview(attempt){
   if(attempt.pack===mistakeBook.id)return attempt.order.length>0&&attempt.order.every(key=>mistakeBook.resolve(key));
   if(lessonChecks.get(attempt.pack))return attempt.order.every(id=>lessonChecks.resolve(id)?.lesson===lessonChecks.get(attempt.pack).lesson);
   if(attempt.pack==='drill')return attempt.order.every(id=>drillBank.items.has(id));
-  return attempt.order.every(([id,slot])=>availablePacks.includes(byId(id))&&legacyQuestions.has(oldQuestionId(id,slot)));
+  // Keep incompatible records in storage and exports without breaking the learning path.
+  return attempt.order.every(key=>Array.isArray(key)&&availablePacks.includes(byId(key[0]))&&legacyQuestions.has(oldQuestionId(key[0],key[1])));
 }
 function histories(){
   return [db.history,drilling.history,study.checks.history,study.retries.history,study.listening.history];

@@ -110,14 +110,14 @@ export function session(url,key){
     report('Menyinkronkan progres…');
     return pending;
   }
-  function switchIdentity(){
+  function switchIdentity(destination='akun'){
     if(stopped)return;
     stopped=true;
     clearTimeout(timer);
     if(cacheKey)localStorage.removeItem(cacheKey);
     document.body.replaceChildren();
     try{sessionStorage.removeItem('rung.suggestion.v1')}catch{}
-    history.replaceState(null,'','#akun');
+    history.replaceState(null,'',location.pathname+'#'+destination);
     location.reload();
   }
   async function init(refresh,listener){
@@ -133,6 +133,7 @@ export function session(url,key){
           if(!result.error){
             user=result.data.session?.user;
             recovering=result.data.redirectType==='recovery';
+            if(user&&!recovering)history.replaceState(null,'',location.pathname+'#beranda');
           }
         }catch{/* A failed exchange must leave the guest's data accessible. */}
       }
@@ -144,7 +145,10 @@ export function session(url,key){
       if(event==='PASSWORD_RECOVERY'&&session?.user&&session.user.id!==user?.id){
         try{sessionStorage.setItem(resetHint,'1')}catch{}
       }
-      if(session?.user?.id!==user?.id)switchIdentity();
+      // Never move an existing session on refresh, focus or a token renewal.
+      if(session?.user?.id!==user?.id){
+        switchIdentity(event==='SIGNED_IN'&&session?.user?'beranda':'akun');
+      }
     });
     // A session may expire while this browser is closed. Preserve any unsent
     // edits from older versions for the original owner on next sign-in.

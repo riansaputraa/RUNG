@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R23A Beranda ringkas dan alur setelah masuk](#r23a-beranda-ringkas-dan-alur-setelah-masuk) sebelum [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat).
+**Prioritas berikutnya** — [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat). [R23A Beranda ringkas dan alur setelah masuk](#r23a-beranda-ringkas-dan-alur-setelah-masuk) masih menunggu uji pengguna baru.
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R23A”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R23A”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R24”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R23A”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -447,12 +447,18 @@
 
 **Hasil yang dicari** — Pengunjung baru langsung tahu harus mulai dari mana. Setelah daftar atau masuk, pelajar tiba di Beranda dan bisa langsung belajar.
 
-- [ ] Tampilkan satu langkah utama tanpa perlu menggulir. Untuk pemula, beri judul materi pertama, penjelasan singkat dan tombol **Mulai belajar**. Untuk pelajar lama, tampilkan **Lanjut belajar** sesuai jalur dan progres terakhir.
-- [ ] Ringkas target dan agenda. Pindahkan rincian, daftar materi serta paket latihan ke menu terkait. Pertahankan enam menu utama dan akses ke tes awal tanpa menumpuk tombol di Beranda.
-- [ ] Setelah daftar atau masuk lewat Google maupun email dan kata sandi, arahkan ke `#beranda` sekali saat sesi aktif. Tunggu konfirmasi email bila perlu. Pertahankan pemulihan sandi, pesan gagal dan akses **Akun dan sinkronisasi** dari profil. Tawarkan pilihan gabung atau pisahkan progres tamu tanpa menghalangi belajar.
+- [x] Tampilkan satu langkah utama tanpa perlu menggulir. Untuk pemula, beri judul materi pertama, penjelasan singkat dan tombol **Mulai belajar**. Untuk pelajar lama, tampilkan **Lanjut belajar** sesuai jalur dan progres terakhir.
+- [x] Ringkas target dan agenda. Pindahkan rincian, daftar materi serta paket latihan ke menu terkait. Pertahankan enam menu utama dan akses ke tes awal tanpa menumpuk tombol di Beranda.
+- [x] Setelah daftar atau masuk lewat Google maupun email dan kata sandi, arahkan ke `#beranda` sekali saat sesi aktif. Tunggu konfirmasi email bila perlu. Pertahankan pemulihan sandi, pesan gagal dan akses **Akun dan sinkronisasi** dari profil. Tawarkan pilihan gabung atau pisahkan progres tamu tanpa menghalangi belajar.
 - [ ] **Uji** — Minta pengguna baru memulai materi tanpa arahan. Uji daftar, masuk, batal dan lanjut belajar di HP, tablet dan desktop. Pastikan muat ulang tidak mengalihkan halaman lain, progres tetap utuh dan tautan prototipe Figma sesuai.
 
-**29 Desember 2026** — Brief ditambahkan sebelum R24 agar alur baru ikut diuji lintas perangkat. Implementasi belum dimulai.
+**29 Desember 2026** — [Pratinjau publik R23A](https://rung-r17-hp-rung10.vercel.app/#beranda) diperbarui di [Vercel](https://vercel.com/rung10/rung-r17-preview/J6MLQcsdQhYRkcws4Z6cawhEbw5z). Di Beranda React, **Mulai belajar** membuka *Parts of speech* pada jalur umum. **Lanjut belajar** mengikuti progres. Target dan agenda diringkas. Daftar materi, kata hari ini dan saran ada di Belajar. Paket latihan tersedia di Bank Soal.
+
+**Uji otomatis** — [R23A](tests/r23a.mjs) lulus di Chrome pada 360, 390, 757 dan 1280 px dalam tema terang dan gelap. R17, R19, R22 dan R23 lulus. Uji akun Supabase lokal dan simulasi Google mencakup konfirmasi, pembatalan, pemulihan sandi, pengalihan sekali, muat ulang serta pemisahan dan penggabungan progres tamu. Membuka Beranda tidak menulis ulang agenda. Riwayat berformat lama yang tidak dapat dibaca tetap tersimpan dan bisa diekspor. Uji perjalanan belajar di Vercel lulus pada 360, 757 dan 1280 px setelah batas tunggu dinaikkan sementara dari 8 ke 45 detik untuk pengujian jaringan. Ukuran layar diuji melalui emulasi.
+
+**Figma** — [Panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui. Layar 01 dan 02 mempertahankan tautan lama. Layar 39–44 memuat Beranda setelah masuk, materi, agenda, tes awal dan pilihan progres tamu. Beranda dibandingkan dengan website pada HP, tablet dan desktop. Pemeriksaan ulang 294 tautan prototipe R23A dan enam menu lulus untuk kedua tema.
+
+**Terhambat** Belum ada pengguna baru yang mencoba. Minta satu pengguna baru membuka pratinjau sebagai tamu dan mulai belajar tanpa petunjuk. Catat langkah pertama dan apakah materi berhasil terbuka.
 
 ### R24 Pengujian lintas perangkat
 

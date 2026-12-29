@@ -12,6 +12,10 @@ Tanpa konfigurasi akun, build memakai mode tamu. Versi lama di `rung/dist/` masi
 
 [Komponen React](../src/ui/) menangani navigasi, Beranda, katalog Belajar, tiga tab Kamus, Review, Bank Soal dan Progres. Tampilan memakai token, ilustrasi dan aturan tata letak dari [R17A](R17A-design-system.md). Target harian mengikuti jumlah soal yang tersimpan. Menit di agenda mengikuti rencana belajar. Pilihan tema disimpan pada perangkat di `rung.theme`.
 
+Sejak R23A, **Mulai belajar** membuka materi pertama dan **Lanjut belajar** mengikuti jalur serta progres pelajar. **Agenda** memuat rencana lengkap. Pilih target untuk mengubah jumlah soal atau buka **Progres** untuk melihat rinciannya. Katalog, kata hari ini dan saran belajar ada di **Belajar**. Paket latihan ada di **Bank Soal**. Beranda hanya membaca ringkasan agenda saat dibuka.
+
+[Alur masuk](R11-akun-dan-sinkronisasi.md#setelah-masuk) membawa pelajar ke Beranda saat sesi baru aktif. Jalankan `npm run test:r23a` untuk memeriksa langkah pertama, kelanjutan materi, pembatalan Google, akun simulasi dan progres tamu. Uji ini menggunakan Chrome di empat lebar layar dan kedua tema.
+
 Router lama tetap mengenali tautan yang dibagikan, termasuk `#kamus/topik/daily` dan `#vocabulary/bab/1`. Peta belajar, isi pelajaran, sesi latihan, pembaca bab, daftar kata pribadi, indeks kamus, grafik dan cetak memakai modul yang sudah diuji sebelumnya. Modul tersebut tetap menggunakan permukaan baca terang pada kedua tema. React melepaskan halaman sebelum latihan atau pembaca mengambil alih. Jika browser belum mengenali CSS `@scope`, RUNG memuat antarmuka lama.
 
 Build memakai daftar berkas publik [R15](R15-uji-sebelum-rilis.md). Berkas bacaan lokal dan tautan Drive pribadi tetap berada di luar build. Riwayat paket yang belum tersedia tetap disimpan.
@@ -42,13 +46,13 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji pratinjau di HP
 
-Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada pemeriksaan 29 Desember 2026, siapa pun yang memiliki alamat ini bisa mencoba [versi R23](https://vercel.com/rung10/rung-r17-preview/CqrTQh9f9KrTYG6MQdxy4AMn8DAe) tanpa akun Vercel. Progres tamu disimpan di browser masing-masing. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
+Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada pemeriksaan 29 Desember 2026, siapa pun yang memiliki alamat ini bisa mencoba [versi R23A](https://vercel.com/rung10/rung-r17-preview/J6MLQcsdQhYRkcws4Z6cawhEbw5z) tanpa akun Vercel. Progres tamu disimpan di browser masing-masing. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
 
 [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 
 1. Di laptop, buka [Akun](http://127.0.0.1:4190/#akun) di profil Chrome yang sudah masuk ke RUNG. Periksa email dan pastikan sinkronisasi selesai.
-2. Di HP, buka alamat tetap dengan Chrome atau Safari. Masuk ke Vercel dengan akun pemilik proyek jika diminta. Di halaman **Akun dan sinkronisasi** (`#akun`), pilih [Continue with Google](R11-akun-dan-sinkronisasi.md#daftar-dan-masuk-dengan-google) dan gunakan akun penguji yang sesuai dengan email di laptop. Jika sudah punya [kata sandi](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali), kamu juga bisa mengisi email dan kata sandi langsung lalu menekan **Masuk**.
-3. Tunggu **Tersinkron di akun** pada kedua perangkat. Catat status awal penanda *Parts of speech* di laptop, lalu ubah penandanya. Pilih **Sinkronkan sekarang** di halaman akun laptop. Tunggu sampai selesai, lakukan sinkronisasi di HP dan periksa penandanya. Kembalikan penanda ke status awal dari HP, sinkronkan dari HP lalu dari laptop dan periksa hasilnya setelah muat ulang.
+2. Di HP, buka alamat tetap dengan Chrome atau Safari. Di halaman **Akun dan sinkronisasi** (`#akun`), pilih [Continue with Google](R11-akun-dan-sinkronisasi.md#daftar-dan-masuk-dengan-google) dan gunakan akun penguji yang sesuai dengan email di laptop. Jika sudah punya [kata sandi](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali), kamu juga bisa mengisi email dan kata sandi langsung lalu menekan **Masuk**.
+3. Dari Beranda, buka **Profil belajar** lalu **Akun dan sinkronisasi**. Tunggu **Tersinkron di akun** pada kedua perangkat. Catat status awal penanda *Parts of speech* di laptop, lalu ubah penandanya. Pilih **Sinkronkan sekarang** di halaman akun laptop. Tunggu sampai selesai, lakukan sinkronisasi di HP dan periksa penandanya. Kembalikan penanda ke status awal dari HP, sinkronkan dari HP lalu dari laptop dan periksa hasilnya setelah muat ulang.
 4. Buka keenam menu, cari *went* di Kamus dan buka `#kamus/topik/daily`. Lanjutkan latihan dan muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan dan jadwal Review. Periksa progres tamu lama di alamat dan profil browser asal sebelum mengganti versi. Setiap alamat menyimpan data tamu sendiri. Jika ragu, pilih **Tetap pisahkan**.
 
 Pada 29 Desember 2026, Supabase mengizinkan empat alamat kembali, yaitu `http://127.0.0.1:4190/`, dua URL HTTPS pratinjau lama dan satu alamat HTTPS tetap. Semua alamat terdaftar persis dengan garis miring akhir. Site URL tetap `http://localhost:3000`.

@@ -104,7 +104,7 @@ async function check(width){
   };
   await menu('beranda','.hero');
   assert.match(await page.innerText('h1'),/Ayu/);
-  assert.match(await page.innerText('.dial'),/25/);
+  assert.match(await page.innerText('.home-summary'),/25 soal/);
   assert.match(await page.locator('body').evaluate(e=>getComputedStyle(e).fontFamily),/Jakarta/);
   await menu('belajar','.lesson-entry');
   assert.equal(await page.locator('.lesson-entry').count(),20);
@@ -158,14 +158,14 @@ async function check(width){
     await page.waitForSelector('nav [href="#'+path+'"][aria-current]');
     await layout(path+'-dark');
   }
-  await go('beranda','.goal');
+  await go('beranda','.home-summary');
   await page.addStyleTag({content:'*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.glass,nav{background:var(--solid)!important}'});
   await layout('opaque');
   assert.deepEqual(await read(),before);
   await use('[data-action=goal]');
   await page.fill('#settings input','15');
   await use('#settings button');
-  assert.match(await page.innerText('.dial'),/15/);
+  assert.match(await page.innerText('.home-summary'),/15 soal/);
   await use('.track-switch');
   await use('[data-track="itp"]');
   assert.match(await page.innerText('.hero'),/ITP/);

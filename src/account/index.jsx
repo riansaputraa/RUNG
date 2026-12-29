@@ -297,6 +297,7 @@ globalThis.rungAccount={
     if(account.snapshot().user)await account.content.init(lessons);
   },
   signedIn:()=>!!account.snapshot().user,
+  guestPending:()=>account.snapshot().guest,
   unmount(){root?.unmount();root=undefined;editorRoot?.unmount();editorRoot=undefined},
   edit(node,lessons){
     editorRoot=createRoot(node);

@@ -35,7 +35,8 @@ function show(page,param,cat){
   if(page==='kamus'&&param==='bab')navigationState.rememberChapter(study.currentDeck().chapter.number);
   const props={param,cat};
   if(Page===Home||Page===Learn)props.plan=study.journey();
-  if(Page===Home)props.agenda=dailyPlanView.current(props.plan);
+  // Opening the account landing page must not create or rewrite saved progress.
+  if(Page===Home)props.agenda=dailyPlanView.current(props.plan,undefined,{preview:true});
   if(Page===Progress)props.attempts=allAttempts();
   main.className='modern';
   screen??=createRoot(main);

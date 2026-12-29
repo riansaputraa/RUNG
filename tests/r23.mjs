@@ -55,12 +55,16 @@ export async function verify(site,url,mail,db){
     const p=await ctx.newPage();
     const errors=[];
     p.setDefaultTimeout(9000);
-    p.on('pageerror',e=>errors.push(e.message));
+    p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
     const button=name=>p.getByRole('button',{name,exact:true});
     const login=async (page,{email,password})=>{
       await page.fill('[type=email]',email);
       await page.fill('[name=password]',password);
       await page.getByRole('button',{name:'Masuk',exact:true}).click();
+      await page.waitForURL(url+'/#beranda');
+      await page.locator('.hero a.cta').waitFor();
+      if(page===p)await page.click('.home-note [href="#akun"]');
+      else await page.goto(url+'/#akun');
       await page.getByText('Tersinkron di akun',{exact:true}).last().waitFor();
       await page.getByRole('heading',{name:email}).waitFor();
     };

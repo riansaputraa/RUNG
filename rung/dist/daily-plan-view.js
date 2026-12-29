@@ -1,7 +1,7 @@
 const dailyPlanView=(()=>{
   const lessonTitle=id=>lessons.find(l=>l.id===id)?.title||listening.topic.title;
   const number=n=>n.toLocaleString('id-ID');
-  function current(journey=study.journey(),values){
+  function current(journey=study.journey(),values,{preview=false}={}){
     const today=dateKey(), track=currentTrack().id;
     const saved=study.plans[track]||{};
     const prefs=dailyPlan.settings(track,values||saved,today);
@@ -21,7 +21,7 @@ const dailyPlanView=(()=>{
     const plan=dailyPlan.schedule({minutes:prefs.minutes,today,previous:saved.agenda,signal,options,
       rated,finished,drafts,dueWords:due.words});
     const next={...prefs,agenda:plan.snapshot};
-    if(JSON.stringify(next)!==JSON.stringify(saved)){
+    if(!preview&&JSON.stringify(next)!==JSON.stringify(saved)){
       study.plans[track]=next;
       study.savePractice();
     }

@@ -33,6 +33,13 @@ export async function verify(site,url,mail,links=false){
   const btn=(p,name)=>p.getByRole('button',{name,exact:true});
   const synced=p=>p.locator('.account-box [role=status]').filter({hasText:'Tersinkron di akun'}).waitFor();
   const fit=async p=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const afterSignIn=async p=>{
+    await p.waitForURL(url+'/#beranda');
+    await p.locator('.hero').waitFor();
+    await fit(p);
+    await p.click('[data-action=profile]');
+    await p.click('#settings a[href="#akun"]');
+  };
   const confirmEmail=async(p,email,recovery=false)=>{
     if(links){
       const link=await mail(email);
@@ -41,6 +48,7 @@ export async function verify(site,url,mail,links=false){
       const callback=await p.context().newPage();
       callback.on('pageerror',e=>errors.push(e.message));
       await callback.goto(link);
+      if(!recovery)await afterSignIn(callback);
       await callback.locator('.account-box h2').filter({hasText:email}).waitFor({timeout:9000});
       assert.equal(await callback.evaluate(()=>location.search===''&&location.hash==='#akun'),true);
       await synced(callback);
@@ -54,6 +62,7 @@ export async function verify(site,url,mail,links=false){
       await btn(p,recovery?'Verifikasi kode':'Konfirmasi email').click();
       if(recovery)await p.locator('.password-settings').waitFor();
     }
+    if(!recovery)await afterSignIn(p);
     await p.locator('.account-box h2').filter({hasText:email}).waitFor();
     await synced(p);
     await fit(p);
@@ -129,6 +138,7 @@ export async function verify(site,url,mail,links=false){
     await other.fill('[type=email]',email);
     await other.fill('[name=password]',password);
     await btn(other,'Masuk').click();
+    await afterSignIn(other);
     await synced(other);
     await fit(other);
     await other.context().close();
@@ -230,6 +240,7 @@ export async function verify(site,url,mail,links=false){
     await phone.getByText(/Email atau kata sandi tidak cocok/).waitFor();
     await phone.fill('[name=password]',password);
     await phone.press('[name=password]','Enter');
+    await afterSignIn(phone);
     await synced(phone);
     assert.equal(emails,1);
     assert.equal(await phone.evaluate(p=>Object.values(localStorage).some(v=>v.includes(p))||location.href.includes(p),password),false);

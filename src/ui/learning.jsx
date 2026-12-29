@@ -1,4 +1,4 @@
-import {Classic,Go,Goal,Heading,Icon,Item,Topics} from './shared.jsx';
+import {Classic,Go,Heading,Icon,Item,Topics} from './shared.jsx';
 
 function DailyWord(){
   const cards=vocabDecks.flatMap(deck=>deck.cards);
@@ -28,53 +28,47 @@ export function Home({plan,agenda}){
   const track=currentTrack(),next=plan.target.lesson,hour=new Date().getHours();
   const greeting=hour<4||hour>=18?'malam':hour<11?'pagi':hour<15?'siang':'sore';
   const mini=track.id==='itp'&&!plan.target.draft&&(db.drafts['itp-structure']||
-    (!placementView.latest()&&!db.history.some(h=>h.pack==='itp-structure')));
-  const action=mini?(db.drafts['itp-structure']?'Lanjut tes mini':'Mulai tes mini'):
-    plan.done&&!plan.practice?'Ulangi materi':plan.started?'Lanjut belajar':'Mulai belajar';
-  const packs=track.packs.map(byId).filter(p=>p&&!p.adapted);
-  const priority=p=>db.drafts[p.id]?2:db.history.some(h=>h.pack===p.id)?0:1;
+    (!plan.started&&!placementView.latest()&&!db.history.some(h=>h.pack==='itp-structure')));
+  const started=mini?!!db.drafts['itp-structure']:plan.started;
   const title=mini?'Tes mini Structure':next.title;
-  const due=study.dueCount();
-  return <>
+  const today=db.dates[dateKey()]||0;
+  const completed=agenda.tasks.filter(task=>task.done).length;
+  const testing=study.placement[track.id]?.draft;
+  return <div className="home">
     <Heading title={'Selamat '+greeting+(db.name?', '+db.name:'')+'!'}>
       <span className="date"><Icon name="calendar-days" size={18}/>{new Date().toLocaleDateString('id-ID',{dateStyle:'full'})}</span>
     </Heading>
-    <div className="columns">
-      <section className={'glass hero '+(title.length>22?'long':'')}>
-        <div className="scene"/><div className="copy">
-          <button className="eyebrow track-switch" data-action="track" aria-haspopup="dialog" aria-label={'Pilih jalur belajar, saat ini '+track.name}>
-            <Icon name={track.icon} size={17}/>{track.name}<Icon name="chevron-down" size={16}/></button>
-          <h2>{title}</h2>
-          <p>{mini?'3 soal dengan pembahasan · Sekitar 2 menit':next.summary}</p>
-          <Go to={mini?'latihan/itp-structure':plan.targetUrl}>{action}</Go>
-        </div>
-      </section>
-      <Goal/>
-      <section className="glass tasks">
-        <div className="row"><h2>Rencana hari ini</h2><Go to="rencana" kind="text-link">Agenda</Go></div>
-        {agenda.tasks.map((task,i)=>{
-          const [icon,kind,title]=dailyPlanView.describe(task);
-          return <Item key={task.id} data-activity={task.id} disabled={task.done} icon={task.done?'check':icon}
-            title={title} tone={task.done?'green':['','green','orange'][i%3]} detail={task.done?'Selesai':kind}
-            side={task.minutes+' menit'}/>;
-        })}
-      </section>
-      <DailyWord/>
-    </div>
-    <section className="explore"><div className="row"><h2>Jelajahi materi</h2><Go to="materi" kind="text-link">Pustaka</Go></div><Topics/></section>
-    <div className="columns extras">
-      <section className="glass list">
-        <div className="row"><h2>Latihan pilihan</h2><Go to="bank" kind="text-link">Bank Soal</Go></div>
-        <Item icon="rows-3" to="peta" title="Peta belajar" detail={'Langkah '+(plan.target.index+1)+' dari '+plan.steps.length+' · '+track.name}/>
-        <Item icon="history" tone="green" to="review" title="Review materi dan kata" detail={due?due+' perlu diulang hari ini':'Catatan dan jadwal ulang'}/>
-        <Item icon="headphones" tone="blue" to={'latihan/'+listening.id} title="Latihan listening" detail={listening.description()}/>
-        <Item icon="goal" tone="orange" to="latihan/daily" title="Tantangan harian" detail="10 soal campuran · ± 5 menit"/>
-      </section>
-      <Classic className="supplement" html={placementView.banner(true)+
-        (track.id==='itp'||db.itpExam?.draft?itpView.banner():'')+recommendationView.card(plan)}/>
-    </div>
-    <Classic className="supplement" html={packs.length?block('Paket latihan',packs.sort((a,b)=>priority(b)-priority(a)).slice(0,3).map(packRow).join('')):drilling.banner(track.id)}/>
-  </>;
+    <section className={'glass hero '+(title.length>22?'long':'')}>
+      <div className="scene"/><div className="copy">
+        <button className="eyebrow track-switch" data-action="track" aria-haspopup="dialog" aria-label={'Pilih jalur belajar, saat ini '+track.name}>
+          <Icon name={track.icon} size={17}/>{track.name}<Icon name="chevron-down" size={16}/></button>
+        <h2>{title}</h2>
+        <p>{mini?'3 soal dengan pembahasan · Sekitar 2 menit':plan.practice?'Cek penguasaan materi ini lewat latihan singkat.':next.summary}</p>
+        <Go to={mini?'latihan/itp-structure':plan.targetUrl} onClick={()=>dailyPlanView.current(plan)}>
+          {started?'Lanjut belajar':'Mulai belajar'}
+        </Go>
+      </div>
+    </section>
+    <section className="glass home-summary" aria-label="Hari ini">
+      <button data-action="goal" aria-label={'Ubah target harian, '+today+' dari '+db.target+' soal'}>
+        <span className="badge"><Icon name="goal" size={23}/></span>
+        <span><strong>Target hari ini</strong><small>{today} dari {db.target} soal</small></span>
+        <Icon name="pencil" size={17}/>
+      </button>
+      <a href="#rencana">
+        <span className="badge green"><Icon name="calendar-days" size={23}/></span>
+        <span><strong>Agenda</strong><small>{completed} dari {agenda.tasks.length} selesai</small></span>
+        <Icon name="chevron-right" size={19}/>
+      </a>
+    </section>
+    {globalThis.rungAccount?.guestPending()&&<p className="home-note">
+      Ada progres tamu di perangkat ini. <a href="#akun">Gabungkan atau pisahkan</a>
+    </p>}
+    <p className="home-note">
+      {!testing&&!placementView.latest()&&'Sudah punya dasar? '}
+      <a href={testing?'#tes-awal/soal':'#tes-awal'}>{testing?'Lanjut tes awal':placementView.latest()?'Lihat hasil tes awal':'Ikuti tes awal'}</a>
+    </p>
+  </div>;
 }
 
 function Pin({lesson,pinned}){
@@ -118,12 +112,15 @@ export function Learn({cat,plan}){
         <section className="glass list">
           <h2>Latihan terkait</h2>
           <Item icon="notebook-pen" tone="orange" to={'bank'+(cat?'/'+cat:'')} title="Bank Soal" detail={cat?'Latihan '+category(cat).name:'Semua latihan'}/>
+          <Item icon="goal" tone="orange" to="latihan/daily" title="Tantangan harian" detail="10 soal campuran · ± 5 menit"/>
           <Item icon="book-a" tone="green" to="kamus/bab" title="Kamus per tema" detail={workbook.chapters.length+' bab kosakata'}/>
           <Item icon="rows-3" to="peta" title="Peta belajar" detail={plan.mastered+' materi dikuasai'}/>
           <Item icon="library-big" to="materi" title="Pustaka & ringkasan" detail="Ringkasan untuk setiap latihan"/>
         </section>
+        <DailyWord/>
       </aside>
     </div>
+    <Classic className="supplement" html={recommendationView.card(plan)}/>
   </div>;
 }
 

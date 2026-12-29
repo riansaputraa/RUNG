@@ -158,6 +158,10 @@ try{
   assert.equal(await phone.locator('.account-box [type=password]').count(),2);
   await checkThemes();
   await oauth.tap();
+  await phone.locator('.hero a.cta').waitFor();
+  assert.equal(phone.url(),url+'/#beranda');
+  await phone.tap('[data-action=profile]');
+  await phone.tap('#settings a[href="#akun"]');
   await phone.locator('.account-box').getByText('Tersinkron di akun',{exact:true}).waitFor();
   assert.equal(phone.url(),url+'/#akun');
   assert.equal(await oauth.count(),0);
