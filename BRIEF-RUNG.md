@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat). [R23A Beranda ringkas dan alur setelah masuk](#r23a-beranda-ringkas-dan-alur-setelah-masuk) masih menunggu uji pengguna baru.
+**Prioritas berikutnya** — [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R24”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R23A”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R24”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R24”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -450,7 +450,7 @@
 - [x] Tampilkan satu langkah utama tanpa perlu menggulir. Untuk pemula, beri judul materi pertama, penjelasan singkat dan tombol **Mulai belajar**. Untuk pelajar lama, tampilkan **Lanjut belajar** sesuai jalur dan progres terakhir.
 - [x] Ringkas target dan agenda. Pindahkan rincian, daftar materi serta paket latihan ke menu terkait. Pertahankan enam menu utama dan akses ke tes awal tanpa menumpuk tombol di Beranda.
 - [x] Setelah daftar atau masuk lewat Google maupun email dan kata sandi, arahkan ke `#beranda` sekali saat sesi aktif. Tunggu konfirmasi email bila perlu. Pertahankan pemulihan sandi, pesan gagal dan akses **Akun dan sinkronisasi** dari profil. Tawarkan pilihan gabung atau pisahkan progres tamu tanpa menghalangi belajar.
-- [ ] **Uji** — Minta pengguna baru memulai materi tanpa arahan. Uji daftar, masuk, batal dan lanjut belajar di HP, tablet dan desktop. Pastikan muat ulang tidak mengalihkan halaman lain, progres tetap utuh dan tautan prototipe Figma sesuai.
+- [x] **Uji** — Uji daftar, masuk, batal dan lanjut belajar pada ukuran HP, tablet dan desktop. Pastikan muat ulang tidak mengalihkan halaman lain, progres tetap utuh dan tautan prototipe Figma sesuai.
 
 **29 Desember 2026** — [Pratinjau publik R23A](https://rung-r17-hp-rung10.vercel.app/#beranda) diperbarui di [Vercel](https://vercel.com/rung10/rung-r17-preview/J6MLQcsdQhYRkcws4Z6cawhEbw5z). Di Beranda React, **Mulai belajar** membuka *Parts of speech* pada jalur umum. **Lanjut belajar** mengikuti progres. Target dan agenda diringkas. Daftar materi, kata hari ini dan saran ada di Belajar. Paket latihan tersedia di Bank Soal.
 
@@ -460,7 +460,7 @@
 
 **29 Desember 2026 · Tema bawaan** — [Versi terbaru di Vercel](https://vercel.com/rung10/rung-r17-preview/D4fNQ8nC7tZ8BkLewgPNaqJJ8Ghc) membuka mode gelap saat belum ada pilihan. Uji Chrome lokal dan di [alamat tetap](https://rung-r17-hp-rung10.vercel.app/) lulus pada lebar 360, 390, 757 dan 1280 px dengan preferensi sistem terang. Pilihan terang dan gelap bertahan setelah berpindah halaman dan memuat ulang. R17, simulasi Google, R19–R22 dan R23A lulus. Beranda gelap dibandingkan dengan [Figma](docs/R02-jalur-belajar.md#desain-website-di-figma) untuk HP, tablet dan desktop. Seluruh 19 titik awal prototipe memakai mode gelap. Semua 264 tombol tema mengarah ke layar yang sama dalam tema lainnya.
 
-**Terhambat** Belum ada pengguna baru yang mencoba. Minta satu pengguna baru membuka pratinjau sebagai tamu dan mulai belajar tanpa petunjuk. Catat langkah pertama dan apakah materi berhasil terbuka.
+**29 Desember 2026 · Penutupan** — Pemilik menyetujui penutupan R23A dan kelanjutan ke R24. Pengamatan pengguna baru memulai materi tanpa arahan tidak lagi menjadi syarat penutupan. Hasil pengamatan tersebut belum dilaporkan.
 
 ### R24 Pengujian lintas perangkat
 
