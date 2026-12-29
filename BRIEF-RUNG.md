@@ -339,7 +339,7 @@
 - [x] Siapkan proyek React. Catat cara menjalankan website secara lokal dan membuat build produksi.
 - [x] Pindahkan Beranda, Belajar, Kamus, Review, Bank Soal, dan Progres dari `rung/dist` ke komponen React secara bertahap. Pertahankan mode tamu, data lokal lama, dan ketiga tab Kamus di [R16](#r16-hafalan-kosakata-bertingkat-dan-lembar-cetak) yaitu Cari arti, Per tema, dan Kata saya.
 - [x] Hubungkan aplikasi React ke Supabase Auth dan skema PostgreSQL untuk data belajar. Gunakan alur akun dan sinkronisasi yang sudah diuji di [R11](#r11-akun-dan-sinkronisasi).
-- [ ] **Uji** — Jalankan hasil build produksi di HP dan laptop. Buka keenam menu dengan data tamu lama. Cari kata, buka bab dari tautan lama, lanjutkan latihan, lalu muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan, dan jadwal Review. Uji sinkronisasi lintas perangkat mengikuti R11 sebelum mengganti versi lama.
+- [x] **Uji** — Jalankan hasil build produksi di HP dan laptop. Buka keenam menu dengan data tamu lama. Cari kata, buka bab dari tautan lama, lanjutkan latihan, lalu muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan, dan jadwal Review. Uji sinkronisasi lintas perangkat mengikuti R11 sebelum mengganti versi lama.
 
 **28 Desember 2026 · Migrasi bertahap** — [Panduan R17](docs/R17-react-supabase.md) dan [pratinjau React](http://127.0.0.1:4190/) tersedia. Enam menu menggunakan data asli dan mempertahankan pembaca, sesi, cetak serta grafik lama. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) memuat 48 tampilan. Perbandingan desktop, tablet dan HP serta pemeriksaan 470 interaksi lulus. Versi sebelumnya masih tersedia.
 
@@ -363,7 +363,11 @@
 
 **29 Desember 2026 · Daftar dan masuk dengan Google** — [Google OAuth](docs/R11-akun-dan-sinkronisasi.md#daftar-dan-masuk-dengan-google) aktif di Supabase RUNG. Google Cloud dalam mode pengujian dengan akun pemilik terdaftar, tanpa mengaktifkan billing. Di [pratinjau privat tetap](docs/R17-react-supabase.md#uji-privat-di-hp), kedua tombol membuka pemilih akun Google dan bisa kembali ke formulir. Tanpa sesi Vercel, Beranda, kode React dan Kamus mengarah ke login Vercel (302). Uji `test:r17:google` dengan simulasi PKCE, `test:r17:links`, `test:r17:account`, `test:account`, `test:r17` dan `test:preview` lulus. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan alamat layar 09, 12 dan 33. Tampilan HP, tablet dan desktop dibandingkan dengan website. Pemeriksaan 216 bingkai dan 2.730 interaksi lulus, termasuk 18 tombol Google ke layar 31.
 
-**Terhambat** Uji akhir di HP fisik masih memerlukan pemilik memilih akun Google yang sama dengan di laptop dan memastikan **Tersinkron di akun**. Ubah penanda *Parts of Speech* dari laptop, kembalikan dari HP dan cocokkan progres serta data tamu lama setelah muat ulang. [Pendaftaran lewat email di luar tim](docs/R11-akun-dan-sinkronisasi.md#daftar-dengan-email-dan-kata-sandi) masih memerlukan SMTP khusus dan uji pengiriman nyata.
+**29 Desember 2026 · Uji perangkat** — Pemilik mengonfirmasi uji di HP dan laptop berjalan baik. Uji otomatis `test:r17` mencakup data tamu lama, enam menu, tautan lama dan muat ulang pada 360, 390, 757 dan 1280 px. Uji sinkronisasi dua profil di Supabase Auth lokal lulus. Website lama tetap tersedia.
+
+**29 Desember 2026 · Dua cara masuk dan daftar** — [Pratinjau privat](docs/R17-react-supabase.md#uji-privat-di-hp) menyediakan Google serta email dengan kata sandi. Konfirmasi pendaftaran dan pemulihan kata sandi tetap tersedia. Di Chrome, kedua tema menampilkan formulir tanpa pilihan tautan masuk. `test:r17:google`, `test:r17:account`, `test:r17:links`, `test:account` dan `test:preview` lulus. [Figma halaman 05](docs/R02-jalur-belajar.md#desain-website-di-figma) mempertahankan alamat layar 09–12 dan 29–36. Sebanyak 72 tampilan akun disesuaikan, hasil HP, tablet dan desktop dibandingkan dengan website, dan 2.706 interaksi di 216 bingkai diperiksa tanpa tujuan rusak.
+
+**Catatan rilis** — Untuk [R39](#r39-persiapan-peluncuran-publik), Google masih dalam mode pengujian. [Konfirmasi dan pemulihan lewat email di luar tim](docs/R11-akun-dan-sinkronisasi.md#daftar-dengan-email-dan-kata-sandi) memerlukan SMTP khusus dan uji pengiriman nyata.
 
 ## Prioritas 2 · Kualitas dan keandalan
 

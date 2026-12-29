@@ -7,7 +7,13 @@ export function session(url,key){
   const fragment=new URLSearchParams(location.hash.slice(1));
   const code=callback.get('code');
   const failed=callback.has('error')||fragment.has('error');
-  // The two PKCE flows share a callback. Keep only a per-tab hint for error copy.
+  // PKCE flows share one callback. These per-tab hints affect the UI only.
+  const resetHint='rung.password.reset';
+  let recovering=false;
+  try{
+    recovering=sessionStorage.getItem(resetHint)==='1';
+    sessionStorage.removeItem(resetHint);
+  }catch{}
   const googlePending='rung.google.pending';
   let fromGoogle=false;
   function clearGooglePending(){
@@ -116,14 +122,20 @@ export function session(url,key){
       if(code&&!failed){
         try{
           const result=await client.auth.exchangeCodeForSession(code);
-          if(!result.error)user=result.data.session?.user;
+          if(!result.error){
+            user=result.data.session?.user;
+            recovering=result.data.redirectType==='recovery';
+          }
         }catch{/* A failed exchange must leave the guest's data accessible. */}
       }
       if(!user)accessError=fromGoogle
         ?'Masuk dengan Google belum selesai. Coba lagi atau gunakan email.'
-        :'Tautan tidak bisa digunakan. Minta email baru dan buka tautannya di browser yang sama dengan tempat kamu meminta email.';
+        :'Tautan tidak bisa digunakan. Minta ulang email konfirmasi atau pemulihan, lalu buka di browser yang sama.';
     }
     client.auth.onAuthStateChange((event,session)=>{
+      if(event==='PASSWORD_RECOVERY'&&session?.user&&session.user.id!==user?.id){
+        try{sessionStorage.setItem(resetHint,'1')}catch{}
+      }
       if(session?.user?.id!==user?.id)switchIdentity();
     });
     if(!user)return;
@@ -179,11 +191,7 @@ export function session(url,key){
     clearGooglePending,
     google:(token,nonce)=>client.auth.signInWithIdToken({provider:'google',token,nonce}),
     setPassword:password=>client.auth.updateUser({password}),
-    request(email,recovery){
-      accessError='';
-      return client.auth.signInWithOtp({email,options:{
-        shouldCreateUser:!recovery,emailRedirectTo:redirectTo
-      }});
-    },
-    verify:(email,token)=>client.auth.verifyOtp({email,token,type:'email'})};
+    takeRecovery(){const open=recovering;recovering=false;return open},
+    resetPassword:email=>client.auth.resetPasswordForEmail(email,{redirectTo}),
+    verify:(email,token,type)=>client.auth.verifyOtp({email,token,type})};
 }

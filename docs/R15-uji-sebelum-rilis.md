@@ -5,7 +5,7 @@
 ## Yang perlu diputuskan sebelum rilis
 
 - Untuk versi tamu, tinjau [asal keempat aset visual](#asal-aset-visual) dan setujui penggunaannya sebelum memublikasikan paket yang diuji.
-- Jika peluncuran mencakup akun, siapkan proyek Supabase tujuan, jalankan migrasi [R11](R11-akun-dan-sinkronisasi.md) dan [R14](R14-pengelolaan-konten.md) yang belum terpasang, lalu periksa pengiriman tautan atau kode masuk lewat email, pemulihan, pemisahan peran dan sinkronisasi dengan konfigurasi tujuan. Uji ini hanya memakai server sementara di komputer lokal.
+- Jika peluncuran mencakup akun, siapkan proyek Supabase tujuan, jalankan migrasi [R11](R11-akun-dan-sinkronisasi.md) dan [R14](R14-pengelolaan-konten.md) yang belum terpasang, lalu periksa login Google, pendaftaran dan login dengan kata sandi, konfirmasi email, pemulihan, pemisahan peran dan sinkronisasi dengan konfigurasi tujuan. Uji lokal memakai server sementara di komputer.
 - Biarkan paket adaptasi dan tautan Drive di luar paket tayang selama izin membagikannya belum terdokumentasi. Versi pratinjau sudah menerapkan pengecualian ini. Tinjau sumber dan izin setiap materi tambahan di akun pengelola sebelum menerbitkannya.
 
 ## Cakupan tinjauan

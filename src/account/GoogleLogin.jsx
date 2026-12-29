@@ -31,7 +31,7 @@ function identityServices(){
 export function GoogleLogin({clientId,signIn,onBusy,onError}){
   const button=useRef(null);
   useEffect(()=>{
-    let disposed=false,used=false,id;
+    let disposed=false,used=false,id,observer;
     const target=button.current;
     async function init(){
       const nonce=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
@@ -53,14 +53,21 @@ export function GoogleLogin({clientId,signIn,onBusy,onError}){
           onBusy(false);
         }
       }});
-      id.renderButton(target,{type:'standard',theme:'filled_black',size:'large',text:'continue_with',
-        locale:'en',width:Math.min(400,Math.floor(target.clientWidth))});
+      function render(){
+        target.replaceChildren();
+        const dark=document.documentElement.dataset.theme==='dark';
+        id.renderButton(target,{type:'standard',theme:dark?'filled_black':'outline',size:'large',text:'continue_with',
+          locale:'en',width:Math.min(400,Math.floor(target.clientWidth))});
+      }
+      render();
+      observer=new MutationObserver(render);
+      observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
       id.prompt();
     }
     init().catch(()=>{
-      if(!disposed)onError('Google tidak tersedia. Kamu tetap bisa memakai kata sandi atau tautan email.');
+      if(!disposed)onError('Google tidak tersedia. Kamu tetap bisa memakai email dan kata sandi.');
     });
-    return ()=>{disposed=true;id?.cancel();target.replaceChildren()};
+    return ()=>{disposed=true;observer?.disconnect();id?.cancel();target.replaceChildren()};
   },[clientId,signIn,onBusy,onError]);
   return <div ref={button} className="google-login"/>;
 }

@@ -54,8 +54,13 @@ main.modern .progress .item>small{display:block;font-weight:750;color:var(--viol
 .wb-dict .wb-samples button,.wb-dict .wb-query :is(input,select),.classic .study-btn,.classic .btn,.classic .filters a{min-height:44px}
 .inset .controls{margin:0 0 16px}
 html{scroll-padding-bottom:100px}
-/* The reading surface stays light even when the surrounding navigation is dark. */
+/* The account flow follows the header theme. Reading surfaces keep their light palette. */
 @media screen {
+  main.classic:has(>.account-page){
+    --ink:inherit;--muted:inherit;--violet:inherit;--line:inherit;
+    color:var(--ink);color-scheme:inherit;background:transparent;box-shadow:none;min-height:0
+  }
+  main.classic .account-page :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
   /* Restore side gutters for these panels without overriding the bottom safe area in main.wrap. */
   main.classic:has(>.catalog,>.account-page){padding-inline:var(--gap)}
   main.classic>.catalog .ed-link{min-height:44px}

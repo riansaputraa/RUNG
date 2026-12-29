@@ -26,26 +26,26 @@ Supabase Advisor memberi peringatan untuk empat fungsi `SECURITY DEFINER` di [R1
 
 ## Masuk dengan kata sandi
 
-Mulai 29 Desember 2026, build lokal membuka pilihan **Kata sandi** terlebih dahulu. Jika masih masuk di [laptop pada port 4190](http://127.0.0.1:4190/#akun), muat ulang pada profil browser yang sama. Pilih **Atur kata sandi** untuk akun yang sudah diverifikasi. Ikuti [panduan login R11](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali) untuk perangkat kedua, pendaftaran dan pemulihan.
+Pada layar **Masuk ke RUNG** dan **Daftar ke RUNG**, pilih **Continue with Google** atau gunakan kolom email dan kata sandi. Untuk akun yang sudah masuk di [laptop pada port 4190](http://127.0.0.1:4190/#akun), pilih **Atur kata sandi** bila diperlukan. Ikuti [panduan R11](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali) untuk perangkat kedua, pendaftaran dan pemulihan.
 
-## Masuk lewat tautan email
+## Konfirmasi dan pemulihan
 
-Pada 28 Desember 2026, `http://127.0.0.1:4190/` ditambahkan ke [Redirect URLs](https://supabase.com/dashboard/project/_/auth/url-configuration) dengan persetujuan pengguna. Site URL tetap `http://localhost:3000`. Kedua templat bawaan **Confirm sign up** dan **Magic link or OTP** mengirim tautan. Tidak perlu mengubah templat atau berlangganan untuk uji ini.
+RUNG memakai email untuk mengonfirmasi pendaftaran manual dan mengatur ulang kata sandi. Permintaan masuk tanpa kata sandi lewat email dihapus dari aplikasi pada 29 Desember 2026. Pengaturan pengiriman dan templat di Supabase tetap seperti sebelumnya.
 
-1. Pastikan server React berjalan. Buka [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun) di Chrome. Pilih **Tautan email**, masukkan alamat email anggota tim proyek Supabase RUNG dan pilih **Kirim email masuk**. [Pengiriman bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi untuk anggota tim. Untuk pengguna umum, siapkan SMTP sendiri.
-2. Di komputer dan profil Chrome yang sama, buka pesan terbaru dan pilih tautan konfirmasi pendaftaran atau masuk. [Alur PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) memerlukan data dari browser yang meminta tautan. Jika tautan sudah kedaluwarsa atau terbuka di aplikasi lain, minta email baru. Jangan bagikan tautan atau kode. Jika proyek lain mengirim kode angka, pilih **Emailmu berisi kode?**.
+1. Di [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun), pilih **Daftar akun** untuk akun baru atau **Pulihkan akses** bila lupa kata sandi. [Pengiriman bawaan Supabase](https://supabase.com/docs/guides/auth/auth-smtp) dibatasi untuk anggota tim. Untuk pengguna umum, siapkan SMTP sendiri.
+2. Di profil browser yang sama, buka pesan terbaru dan pilih tautan konfirmasi atau pemulihan. [Alur PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow) memerlukan data dari browser yang memulai proses. Jangan bagikan tautan atau kode. Jika proyek lain mengirim kode angka, pilih **Emailmu berisi kode?**. Saat pemulihan, isi formulir **Atur kata sandi** yang terbuka dan pilih **Simpan kata sandi**.
 3. Setelah kembali ke halaman akun, tunggu **Tersinkron di akun**. Jika ada progres tamu, periksa akun tujuan sebelum memilih [gabungkan atau pisahkan](R11-akun-dan-sinkronisasi.md#coba-di-komputer-ini).
 
 Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pratinjau privat](#uji-privat-di-hp).
 
 ## Uji privat di HP
 
-Simpan alamat tetap privat dari QR di browser HP. Alamat itu mengarah ke [versi dengan Google dan kata sandi](https://vercel.com/rung10/rung-r17-preview/7jMXRUw9mMDm6j9FKVgpKxDjxrVh) di proyek `rung-r17-preview`. Untuk uji sinkronisasi, gunakan akun yang sama di kedua perangkat.
+Simpan alamat tetap privat dari QR di browser HP. Alamat itu mengarah ke [versi dua metode dengan tema terang dan gelap](https://vercel.com/rung10/rung-r17-preview/3sJzNhs4Cjg8guTuPSaVWvoH6JaM) di proyek `rung-r17-preview`. Untuk uji sinkronisasi, gunakan akun yang sama di kedua perangkat.
 
 [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 
 1. Di laptop, buka [Akun](http://127.0.0.1:4190/#akun) di profil Chrome yang sudah masuk ke RUNG. Periksa email dan pastikan sinkronisasi selesai.
-2. Di HP, buka alamat tetap dengan Chrome atau Safari. Masuk ke Vercel dengan akun pemilik proyek jika diminta. Di halaman **Akun dan sinkronisasi** (`#akun`), pilih [Continue with Google](R11-akun-dan-sinkronisasi.md#daftar-dan-masuk-dengan-google) dan gunakan akun penguji yang sesuai dengan email di laptop. Jika sudah punya [kata sandi](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali), kamu juga bisa memilih **Kata sandi**.
+2. Di HP, buka alamat tetap dengan Chrome atau Safari. Masuk ke Vercel dengan akun pemilik proyek jika diminta. Di halaman **Akun dan sinkronisasi** (`#akun`), pilih [Continue with Google](R11-akun-dan-sinkronisasi.md#daftar-dan-masuk-dengan-google) dan gunakan akun penguji yang sesuai dengan email di laptop. Jika sudah punya [kata sandi](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali), kamu juga bisa mengisi email dan kata sandi langsung lalu menekan **Masuk**.
 3. Tunggu **Tersinkron di akun** pada kedua perangkat. Catat status awal penanda *Parts of speech* di laptop, lalu ubah penandanya. Pilih **Sinkronkan sekarang** di halaman akun laptop. Tunggu sampai selesai, lakukan sinkronisasi di HP dan periksa penandanya. Kembalikan penanda ke status awal dari HP, sinkronkan dari HP lalu dari laptop dan periksa hasilnya setelah muat ulang.
 4. Buka keenam menu, cari *went* di Kamus dan buka `#kamus/topik/daily`. Lanjutkan latihan dan muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan dan jadwal Review. Periksa progres tamu lama di alamat dan profil browser asal sebelum mengganti versi. Setiap alamat menyimpan data tamu sendiri. Jika ragu, pilih **Tetap pisahkan**.
 
@@ -84,4 +84,6 @@ Saat belum ada perubahan, akun baru dapat menampilkan status tersinkron tanpa ba
 
 Keenam menu bisa dibuka saat masuk. Kamus menampilkan *go* dengan arti “pergi” untuk pencarian *went*. Alamat lama `#kamus/topik/daily` mengarah ke `#kamus/bab/54` dengan bagian Verb, Noun, Adjective dan Adverb.
 
-Pada 28 Desember 2026, permintaan tanpa sesi Vercel ke Beranda, `react-ui.js` dan `assets/dictionary.json` dialihkan ke Vercel (HTTP 302). Di Chrome yang sudah masuk Vercel, keenam menu dan formulir masuk RUNG terbuka. Pengujian lokal berkas pratinjau dan versi tamu lulus di 360 dan 1280 px, termasuk pemulihan saat `app.js` gagal dimuat. [Uji dua arah dengan HP fisik](#uji-privat-di-hp) masih menunggu konfirmasi.
+Pada 28 Desember 2026, permintaan tanpa sesi Vercel ke Beranda, `react-ui.js` dan `assets/dictionary.json` dialihkan ke Vercel (HTTP 302). Di Chrome yang sudah masuk Vercel, keenam menu dan formulir masuk RUNG terbuka. Pengujian lokal berkas pratinjau dan versi tamu lulus di 360 dan 1280 px, termasuk pemulihan saat `app.js` gagal dimuat.
+
+Pada 29 Desember 2026, pemilik mengonfirmasi uji HP dan laptop berjalan baik. Setelah penyederhanaan formulir, pengujian ulang di Chrome memeriksa build privat dalam kedua tema tanpa mengeluarkan pemilik dari akun. Pendaftaran, pemulihan dan sinkronisasi dua profil diuji dengan Supabase Auth lokal.

@@ -28,7 +28,8 @@ try{
           initialize(config){this.config=config},
           prompt(){this.prompted=true},
           cancel(){this.cancelled=true},
-          renderButton(el){
+          renderButton(el,options){
+            this.theme=options.theme;
             const b=document.createElement('button');
             b.type='button';b.innerText='Google test';
             b.onclick=()=>this.config.callback({credential:'test-only'});
@@ -58,6 +59,9 @@ try{
   });
   assert.ok(prompted);
   assert.equal(id,clientId);
+  assert.equal(await p.evaluate(()=>google.accounts.id.theme),'outline');
+  await p.getByRole('button',{name:'Mode gelap'}).tap();
+  await p.waitForFunction(()=>google.accounts.id.theme==='filled_black');
   await google.tap();
   await p.getByRole('alert').filter({hasText:'Belum bisa masuk dengan Google'}).waitFor();
   assert.equal(exchange.grant,'id_token');
@@ -66,7 +70,7 @@ try{
   assert.equal(createHash('sha256').update(exchange.nonce).digest('hex'),hash);
   await google.waitFor();
   assert.notEqual(await p.evaluate(()=>google.accounts.id.config.nonce),hash);
-  await p.getByRole('button',{name:'Tautan email',exact:true}).tap();
+  await p.getByRole('button',{name:'Pulihkan akses',exact:true}).tap();
   await p.waitForFunction(()=>google.accounts.id.cancelled);
   assert.equal(googleLoads,1);
   assert.deepEqual(errors,[]);
@@ -104,6 +108,33 @@ try{
   await phone.goto(url+'/?preview=1#akun');
   const oauth=phone.getByRole('button',{name:'Continue with Google',exact:true});
   await oauth.waitFor();
+  const palette=()=>phone.locator('.account-box, .google-continue, .account-box input, .account-box .primary')
+    .evaluateAll(async elements=>{
+      await Promise.all(elements.flatMap(el=>el.getAnimations().map(animation=>animation.finished)));
+      return elements.map(el=>{
+        const style=getComputedStyle(el);
+        return [style.backgroundColor,style.color];
+      });
+    });
+  async function checkThemes(){
+    const email=phone.locator('[name=email]');
+    await email.fill('pelajar@example.test');
+    const light=await palette();
+    await phone.getByRole('button',{name:'Mode gelap'}).tap();
+    const dark=await palette();
+    assert.ok(dark.length>=5);
+    for(const [i,[background,color]] of dark.entries()){
+      assert.notEqual(background,light[i][0]);
+      assert.notEqual(color,light[i][1]);
+    }
+    await phone.getByRole('button',{name:'Mode terang'}).tap();
+    assert.deepEqual(await palette(),light);
+    assert.equal(await email.inputValue(),'pelajar@example.test');
+    await email.clear();
+  }
+  await checkThemes();
+  assert.equal(await phone.getByText('Tautan email',{exact:true}).count(),0);
+  assert.equal(await phone.locator('.account-box [type=password]').count(),1);
   assert.equal(await phone.locator('.account-box button').first().textContent(),'Continue with Google');
   await phone.context().setOffline(true);
   await oauth.tap();
@@ -123,6 +154,9 @@ try{
   answer='signup';
   await phone.getByRole('button',{name:'Daftar akun',exact:true}).tap();
   await phone.getByRole('heading',{name:'Daftar ke RUNG'}).waitFor();
+  assert.equal(await phone.getByText('Tautan email',{exact:true}).count(),0);
+  assert.equal(await phone.locator('.account-box [type=password]').count(),2);
+  await checkThemes();
   await oauth.tap();
   await phone.locator('.account-box').getByText('Tersinkron di akun',{exact:true}).waitFor();
   assert.equal(phone.url(),url+'/#akun');

@@ -119,7 +119,7 @@ try{
     GOTRUE_MAILER_AUTOCONFIRM:'false',GOTRUE_EXTERNAL_EMAIL_ENABLED:'true',GOTRUE_SMTP_MAX_FREQUENCY:'1s',
     GOTRUE_RATE_LIMIT_EMAIL_SENT:'100',
     ...(links?{GOTRUE_MAILER_URLPATHS_CONFIRMATION:'/auth/v1/verify',GOTRUE_MAILER_URLPATHS_RECOVERY:'/auth/v1/verify'}:
-      {GOTRUE_MAILER_TEMPLATES_CONFIRMATION:url+'/template',GOTRUE_MAILER_TEMPLATES_MAGIC_LINK:url+'/template'})
+      {GOTRUE_MAILER_TEMPLATES_CONFIRMATION:url+'/template',GOTRUE_MAILER_TEMPLATES_RECOVERY:url+'/template'})
   },'/auth/v1/health');
   sql(readFileSync('supabase/migrations/202612260001_r11_progress.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612260002_r14_content.sql','utf8'));

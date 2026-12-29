@@ -7,7 +7,7 @@ import {Editor} from '../content/Editor.jsx';
 const account=session(SUPABASE_URL,SUPABASE_KEY);
 let root,editorRoot;
 const accessTitles={
-  password:'Masuk ke RUNG',link:'Masuk atau daftar',recover:'Pulihkan akses',
+  password:'Masuk ke RUNG',recover:'Pulihkan akses',
   signup:'Daftar ke RUNG',confirm:'Konfirmasi emailmu',code:'Periksa emailmu'
 };
 function accessMessage(error,mode){
@@ -20,13 +20,13 @@ function accessMessage(error,mode){
     if(['email_exists','user_already_exists'].includes(error.code))
       return 'Pendaftaran belum berhasil. Jika sudah punya akun, pilih Masuk atau Pulihkan akses.';
   }
-  if(error.code==='over_email_send_rate_limit'||(error.status===429&&['link','recover'].includes(mode)))
-    return 'Batas pengiriman email tercapai. Masuk dengan kata sandi atau coba lagi nanti. Jika masih masuk di perangkat lain, buka Akun dan sinkronisasi → Atur kata sandi di sana.';
+  if(error.code==='over_email_send_rate_limit'||(error.status===429&&mode==='recover'))
+    return 'Batas pengiriman email tercapai. Coba lagi nanti atau atur kata sandi dari perangkat yang masih masuk.';
   if(error.status===429)return 'Terlalu banyak percobaan. Tunggu sebentar sebelum mencoba lagi.';
   if(!navigator.onLine||error.name==='AuthRetryableFetchError')return 'Periksa koneksi internet lalu coba lagi.';
   if(mode==='signup')return 'Akun belum bisa dibuat. Periksa alamat email dan coba lagi nanti.';
   if(mode==='password')return 'Email atau kata sandi tidak cocok. Coba lagi atau pilih Pulihkan akses.';
-  if(mode==='code')return 'Kode belum bisa diverifikasi. Periksa kode atau minta tautan baru.';
+  if(mode==='code')return 'Kode belum bisa diverifikasi. Periksa kode terbaru atau minta email baru.';
   return 'Email belum bisa dikirim. Periksa alamat dan koneksi, lalu coba lagi.';
 }
 
@@ -50,7 +50,7 @@ function Access({mode,setMode,showGoogle}){
   const [busy,setBusy]=useState(false);
   const [resent,setResent]=useState(false);
   const signup=mode==='signup',confirm=mode==='confirm',sent=mode==='code'||confirm;
-  const password=mode==='password',recovery=mode==='recover';
+  const password=mode==='password';
   useEffect(()=>{
     function restore(event){
       if(event.persisted){
@@ -102,12 +102,12 @@ function Access({mode,setMode,showGoogle}){
       let result;
       if(signup)result=await account.signUp(address,fields.password.value);
       else if(password)result=await account.signIn(address,fields.password.value);
-      else if(sent)result=await account.verify(address,fields.token.value.trim());
-      else result=await account.request(address,recovery);
+      else if(sent)result=await account.verify(address,fields.token.value.trim(),confirm?'email':'recovery');
+      else result=await account.resetPassword(address);
       if(result.error)throw result.error;
       if(signup){
         if(!result.data.session)change('confirm');
-      }else if(!password&&!sent)change('code');
+      }else if(mode==='recover')change('code');
     }catch(e){
       if(password&&e.code==='email_not_confirmed')change('confirm');
       else setError(accessMessage(e,sent?'code':mode));
@@ -122,37 +122,32 @@ function Access({mode,setMode,showGoogle}){
           signIn={account.google} onBusy={setBusy} onError={setError}/>}
       <div className="auth-divider">atau gunakan email</div>
     </>}
-    {(password||mode==='link')&&<div className="auth-methods" role="group" aria-label="Cara masuk">
-      <button type="button" aria-pressed={password} disabled={busy} onClick={()=>change('password')}>Kata sandi</button>
-      <button type="button" aria-pressed={!password} disabled={busy} onClick={()=>change('link')}>Tautan email</button>
-    </div>}
-    {signup&&<p>Gunakan minimal 12 karakter untuk kata sandi. Konfirmasi email setelah mendaftar.</p>}
+    {signup&&<p>Kata sandi minimal 12 karakter. Konfirmasi email setelah daftar.</p>}
     {confirm&&<p role="status">{resent?'Periksa email terbaru. ':''}Buka tautan konfirmasi untuk <strong>{email}</strong> di browser ini. Jika belum ada, periksa folder spam. Sudah punya akun? Masuk dengan kata sandimu.</p>}
-    {mode==='code'&&<p role="status">Buka tautan yang dikirim ke {email} di browser ini. Setelah masuk, pilih Atur kata sandi untuk masuk tanpa email berikutnya.</p>}
-    {recovery&&<p role="status">Minta tautan untuk masuk kembali. Setelah masuk, pilih Atur kata sandi.</p>}
-    {mode==='link'&&<p role="status">Buka tautan di browser ini. Alamat baru akan membuat akun setelah dikonfirmasi.</p>}
+    {mode==='code'&&<p role="status">Jika <strong>{email}</strong> terdaftar, buka email pemulihan di browser ini untuk membuat kata sandi baru.</p>}
+    {mode==='recover'&&<p>Masukkan alamat email akun RUNG untuk mengatur ulang kata sandi.</p>}
     {!sent?<label>Email<input type="email" name="email" autoComplete="username" placeholder="nama@contoh.id" required
       value={email} readOnly={busy} onChange={e=>setEmail(e.target.value)}/></label>:
       <details className="code-option"><summary>Emailmu berisi kode?</summary>
         <label>Kode dari email<input name="token" type="text" inputMode="numeric" autoComplete="one-time-code"
           pattern="[0-9]{6,10}" required/></label>
-        <button type="submit" className="btn primary" disabled={busy}>{busy?'Tunggu sebentar…':'Masuk'}</button>
+        <button type="submit" className="btn primary" disabled={busy}>{busy?'Tunggu sebentar…':confirm?'Konfirmasi email':'Verifikasi kode'}</button>
       </details>}
     {password&&<label>Kata sandi<input type="password" name="password" autoComplete="current-password" required/></label>}
     {signup&&<NewPasswordFields/>}
     {error&&<p role="alert">{error}</p>}
-    {!sent&&<button type="submit" className="btn primary" disabled={busy}>{busy?'Tunggu sebentar…':signup?'Buat akun':password?'Masuk':'Kirim email masuk'}</button>}
+    {!sent&&<button type="submit" className="btn primary" disabled={busy}>{busy?'Tunggu sebentar…':signup?'Buat akun':password?'Masuk':'Kirim email pemulihan'}</button>}
     {confirm&&!resent&&<button type="button" className="btn soft" disabled={busy} onClick={resend}>Kirim ulang konfirmasi</button>}
     {password?<div className="auth-help">
       <button type="button" className="purple" disabled={busy} onClick={()=>change('recover')}>Pulihkan akses</button>
       <button type="button" className="purple" disabled={busy} onClick={()=>change('signup')}>Daftar akun</button>
     </div>:<button type="button" className="purple" disabled={busy} onClick={()=>change('password')}>Kembali ke masuk</button>}
-    {mode==='code'&&<button type="button" className="purple" disabled={busy} onClick={()=>change('link')}>Ganti email atau minta tautan baru</button>}
+    {mode==='code'&&<button type="button" className="purple" disabled={busy} onClick={()=>change('recover')}>Ganti email atau kirim ulang</button>}
   </form>;
 }
 
 function PasswordSettings({email}){
-  const [open,setOpen]=useState(false);
+  const [open,setOpen]=useState(account.takeRecovery);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [saved,setSaved]=useState(false);
@@ -173,8 +168,8 @@ function PasswordSettings({email}){
       const messages={
         weak_password:'Gunakan kata sandi yang lebih kuat dan sulit ditebak.',
         same_password:'Pilih kata sandi yang berbeda dari sebelumnya.',
-        reauthentication_needed:'Masuk lagi dari tautan email baru untuk mengubah kata sandi.',
-        reauthentication_not_valid:'Verifikasi ulang diperlukan. Gunakan tautan email baru.'
+        reauthentication_needed:'Masuk kembali sebelum mengubah kata sandi.',
+        reauthentication_not_valid:'Verifikasi ulang diperlukan. Masuk kembali dan coba lagi.'
       };
       setError(messages[e.code]||'Kata sandi belum tersimpan. Periksa koneksi atau masuk kembali lalu coba lagi.');
     }finally{setBusy(false)}
@@ -225,8 +220,7 @@ function Panel({state}){
     <aside className="account-info">
       <h2>{user?'Progres belajar':'Belajar di perangkat lain'}</h2>
       <p>{user?'Masuk dengan email yang sama di perangkat lain. Gunakan Sinkronkan sekarang untuk mengambil perubahan terbaru.':
-        showGoogle?'Pilih akun Google untuk masuk atau mendaftar tanpa tautan email. Sudah punya akun RUNG? Pilih alamat email yang sama agar progresmu tetap terhubung.':
-        'Sudah masuk di perangkat lain? Buka Akun dan sinkronisasi di sana, lalu pilih Atur kata sandi. Gunakan email yang sama di sini.'}</p>
+        'Gunakan alamat email yang sama di HP dan laptop agar progres belajarmu tetap terhubung.'}</p>
       {!user&&<p>Progres tamu tersimpan di browser ini. Setelah masuk, kamu bisa memilih untuk menggabungkannya.</p>}
       <a className="btn soft" href={user?'#progres':'#beranda'}>{user?'Lihat progres':'Lanjut sebagai tamu'}</a>
     </aside>
