@@ -493,6 +493,7 @@
 - [x] Buka drilling langsung dari daftar submateri atau campuran. Letakkan pembahasan di hasil sesi dan arahkan tautan lama Buku Kesalahan ke Progres.
 - [x] Satukan Pustaka dan ringkasan ke Belajar secara lokal. Pertahankan isi unik, rujukan, filter, tautan lama, penanda, catatan, status baca dan riwayat.
 - [x] Samakan tema Paket soal dengan Bank Soal dan satukan akses latihan harian, tes awal, cek penguasaan serta hafalan di Drilling.
+- [x] Perbarui pratinjau tetap dengan revisi Belajar dan Bank Soal. Periksa versi tanpa sesi dan navigasi dengan sesi RUNG aktif.
 
 **30 Desember 2026 · Bukti lokal** — Build React lulus. [Tes Pra-R25](tests/pra25.mjs) memeriksa sembilan URL sebelum masuk, delapan kombinasi tema dan ukuran, delapan sesi dan catatan yang pulih setelah masuk ulang serta 140 jawaban ITP. Login saja menghasilkan nol hari aktif. Menandai materi dibaca menghasilkan satu hari aktif. [Uji lintas perangkat](tests/r24.mjs) lulus pada enam profil Chrome, WebKit dan Edge, termasuk audio, orientasi dan cetak. Log lokal tersimpan di `tmp/build25final.log`, `tmp/p25test5.log` dan `tmp/r24afinal.log`.
 
@@ -531,6 +532,11 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 - Build dan [uji Chrome](tests/bank-catalog.mjs) lulus di 360, 390, 757 dan 1280 px, terang serta gelap. Uji memakai sesi simulasi, sentuhan atau papan ketik, pengurangan gerak dan tampilan tanpa blur di layar kecil. Cakupan mencakup 11.000 variasi, keempat mode, pencarian, penanda, audio, alamat lama, draf harian dan tes awal, hafalan, cek penguasaan dan satu hasil di Progres setelah muat ulang. Log di `tmp/packs-qa.log`.
 - [Panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) dan prototipe disinkronkan. Sebanyak 18 bingkai layar 05, 19 dan 47 diperbarui, enam layar 42 kembali ke Drilling dan 114 tujuan klik diverifikasi. Perbandingan dengan website mencakup [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3608), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-5779) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-4260).
+
+**30 Desember 2026 · Verifikasi Vercel** — [Pratinjau tetap](https://rung-r17-hp-rung10.vercel.app/#bank/paket) mengarah ke [deployment JU1WucA4cEqR2PnRARMPXS6AZRAF](https://vercel.com/rung10/rung-r17-preview/JU1WucA4cEqR2PnRARMPXS6AZRAF) dari build `9fc4797` termasuk `da41658`. HTTP 200, 55 referensi aset cocok. Ikon RUNG yang sempat batal dimuat saat berpindah halaman diuji ulang, HTTP 200 dan isinya identik dengan build.
+
+- Pada 390 dan 1280 px, sembilan rute langsung tanpa sesi mengarah ke halaman masuk. Uji dua tema dengan sesi simulasi pada aset live mencakup pencarian, penanda, audio, draf dan hasil cek penguasaan. Log lokal `tmp/packs-gate-alias.log` dan `tmp/packs-live.log`.
+- Setelah muat ulang di browser dengan akun aktif, [Belajar](https://rung-r17-hp-rung10.vercel.app/#belajar) menampilkan kolom pencarian dan empat kategori. [Drilling](https://rung-r17-hp-rung10.vercel.app/#bank/drill) memuat pintasan ringkas. Paket soal menampilkan delapan paket termasuk audio tanpa panel tambahan. Tidak ada latihan yang dikerjakan di akun asli. HP fisik belum diuji untuk revisi ini.
 
 ## Prioritas 3 · Materi pembelajaran
 

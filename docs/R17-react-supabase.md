@@ -46,7 +46,7 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji pratinjau di HP
 
-Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Sejak 30 Desember 2026, alamat ini memakai [Pra-R25](https://vercel.com/rung10/rung-r17-preview/HS2XocvGygGDptjgLzRnAFQeFibL). Coba [tautan langsung ke Bank Soal](https://rung-r17-hp-rung10.vercel.app/#bank) di jendela privat baru. Tanpa sesi RUNG, halaman harus beralih ke `#akun` tanpa menu belajar atau pilihan tamu. Sesi yang masih valid tetap dapat digunakan. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
+Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada 30 Desember 2026, alamat ini diperbarui ke [Pra-R25 dengan revisi Belajar dan Bank Soal](https://vercel.com/rung10/rung-r17-preview/JU1WucA4cEqR2PnRARMPXS6AZRAF). Coba [tautan langsung ke Bank Soal](https://rung-r17-hp-rung10.vercel.app/#bank) di jendela privat baru. Tanpa sesi RUNG, halaman harus beralih ke `#akun` tanpa menu belajar atau pilihan tamu. Sesi yang masih valid tetap dapat digunakan. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
 
 [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 
