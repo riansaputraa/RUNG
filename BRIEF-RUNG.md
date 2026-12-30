@@ -581,6 +581,10 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Desain** — [Panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui. Figma HP, tablet dan desktop dua tema mencakup 78 frame R25 (02, 40, 67–77) dan 66 frame Kamus. Pemeriksaan mencakup 888 tujuan interaksi R25 dan 954 di Kamus. Contoh tampilan dibandingkan dengan website, termasuk [Peta belajar](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=242-2394) dan [Kamus](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-15057).
 
+**31 Desember 2026 · Rilis** — Build `3e16432` terpasang di [alamat RUNG yang sama](https://rung-r17-hp-rung10.vercel.app/) melalui [Vercel Preview](https://vercel.com/rung10/rung-r17-preview/CXGewamHdjQ49LgAuvkHbohwvzV4) tanpa migrasi. HTTP 200, 56 referensi aset dan isi empat berkas data Kamus cocok dengan build. Dalam keadaan keluar, 12 rute mengarah ke login pada 390 dan 1280 px. Di website live dengan layanan akun disimulasikan, kelima tingkat, 25 bab, contoh latihan terbimbing, ketiga tab Kamus, 250.000 entri, pencarian, simpan dan dua jenis PDF lulus pada 390 px gelap dan 1280 px terang. Tidak ada penulisan ke akun asli atau pengujian HP fisik.
+
+**Catatan performa** — Waktu unduh Kamus bervariasi. Satu sesi desktop melewati batas 100 detik. Pada uji ulang Chrome tanpa QUIC, data utama selesai pada detik ke-24 dan frasa tambahan pada detik ke-45 sejak awal sesi. Penyebab keterlambatan belum terisolasi.
+
 ### R26 Grammar Book
 
 **Hasil yang dicari** — Pelajar dapat mencari satu aturan tata bahasa dan melihat kapan serta bagaimana memakainya.
