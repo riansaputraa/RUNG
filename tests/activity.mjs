@@ -162,8 +162,15 @@ export async function verify(site,url,mail,sql){
     assert.equal(sql("select has_table_privilege('anon','realtime.messages','select')"),'f');
     await go(main,'akun');
     await main.locator('.account-box [role=status]').filter({hasText:'Tersinkron di akun'}).waitFor();
+    const sessions=()=>Number(sql("select count(*) from auth.sessions where user_id='"+owner+"'"));
+    assert.equal(sessions(),2);
+    const logout=main.waitForResponse(r=>r.url().startsWith(url+'/auth/v1/logout')&&r.request().method()==='POST');
     await button(main,'Keluar dari akun').click();
+    assert.ok((await logout).ok());
     await button(tab,'Daftar akun').waitFor();
+    assert.equal(sessions(),1);
+    await phone.reload();
+    await stats(phone,1);
     assert.equal(await tab.locator('.day-grid').count(),0);
     await login(main,'dua@example.test',true);
     await stats(main,0);

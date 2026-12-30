@@ -46,7 +46,9 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji pratinjau di HP
 
-Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada 30 Desember 2026, alamat ini diperbarui ke [Pra-R25 dengan revisi Belajar dan Bank Soal](https://vercel.com/rung10/rung-r17-preview/JU1WucA4cEqR2PnRARMPXS6AZRAF). Coba [tautan langsung ke Bank Soal](https://rung-r17-hp-rung10.vercel.app/#bank) di jendela privat baru. Tanpa sesi RUNG, halaman harus beralih ke `#akun` tanpa menu belajar atau pilihan tamu. Sesi yang masih valid tetap dapat digunakan. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
+Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada 30 Desember 2026, alamat ini diperbarui ke [Pra-R25 dengan kalender langsung dan perbaikan logout](https://vercel.com/rung10/rung-r17-preview/E3Lnbk5Y2z4FqRmRN5MrvLYYdoht). Coba [tautan langsung ke Bank Soal](https://rung-r17-hp-rung10.vercel.app/#bank) di jendela privat baru. Tanpa sesi RUNG, halaman harus beralih ke `#akun` tanpa menu belajar atau pilihan tamu. Sesi yang masih valid tetap dapat digunakan. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
+
+Biarkan Beranda terbuka di HP. Di laptop, pilih **Sudah paham** sesudah membaca satu materi. Kalender HP menandai hari ini tanpa perlu memuat ulang. Selesaikan drilling di tanggal yang sama. Keterangan kegiatan bertambah, jumlah hari aktif tetap sama. Keluar dari salah satu perangkat dan pastikan perangkat lain masih dapat membuka progres.
 
 [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 
@@ -61,7 +63,7 @@ Proyek pratinjau tidak terhubung ke GitHub. Untuk memperbaruinya, unggah build k
 
 ## Aktifkan akun di project tujuan
 
-1. Untuk pemasangan baru, periksa tabel dan riwayat migrasi terlebih dahulu. Terapkan hanya migrasi yang belum terpasang, sesuai urutan [R11 untuk progres](../supabase/migrations/202612260001_r11_progress.sql), [R14 untuk katalog](../supabase/migrations/202612260002_r14_content.sql), lalu [R23 untuk sesi dan penghapusan akun](R23-keamanan-data.md#pemasangan-dan-pemeriksaan).
+1. Untuk pemasangan baru, periksa tabel dan riwayat migrasi terlebih dahulu. Terapkan hanya migrasi yang belum terpasang, sesuai urutan [R11 untuk progres](../supabase/migrations/202612260001_r11_progress.sql), [R14 untuk katalog](../supabase/migrations/202612260002_r14_content.sql), [R23 untuk sesi dan penghapusan akun](R23-keamanan-data.md#pemasangan-dan-pemeriksaan), lalu [R24A untuk sinyal kalender privat](../supabase/migrations/202612300001_r24a_activity.sql). Di project RUNG, migrasi terakhir tercatat sebagai `20261230130057_r24a_activity`. Hindari pemasangan ulang berdasarkan perbedaan nomor file.
 2. Atur [login lewat email dan penggabungan progres](R11-akun-dan-sinkronisasi.md). Untuk tombol Google, ikuti [konfigurasi OAuth](R11-akun-dan-sinkronisasi.md#konfigurasi-pengelola) dan sertakan `GOOGLE_OAUTH_ENABLED=true` saat build.
 3. Jika belum ada, salin [.env.example](../.env.example) menjadi `.env.local` di akar proyek. Dari menu **Connect**, isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` dengan URL project dan [publishable key](https://supabase.com/docs/guides/api/api-keys) berawalan `sb_publishable_`. Jangan gunakan password, token CLI, secret key atau `service_role`. Kedua isian ini akan terlihat di browser.
 4. Jalankan lagi `npm run build`. Jika server sudah berjalan, muat ulang [Akun dan sinkronisasi](http://127.0.0.1:4190/#akun). Jika belum, jalankan `npm run start:react`. Konfigurasi yang hanya terisi sebagian menghentikan build. Mengisi URL dan kunci tidak menjalankan SQL.

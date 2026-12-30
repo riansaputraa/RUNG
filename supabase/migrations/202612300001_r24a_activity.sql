@@ -16,6 +16,8 @@ declare
   completed jsonb := coalesce(new.payload #> '{learn,practiceDays}', '{}'::jsonb);
   prior jsonb := coalesce(previous #> '{learn,practiceDays}', '{}'::jsonb);
 begin
+  -- Only a write made by this signed-in learner can signal their channel.
+  if auth.uid() is distinct from new.user_id then return new; end if;
   -- Draft answers, preferences, notes and logins don't invalidate a calendar.
   if coalesce(new.payload #> '{study,days}', '{}'::jsonb)
        is distinct from coalesce(previous #> '{study,days}', '{}'::jsonb)

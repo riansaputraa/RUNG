@@ -30,7 +30,7 @@ export function session(url,key){
   }});
   const redirectTo=new URL('./',location.href).href;
   let accessError='';
-  let user,cacheKey,state,reload,notify=()=>{},pending,timer,stopActivity,stopped=false;
+  let user,cacheKey,state,reload,notify=()=>{},pending,timer,stopActivity,stopped=false,signingOut=false;
   let status='',guest=false;
   const shared=()=>JSON.parse(localStorage.getItem(cacheKey)||'null')||{base:empty(),data:empty()};
   const dirty=()=>!!state&&!same(state.data,state.base);
@@ -169,6 +169,9 @@ export function session(url,key){
       }else user=checked.data.user;
     }
     client.auth.onAuthStateChange((event,session)=>{
+      // Local sign-out emits SIGNED_OUT before the SDK sends /logout. Let
+      // endSession reload after that request, otherwise navigation can cancel it.
+      if(signingOut&&event==='SIGNED_OUT')return;
       if(event==='PASSWORD_RECOVERY'&&session?.user&&session.user.id!==user?.id){
         try{sessionStorage.setItem(resetHint,'1')}catch{}
       }
@@ -224,7 +227,9 @@ export function session(url,key){
     await endSession();
   }
   async function endSession(){
-    if(!current())return;
+    if(!current()||signingOut)return;
+    signingOut=true;
+    stopActivity?.();
     // Even if Auth is unreachable or the user has already been removed,
     // no account cache or refresh token should remain on a shared device.
     try{await client.auth.signOut({scope:'local'})}finally{
