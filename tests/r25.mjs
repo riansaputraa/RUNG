@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
+import {verifyGrammar} from './grammar-book.mjs';
 
 // Served by local-account in a disposable database with a local mail sink.
 export async function verify(site,url,mail){
@@ -144,6 +145,7 @@ export async function verify(site,url,mail){
     await grade(5);
     await use('.course-result a.primary');
     await p.waitForURL('**/#belajar/ongoing');
+    await verifyGrammar(p);
     await logout();
     await login(first,false);
     await target('belajar/phrase',/Lanjut membaca/);

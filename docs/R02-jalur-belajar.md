@@ -4,6 +4,8 @@
 
 ## Dari beranda ke latihan
 
+**31 Desember 2026 · R26** — Dari Belajar (02), pilih **Grammar** atau **Grammar Book** untuk membuka [indeks 82](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=255-14880). Pilih kolom pencarian untuk melihat contoh hasil (83) lalu [Simple present (84)](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=255-15989). **Latihan di Bank Soal** membuka 85 dan **Baca materi** kembali ke 84. **Kamus · study** membuka 86. Layar 40 tetap menampilkan Parts of speech dengan tautan ke indeks. Coba pencarian bebas dan penilaian pada [website](R26-grammar-book.md).
+
 **31 Desember 2026 · Cetak Kamus** — Di prototipe React, pilih **Cetak / PDF** dari Per tema (07) atau bab 54 (13) untuk membuka [78](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=252-8493) atau 79. Dari Kata saya (08), **Simpan kata** membuka contoh daftar (80) lalu **Cetak / PDF** membuka [81](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=252-9898). Gunakan tombol **Kamus** untuk kembali. Dialog cetak tersedia di website.
 
 **30 Desember 2026 · Pra-R25** — Masuk lewat Google atau email dan kata sandi. Setelah masuk, pilih **Mulai belajar** di Beranda untuk melihat seluruh materi. Buka **Bank Soal** untuk drilling, keterampilan, tryout atau paket latihan. **Progres** memuat sesi yang sedang berjalan, hasil dan perkembangan. Kunjungan ke halaman masuk tidak menambah streak.

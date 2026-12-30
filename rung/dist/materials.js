@@ -85,7 +85,8 @@ const materialIndex = (() => {
   function result(l,q=''){
     const href='#belajar/'+l.id;
     const match=fields=>matches(fields.join(' '),q);
-    if(!q.trim()||match([l.title,l.topic,l.summary,l.intro,l.rule,l.tip,...l.examples.flat()]))return href;
+    if(!q.trim()||match([l.title,l.topic,l.summary,l.intro,l.rule,l.tip,...l.examples.flat(),
+      globalThis.rungUI?.grammarBook?.keywords(l.id)]))return href;
     const article=published(l).find(p=>match([p.title,p.intro,p.ref,p.record.document.transcript]));
     if(article)return href+'/'+article.id;
     const book=sources(l).find(b=>match([b.title,b.subtitle,b.index===l.source?l.section:'']));

@@ -4,6 +4,7 @@ import {Header} from './shared.jsx';
 import {Home,Learn} from './learning.jsx';
 import {Dictionary,Bank,Progress} from './reference.jsx';
 import {navigationState,startNavigation} from './navigation.mjs';
+import {grammarBook} from './grammar.js';
 
 // The established hash router, storage and authentication stay in charge of navigation.
 // One owner per DOM subtree. Unmount React before the old reader or quiz takes over.
@@ -52,6 +53,7 @@ if(!window.CSSScopeRule){
 {
   startNavigation();
   globalThis.rungUI=Object.assign(navigationState,{
+    grammarBook,
     show,
     header(links,active){
       bar??=createRoot(document.getElementById('header'));

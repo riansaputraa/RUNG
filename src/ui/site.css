@@ -35,6 +35,52 @@ main.classic{margin-top:24px;margin-bottom:36px;max-width:1160px}
 .lesson-entry,.queue,.review-filters,.summaries .list{display:flex;gap:10px;align-items:center}
 .lesson-entry+.lesson-entry{border-top:1px solid var(--line)}
 .lesson-entry .item{flex:1;min-width:0}
+.modern .grammar-index,.classic .grammar-rule a{
+  display:inline-flex;align-items:center;min-height:44px;gap:4px;color:var(--violet);font-size:.875rem;font-weight:750
+}
+.modern .grammar-index:hover,.classic .grammar-rule a:hover{text-decoration:underline}
+.classic .grammar-rule{margin-block:24px;overflow-wrap:anywhere}
+.classic .grammar-form{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.classic .grammar-form h3,.classic .grammar-form p{padding:14px 16px 0;margin:0;background:var(--soft)}
+.classic .grammar-rule h3{font-size:1rem;color:var(--violet)}
+.classic .grammar-form p{padding-block:4px 14px;font-size:.94rem}
+.classic .grammar-form table{border-spacing:0;table-layout:fixed;width:100%;text-align:left}
+.classic .grammar-form :is(th,td){padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+.classic .grammar-form th{width:114px;color:var(--muted);font-size:.875rem;padding-right:0}
+.classic .grammar-form td span{display:block;font-size:.94rem;color:var(--muted)}
+.classic .grammar-fix{border-left:3px solid #d7ccff;padding-left:16px;margin-top:20px}
+.classic .grammar-fix div{margin-top:6px}
+.classic .grammar-fix :is(strong,del){margin-left:6px}
+.classic .grammar-fix del{color:#933346}
+.classic .grammar-fix strong{color:#12634b}
+.classic .grammar-fix p{margin:6px 0}
+.classic .grammar-rule .study-actions{justify-content:space-between;gap:0 12px}
+@media(max-width:560px){
+  .classic .grammar-form :is(tbody,tr,th,td){display:block;width:auto}
+  .classic .grammar-form th{padding-bottom:0}
+  .classic .grammar-form td{padding-top:3px;border-top:0}
+  .classic .grammar-fix :is(strong,del){display:block;margin:0}
+}
+@media screen{
+  main.classic:has(.grammar-rule){
+    color-scheme:inherit;--ink:inherit;--muted:inherit;--line:inherit;--violet:inherit;
+    --light:var(--tint);--soft:var(--tint);--accent:var(--action);
+    color:var(--ink);background:none;box-shadow:none;padding-block:0;min-height:0
+  }
+  main.classic:has(.grammar-rule) .s-panel{background:var(--paper);color:var(--ink)}
+  main.classic:has(.grammar-rule) :is(.study-article p,.path-lesson p,.sentence li,.sentence td,.sentence-parts div){color:var(--muted)}
+  main.classic:has(.grammar-rule) :is(.study-btn,textarea){background:var(--solid);border-color:var(--line);color:var(--violet)}
+  main.classic:has(.grammar-rule) textarea{color:var(--ink)}
+  main.classic:has(.grammar-rule) textarea::placeholder{color:var(--muted);opacity:1}
+  main.classic:has(.grammar-rule) :is(.study-btn,.sentence a):hover{background:var(--tint)}
+  main.classic:has(.grammar-rule) :is(.study-btn.solid,.sentence-tabs [aria-current]){background:var(--action);color:white}
+  main.classic:has(.grammar-rule) :is(.sentence-parts div:first-child,.lesson-feedback:not(:empty):has(p)){background:var(--mint)}
+  main.classic:has(.grammar-rule) :is(.sentence-parts div:first-child span,.lesson-feedback p,.grammar-fix strong){color:var(--positive)}
+  main.classic:has(.grammar-rule) :focus-visible{outline-color:var(--focus)}
+  [data-theme=dark] .classic .grammar-fix del{color:#ffb2bc}
+  .classic .grammar-fix,.classic .study-article:has(.grammar-rule) .s-example{border-color:var(--violet)}
+}
+@media print{.classic .grammar-rule{display:none}}
 .pin{color:var(--muted);flex:none}
 .pin[aria-pressed=true]{color:var(--violet);background:var(--tint)}
 .queue,.review-filters{flex-wrap:wrap}
@@ -308,6 +354,10 @@ html{scroll-padding-bottom:100px}
   .modern .lesson-search,.modern .lesson-search input{width:100%}
 }
 .modern .lesson-tabs,.modern .exam-tabs{width:fit-content;max-width:100%;flex-wrap:wrap;border-radius:24px;margin-bottom:20px}
+@media(max-width:440px){
+  .modern .study-page .lesson-tabs{width:100%;justify-content:space-between;gap:0}
+  .modern .study-page .lesson-tabs a{font-size:clamp(11px,3.25vw,13px);padding-inline:1vw;justify-content:center;min-width:44px;flex:1 0 auto}
+}
 .modern :is(.exam-tabs,.lesson-tabs) a{display:inline-flex;align-items:center;min-height:44px;padding-inline:15px}
 .modern .lesson-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
 .modern .course-link{display:flex;gap:14px;justify-content:start;margin-bottom:18px;padding:16px 21px}

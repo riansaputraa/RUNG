@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Go,Heading,Icon} from './shared.jsx';
 import {CourseMap,CourseLink} from './course.jsx';
+import {grammarGroups} from './grammar.js';
 
 // Use the same local dates as the header. Older records may only contain a daily total.
 function activityFor(key){
@@ -173,18 +174,25 @@ export function Learn({cat,param}){
 function LessonCatalog({cat}){
   const view=globalThis.rungUI.view;
   const [query,setQuery]=useState(view.query||'');
-  const groups=categories.filter(c=>!cat||cat===c.id).map(c=>({
-    ...c,items:lessons.filter(l=>l.topic===c.name)
-      .map(lesson=>({lesson,href:materialIndex.result(lesson,query)})).filter(item=>item.href)
-  })).filter(c=>c.items.length);
+  const grammar=cat==='grammar';
+  const exact=grammar&&lessons.find(l=>l.topic==='Grammar'&&l.title.toLowerCase()===query.trim().toLowerCase());
+  const pool=exact?[exact]:lessons.filter(l=>!cat||l.topic===category(cat).name);
+  const matches=pool.map(lesson=>({lesson,href:materialIndex.result(lesson,query)})).filter(item=>item.href);
+  const sections=grammar?grammarGroups.map(group=>({
+    id:group.items[0].id,name:group.name,
+    items:group.items.map(rule=>matches.find(item=>item.lesson.id===rule.id)).filter(Boolean)
+  })):categories.filter(c=>!cat||cat===c.id).map(c=>({
+    ...c,items:matches.filter(item=>item.lesson.topic===c.name)
+  }));
+  const groups=sections.filter(c=>c.items.length);
   function search(value){
     view.query=value;
     setQuery(value);
   }
   return <div className="study-page">
-    <Heading title="Belajar">
+    <Heading title={grammar?'Grammar Book':'Belajar'}>
       <label className="lesson-search"><Icon name="search" size={18}/>
-        <input type="search" aria-label="Cari materi atau rujukan" placeholder="Cari materi atau rujukan"
+        <input type="search" aria-label="Cari materi atau rujukan" placeholder={grammar?'Cari aturan atau contoh':'Cari materi atau rujukan'}
           value={query} onChange={event=>search(event.target.value)}/>
       </label>
     </Heading>
@@ -200,7 +208,9 @@ function LessonCatalog({cat}){
     <div className="lesson-groups">
       {groups.map(({items:group,...c})=>{
         return <section className="glass list" key={c.id}>
-          <div className="row"><h2>{c.name}</h2><small>{group.length} materi</small></div>
+          <div className="row"><h2>{c.name}</h2>{!cat&&c.id==='grammar'?
+            <a className="grammar-index" href="#belajar/grammar">Grammar Book <Icon name="chevron-right" size={15}/></a>:
+            <small>{group.length} materi</small>}</div>
           {group.map(({lesson,href},i)=>{
             const {pinned,read}=study.lessonState(lesson);
             return <div key={lesson.id} className="lesson-entry">

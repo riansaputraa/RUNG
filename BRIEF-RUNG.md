@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R26 Grammar Book](#r26-grammar-book).
+**Prioritas berikutnya** — [R27 Reading Corner](#r27-reading-corner).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R26”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R26”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R27”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R27”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -591,9 +591,15 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Hasil yang dicari** — Pelajar dapat mencari satu aturan tata bahasa dan melihat kapan serta bagaimana memakainya.
 
-- [ ] Sediakan indeks di Belajar untuk susunan kalimat, kelas kata, tenses, kalimat aktif dan pasif, serta topik lanjutan. Gunakan materi R18 dan R25 sebagai rujukan bersama.
-- [ ] Tampilkan rumus, contoh positif, negatif, dan interogatif, arti Indonesia, serta kesalahan umum dan perbaikannya. Tautkan ke Kamus dan latihan yang tepat.
-- [ ] **Uji** — Cari *simple present*, bandingkan *She studies* dan *Does she study?*, lalu buka latihan dan kembali ke aturan yang sama. Periksa contoh dan tabel di layar sempit.
+- [x] Sediakan indeks di Belajar untuk susunan kalimat, kelas kata, tenses, kalimat aktif dan pasif, serta topik lanjutan. Gunakan materi R18 dan R25 sebagai rujukan bersama.
+- [x] Tampilkan rumus, contoh positif, negatif, dan interogatif, arti Indonesia, serta kesalahan umum dan perbaikannya. Tautkan ke Kamus dan latihan yang tepat.
+- [x] **Uji** — Cari *simple present*, bandingkan *She studies* dan *Does she study?*, lalu buka latihan dan kembali ke aturan yang sama. Periksa contoh dan tabel di layar sempit.
+
+**31 Desember 2026 · R26** — [Grammar Book](docs/R26-grammar-book.md) memakai tab Grammar di Belajar. Keempat kelompok memakai 12 ID pelajaran lama, termasuk Susunan kalimat R18. Tersedia 18 pola, 54 contoh dengan arti Indonesia dan 12 koreksi. Tautan ke Kamus dan latihan memakai alur R25. Tidak ada perubahan basis data.
+
+**Bukti uji lokal** — `npm run test:r25` mencakup [uji Grammar Book](tests/grammar-book.mjs) dengan dua akun lokal terpisah. Pencarian *simple present* dan *Does she study?*, latihan, kembali ke aturan, Kamus dan pencatatan satu hasil di Progres lulus. Chrome diuji dalam dua tema pada lebar 320, 360, 390, 430, 757 dan 1280 px. Semua tabel diperiksa di 320 dan 1280 px. PDF R18 tetap dua halaman. Semua 12 tautan kata membuka hasil Kamus. `node tests/materials.mjs` dan 12 uji Belajar serta Peta belajar lulus. Layar HP memakai simulasi sentuh, belum diuji di HP fisik.
+
+**Desain dan build** — [Panduan alur React](docs/R02-jalur-belajar.md#dari-beranda-ke-latihan) dan [Figma](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=255-14880) sinkron untuk HP, tablet dan desktop di dua tema. Layar 02 dan 40 mempertahankan ID lama. Layar 82–86 mencontohkan pencarian dan latihan. Dari 42 frame, 550 interaksi terperiksa termasuk 192 sambungan yang disetel. Build lokal di port 4190 memberi HTTP 200 dan HTML sesuai hasil build.
 
 ### R27 Reading Corner
 

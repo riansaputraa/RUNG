@@ -280,8 +280,9 @@ const study = (() => {
         <h1>${l.title}</h1>
         ${unit?`<p class="course-goal"><strong>Tujuan</strong> · ${l.summary}</p>`:''}
         ${l.id==='sentence'?sentenceLesson(l):`<p>${l.intro}</p>
-        <div class="s-highlight"><strong>${icon('lightbulb')} Inti materi</strong><p>${l.rule}</p></div>
-        <h2>Contoh pemakaian</h2>
+        <div class="s-highlight"><strong>${icon('lightbulb')} Inti materi</strong><p>${l.rule}</p></div>`}
+        ${globalThis.rungUI?.grammarBook?.render(l.id)||''}
+        ${l.id==='sentence'?'':`<h2>Contoh pemakaian</h2>
         ${l.examples.map(([en, id, why]) => `<div class="s-example"><strong lang="en">${en}</strong><span>${id}</span><p>${why}</p></div>`).join('')}
         <p><strong>Ingat juga.</strong> ${l.tip}</p>`}
         ${materialIndex.extra(l)}
