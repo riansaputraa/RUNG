@@ -48,25 +48,59 @@ export function Dictionary({param}){
 
 function Catalog({cat}){
   const query=rungUI.view.query||'';
-  return <div className="catalog">
-    <p>Pilih dari {catalogPacks().length} paket latihan dengan pembahasan di setiap soal.</p>
-    {account?.signedIn()&&<div className="buttons">
-      {editorial.editor&&<a className="small-btn" href="#admin">Kelola konten</a>}
-      <button className="text-link" data-reload-catalog="">Perbarui katalog</button>
-      {editorial.failed&&<p role="alert">Katalog pengelola belum bisa dimuat. Periksa koneksi lalu coba lagi.</p>}
-    </div>}
-    <Classic className="supplement" html={listening.banner()}/>
-    <div className="classic inset">
-      <div className="controls">
-        <div className="filters">{[{id:'',name:'Semua'},...categories].map(c=>
-          <a key={c.id} href={'#bank/'+(c.id||'paket')} aria-current={cat===c.id?'true':undefined}>{c.name}</a>)}</div>
-        <label className="search"><Icon name="search" size={21}/><input id="bank-search" aria-label="Cari paket latihan" type="search" placeholder="Cari paket latihan…" defaultValue={query}/></label>
-      </div>
-      <Classic id="listings" html={listings('bank',cat,query)}/>
+  return <div className="catalog pack-catalog glass">
+    <div className="pack-heading">
+      <h2>{catalogPacks().length} paket latihan</h2>
+      {account?.signedIn()&&<>
+        {editorial.editor&&<a className="small-btn" href="#admin">Kelola konten</a>}
+        <button className="text-link" data-reload-catalog=""><Icon name="refresh-cw" size={17}/>Perbarui katalog</button>
+      </>}
     </div>
+    {editorial?.failed&&<p role="alert">Katalog pengelola belum bisa dimuat. Periksa koneksi lalu coba lagi.</p>}
+    <div className="controls">
+      <div className="filters seg">{[{id:'',name:'Semua'},...categories].map(c=>
+        <a key={c.id} href={'#bank/'+(c.id||'paket')} aria-current={cat===c.id?'true':undefined}>{c.name}</a>)}</div>
+      <label className="search"><Icon name="search" size={21}/><input id="bank-search" aria-label="Cari paket latihan" type="search" placeholder="Cari paket latihan…" defaultValue={query}/></label>
+    </div>
+    <div id="listings" dangerouslySetInnerHTML={{__html:listings('bank',cat,query)}}/>
   </div>;
 }
 
+function QuickPractice(){
+  const view=rungUI.view;
+  const checks=study.checks.drafts;
+  const pending=lessons.find(l=>checks['cek-'+l.id]);
+  const [id,setId]=useState(view.checkTopic||pending?.id||lessons[0].id);
+  const lesson=lessons.find(l=>l.id===id);
+  const draft=checks['cek-'+id];
+  const track=currentTrack();
+  const placementDraft=study.placement[track.id]?.draft;
+  return <div className="drill-shortcuts">
+    <a className="small-btn" href="#latihan/daily"><Icon name="goal" size={18}/>
+      {db.drafts.daily?'Lanjut tantangan harian':'Tantangan harian'} · 10 soal</a>
+    <a className="small-btn" href={placementDraft?'#tes-awal/soal':'#tes-awal'}><Icon name="clipboard-list" size={18}/>
+      {placementDraft?'Lanjut tes awal':'Tes awal'}</a>
+    <details className="check-lesson" open={view.checkOpen} onToggle={event=>{view.checkOpen=event.currentTarget.open}}>
+      <summary className="small-btn"><Icon name="target" size={18}/>Cek penguasaan &amp; hafalan<Icon name="chevron-down" size={16}/></summary>
+      <div className="glass check-topic">
+        <label>Materi
+          <select value={id} onChange={event=>{view.checkTopic=event.target.value;setId(event.target.value)}}>
+            {categories.map(c=><optgroup key={c.id} label={c.name}>
+              {lessons.filter(l=>l.topic===c.name).map(l=><option key={l.id} value={l.id}>
+                {l.title}{checks['cek-'+l.id]?' · Belum selesai':''}
+              </option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        <Go to={'latihan/cek-'+id} kind="cta">{draft?'Lanjut cek · '+draft.answers.length+'/5':'Kerjakan 5 soal'}</Go>
+        <Go to={'bank/hafalan/'+id} kind="small-btn">Hafalan kata</Go>
+        <details key={id} className="check-prompt"><summary>Uji diri · {lesson.prompt}</summary>
+          <p><strong>{lesson.answer}</strong> {lesson.why}</p>
+        </details>
+      </div>
+    </details>
+  </div>;
+}
 
 function DrillMenu(){
   const {topics,levels}=drillBank;
@@ -125,6 +159,7 @@ function DrillMenu(){
         </button>)}
       </section>)}
     </div>
+    <QuickPractice/>
   </div>;
 }
 
@@ -142,20 +177,7 @@ export function Bank({param,cat}){
     {mode==='drill'&&<DrillMenu/>}
     {mode==='skill'&&<SkillMenu examId={Object.hasOwn(exams,sub)?sub:'itp'}/>}
     {mode==='tryout'&&<Tryouts/>}
-    {mode==='paket'&&<>
-      <Catalog cat={cat}/>
-      {!cat&&<section className="glass list">
-        <h2>Latihan tambahan</h2>
-        <Item to="latihan/daily" title="Tantangan harian" icon="goal" detail="10 soal campuran"/>
-        <Item to="tes-awal" title="Tes awal" icon="target" detail={currentTrack().name}/>
-        <h2>Cek penguasaan</h2>
-        {lessons.map(l=><details key={l.id} className="check-lesson"><summary>{l.title}</summary>
-          <div className="buttons"><Go to={'latihan/cek-'+l.id} kind="small-btn">Kerjakan 5 soal</Go>
-            <Go to={'bank/hafalan/'+l.id} kind="text-link">Hafalan kata</Go></div>
-          <p>{l.prompt}</p><details><summary>Lihat pembahasan</summary><p>{l.answer}</p><p>{l.why}</p></details>
-        </details>)}
-      </section>}
-    </>}
+    {mode==='paket'&&<Catalog cat={cat}/>}
   </div>;
 }
 

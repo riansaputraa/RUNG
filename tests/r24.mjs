@@ -133,8 +133,8 @@ async function run(id,engine,channel,options){
     assert.equal(await note.inputValue(),'R24 · '+id);
     await rotate('Materi');
     await nav('bank','.bank-modes');
-    await use(p.locator('[href="#bank/paket"]'));
-    await use(p.locator('.check-lesson summary').first());
+    await use(p.locator('.check-lesson>summary'));
+    await p.selectOption('.check-topic select','parts');
     await use(p.locator('.check-lesson a[href="#latihan/cek-parts"]'));
     const form=p.locator('#answer');
     for(let i=0;i<5;i++){

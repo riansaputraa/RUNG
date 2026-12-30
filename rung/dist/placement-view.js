@@ -38,7 +38,7 @@ const placementView=(()=>{
         <p>Soal yang dilewati tidak dihitung salah. Tes ini tidak mengubah penguasaan materi atau rata-rata latihan.</p>
         <div class="placement-actions">
           ${draft?resume(draft):action('start','Mulai tes '+ico('chevron-right',17),'primary')}
-          ${draft?'<a class="btn soft" href="#bank/paket">Kembali ke Bank Soal</a>':action('skip','Lewati tes')}
+          ${draft?'<a class="btn soft" href="#bank/drill">Kembali ke Bank Soal</a>':action('skip','Lewati tes')}
         </div>
       </section>`;
   }
@@ -170,7 +170,7 @@ const placementView=(()=>{
       data.skipped=true;
       study.savePractice();
       if(route()[0]==='beranda')render(true);
-      else location.hash='bank/paket';
+      else location.hash='bank/drill';
     }
   }
   return {latest,banner,mapLink,page,choose,advance,handle};

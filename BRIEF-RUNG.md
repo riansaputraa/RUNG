@@ -492,6 +492,7 @@
 - [x] Sejajarkan kartu pada setiap baris Belajar. Pertahankan satu kolom di layar kecil dan gunakan lebar penuh saat satu kategori dipilih.
 - [x] Buka drilling langsung dari daftar submateri atau campuran. Letakkan pembahasan di hasil sesi dan arahkan tautan lama Buku Kesalahan ke Progres.
 - [x] Satukan Pustaka dan ringkasan ke Belajar secara lokal. Pertahankan isi unik, rujukan, filter, tautan lama, penanda, catatan, status baca dan riwayat.
+- [x] Samakan tema Paket soal dengan Bank Soal dan satukan akses latihan harian, tes awal, cek penguasaan serta hafalan di Drilling.
 
 **30 Desember 2026 · Bukti lokal** — Build React lulus. [Tes Pra-R25](tests/pra25.mjs) memeriksa sembilan URL sebelum masuk, delapan kombinasi tema dan ukuran, delapan sesi dan catatan yang pulih setelah masuk ulang serta 140 jawaban ITP. Login saja menghasilkan nol hari aktif. Menandai materi dibaca menghasilkan satu hari aktif. [Uji lintas perangkat](tests/r24.mjs) lulus pada enam profil Chrome, WebKit dan Edge, termasuk audio, orientasi dan cetak. Log lokal tersimpan di `tmp/build25final.log`, `tmp/p25test5.log` dan `tmp/r24afinal.log`.
 
@@ -525,6 +526,11 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 - Build React dan [uji Chrome](tests/materials.mjs) lulus. Pada simulasi domain publik ada 21 contoh unik dan tanpa tautan Drive. Pratinjau lokal lengkap memuat 39 contoh unik, 14 tautan dokumen dan tiga folder. Uji memeriksa kelima menu, empat filter, alamat lama, pencarian, penanda, status baca, catatan dan riwayat setelah muat ulang pada lebar 360, 390, 757 dan 1280 px. Bukti di `tmp/materials-qa.log`. Supabase belum memuat materi pengelola terbit. Revisi, audio dan transkrip diuji dengan data sementara. Isi Drive, akun asli dan HP fisik belum diuji.
 - [Panduan Figma](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui. Dua belas bingkai layar 02 dan 40 disinkronkan dari website dalam dua tema. Perbandingan mencakup [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-13723), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-6312) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=169-7235). Seluruh 18 tujuan klik konten sesuai ukuran dan tema. Enam bingkai layar 28 dihapus setelah dipastikan tidak ada lagi tautan masuk.
+
+**30 Desember 2026 · Bank Soal** — Paket soal mengikuti tema aktif. Daftar, audio, pencarian, filter, penanda dan hasil kosong memakai warna kaca RUNG. Tampilan soal dan cetak tidak diubah. Drilling menyediakan satu pemilih 20 materi untuk cek lima soal, pembahasan singkat dan hafalan dari 10 tema. Delapan materi memakai 40 soal cek khusus, sisanya mengambil soal dari paket atau drilling. Tantangan harian memilih 10 soal dari paket tetap berdasarkan tanggal. Tes awal menyarankan materi sesuai jalur.
+
+- Build dan [uji Chrome](tests/bank-catalog.mjs) lulus di 360, 390, 757 dan 1280 px, terang serta gelap. Uji memakai sesi simulasi, sentuhan atau papan ketik, pengurangan gerak dan tampilan tanpa blur di layar kecil. Cakupan mencakup 11.000 variasi, keempat mode, pencarian, penanda, audio, alamat lama, draf harian dan tes awal, hafalan, cek penguasaan dan satu hasil di Progres setelah muat ulang. Log di `tmp/packs-qa.log`.
+- [Panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) dan prototipe disinkronkan. Sebanyak 18 bingkai layar 05, 19 dan 47 diperbarui, enam layar 42 kembali ke Drilling dan 114 tujuan klik diverifikasi. Perbandingan dengan website mencakup [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3608), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-5779) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-4260).
 
 ## Prioritas 3 · Materi pembelajaran
 

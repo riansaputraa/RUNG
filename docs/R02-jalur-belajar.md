@@ -33,10 +33,12 @@ Kalender Beranda menampilkan 30 hari terakhir. Lingkaran berbingkai menandai har
 
 | Pilihan Bank Soal | Layar | Isi |
 | --- | --- | --- |
-| Drilling | 05, 19–22 | Daftar submateri, campuran sekali klik, pengaturan opsional dan pembahasan di hasil sesi |
+| Drilling | 05, 19–22, 42 | Pilih submateri atau campuran. Di bawah daftar, pilih Tantangan harian, Tes awal, atau Cek penguasaan & hafalan. Lewati tes kembali ke Drilling. |
 | Keterampilan | [45 ITP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3104), [48 iBT](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3828), [49 IELTS](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3998) | ITP memakai 53 Structure & Written Expression, 56 Listening dan 57 Reading. iBT memakai 54 dan 58–60. IELTS memakai 55 dan 61–63. |
 | Tryout | [46](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3263), 50–52 | ITP Level 1 di RUNG, iBT dengan soal tetap dari ETS dan IELTS Academic dengan latihan British Council. Dua paket terakhir memakai koreksi mandiri. |
-| Paket soal | 47 | Katalog, audio, tes awal dan cek penguasaan |
+| Paket soal | [47](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3608) | Cari atau saring paket tetap dan audio. Pilih **Mulai listening** untuk membuka layar 25. |
+
+Di website, buka **Drilling → Cek penguasaan & hafalan**, pilih satu dari 20 materi, lalu pilih **Kerjakan 5 soal** atau **Hafalan kata**. Buka **Uji diri** untuk melihat jawaban dan alasan dari pertanyaan singkat. Prototipe menampilkan pintasan ini dalam keadaan tertutup.
 
 Untuk melihat formulir masuk dalam mode gelap, buka layar 09 di [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=110-520), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=110-1556) atau [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=110-2588).
 

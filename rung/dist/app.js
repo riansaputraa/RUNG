@@ -184,7 +184,11 @@ function listings(page,cat,q='') {
     }
     html+=block('Paket dari pengelola',live.filter(p=>p.questions.length&&canShow('p-'+p.id)).map(packRow).join(''));
   }
-  if(page==='bank'&&!cat&&q.trim())html+=block('Latihan listening',listening.search(q));
+  if(page==='bank'&&(!cat||cat===listening.pack.cat)){
+    if(globalThis.rungUI){
+      if(!q.trim()||listening.search(q))html+=listening.banner();
+    }else if(q.trim())html+=block('Latihan listening',listening.search(q));
+  }
   html+=block('Paket latihan',quizzes.filter(p=>!p.adapted).map(packRow).join(''));
   html+=block('Pratinjau lokal · Adaptasi menunggu izin',quizzes.filter(p=>p.adapted).map(packRow).join(''));
   if(saved)html+=block('Dokumen tersimpan',volumes);
@@ -351,7 +355,7 @@ function workout(id){
   const heading=focus?'Latihan fokus · '+lesson.title:retry?'Latihan ulang · '+lesson.topic:
     (audio?'Listening':check?'Cek penguasaan':drill?'Drilling':packLabel(p))+' · '+p.level;
   const exitUrl=retry?'#progres':drill?(globalThis.rungUI?'#bank/drill':'#drilling'):
-    (focus||audio||check||id==='daily')?'#bank/paket':'#bank/'+p.cat;
+    (check||id==='daily')?'#bank/drill':(focus||audio)?'#bank/paket':'#bank/'+p.cat;
   const title=focus?(a.focus||'Perbaiki jawabanmu'):retry?lesson.title:drill?p.title:titleFor(id,a);
   const chosen=a.answers[i];
   const checked=chosen!==undefined;

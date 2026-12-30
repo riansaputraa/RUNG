@@ -209,8 +209,8 @@ export async function verify(site,url,mail){
     assert.equal(await p.locator('.week-rail .earned').count(),1);
     assert.deepEqual(await p.locator('.streak-stats dd').allTextContents(),['1 hari','1 / 30']);
     assert.equal(await p.evaluate(()=>streak()),1);
-    await go('bank/paket');
-    await p.locator('.check-lesson').first().locator('summary').first().click();
+    await go('bank/drill');
+    await p.locator('.check-lesson>summary').click();
     await p.locator('.check-lesson a[href^="#latihan/cek-"]').first().click();
     for(let i=0;i<5;i++){
       await p.locator('#answer .answer').first().click();
@@ -218,8 +218,8 @@ export async function verify(site,url,mail){
       await p.click('#answer button[type=submit]');
     }
     await p.waitForSelector('.finish');
-    await go('bank/paket');
-    await p.locator('.check-lesson').first().locator('summary').first().click();
+    await go('bank/drill');
+    await p.locator('.check-lesson>summary').click();
     await p.locator('.check-lesson a[href^="#bank/hafalan/"]').first().click();
     await p.waitForSelector('.study-card');
     await p.click('[data-study=flip]');
