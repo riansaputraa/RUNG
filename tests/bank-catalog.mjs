@@ -49,7 +49,7 @@ async function check(width,theme,exercise){
   await p.waitForURL(base+'/#beranda');
   await nav('belajar');
   await p.waitForSelector('.lesson-search');
-  assert.equal(await p.locator('.lesson-entry').count(),20);
+  assert.equal(await p.locator('.lesson-entry').count(),25);
   await go('materi/grammar');
   await p.waitForURL(base+'/#belajar/grammar');
   await drill();
@@ -102,7 +102,7 @@ async function check(width,theme,exercise){
   await drill();
   await use('.check-lesson>summary');
   await p.waitForSelector('.check-topic select');
-  assert.equal(await p.locator('.check-topic option').count(),20);
+  assert.equal(await p.locator('.check-topic option').count(),25);
   await p.selectOption('.check-topic select','sentence');
   await use('.check-prompt summary');
   await fit();
@@ -111,7 +111,7 @@ async function check(width,theme,exercise){
       const orders=lessons.map(l=>lessonChecks.pick(l.id));
       return [orders.every(a=>a.length===5&&new Set(a).size===5&&a.every(id=>lessonChecks.resolve(id))),
         orders.flat().filter(id=>id.startsWith('check/v1/')).length, new Set(lessons.map(l=>l.deck)).size];
-    }),[true,40,10]);
+    }),[true,65,10]);
     await use('[href="#bank/hafalan/sentence"]');
     await p.waitForSelector('.study-card');
     await use('[data-study="flip"]');

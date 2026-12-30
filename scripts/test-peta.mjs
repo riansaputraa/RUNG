@@ -5,10 +5,10 @@ import {createContext,runInContext} from 'node:vm';
 
 const ctx=createContext({window:{addEventListener(){}},localStorage:{getItem(){return null}}});
 // Public installation without any local previews.
-for(const name of ['library','lessons','vocab','recall','scenarios','drill-transfer','drill-bank','drill','lesson-checks','mastery']){
+for(const name of ['library','lessons','vocab','recall','scenarios','drill-transfer','drill-bank','drill','lesson-checks','mastery','curriculum']){
   runInContext(readFileSync(new URL('../rung/dist/'+name+'.js',import.meta.url),'utf8'),ctx,{filename:name+'.js'});
 }
-const {lessons,lessonChecks,mastery}=runInContext('({lessons,lessonChecks,mastery})',ctx);
+const {lessons,lessonChecks,mastery,curriculum}=runInContext('({lessons,lessonChecks,mastery,curriculum})',ctx);
 const attempt=(order,answers)=>({order,answers});
 const evidence=attempts=>mastery.evaluate(attempts,(a,i)=>lessonChecks.resolve(a.order[i]));
 const parts=['01','02','03','04','05','06'].map(slot=>'parts-'+slot);
@@ -16,8 +16,44 @@ const correct=parts.map(id=>lessonChecks.resolve(id).answer);
 const incorrect=correct.map(n=>(n+1)%4);
 const five=(n)=>attempt(parts.slice(0,5),correct.slice(0,n).concat(incorrect.slice(n,5)));
 
-test('20 materi punya lima soal terkait yang bisa dibuka tanpa paket pratinjau',()=>{
-  assert.equal(lessons.length,20);
+test('R25 · semua bab terhubung sekali, lintas tingkat, kembali ke celah awal lalu tuntas',()=>{
+  const results=evidence([]);
+  const state={results,memory:{},checks:{drafts:{},history:[]}};
+  const done={mastered:true,count:5,right:4};
+  assert.deepEqual(new Set(curriculum.units.map(s=>s.id)),new Set(lessons.map(l=>l.id)));
+  assert.deepEqual(Array.from(curriculum.levels,l=>curriculum.units.filter(s=>s.level===l).length),[5,5,5,5,5]);
+  const themes=curriculum.units.flatMap(s=>s.chapters);
+  assert.deepEqual(Array.from(themes).sort((a,b)=>a-b),Array.from({length:200},(_,i)=>i+1));
+  for(const unit of curriculum.units){
+    assert.equal(curriculum.plan(state).target.id,unit.id);
+    results.set(unit.id,done);
+    state.last=unit.id;
+  }
+  assert.equal(curriculum.plan(state).mastered,25);
+  assert.equal(curriculum.plan(state).target,undefined);
+  results.set('phrase',{mastered:false,count:5,right:3});
+  assert.equal(curriculum.plan(state).to,'belajar/phrase');
+  assert.equal(curriculum.plan(state).action,'Pelajari lagi');
+});
+
+test('R25 · tes awal, bacaan, penilaian diri dan draf punya prioritas berbeda',()=>{
+  const state={results:evidence([]),memory:{},checks:{drafts:{},history:[]},
+    placement:{target:'present',time:10,reason:'practice'}};
+  assert.equal(curriculum.plan(state).target.id,'present');
+  state.last='sentence';
+  state.lastOpenedAt=11;
+  assert.equal(curriculum.plan(state).to,'belajar/sentence');
+  state.memory['lesson/sentence']={level:0};
+  assert.equal(curriculum.plan(state).action,'Pelajari lagi');
+  state.memory['lesson/sentence'].level=1;
+  assert.equal(curriculum.plan(state).to,'bank/bab/sentence');
+  state.checks.drafts['cek-parts']={started:20};
+  assert.equal(curriculum.plan(state).to,'latihan/cek-parts');
+  assert.equal(curriculum.plan(state).mastered,0);
+});
+
+test('25 materi punya lima soal terkait yang bisa dibuka tanpa paket pratinjau',()=>{
+  assert.equal(lessons.length,25);
   for(const lesson of lessons){
     const id=lesson.id;
     assert.equal(lessonChecks.get('cek-'+id).lesson,id);

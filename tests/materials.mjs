@@ -71,7 +71,7 @@ async function verify(local){
   await page.waitForURL(origin+'/#beranda');
   await use('.hero .cta');
   await page.locator('.lesson-entry').first().waitFor();
-  assert.equal(await page.locator('.lesson-entry').count(),20);
+  assert.equal(await page.locator('.lesson-entry').count(),25);
   assert.deepEqual(await page.locator('nav a').allTextContents(),['Beranda','Belajar','Kamus','Bank Soal','Progres']);
   assert.equal(await page.locator('main a[href^="#materi"],main a[href^="#latihan"]').count(),0);
 
@@ -96,7 +96,7 @@ async function verify(local){
     assert.equal(await page.locator('main a[href^="#latihan"],main form,main .answer').count(),0);
     await fit();
   }
-  for(const [id,n] of Object.entries({grammar:8,vocab:5,toefl:3,ielts:4})){
+  for(const [id,n] of Object.entries({grammar:12,vocab:6,toefl:3,ielts:4})){
     await go('materi/'+id,'belajar/'+id);
     assert.equal(await page.locator('.lesson-entry').count(),n);
     await fit();

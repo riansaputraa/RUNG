@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R25 Kurikulum bahasa Inggris lengkap](#r25-kurikulum-bahasa-inggris-lengkap).
+**Prioritas berikutnya** — [R26 Grammar Book](#r26-grammar-book).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R25”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R25”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R26”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R26”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -569,9 +569,17 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Hasil yang dicari** — Pelajar bisa mengikuti jalur dari Pre-basic hingga Advanced dengan tujuan dan ukuran penguasaan yang jelas.
 
-- [ ] Petakan materi R05, bab Kamus, dan Grammar dasar R18 ke setiap tingkat. Tentukan urutan, prasyarat, tujuan, dan materi yang masih kurang.
-- [ ] Lengkapi setiap bab dengan penjelasan, contoh, latihan terbimbing, dan evaluasi mandiri. Hubungkan hasil ke Peta belajar, Review, dan rekomendasi berikutnya.
-- [ ] **Uji** — Telusuri jalur pemula dan pelajar yang sudah mengikuti tes awal. Coba hasil di bawah dan di atas syarat penguasaan. Periksa saran mengulang, akses bab berikutnya, dan pemulihan posisi.
+- [x] Petakan materi R05, bab Kamus, dan Grammar dasar R18 ke setiap tingkat. Tentukan urutan, prasyarat, tujuan, dan materi yang masih kurang.
+- [x] Lengkapi setiap bab dengan penjelasan, contoh, latihan terbimbing, dan evaluasi mandiri. Hubungkan hasil ke Peta belajar, pembahasan di akhir sesi, dan rekomendasi berikutnya.
+- [x] **Uji** — Telusuri jalur pemula dan pelajar yang sudah mengikuti tes awal. Coba hasil di bawah dan di atas syarat penguasaan. Periksa saran mengulang, akses bab berikutnya, dan pemulihan posisi.
+
+**31 Desember 2026 · R25** — [Peta belajar](docs/R25-kurikulum.md) mengurutkan 20 materi lama dan 5 bab baru dari Pre-basic sampai Advanced. Setiap bab menautkan 8 tema Kamus, latihan terbimbing dan cek 5 soal di Bank Soal. Seluruh 200 tema tercakup satu kali. Ada 25 soal baru dengan pembahasan. Progres dan draf memakai penyimpanan per akun yang sudah ada.
+
+**Bukti uji** — Build dan 58 uji unit lulus. `npm run test:r25` memakai dua akun lokal terpisah. Draf kembali ke soal kedua setelah masuk ulang, 3/5 menyarankan ulang, 4/5 lanjut ke Noun phrases. Tes awal mengarah ke Simple present tanpa meluluskan bab. Hasil 5/5 mengarah ke Present continuous. Tautan lama, pembahasan, riwayat dan pemulihan posisi lulus. Uji materi, katalog dan Pra-R25 mempertahankan 11.000 variasi drilling serta simulasi ITP 140 soal.
+
+**31 Desember 2026 · Kamus** — Cari arti, Per tema dan Kata saya mengikuti tema layar. `npm run test:kamus-theme` lulus di Chrome pada 360, 390, 757 dan 1280 px dalam mode gelap dan terang. Posisi tab, pencarian “bank”, formulir laporan, simpan, filter kosong dan pindah bab lulus. Dua jenis PDF tetap putih pada delapan kombinasi. Uji memakai simulasi layar dan sesi terisolasi.
+
+**Desain** — [Panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui. Figma HP, tablet dan desktop dua tema mencakup 78 frame R25 (02, 40, 67–77) dan 66 frame Kamus. Pemeriksaan mencakup 888 tujuan interaksi R25 dan 954 di Kamus. Contoh tampilan dibandingkan dengan website, termasuk [Peta belajar](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=242-2394) dan [Kamus](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-15057).
 
 ### R26 Grammar Book
 

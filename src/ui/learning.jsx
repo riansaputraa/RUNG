@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {Go,Heading,Icon} from './shared.jsx';
+import {CourseMap,CourseLink} from './course.jsx';
 
 // Use the same local dates as the header. Older records may only contain a daily total.
 function activityFor(key){
@@ -164,7 +165,12 @@ function Pin({lesson,pinned}){
     title={title} aria-pressed={pinned}><Icon name={pinned?'bookmark-check':'bookmark'}/></button>;
 }
 
-export function Learn({cat}){
+export function Learn({cat,param}){
+  if(param==='peta')return <CourseMap number={location.hash.split('/')[2]}/>;
+  return <LessonCatalog cat={cat}/>;
+}
+
+function LessonCatalog({cat}){
   const view=globalThis.rungUI.view;
   const [query,setQuery]=useState(view.query||'');
   const groups=categories.filter(c=>!cat||cat===c.id).map(c=>({
@@ -183,6 +189,7 @@ export function Learn({cat}){
       </label>
     </Heading>
     {editorial?.failed&&<p role="alert">Materi pengelola belum dimuat. <button className="small-btn" data-reload-catalog>Coba lagi</button></p>}
+    {!query.trim()&&!cat&&<CourseLink/>}
     <div className="seg lesson-tabs">
       {[{id:'',name:'Semua'},...categories].map(({id,name})=><a key={id} href={'#belajar'+(id?'/'+id:'')} aria-current={id===cat?'page':undefined}>{name}</a>)}
     </div>

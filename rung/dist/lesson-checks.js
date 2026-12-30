@@ -70,6 +70,42 @@ const lessonChecks = (() => {
 05|Which description covers the entire period?|Prices rose steadily./Prices never changed./Prices fluctuated but ended higher than they began.|C|Nilainya naik, turun, lalu naik lagi. Angka terakhir 16 lebih tinggi daripada angka awal 12.|The average price in dollars over four weeks was 12, 15, 11 and 16 respectively.
 `);
 
+  group('introductions',`
+01|Introduce yourself. “Hello, ___ Rina.”|I’m/you’re/she’s|A|I’m adalah I am. Gunakan I untuk memperkenalkan diri sendiri.
+02|Ask a new classmate their name.|What’s my name?/What’s your name?/What’s his name?|B|Your menunjuk lawan bicara. My untuk diri sendiri dan his untuk orang lain.
+03|You are introducing your friend. “___ my friend, Ali.”|They are/I am/This is|C|This is diikuti orang yang diperkenalkan, yaitu Ali.
+04|You arrive at an evening class at 7 p.m. Choose a greeting.|Good evening!/Good night!/Goodbye!|A|Good evening adalah sapaan saat bertemu. Dua ungkapan lainnya biasanya dipakai saat berpisah.
+05|Which reply gives your hometown? “Where are you from?”|I’m a student./I’m from Malang./I’m fine, thanks.|B|Where menanyakan tempat. From diikuti nama daerah asal.
+`);
+  group('requests',`
+01|Ask a passenger to move their bag.|Could I sit here?/Could you move your bag?/Could I move my bag?|B|Penumpang itu yang diminta memindahkan tas. Gunakan you sebagai pelaku.
+02|“Could you ___ me the menu, please?”|bring/brings/to bring|A|Modal could diikuti subjek dan bentuk dasar bring, tanpa to.
+03|Ask for permission to leave early yourself.|Could you leave early?/You can leave early./Could I leave early?|C|I adalah pelaku yang meminta izin. Could you justru meminta lawan bicara pergi.
+04|Choose the correct question.|Could repeat you that?/Could you repeat that?/You could that repeat?|B|Urutan pertanyaan adalah could, subjek you, lalu kata kerja dasar repeat dan objek.
+05|Your friend asks, “Can I borrow your pen?” Give permission.|Sorry, I need it./Could you return it?/Sure, here you are.|C|Sure menyatakan persetujuan dan here you are menyertai penyerahan pena.
+`);
+  group('conditionals',`
+01|Use the first conditional. “If the bus ___ late tomorrow, I’ll call.”|will be/is/would be|B|Syarat nyata setelah if memakai simple present. Subjek the bus berpasangan dengan is.
+02|You do not own a car. “If I ___ a car, I would drive to work.”|have/will have/had|C|Khayalan tentang keadaan sekarang memakai bentuk lampau had setelah if.
+03|Which sentence treats the weather as a real possibility for tomorrow?|If it rains, we’ll stay in./If it rained, we would stay in./If it had rained, we would have stayed in.|A|Rains dan will menandakan kemungkinan terbuka untuk besok. Bentuk kedua lebih hipotetis dan yang terakhir membayangkan masa lalu.
+04|“I would join the team if I had time.” What does the speaker imply now?|I have plenty of time./I joined yesterday./I don’t have enough time.|C|Had berpasangan dengan would untuk membayangkan syarat yang tidak terpenuhi saat ini.
+05|Complete the plan. “We’ll start as planned if everyone ___ on time.”|arrives/would arrive/arrived|A|Gunakan simple present di bagian if. Everyone dianggap tunggal sehingga memakai arrives.
+`);
+  group('relative-clauses',`
+01|“The engineer ___ designed the bridge is here.” Choose a subject pronoun for a person.|which/who/whose|B|Who adalah subjek designed dan merujuk pada engineer. Whose menandai kepunyaan.
+02|Which sentence restricts the invitation to people with tickets?|Guests, who have tickets, may enter./All guests may enter./Guests who have tickets may enter.|C|Tanpa koma, who have tickets membatasi kelompok tamu yang boleh masuk.
+03|Add a detail about one specific building. “The town hall, ___ opened in 1905, is closed.”|which/that/who|A|Which dipakai untuk benda pada klausa tambahan. That tidak dipakai setelah koma pembuka klausa ini.
+04|Choose the sentence with no repeated subject.|The editor who she called me left./The editor who called me left./The editor who he called me left.|B|Who sudah berperan sebagai subjek called. Tidak perlu menambahkan she atau he.
+05|What does the punctuation suggest? “My two colleagues, who live nearby, walk to work.”|Only one lives nearby./Neither lives nearby./Both live nearby.|C|Koma membuat who live nearby menjadi keterangan tambahan untuk kedua rekan itu.
+`);
+  group('synthesis',`
+01|Which conclusion respects the sample and the limits of the evidence?|Cycling makes everyone happy./Cycling may be linked to higher satisfaction among these respondents./All commuters prefer cycling.|B|Sampel terbatas pada responden survei dan hubungan tidak membuktikan sebab. May be linked to menjaga kedua batas itu.|In a survey of 60 commuters, cyclists reported higher satisfaction. Researchers did not assign transport modes.
+02|Which sentence preserves both findings?|Both labs found a decline./Neither lab found a change./While Lab A recorded a decline, Lab B found no change.|C|While mempertahankan perbedaan kedua hasil beserta sumbernya.|Lab A measured a decline in waste. Lab B measured no change.
+03|Choose the grammatical hedge. “The difference might ___ seasonal variation.”|reflect/reflects/to reflect|A|Might diikuti bentuk dasar reflect. Pilihan ini menyatakan salah satu kemungkinan.
+04|What can the report support?|The policy never works./This study found no clear benefit during the first month./The policy caused lasting damage.|B|Batas waktu dan tingkat kepastian tetap sama. Tidak adanya bukti yang jelas selama sebulan tidak menentukan hasil jangka panjang.|A one-month study found no clear benefit from the policy.
+05|Which summary correctly attributes the disagreement?|Both teams blame demand./Lee blames demand and Noor blames delays./Lee points to delays, whereas Noor cites demand.|C|Whereas menghubungkan dua penjelasan berbeda. Lee menyebut keterlambatan dan Noor menyebut permintaan.|Lee attributes the shortage to delivery delays. Noor argues that rising demand is the main cause.
+`);
+
   const checks = new Map(lessons.map(l=>['cek-'+l.id,{
     id:'cek-'+l.id, lesson:l.id, title:l.title, level:'5 soal', icon:'target',
     cat:categories.find(c=>c.name===l.topic).id

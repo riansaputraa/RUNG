@@ -1,5 +1,7 @@
 # R05 · Peta belajar
 
+Sejak 31 Desember 2026, buka **Belajar → Peta belajar**. [Kurikulum R25](R25-kurikulum.md) menggantikan urutan dan navigasi lama di bawah ini. Aturan penguasaan R05 tetap berlaku.
+
 Buka **Belajar → Peta belajar** atau [peta lokal](http://127.0.0.1:4173/#peta). Di Beranda, klik posisi langkah pada bagian atas atau tautan di **Belajar hari ini**. Di Progres, buka **Peta belajar** di sebelah jumlah materi yang sudah dikuasai.
 
 ## Memilih langkah

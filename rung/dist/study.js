@@ -182,6 +182,9 @@ const study = (() => {
         </section>
       </div></div>`;
   }
+  function coursePlan(results=journey().results){
+    return curriculum.plan({...data,results,placement:data.placement[currentTrack().id]?.history[0]});
+  }
   function lessonStatus(l){
     const item=statusFor(l,journey());
     return `<h2>Penguasaan materi</h2>
@@ -254,12 +257,17 @@ const study = (() => {
         <section class="s-panel s-session">${workbench(practice)}</section>
       </div>`;
     }
+    if(data.last!==l.id||!data.lastOpenedAt||data.lastOpenedAt<Math.max(
+      data.placement[currentTrack().id]?.history[0]?.time||0,data.checks.history[0]?.time||0
+    ))data.lastOpenedAt=Date.now();
     data.last = l.id;
     if (trackLessons().includes(l)) data.lastByTrack[currentTrack().id] = l.id;
     save();
+    const unit = globalThis.rungUI && curriculum.get(l.id);
     const sequence = lessons.filter(item => item.topic === l.topic);
     const idx = sequence.indexOf(l);
-    const next = sequence[idx+1];
+    const next = unit ? curriculum.units[unit.index+1]?.lesson : sequence[idx+1];
+    const before = unit && curriculum.units[unit.index-1]?.lesson;
     const rec = data.memory[lessonKey(l)];
     const printActions = l.id === 'sentence' ? `<div class="sentence-actions">
       ${btn('print-sentence','Cetak','printer','quiet','title="Cetak semua bagian materi dalam dua halaman A4"')}
@@ -268,8 +276,9 @@ const study = (() => {
     return `<div class="study-line"><div class="study-actions">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${printActions}</div>${bookmark(l)}</div>
       <div class="study-split">
       <article class="s-panel study-article">
-        <strong class="s-topic">${l.topic==='TOEFL'?'TOEFL iBT':l.topic} · Materi ${idx + 1} dari ${sequence.length}</strong>
+        <strong class="s-topic">${unit?unit.level.name+' · Bab '+unit.number+' dari 5':l.topic+' · Materi '+(idx+1)+' dari '+sequence.length}</strong>
         <h1>${l.title}</h1>
+        ${unit?`<p class="course-goal"><strong>Tujuan</strong> · ${l.summary}</p>`:''}
         ${l.id==='sentence'?sentenceLesson(l):`<p>${l.intro}</p>
         <div class="s-highlight"><strong>${icon('lightbulb')} Inti materi</strong><p>${l.rule}</p></div>
         <h2>Contoh pemakaian</h2>
@@ -282,7 +291,7 @@ const study = (() => {
             ${btn('rate-lesson/again', 'Perlu diulang', 'rotate-ccw')}
             ${btn('rate-lesson/known', 'Sudah paham', 'check', 'solid')}
           </div>
-          <div class="lesson-feedback" role="status">${rec ? feedback(l) : ''}</div>
+          <div class="lesson-feedback" role="status">${feedback(l)}</div>
         </section>
         ${materialIndex.references(l)}
       </article>
@@ -292,13 +301,22 @@ const study = (() => {
           <textarea data-study-note="${l.id}" aria-label="Catatan ${l.title}" rows="5" maxlength="3000" placeholder="Tulis contohmu sendiri atau bagian yang ingin kamu ingat…">${esc(data.notes[l.id] || '')}</textarea>
           <small class="s-muted">${globalThis.rungAccount?.signedIn()?'Catatan ikut disinkronkan ke akun.':'Tersimpan otomatis di browser ini.'}</small>
         </div>
-        <div class="s-panel"><h2>Kosakata materi</h2>${chapterLink(l)}</div>
+        ${unit?`<div class="s-panel course-resources">
+          ${link(curriculum.mapUrl(unit),'Peta belajar','rows-3','quiet')}
+          ${before?`<p>Bekal yang disarankan<br><a href="#belajar/${before.id}">${before.title}</a></p>`:'<p>Mulai di sini tanpa prasyarat.</p>'}
+          <details><summary>Kamus · ${unit.chapters.length} tema</summary>
+          ${unit.chapters.map(n=>`<a href="#kamus/bab/${n}">${n} · ${esc(workbook.chapters[n-1].indo)}</a>`).join('')}</details>
+        </div>`:`<div class="s-panel"><h2>Kosakata materi</h2>${chapterLink(l)}</div>`}
         <div class="s-panel"><h2>${next ? 'Materi berikutnya' : 'Selesai membaca?'}</h2>
           ${next ? link('belajar/' + next.id, next.title, 'book-open') : link('belajar','Semua materi','book-open')}</div>
       </aside></div>`;
   }
   function feedback(l) {
-    return data.memory[lessonKey(l)]?'<p>Materi sudah ditandai dibaca.</p>':'';
+    const rec=data.memory[lessonKey(l)];
+    const marked=rec?'<p>Materi sudah ditandai dibaca.</p>':'';
+    if(!globalThis.rungUI)return marked;
+    return marked+(rec?.level===0?'<p>Baca lagi contohnya, lalu coba dengan petunjuk.</p>':'')+
+      link(curriculum.practice(l.id),'Latihan di Bank Soal','notebook-pen','quiet');
   }
   function currentDeck() {
     if (section==='belajar') return lessonWords(byLesson(detail));
@@ -558,7 +576,7 @@ const study = (() => {
       if (!document.activeElement.matches('[data-study-note], input')) render(true);
     }
   });
-  return {page,activity,journey,pathSummary,resultSummary,dueCount,reviewDue,stats,savedRows,search,studied,
+  return {page,activity,journey,coursePlan,pathSummary,resultSummary,dueCount,reviewDue,stats,savedRows,search,studied,
     enter,currentDeck,
     dictionaryBody(deck){
       return deck.chapter?workbook.reader(deck,rememberedWord,true):vocabulary.catalog(deck,customForm,true);

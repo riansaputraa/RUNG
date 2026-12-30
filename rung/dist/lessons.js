@@ -299,5 +299,75 @@ const lessons = [
     prompt: 'Penjualan turun dari 90 menjadi 70 unit. Lengkapi “Sales fell by … units to … units.”',
     answer: 'Sales fell by 20 units to 70 units.',
     why: 'Besar penurunan adalah 20 unit. Angka akhirnya 70 unit.'
+  },
+  {
+    id:'introductions', topic:'Vocabulary', title:'Greetings & introductions',
+    summary:'Sapa orang baru dan perkenalkan dirimu.',
+    sourceName:'Materi RUNG', section:'Memulai percakapan', deck:'home',
+    intro:'Di hari pertama kelas, kamu ingin menyapa teman baru. Beri salam, sebutkan nama, lalu ajukan satu pertanyaan pendek.',
+    rule:'I’m diikuti namamu. Gunakan my untuk sesuatu yang berkaitan denganmu dan your untuk lawan bicara. Saat memperkenalkan orang lain, gunakan This is diikuti namanya.',
+    examples:[
+      ['Hi, I’m Arif. What’s your name?', 'Hai, aku Arif. Siapa namamu?', 'I’m berarti I am. What’s adalah bentuk singkat dari What is.'],
+      ['This is my sister, Nina. Nice to meet you!', 'Ini saudara perempuanku, Nina. Senang berkenalan denganmu!', 'This is mengenalkan Nina. Nice to meet you dipakai saat berkenalan.']
+    ],
+    tip:'Good evening bisa dipakai untuk menyapa pada malam hari. Good night biasanya diucapkan saat berpisah atau menjelang tidur.',
+    prompt:'Kamu baru berkenalan dengan teman di kelas. Ia berkata “Nice to meet you.” Bagaimana membalasnya?',
+    answer:'Nice to meet you too.', why:'Too berarti juga. Kamu menyampaikan perasaan yang sama.'
+  },
+  {
+    id:'requests', topic:'Grammar', title:'Polite requests',
+    summary:'Minta izin dan bantuan dengan sopan.',
+    sourceName:'Materi RUNG', section:'Modal untuk meminta bantuan', deck:'daily',
+    intro:'Kamu ingin membuka jendela. Siapa yang akan membukanya? Jawaban itu menentukan subjek setelah could.',
+    rule:'Gunakan Could I + kata kerja dasar untuk meminta izin. Gunakan Could you + kata kerja dasar untuk meminta orang lain melakukan sesuatu.',
+    examples:[
+      ['Could I open the window?', 'Bolehkah saya membuka jendela?', 'I menunjukkan bahwa pembicara sendiri akan membuka jendela.'],
+      ['Could you open the window, please?', 'Bisakah Anda membuka jendela?', 'You menunjuk orang yang diminta membantu. Open tetap berbentuk dasar.']
+    ],
+    tip:'Can juga lazim dalam percakapan santai. Dalam permintaan ini, could membuat permintaan terasa lebih halus.',
+    prompt:'Minta izin memakai telepon seseorang. Mulai dengan “Could …”.',
+    answer:'Could I use your phone?', why:'Kamu yang akan memakai telepon, jadi pilih I lalu use.'
+  },
+  {
+    id:'conditionals', topic:'Grammar', title:'Real & imagined conditions',
+    summary:'Bedakan kemungkinan nyata dan situasi khayalan.',
+    sourceName:'Materi RUNG', section:'Kalimat bersyarat', deck:'campus',
+    intro:'Rapat besok mungkin dibatalkan. Kamu juga bisa membayangkan punya satu bulan penuh untuk liburan. Kedua situasi itu memerlukan pola berbeda.',
+    rule:'Untuk kemungkinan nyata di masa depan, gunakan if + simple present dan will + bentuk dasar. Untuk keadaan khayalan saat ini, gunakan if + simple past dan would + bentuk dasar.',
+    examples:[
+      ['If the meeting ends early, I’ll call you.', 'Kalau rapat selesai lebih awal, aku akan meneleponmu.', 'Ends menandai syarat yang mungkin terjadi. I’ll menyatakan rencana jika syarat terpenuhi.'],
+      ['If I had a month off, I would travel.', 'Seandainya aku punya libur sebulan, aku akan bepergian.', 'Had di sini menunjukkan jarak dari kenyataan sekarang.']
+    ],
+    tip:'Saat bagian if muncul lebih dahulu, pisahkan kedua bagian dengan koma. Jika letaknya di belakang, koma biasanya tidak diperlukan.',
+    prompt:'Bayangkan kamu tinggal jauh dari kampus. Lengkapi “If I lived closer, I … walk to class.”',
+    answer:'If I lived closer, I would walk to class.', why:'Lived menyatakan kondisi khayalan. Hasilnya memakai would diikuti walk.'
+  },
+  {
+    id:'relative-clauses', topic:'Grammar', title:'Relative clauses',
+    summary:'Pisahkan informasi pembatas dan keterangan tambahan.',
+    sourceName:'Materi RUNG', section:'Klausa penjelas', deck:'academic',
+    intro:'Apakah semua staf akan hadir, atau hanya staf yang bertugas hari ini? Koma dapat mengubah siapa yang sedang kamu bicarakan.',
+    rule:'Klausa pembatas menentukan orang atau benda yang dimaksud dan ditulis tanpa koma. Keterangan tambahan di tengah kalimat diapit koma. Gunakan who untuk orang dan which untuk benda. That dapat dipakai pada klausa pembatas.',
+    examples:[
+      ['The staff who work today will attend.', 'Staf yang bekerja hari ini akan hadir.', 'Who work today membatasi kelompok staf yang dimaksud.'],
+      ['Our manager, who works in Bali, will attend.', 'Manajer kami, yang bekerja di Bali, akan hadir.', 'Identitas manajer sudah jelas. Lokasi kerjanya hanya informasi tambahan.']
+    ],
+    tip:'Jika kata penghubung menjadi subjek klausa, jangan ulangi subjek itu dengan he, she, atau it.',
+    prompt:'Gabungkan sebagai informasi tambahan. “Mira will speak. Mira leads the project.”',
+    answer:'Mira, who leads the project, will speak.', why:'Nama Mira sudah menunjuk orangnya. Apit klausa tambahan dengan dua koma.'
+  },
+  {
+    id:'synthesis', topic:'Grammar', title:'Hedging & synthesis',
+    summary:'Gabungkan dua temuan tanpa melebihkan kepastian.',
+    sourceName:'Materi RUNG', section:'Bahasa akademik dan batas bukti', deck:'academic',
+    intro:'Satu survei menunjukkan hubungan antara tidur dan nilai. Penelitian kedua tidak menemukan perubahan nilai setelah jam tidur ditambah. Bagaimana melaporkan keduanya dengan adil?',
+    rule:'Sebutkan sumber setiap temuan. Gunakan while untuk mempertemukan temuan berbeda. May atau might diikuti kata kerja dasar untuk membatasi klaim ketika bukti belum pasti.',
+    examples:[
+      ['While the survey found a link, the trial found no improvement.', 'Survei menemukan hubungan, sedangkan percobaan tidak menemukan peningkatan.', 'Satu kalimat mempertahankan dua temuan tanpa menutupi perbedaannya.'],
+      ['Sleep may be associated with higher scores in this group.', 'Tidur mungkin berkaitan dengan nilai lebih tinggi dalam kelompok ini.', 'May be associated with menyatakan kemungkinan hubungan. In this group membatasi cakupan kesimpulan.']
+    ],
+    tip:'Bedakan tidak menemukan bukti dari membuktikan tidak ada efek. Sebutkan batas sampel jika kesimpulanmu bergantung padanya.',
+    prompt:'School A reported shorter queues. School B reported no change. Satukan kedua laporan dengan “while”.',
+    answer:'While School A reported shorter queues, School B reported no change.', why:'Kedua sumber tetap disebut. Tidak ada klaim bahwa semua sekolah mengalami penurunan.'
   }
 ];

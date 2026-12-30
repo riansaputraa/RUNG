@@ -459,15 +459,30 @@ function respond(form) {
     location.replace('#hasil/'+result.time);
   }
 }
+function courseResult(check,course,retry) {
+  const current=course.steps.find(step=>step.id===check.lesson);
+  const {target,action,to}=course;
+  const next=current.mastered&&target;
+  const summary=current.mastered
+    ? (next?'Dikuasai. '+action+' · '+target.lesson.title:'Semua bab sudah dikuasai.')
+    : 'Pelajari lagi '+current.lesson.title+'. Coba latihan dengan petunjuk sebelum mengulang cek.';
+  const path=next?to:current.mastered?'belajar':'belajar/'+current.id;
+  const label=next?action:current.mastered?'Semua materi':'Baca materi';
+  return `<div class="course-result"><strong>${current.right} dari ${current.count} soal berbeda terakhir benar</strong>
+    <p>${summary}</p><a class="btn primary" href="#${path}">${label} ${ico('chevron-right',17)}</a>
+    ${retry}<a class="btn soft" href="#${curriculum.mapUrl(current)}">Peta belajar</a></div>`;
+}
 function results(a) {
   const count=a.answers.filter((_,n)=>correct(a,n)).length;
   const plan=study.journey(), check=lessonChecks.get(a.pack);
+  const course=check&&globalThis.rungUI&&study.coursePlan(plan.results);
   const advance=check&&plan.results.get(check.lesson).mastered&&!plan.done;
   const record=editorial?.get(a.pack)?.record;
   const retry=record&&!activeVersion(a.pack)?'<a class="btn primary" href="#bank">Pilih latihan terbaru</a>':
-    `<a class="btn ${advance?'soft':'primary'}" href="#latihan/${a.pack}">${ico('rotate-ccw',17)} ${draftFor(a.pack)?'Lanjut':'Ulangi'} latihan</a>`;
+    `<a class="btn ${course||advance?'soft':'primary'}" href="#latihan/${a.pack}">${ico('rotate-ccw',17)} ${draftFor(a.pack)?'Lanjut':'Ulangi'} latihan</a>`;
   const actions=a.pack===mistakeBook.id||recommendations.get(a.pack)
     ? '<a class="btn primary" href="#progres">Lihat progres</a>'
+    :course?courseResult(check,course,retry)
     :check
     ? (advance?`<a class="btn primary" href="#${plan.targetUrl}">Lanjut belajar ${ico('chevron-right',17)}</a>`+retry
       :retry+`<a class="btn soft" href="#belajar/${check.lesson}">Baca materi</a>`)
@@ -573,7 +588,7 @@ function render(keep=false){
     const latest=materialIndex.legacy(anchor);
     if(latest!=='#belajar'&&latest!==location.hash)history.replaceState(history.state,'',latest);
   }
-  const replaced={review:detail==='kata'?'kamus':'progres',peta:'belajar',rencana:'beranda',kesalahan:'progres'};
+  const replaced={review:detail==='kata'?'kamus':'progres',peta:globalThis.rungUI?'belajar/peta':'belajar',rencana:'beranda',kesalahan:'progres'};
   if(globalThis.rungUI&&(section==='drilling'||(section==='latihan'&&detail==='drill'&&!drilling.draft)))
     history.replaceState(null,'','#bank/drill');
   if(Object.hasOwn(replaced,section))history.replaceState(null,'','#'+replaced[section]);

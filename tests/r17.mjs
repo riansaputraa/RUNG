@@ -112,7 +112,7 @@ async function check(width){
   assert.match(await page.innerText('.home-summary'),/25 soal/);
   assert.match(await page.locator('body').evaluate(e=>getComputedStyle(e).fontFamily),/Jakarta/);
   await menu('belajar','.lesson-entry');
-  assert.equal(await page.locator('.lesson-entry').count(),20);
+  assert.equal(await page.locator('.lesson-entry').count(),25);
   await use('.topic.grammar');
   await page.waitForSelector('.topic.grammar[aria-current]');
   assert.equal(await page.locator('.groups .list').count(),1);

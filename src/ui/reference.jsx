@@ -1,4 +1,5 @@
 import {useLayoutEffect,useState} from 'react';
+import {ChapterPractice} from './course.jsx';
 import {Classic,Go,Heading,Icon,Item} from './shared.jsx';
 
 import {Guided,SkillMenu,Tryouts,guidedTitle,exams} from './practice.jsx';
@@ -95,7 +96,7 @@ function QuickPractice(){
         <Go to={'latihan/cek-'+id} kind="cta">{draft?'Lanjut cek · '+draft.answers.length+'/5':'Kerjakan 5 soal'}</Go>
         <Go to={'bank/hafalan/'+id} kind="small-btn">Hafalan kata</Go>
         <details key={id} className="check-prompt"><summary>Uji diri · {lesson.prompt}</summary>
-          <p><strong>{lesson.answer}</strong> {lesson.why}</p>
+          <a href={'#'+curriculum.practice(id)}>Buka latihan terbimbing <Icon name="arrow" size={18}/></a>
         </details>
       </div>
     </details>
@@ -168,6 +169,7 @@ const modes=[
 ];
 export function Bank({param,cat}){
   const [, ,sub,skill]=location.hash.split('/');
+  if(param==='bab'&&curriculum.get(sub))return <ChapterPractice unit={curriculum.get(sub)}/>;
   if(param==='sesi')return <Guided examId={sub} skill={skill}/>;
   const mode=cat?'paket':modes.find(([key])=>key===param)?.[0]||'drill';
   return <div className="bank">

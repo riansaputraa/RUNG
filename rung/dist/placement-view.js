@@ -104,14 +104,15 @@ const placementView=(()=>{
   function results(result){
     const {draft,history}=state();
     const l=lessonFor(result.target);
-    const index=trackLessons().indexOf(l)+1;
+    const unit=globalThis.rungUI&&curriculum.get(l.id);
+    const index=unit?unit.index+1:trackLessons().indexOf(l)+1;
     return `${head('Hasil tes awal')}
       <section class="panel placement-card placement-target" data-target="${l.id}">
         <span>${ico('target',18)} Saran awal · Langkah ${index}</span>
         <h2>${l.title}</h2><p>${reason(result)}</p>
         <div class="placement-actions">
           <a class="btn primary" href="#belajar/${l.id}">Buka materi ${ico('chevron-right',17)}</a>
-          <a class="btn soft" href="#belajar">Lihat semua materi</a>
+          ${unit?`<a class="btn soft" href="#${curriculum.mapUrl(unit)}">Lihat di peta</a>`:'<a class="btn soft" href="#belajar">Lihat semua materi</a>'}
         </div>
       </section>
       <section class="panel placement-card">
