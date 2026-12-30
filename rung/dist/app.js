@@ -79,18 +79,35 @@ function dateKey(offset=0, base=new Date()) {
   d.setDate(d.getDate()+offset);
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
-function markActivity(){
-  (db.activeDays??={})[dateKey()]=true;
+function markActivity(time=Date.now()){
+  (db.activeDays??={})[dateKey(0,time)]=true;
+}
+function practiceOn(day){
+  // Older accounts only stored answer totals. New drafts wait for completion.
+  return db.practiceDays?.[day] ?? (db.dates[day]>0);
 }
 function learnedOn(day){
-  return !!(db.activeDays?.[day]||db.dates[day]>0||study.activity(day));
+  return !!(db.activeDays?.[day]||practiceOn(day)||study.activity(day));
 }
-function streak() {
-  let days=0;
-  const active=learnedOn;
-  let i=active(dateKey())?0:-1;
-  while(active(dateKey(i--))) days++;
+function streak(now=new Date()) {
+  let days=0, i=learnedOn(dateKey(0,now))?0:-1;
+  while(learnedOn(dateKey(i--,now)))days++;
   return days;
+}
+function longestStreak(now=new Date()){
+  const today=dateKey(0,now);
+  const keys=new Set([...Object.keys(db.activeDays||{}),...Object.keys(db.practiceDays||{}),
+    ...Object.keys(db.dates),...study.activityDays()]);
+  let longest=0,run=0,previous;
+  for(const key of [...keys].sort()){
+    if(key>today||!learnedOn(key))continue;
+    const date=new Date(key+'T12:00');
+    if(dateKey(0,date)!==key)continue;
+    run=previous===dateKey(-1,date)?run+1:1;
+    previous=key;
+    longest=Math.max(longest,run);
+  }
+  return longest;
 }
 function header(page) {
   const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['kamus','book-a','Kamus'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
@@ -398,6 +415,7 @@ function respond(form) {
     const counts=(db.answerCounts??={})[day]??={};
     const attemptId=id+'/'+a.started;
     counts[attemptId]=(counts[attemptId]||0)+1;
+    if(!db.dates[day])(db.practiceDays??={})[day]??=false;
     db.dates[day]=(db.dates[day]||0)+1;
     if(drill||practiceStore(id)!==db)saveDraft(id);
     save();
@@ -429,6 +447,8 @@ function respond(form) {
   } else {
     const count=a.answers.filter((_,n)=>correct(a,n)).length;
     const result={...a,kind:'practice',score:Math.round(100*count/a.order.length),time:Date.now()};
+    (db.practiceDays??={})[dateKey(0,result.time)]=true;
+    if(drill||practiceStore(id)!==db)save();
     if(drill)drilling.finish(result);
     else {
       const store=practiceStore(id);
@@ -527,6 +547,8 @@ function route(){
   return [page||'beranda',param||''];
 }
 function render(keep=false){
+  // A second storage event can arrive between clearing this account and reloading.
+  if(!main.isConnected)return;
   // Authorize every hash transition before resolving any route or restoring drafts.
   if(!account?.signedIn()){
     if(location.hash!=='#akun')history.replaceState(null,'',location.pathname+'#akun');
@@ -776,7 +798,11 @@ async function startRung(){
     try{
       await account.init(()=>{
         loadProgress();
-    if(!['akun','admin','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
+        if(route()[0]==='beranda'&&globalThis.rungUI?.refreshStudy('beranda')){
+          header('beranda');
+          return;
+        }
+        if(!['akun','admin','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
           !document.activeElement.matches('input,textarea,select'))render(true);
       },lessons);
       if(account.signedIn())loadProgress();

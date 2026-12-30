@@ -89,8 +89,8 @@ export function Guided({examId,skill}){
     const result={id:section.id,name:section.name,elapsed:time-session.sectionStart,
       ...input,...(section.max?{right:Number(input.right),max:section.max}:{})};
     const results=[...session.results,result];
-    markActivity();
     if(results.length===sections.length){
+      markActivity(time);
       db.guided.history.unshift({...session,input:{},results,time});
       delete db.guided.drafts[pack];
       save();

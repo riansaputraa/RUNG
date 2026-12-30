@@ -29,7 +29,11 @@ Beranda terang tetap tersedia di [desktop 1280 px](https://www.figma.com/design/
 
 Di layar 01, 39 dan 43, **Mulai belajar** membuka layar 02. Pilih [Parts of speech di layar 40](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=169-147) dari daftar materi.
 
-Kalender Beranda menampilkan 30 hari terakhir. Lingkaran berbingkai menandai hari ini. Ikon pada hari aktif menunjukkan kegiatan belajar, sedangkan centang di kanan menandai minggu yang punya aktivitas. **Streak saat ini** menghitung hari belajar berturut-turut. **Hari aktif** menghitung semua tanggal dengan kegiatan belajar dalam 30 hari tersebut. Layar 01 memakai data contoh. Di website, angka mengikuti aktivitas akun yang masuk.
+Kalender Beranda menampilkan 30 hari terakhir. Lingkaran berbingkai menandai hari ini. Ikon pada hari aktif menunjukkan kegiatan belajar, sedangkan centang di kanan menandai minggu yang punya aktivitas. Layar 01 memakai data contoh. Layar 39 dan 43 menunjukkan akun tanpa aktivitas.
+
+**Streak saat ini** menghitung hari belajar berturut-turut. Jika hari ini belum belajar, rentetan sampai kemarin masih berlaku hingga tengah malam setempat. **Terpanjang** menunjukkan rekor sepanjang riwayat akun. **Hari aktif** menghitung tanggal belajar yang berbeda dalam 30 hari terakhir.
+
+Pilih **Sudah paham** atau **Perlu diulang** setelah membaca, pelajari kosakata, atau selesaikan latihan atau tryout. Angka dan ikon di Beranda diperbarui otomatis. Membuka halaman, masuk akun atau menyimpan draf jawaban tidak menambah hari aktif. Aktivitas lanjutan pada tanggal yang sama tetap dihitung satu hari.
 
 | Pilihan Bank Soal | Layar | Isi |
 | --- | --- | --- |

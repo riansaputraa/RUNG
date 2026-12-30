@@ -159,8 +159,8 @@ html{scroll-padding-bottom:100px}
 .modern .month-name{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
 .modern .month-name h2{font-size:21px}
 .modern .month-name small,.modern .streak-stats dt{color:var(--muted);font-size:13px;font-weight:600}
-.modern .streak-stats{display:flex;align-items:center;margin:18px 0 0}
-.modern .streak-stats div+div{padding-left:26px;margin-left:26px;border-left:1px solid var(--line)}
+.modern .streak-stats{display:flex;align-items:start;margin:18px 0 0}
+.modern .streak-stats div+div{padding-left:clamp(8px,2vw,23px);margin-left:clamp(8px,2vw,23px);border-left:1px solid var(--line)}
 .modern .streak-stats dd{margin:2px 0 0;font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.03em}
 .modern .streak-stats dd span{color:var(--muted);font-size:.78em;font-weight:650}
 .modern .month-body{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:14px}
@@ -364,7 +364,7 @@ html{scroll-padding-bottom:100px}
   .modern .activity-month{grid-template-columns:1fr minmax(350px,58%);padding:28px;align-items:center;gap:16px}
   .modern .month-name,.modern .streak-stats{display:grid;gap:5px;justify-content:start}
   .modern .month-name h2{font-size:clamp(18px,2.4vw,24px)}
-  .modern .streak-stats{margin-top:22px;gap:18px}
+  .modern .streak-stats{margin-top:16px;gap:12px}
   .modern .streak-stats div+div{padding:0;margin:0;border:0}
 }
 @media(max-width:720px){
@@ -380,6 +380,10 @@ html{scroll-padding-bottom:100px}
   .modern .month-name h2{font-size:18px}
   .modern .month-name small,.modern .streak-stats dt{font-size:12px}
   .modern .streak-stats{margin-top:10px}
+  .modern .streak-stats div{flex:1;min-width:0}
+  .modern .streak-stats dt{line-height:1.3}
+  .modern .streak-stats div:first-child{flex:1.2}
+  .modern .streak-stats div:last-child{flex:.94}
   .modern .streak-stats dd{font-size:19px}
   .modern .month-body{gap:9px}
   .modern .day-grid time{font-size:13px}

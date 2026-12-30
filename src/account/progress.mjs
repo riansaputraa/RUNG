@@ -44,6 +44,7 @@ function mergeValue(base,local,remote,path,importing){
   if(parent==='notes'&&remote&&local&&remote!==local){
     return remote.endsWith('\n\n'+local)?remote:remote+'\n\n'+local;
   }
+  if(parent==='practiceDays')return local||remote;
   if(parent==='dates'||path.at(-3)==='answerCounts')return Math.max(local,remote||0);
   if(parent==='itpExam'&&name==='draft'&&local&&remote&&local.started===remote.started){
     // Never roll back a closed section or extend a deadline during reconciliation.
@@ -90,7 +91,7 @@ export function mergeProgress(base,local,remote,importing=false){
   return merged;
 }
 
-export async function exchange(client,owner,state){
+export async function exchange(client,owner,state,onRevision=()=>{}){
   // Compare and swap. On insert races or a concurrent update, re-read before retrying.
   for(let retry=0;retry<4;retry++){
     const table=()=>client.from('rung_progress');
@@ -98,13 +99,19 @@ export async function exchange(client,owner,state){
     if(error)throw error;
     const remote=data?.payload||empty();
     const payload=mergeProgress(state.base,state.data,remote);
-    if(same(payload,remote))return remote;
+    if(same(payload,remote)){
+      onRevision(data?.revision??0);
+      return remote;
+    }
     const query=data?table().update({revision:data.revision+1,payload})
       .eq('user_id',owner).eq('revision',data.revision):table().insert({user_id:owner,payload});
     const saved=await query.select('revision').maybeSingle();
     if(saved.error?.code==='23505')continue;
     if(saved.error)throw saved.error;
-    if(saved.data)return payload;
+    if(saved.data){
+      onRevision(saved.data.revision);
+      return payload;
+    }
   }
   throw Error('Perubahan bersamaan. Coba lagi.');
 }

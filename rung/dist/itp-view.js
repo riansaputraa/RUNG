@@ -9,6 +9,7 @@ const itpView=(()=>{
   function advance(manual=false){
     const store=data(),d=store.draft;
     if(!itpExam.advance(store,Date.now(),manual))return false;
+    if(!store.draft&&d.answers.some(answer=>answer!==null))markActivity(store.history[0].time);
     save();
     if(!store.draft&&route()[0]==='simulasi')goResult(d);
     return true;
@@ -231,7 +232,6 @@ const itpView=(()=>{
     const d=data().draft;
     if(!d||items[d.index].id!==input.closest('fieldset').dataset.question)return;
     if(itpExam.respond(d,d.index,Number(input.value),Date.now())){
-      markActivity();
       save();
       updateMap(d);
     }

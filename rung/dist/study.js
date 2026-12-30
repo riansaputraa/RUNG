@@ -570,7 +570,7 @@ const study = (() => {
     },
     personalWords:()=>data.custom.map(([en,type,id,example])=>({en,type,id,example})),
     reload(){data=readData();undo=null},
-    dayKeys:day=>new Set(data.days[day]),dueWordKeys,get plans(){return data.plans},
+    dayKeys:day=>new Set(data.days[day]),activityDays:()=>Object.keys(data.days),dueWordKeys,get plans(){return data.plans},
     get checks(){return data.checks},get retries(){return data.retries},get listening(){return data.listening},
     get placement(){return data.placement},savePractice:save};
 })();

@@ -1,5 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 import {contentCatalog} from '../content/catalog.mjs';
+import {watchActivity} from './activity.mjs';
 import {empty,guestData,hasGuest,keys,exchange,mergeProgress,same} from './progress.mjs';
 
 export function session(url,key){
@@ -29,7 +30,7 @@ export function session(url,key){
   }});
   const redirectTo=new URL('./',location.href).href;
   let accessError='';
-  let user,cacheKey,state,reload,notify=()=>{},pending,timer,stopped=false;
+  let user,cacheKey,state,reload,notify=()=>{},pending,timer,stopActivity,stopped=false;
   let status='',guest=false;
   const shared=()=>JSON.parse(localStorage.getItem(cacheKey)||'null')||{base:empty(),data:empty()};
   const dirty=()=>!!state&&!same(state.data,state.base);
@@ -77,11 +78,15 @@ export function session(url,key){
       if(!current())return;
       if(session.data==='inactive')return await endSession();
       if(session.error)throw session.error;
-      const saved=await exchange(client,user.id,start);
+      let revision;
+      const saved=await exchange(client,user.id,start,value=>{revision=value});
       if(!current())return;
       const latest=shared();
+      // Another tab can finish a newer write while our request is in flight.
+      if(latest.revision>revision)return;
       const data=mergeProgress(start.data,latest.data,saved);
-      const next={...latest,base:saved,data};
+      const next={...latest,base:saved,data,revision};
+      const changed=!same(state.data,data);
       if(start.transfer&&same(start.transfer,latest.transfer)){
         // Only clear exactly the guest snapshot that was acknowledged.
         if(same(guestData(localStorage),start.transfer)){
@@ -91,7 +96,7 @@ export function session(url,key){
         guest=hasGuest(guestData(localStorage));
       }
       persist(next);
-      if(!same(latest.data,data))reload();
+      if(changed)reload();
       if(dirty()||next.transfer)queue();
       else report('Tersinkron di akun');
     }catch{
@@ -109,9 +114,22 @@ export function session(url,key){
     report('Menyinkronkan progres…');
     return pending;
   }
+  function watch(){
+    if(!current())return;
+    stopActivity?.();
+    const owner=user.id;
+    stopActivity=watchActivity(client,owner,current,async revision=>{
+      if(!Number.isSafeInteger(revision)||revision<1)return;
+      // Coalesce our own notification and any other writes during a pending save.
+      if(pending)await pending;
+      if(current()&&user.id===owner&&revision>(state.revision??0))await sync();
+    });
+    return stopActivity;
+  }
   function switchIdentity(destination='akun'){
     if(stopped)return;
     stopped=true;
+    stopActivity?.();
     clearTimeout(timer);
     if(cacheKey)localStorage.removeItem(cacheKey);
     document.body.replaceChildren();
@@ -180,7 +198,7 @@ export function session(url,key){
     window.addEventListener('focus',sync);
     window.addEventListener('storage',event=>{
       if((event.key===storageKey||event.key===null)&&!current())return switchIdentity();
-      if(event.key!==cacheKey||stopped)return;
+      if(event.key!==cacheKey||!current())return;
       const latest=shared(),changed=!same(state.data,latest.data);
       state=latest;
       if(changed)reload();
@@ -241,7 +259,7 @@ export function session(url,key){
     if(data?.code!=='deleted')throw Error('unavailable');
     await endSession();
   }
-  return {store,init,sync,transfer,snapshot,current,logout,exportProgress,deleteAccount,content:contentCatalog(client),
+  return {store,init,sync,transfer,snapshot,current,logout,exportProgress,deleteAccount,watch,content:contentCatalog(client),
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     accessError:()=>accessError,
     signIn:(email,password)=>client.auth.signInWithPassword({email,password}),

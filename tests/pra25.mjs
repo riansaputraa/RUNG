@@ -207,7 +207,7 @@ export async function verify(site,url,mail){
     assert.equal(await p.locator('.day-grid .on').count(),1);
     assert.match(await p.getAttribute('.day-grid .on','aria-label'),/belajar materi/);
     assert.equal(await p.locator('.week-rail .earned').count(),1);
-    assert.deepEqual(await p.locator('.streak-stats dd').allTextContents(),['1 hari','1 / 30']);
+    assert.deepEqual(await p.locator('.streak-stats dd').allTextContents(),['1 hari','1 hari','1 / 30']);
     assert.equal(await p.evaluate(()=>streak()),1);
     await go('bank/drill');
     await p.locator('.check-lesson>summary').click();

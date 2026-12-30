@@ -494,6 +494,7 @@
 - [x] Satukan Pustaka dan ringkasan ke Belajar secara lokal. Pertahankan isi unik, rujukan, filter, tautan lama, penanda, catatan, status baca dan riwayat.
 - [x] Samakan tema Paket soal dengan Bank Soal dan satukan akses latihan harian, tes awal, cek penguasaan serta hafalan di Drilling.
 - [x] Perbarui pratinjau tetap dengan revisi Belajar dan Bank Soal. Periksa versi tanpa sesi dan navigasi dengan sesi RUNG aktif.
+- [x] Uji kalender langsung per akun di lingkungan lokal, termasuk sesi terpisah dengan layanan Realtime simulasi, pergantian hari dan rekor terpanjang.
 
 **30 Desember 2026 · Bukti lokal** — Build React lulus. [Tes Pra-R25](tests/pra25.mjs) memeriksa sembilan URL sebelum masuk, delapan kombinasi tema dan ukuran, delapan sesi dan catatan yang pulih setelah masuk ulang serta 140 jawaban ITP. Login saja menghasilkan nol hari aktif. Menandai materi dibaca menghasilkan satu hari aktif. [Uji lintas perangkat](tests/r24.mjs) lulus pada enam profil Chrome, WebKit dan Edge, termasuk audio, orientasi dan cetak. Log lokal tersimpan di `tmp/build25final.log`, `tmp/p25test5.log` dan `tmp/r24afinal.log`.
 
@@ -537,6 +538,13 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 - Pada 390 dan 1280 px, sembilan rute langsung tanpa sesi mengarah ke halaman masuk. Uji dua tema dengan sesi simulasi pada aset live mencakup pencarian, penanda, audio, draf dan hasil cek penguasaan. Log lokal `tmp/packs-gate-alias.log` dan `tmp/packs-live.log`.
 - Setelah muat ulang di browser dengan akun aktif, [Belajar](https://rung-r17-hp-rung10.vercel.app/#belajar) menampilkan kolom pencarian dan empat kategori. [Drilling](https://rung-r17-hp-rung10.vercel.app/#bank/drill) memuat pintasan ringkas. Paket soal menampilkan delapan paket termasuk audio tanpa panel tambahan. Tidak ada latihan yang dikerjakan di akun asli. HP fisik belum diuji untuk revisi ini.
+
+**30 Desember 2026 · Kalender langsung Pra-R25, lokal** — Beranda memperbarui ikon dan jumlah hari aktif dalam 30 hari, streak saat ini serta rekor sepanjang riwayat akun. Perhitungan memakai tanggal lokal. Rentetan yang berakhir kemarin tetap berlaku sampai tengah malam. Catatan lama yang hanya berisi jumlah jawaban harian dipertahankan. Untuk sesi baru, draf dan jawaban sementara belum dihitung.
+
+- [Uji Chrome](tests/activity.mjs) lewat `npm run test:activity` memakai Auth, PostgREST dan PostgreSQL lokal sementara. Dua tab dan dua sesi browser terpisah memeriksa baca materi, drilling, Reading ITP, penyelesaian tryout iBT terpandu, satu hari untuk beberapa aktivitas, notifikasi berulang, sambung ulang, muat ulang, keluar akun dan ganti pengguna. Jam simulasi Jakarta melewati tengah malam dengan rekor lama 34 hari. Build dan 10 tes unit akun serta ITP lulus. Log di `tmp/live-activity.log`, `tmp/rtbuild.log` dan `tmp/rt-unit.log`.
+- [Migrasi lokal](supabase/migrations/202612300001_r24a_activity.sql) mengirim hanya nomor revisi pada kanal privat per akun. [Pengujian RLS](tests/activity-realtime.sql) memakai tabel pengganti dan sesi Auth lokal. Pemilik dapat membaca sinyal. Topik salah, sesi tidak aktif dan akun lain tidak dapat membacanya. Beranda hanya berlangganan saat terlihat dan memeriksa revisi ketika tersambung kembali.
+- Uji visual terang dan gelap di 320, 360, 390, 757 dan 1280 px. [Panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) serta 18 bingkai Figma untuk layar 01, 39 dan 43 diperbarui. Posisi angka dan 24 tujuan klik diperiksa pada [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-13268), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-8433) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-2923).
+- WebSocket Realtime disimulasikan menggunakan keluaran pemicu SQL lokal. Supabase produksi dan Vercel belum diubah untuk revisi ini. Setelah persetujuan rilis, terapkan migrasi dan build bersama lalu uji dua perangkat fisik dengan akun yang sama.
 
 ## Prioritas 3 · Materi pembelajaran
 

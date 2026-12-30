@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Go,Heading,Icon} from './shared.jsx';
 
 // Use the same local dates as the header. Older records may only contain a daily total.
@@ -6,7 +6,7 @@ function activityFor(key){
   if(!learnedOn(key))return null;
   const kinds=[];
   if(db.activeDays?.[key])kinds.push(['graduation-cap','latihan ujian']);
-  if(db.dates[key]>0)kinds.push(['notebook-pen','menjawab soal']);
+  if(practiceOn(key))kinds.push(['notebook-pen',db.practiceDays?.[key]?'menyelesaikan latihan':'menjawab soal']);
   const items=[...study.dayKeys(key)];
   if(items.some(id=>id.startsWith('lesson/')))kinds.push(['book-open','belajar materi']);
   if(items.some(id=>!id.startsWith('lesson/')))kinds.push(['book-a','belajar kosakata']);
@@ -23,8 +23,7 @@ function StreakFlame(){
   </svg>;
 }
 
-function Calendar(){
-  const now=new Date();
+function Calendar({now}){
   const dates=Array.from({length:30},(_,i)=>{
     const key=dateKey(i-29,now);
     return {key,date:new Date(key+'T12:00'),activity:activityFor(key)};
@@ -46,8 +45,9 @@ function Calendar(){
         <h2 id="month-title">{period}</h2>
         <small>30 hari terakhir</small>
       </div>
-      <dl className="streak-stats">
-        <div><dt>Streak saat ini</dt><dd>{streak()} hari</dd></div>
+      <dl className="streak-stats" aria-live="polite" aria-atomic="true">
+        <div><dt>Streak saat ini</dt><dd>{streak(now)} hari</dd></div>
+        <div><dt>Terpanjang</dt><dd>{longestStreak(now)} hari</dd></div>
         <div><dt>Hari aktif</dt><dd>{dates.filter(d=>d.activity).length} <span>/ 30</span></dd></div>
       </dl>
     </div>
@@ -76,11 +76,37 @@ function Calendar(){
 }
 
 export function Home(){
-  const hour=new Date().getHours();
+  const [,setDay]=useState(dateKey);
+  useEffect(()=>{
+    const stop=account.watchActivity?.();
+    let timer;
+    function schedule(){
+      clearTimeout(timer);
+      const now=new Date();
+      const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+      timer=setTimeout(wake,midnight-now+50);
+    }
+    function wake(){
+      if(!account.signedIn()||route()[0]!=='beranda')return;
+      setDay(dateKey());
+      header('beranda');
+      schedule();
+    }
+    schedule();
+    window.addEventListener('focus',wake);
+    document.addEventListener('visibilitychange',wake);
+    return ()=>{
+      clearTimeout(timer);
+      stop?.();
+      window.removeEventListener('focus',wake);
+      document.removeEventListener('visibilitychange',wake);
+    };
+  },[]);
+  const now=new Date(),hour=now.getHours();
   const greeting=hour<4||hour>=18?'malam':hour<11?'pagi':hour<15?'siang':'sore';
   return <div className="home">
     <Heading title={'Selamat '+greeting+(db.name?', '+db.name:'')+'!'}>
-      <span className="date"><Icon name="calendar-days" size={18}/>{new Date().toLocaleDateString('id-ID',{dateStyle:'full'})}</span>
+      <span className="date"><Icon name="calendar-days" size={18}/>{now.toLocaleDateString('id-ID',{dateStyle:'full'})}</span>
     </Heading>
     <div className="start-grid">
       <section className="glass hero">
@@ -90,7 +116,7 @@ export function Home(){
           <Go to="belajar">Mulai belajar</Go>
         </div>
       </section>
-      <Calendar/>
+      <Calendar now={now}/>
     </div>
     {account.guestPending()&&<p className="home-note"><a href="#akun">Atur progres tamu yang tersimpan di perangkat ini</a></p>}
   </div>;

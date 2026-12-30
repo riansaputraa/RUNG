@@ -63,6 +63,13 @@ test('Hitung soal dari dua perangkat dan pertahankan hitungan lama tanpa menghit
   assert.equal(mergeProgress(base,left,result).learn.dates.d,14);
   assert.equal(mergeProgress(base,left,change('A',3)).learn.dates.d,12);
 });
+test('Sesi selesai tetap aktif ketika perangkat lain mengirim draf pada hari yang sama',()=>{
+  const draft=empty(),done=empty();
+  draft.learn.practiceDays={d:false};
+  done.learn.practiceDays={d:true};
+  assert.equal(mergeProgress(empty(),draft,done).learn.practiceDays.d,true);
+  assert.equal(mergeProgress(empty(),done,draft).learn.practiceDays.d,true);
+});
 test('Pembaruan yang kalah balapan membaca ulang revisi sebelum menyimpan',async()=>{
   const start=empty(), mine=empty(), other=empty();
   mine.learn.history=[a];other.learn.history=[b];
@@ -77,7 +84,9 @@ test('Pembaruan yang kalah balapan membaca ulang revisi sebelum menyimpan',async
         remote=next.payload;return {data:{revision:++revision}};
       }};
   }};
-  const result=await exchange(client,'a',{base:start,data:mine});
+  const revisions=[];
+  const result=await exchange(client,'a',{base:start,data:mine},n=>revisions.push(n));
   assert.equal(writes,2);
+  assert.deepEqual(revisions,[3]);
   assert.deepEqual(result.learn.history,[b,a]);
 });

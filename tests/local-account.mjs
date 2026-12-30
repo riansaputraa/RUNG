@@ -14,6 +14,7 @@ import {buildReact} from '../scripts/build-react.mjs';
 
 const demo=process.argv.includes('--demo');
 const privacy=process.argv.includes('--r23')&&!demo;
+const activity=process.argv.includes('--activity')&&!demo;
 const links=process.argv.includes('--links')&&!demo;
 // The disposable project has no Google credentials. Never load Google during email tests.
 delete process.env.GOOGLE_WEB_CLIENT_ID;
@@ -86,7 +87,7 @@ const gateway=createServer((req,res)=>{
   if(req.url==='/template')return res.end('<p>RungTest {{ .Token }}</p>');
   if(handler&&req.url==='/functions/v1/rung-delete-account')return serveFunction(req,res);
   const match=req.url.match(/^\/(auth|rest)\/v1(\/.*)$/);
-  if((matrix||demo||links||privacy||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
+  if((matrix||demo||links||privacy||activity||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
   if(!match){res.writeHead(404);return res.end()}
   const proxy=request({hostname:host,port:port+(match[1]==='auth'?2:3),path:match[2],
     method:req.method,headers:req.headers},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});
@@ -170,6 +171,10 @@ try{
   sql(readFileSync('supabase/migrations/202612260001_r11_progress.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612260002_r14_content.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612290001_r23_access.sql','utf8'));
+  if(activity){
+    sql(readFileSync('tests/activity-realtime.sql','utf8'));
+    sql(readFileSync('supabase/migrations/202612300001_r24a_activity.sql','utf8'));
+  }
   // Fixtures only. No email-based grants in the deployed migration.
   sql(`create function rung_private.test_editor() returns trigger language plpgsql as $$
        begin insert into rung_private.editors(user_id) values(new.id); return new; end $$;
@@ -192,14 +197,14 @@ try{
     // Serve the generated build and API together to avoid relying on a hosted project.
     if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
     else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
-    const {verify}=await import(matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
+    const {verify}=await import(activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
     await verify(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);
       const code=inbox.get(email);
       inbox.delete(email);
       if(!code)throw Error('Email uji tidak diterima');
       return code;
-    },privacy?dbTest:links);
+    },activity?input=>run('psql',['-X','-qtA','-v','ON_ERROR_STOP=1'],{env,input}).trim():privacy?dbTest:links);
   }
 }finally{
   for(const child of children)child.kill();

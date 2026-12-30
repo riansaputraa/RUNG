@@ -290,6 +290,7 @@ function update(state){
 }
 globalThis.rungAccount={
   store:account.store,
+  watchActivity:account.watch,
   content:account.content,
   async init(reload,lessons){
     await account.init(reload,update);

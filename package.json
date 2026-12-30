@@ -10,6 +10,7 @@
     "test:r23a": "node tests/r23a.mjs",
     "test:r24": "node tests/local-account.mjs --react --r24",
     "test:pra25": "node tests/local-account.mjs --react --pra25",
+    "test:activity": "node tests/local-account.mjs --react --activity",
     "test:r17:links": "node tests/local-account.mjs --react --links",
     "test:r17:google": "node tests/google-login.mjs",
     "test:r19": "node tests/r19.mjs",
