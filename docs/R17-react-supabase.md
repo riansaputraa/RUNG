@@ -4,17 +4,17 @@
 
 Gunakan Node.js 24, npm dan Python 3. Dari akar repo, jalankan `npm ci` sekali, kemudian `npm run start:react`. Buka [RUNG React](http://127.0.0.1:4190/). Untuk membuat berkas produksi saja, jalankan `npm run build`. Hasilnya ada di `tmp/rung-react/`. Server lokal hanya menyajikan folder itu.
 
-Tanpa konfigurasi akun, build memakai mode tamu. Versi lama di `rung/dist/` masih bisa dijalankan dengan `npm start` di port 4173. Prototipe R17A di port 4187 memakai contoh sementara.
+Sejak Pra-R25, RUNG memerlukan konfigurasi akun. Tanpa konfigurasi, halaman menampilkan pemberitahuan layanan akun. Prototipe R17A di port 4187 memakai contoh sementara.
 
 **Penting untuk progres tamu** — Alamat 4190 memiliki penyimpanan sendiri. Saat melihat pratinjau, data dari port 4173 tidak otomatis muncul. Begitu website diperbarui pada alamat asal, gunakan browser dan profil yang sama, termasuk protokol, nama host dan port. Jangan hapus data browser. [Uji migrasi](../tests/r17.mjs) mengganti versi di alamat uji yang sama tanpa mengubah penyimpanan secara manual.
 
 ## Apa yang berpindah
 
-[Komponen React](../src/ui/) menangani navigasi, Beranda, katalog Belajar, tiga tab Kamus, Review, Bank Soal dan Progres. Tampilan memakai token, ilustrasi dan aturan tata letak dari [R17A](R17A-design-system.md). Target harian mengikuti jumlah soal yang tersimpan. Menit di agenda mengikuti rencana belajar. RUNG membuka mode gelap saat kunjungan pertama. Pilih ikon matahari untuk beralih ke mode terang atau ikon bulan untuk kembali ke mode gelap. RUNG membaca pilihan tersimpan di `rung.theme` sebelum menampilkan halaman. Pilihan ini berlaku per browser dan alamat situs.
+[Komponen React](../src/ui/) menangani navigasi, Beranda, katalog Belajar, tiga tab Kamus, Bank Soal dan Progres. Tampilan memakai token, ilustrasi dan aturan tata letak dari [R17A](R17A-design-system.md). Target harian mengikuti jumlah soal yang tersimpan. Kalender 30 hari mengikuti aktivitas belajar akun. RUNG membuka mode gelap saat kunjungan pertama. Pilih ikon matahari untuk beralih ke mode terang atau ikon bulan untuk kembali ke mode gelap. RUNG membaca pilihan tersimpan di `rung.theme` sebelum menampilkan halaman. Pilihan ini berlaku per browser dan alamat situs.
 
-Sejak R23A, **Mulai belajar** membuka materi pertama dan **Lanjut belajar** mengikuti jalur serta progres pelajar. **Agenda** memuat rencana lengkap. Pilih target untuk mengubah jumlah soal atau buka **Progres** untuk melihat rinciannya. Katalog, kata hari ini dan saran belajar ada di **Belajar**. Paket latihan ada di **Bank Soal**. Beranda hanya membaca ringkasan agenda saat dibuka.
+Sejak Pra-R25, **Mulai belajar** membuka seluruh materi di **Belajar**. Pilih **Bank Soal** untuk drilling, latihan keterampilan, tryout atau paket soal. **Progres** menampilkan riwayat dan hasil. Tautan lama `#review` mengarah ke Progres dan `#review/kata` mengarah ke Kamus.
 
-[Alur masuk](R11-akun-dan-sinkronisasi.md#setelah-masuk) membawa pelajar ke Beranda saat sesi baru aktif. Jalankan `npm run test:r23a` untuk memeriksa langkah pertama, kelanjutan materi, pembatalan Google, akun simulasi dan progres tamu. Uji ini menggunakan Chrome di empat lebar layar dan kedua tema.
+[Alur masuk](R11-akun-dan-sinkronisasi.md#setelah-masuk) membawa pelajar ke Beranda saat sesi baru aktif. `npm run test:pra25` memeriksa login wajib, kalender, katalog, Kamus dan penyimpanan progres pada layanan akun lokal sementara.
 
 Router lama tetap mengenali tautan yang dibagikan, termasuk `#kamus/topik/daily` dan `#vocabulary/bab/1`. Peta belajar, isi pelajaran, sesi latihan, pembaca bab, daftar kata pribadi, indeks kamus, grafik dan cetak memakai modul yang sudah diuji sebelumnya. Modul tersebut tetap menggunakan permukaan baca terang pada kedua tema. React melepaskan halaman sebelum latihan atau pembaca mengambil alih. Jika browser belum mengenali CSS `@scope`, RUNG memuat antarmuka lama.
 
@@ -46,14 +46,14 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji pratinjau di HP
 
-Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada pemeriksaan 29 Desember 2026, siapa pun yang memiliki alamat ini bisa mencoba [versi R23A](https://vercel.com/rung10/rung-r17-preview/D4fNQ8nC7tZ8BkLewgPNaqJJ8Ghc) tanpa akun Vercel. Progres tamu disimpan di browser masing-masing. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
+Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Sejak 30 Desember 2026, alamat ini memakai [Pra-R25](https://vercel.com/rung10/rung-r17-preview/HS2XocvGygGDptjgLzRnAFQeFibL). Coba [tautan langsung ke Bank Soal](https://rung-r17-hp-rung10.vercel.app/#bank) di jendela privat baru. Tanpa sesi RUNG, halaman harus beralih ke `#akun` tanpa menu belajar atau pilihan tamu. Sesi yang masih valid tetap dapat digunakan. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
 
 [Pratinjau pertama](https://vercel.com/rung10/rung-r17-preview/FwyGEpCtq26hKf47unmvrc1Mo7TJ) dan [versi dengan perbaikan Tersimpan](https://vercel.com/rung10/rung-r17-preview/H8Hnr1teNLQVTkQKVCLVnwm4QpGa) masih tersedia di alamat masing-masing. Setiap alamat punya sesi masuk dan penyimpanan tamu sendiri. Website lama tetap berjalan di alamat semula.
 
 1. Di laptop, buka [Akun](http://127.0.0.1:4190/#akun) di profil Chrome yang sudah masuk ke RUNG. Periksa email dan pastikan sinkronisasi selesai.
 2. Di HP, buka alamat tetap dengan Chrome atau Safari. Di halaman **Akun dan sinkronisasi** (`#akun`), pilih [Continue with Google](R11-akun-dan-sinkronisasi.md#daftar-dan-masuk-dengan-google) dan gunakan akun penguji yang sesuai dengan email di laptop. Jika sudah punya [kata sandi](R11-akun-dan-sinkronisasi.md#masuk-tanpa-meminta-email-setiap-kali), kamu juga bisa mengisi email dan kata sandi langsung lalu menekan **Masuk**.
 3. Dari Beranda, buka **Profil belajar** lalu **Akun dan sinkronisasi**. Tunggu **Tersinkron di akun** pada kedua perangkat. Catat status awal penanda *Parts of speech* di laptop, lalu ubah penandanya. Pilih **Sinkronkan sekarang** di halaman akun laptop. Tunggu sampai selesai, lakukan sinkronisasi di HP dan periksa penandanya. Kembalikan penanda ke status awal dari HP, sinkronkan dari HP lalu dari laptop dan periksa hasilnya setelah muat ulang.
-4. Buka keenam menu, cari *went* di Kamus dan buka `#kamus/topik/daily`. Lanjutkan latihan dan muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan dan jadwal Review. Periksa progres tamu lama di alamat dan profil browser asal sebelum mengganti versi. Setiap alamat menyimpan data tamu sendiri. Jika ragu, pilih **Tetap pisahkan**.
+4. Buka kelima menu, cari *went* di Kamus dan buka `#kamus/topik/daily`. Lanjutkan latihan dan muat ulang. Cocokkan jawaban, catatan, kata pribadi, posisi hafalan dan riwayat latihan. Periksa progres tamu lama di alamat dan profil browser asal sebelum mengganti versi. Setiap alamat menyimpan data tamu sendiri. Jika ragu, pilih **Tetap pisahkan**.
 
 Pada 29 Desember 2026, Supabase mengizinkan empat alamat kembali, yaitu `http://127.0.0.1:4190/`, dua URL HTTPS pratinjau lama dan satu alamat HTTPS tetap. Semua alamat terdaftar persis dengan garis miring akhir. Site URL tetap `http://localhost:3000`.
 

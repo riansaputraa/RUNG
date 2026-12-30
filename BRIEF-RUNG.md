@@ -477,7 +477,7 @@
 
 ### R24A Pra-R25 · Audit akses dan alur belajar
 
-**Lingkup** — Revisi lokal sebelum R25. Gunakan akun dan penyimpanan progres yang sudah ada. Tanpa migrasi produksi, push atau deploy.
+**Lingkup** — Audit lokal sebelum R25, dilanjutkan dengan pembaruan pratinjau Vercel atas permintaan pemilik. Tetap gunakan akun, penyimpanan progres dan alamat kembali Supabase yang sudah ada. Tidak ada migrasi produksi atau push GitHub.
 
 - [x] Wajibkan login pada semua rute aplikasi. Pertahankan Google dan email dengan kata sandi. Setelah berhasil masuk, buka Beranda.
 - [x] Tampilkan kalender aktivitas belajar 30 hari per akun dan arahkan **Mulai belajar** ke seluruh materi. Hilangkan pilihan jalur dari Beranda.
@@ -487,10 +487,15 @@
 - [x] Catat tanggal, jenis, materi atau keterampilan, hasil dan status per akun. Periksa draf, riwayat setelah masuk ulang dan pemisahan dua akun.
 - [x] Pastikan satu drilling submateri dan satu Reading mandiri muncul masing-masing sekali di Progres setelah muat ulang.
 - [x] Sinkronkan prototipe HP, tablet dan desktop dalam dua tema. Periksa lima menu, alur masuk, tab Kamus dan pilihan ujian.
+- [x] Pasang Pra-R25 di alamat tetap Vercel dan verifikasi login wajib pada halaman awal serta tautan langsung.
 
 **30 Desember 2026 · Bukti lokal** — Build React lulus. [Tes Pra-R25](tests/pra25.mjs) memeriksa sembilan URL sebelum masuk, delapan kombinasi tema dan ukuran, delapan sesi dan catatan yang pulih setelah masuk ulang serta 140 jawaban ITP. Login saja menghasilkan nol hari aktif. Menandai materi dibaca menghasilkan satu hari aktif. [Uji lintas perangkat](tests/r24.mjs) lulus pada enam profil Chrome, WebKit dan Edge, termasuk audio, orientasi dan cetak. Log lokal tersimpan di `tmp/build25final.log`, `tmp/p25test5.log` dan `tmp/r24afinal.log`.
 
 **30 Desember 2026 · Riwayat** — `npm run test:pra25 -- --history` lulus dengan akun sementara. Drilling *Kelas dan bentuk kata* dan Reading ITP mandiri masing-masing menghasilkan satu baris lengkap dengan status dan nilai, termasuk setelah muat ulang dan masuk kembali. Dua sesi pada tanggal yang sama dihitung sebagai satu hari aktif. Tautan `#review` membuka Progres dan `#review/kata` membuka Kamus. Konfirmasi Reading diuji lewat papan ketik setelah klik otomatis pada dialog HP tidak stabil. Bukti tersimpan di `tmp/p25-history-final.log`. Login Google diuji dengan simulasi. Pengujian ini tidak memakai akun produksi atau HP fisik.
+
+**30 Desember 2026 · Sebelum deploy** — Chrome tanpa sesi masih bisa membuka Beranda, Parts of speech, Bank Soal dan Progres pada versi lama Vercel. Versi lokal `1dcb4fa` mengarahkan semua alamat tersebut ke `#akun`. Pemeriksaan lokal memakai port sementara karena 4190 tidak merespons dan restart diblokir.
+
+**30 Desember 2026 · Setelah deploy** — [Alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) mengarah ke [deployment Pra-R25](https://vercel.com/rung10/rung-r17-preview/HS2XocvGygGDptjgLzRnAFQeFibL) di proyek `rung-r17-preview`. Vercel melaporkan status Ready. Sebanyak 54 referensi aset serta isi `app.js`, `react-ui.js` dan `react-ui.css` cocok dengan build lokal. Di Chrome tanpa sesi pada 390 dan 1280 px, masing-masing 12 rute termasuk [Bank Soal](https://rung-r17-hp-rung10.vercel.app/#bank), materi, simulasi, Progres dan admin mengarah ke `#akun`. Sesudah muat ulang, opsi Google dan email tersedia, formulir daftar dapat dibuka, menu belajar dan akses tamu tidak tampil. Satu pemuatan Progres sempat melewati 15 detik lalu lulus saat pengujian diulang. Tiga tautan langsung di tab baru juga terkunci saat terdapat data tamu uji. Data tersebut tetap utuh. Login akun asli dan HP fisik belum diuji pada deployment ini. Lihat [panduan uji HP](docs/R17-react-supabase.md#uji-pratinjau-di-hp) dan log lokal `tmp/pra25-gate-alias.log`.
 
 **Batas simulasi** — TOEFL iBT memakai [Practice Test 1 dari ETS](https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-1.pdf) dengan soal tetap dan naskah Listening. Paket ini berisi 40 butir Reading dan 34 Listening. [Format ujian iBT](https://www.ets.org/toefl/test-takers/ibt/about/content.html) memberi jumlah acuan 50 dan 47. [IELTS Academic](https://ielts.org/take-a-test/test-types/ielts-academic-test) memakai [latihan British Council](https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic). Keduanya menggunakan soal di sumber luar, waktu acuan, lembar jawaban dan evaluasi mandiri atau pendamping. RUNG tidak meniru adaptivitas iBT atau menerbitkan skor resmi.
 
