@@ -477,7 +477,7 @@
 
 ### R24A Pra-R25 · Audit akses dan alur belajar
 
-**Lingkup** — Audit lokal sebelum R25, dilanjutkan dengan pembaruan pratinjau Vercel atas permintaan pemilik. Tetap gunakan akun, penyimpanan progres dan alamat kembali Supabase yang sudah ada. Tidak ada migrasi produksi atau push GitHub.
+**Lingkup** — Audit lokal sebelum R25, dilanjutkan dengan pembaruan pratinjau Vercel atas permintaan pemilik. Akun, penyimpanan progres dan alamat kembali Supabase dipertahankan. Pemilik kemudian menyetujui migrasi khusus kalender langsung di Supabase RUNG. Rilis memakai build lokal tanpa push GitHub.
 
 - [x] Wajibkan login pada semua rute aplikasi. Pertahankan Google dan email dengan kata sandi. Setelah berhasil masuk, buka Beranda.
 - [x] Tampilkan kalender aktivitas belajar 30 hari per akun dan arahkan **Mulai belajar** ke seluruh materi. Hilangkan pilihan jalur dari Beranda.
