@@ -12,7 +12,8 @@ function enterView(){
   const section=location.hash.split('/')[0];
   current={section};
   // Selecting another catalog filter should keep the query and the controls in view.
-  if(previous?.section===section&&['#bank','#tersimpan','#materi'].includes(section)){
+  const learnFilter=section==='#belajar'&&(!location.hash.includes('/')||categories.some(c=>location.hash==='#belajar/'+c.id));
+  if(previous?.section===section&&(['#bank','#tersimpan'].includes(section)||learnFilter)){
     current.query=previous.query;
     current.filterChange=true;
   }

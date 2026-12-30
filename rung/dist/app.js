@@ -94,7 +94,7 @@ function streak() {
 }
 function header(page) {
   const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['kamus','book-a','Kamus'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
-  const active=({baca:'belajar',materi:'belajar','tes-awal':'bank',drilling:'bank',simulasi:'bank',latihan:'bank',hasil:'progres'})[page]||page;
+  const active=({'tes-awal':'bank',drilling:'bank',simulasi:'bank',latihan:'bank',hasil:'progres'})[page]||page;
   if(globalThis.rungUI)return rungUI.header(links,active);
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
@@ -125,17 +125,12 @@ function packRow(p) {
     <a class="btn soft" href="#latihan/${p.id}">${draft?'Lanjut':last?'Ulangi':'Mulai'}</a>
   </article>`;
 }
-function lessonRow(p) {
-  return `<article class="row">${tile(p)}<div class="grow">
-    <div class="row-title"><a href="#baca/${p.id}">${escapeHTML(p.title)}</a></div>
-    <div class="meta"><span>${packLabel(p)}</span><span>${p.level}</span></div>
-    </div>${bookmark('m-'+p.id)}<a class="btn soft" href="#baca/${p.id}">Baca</a></article>`;
-}
 function bookRow(b) {
+  const href=materialIndex.legacy('b-'+b.index);
   return `<article class="row"><span class="tile ${b.cat}">${ico('file-text',26)}</span><div class="grow">
-    <div class="row-title"><a href="${b.url}" target="_blank" rel="noopener">${b.title}</a></div>
+    <div class="row-title"><a href="${href}">${b.title}</a></div>
     <div class="meta"><span>${b.format}</span><span>${b.subtitle}</span></div></div>
-    ${bookmark('b-'+b.index)}<a class="btn soft" href="${b.url}" target="_blank" rel="noopener">Buka</a></article>`;
+    ${bookmark('b-'+b.index)}<a class="btn soft" href="${href}">Buka</a></article>`;
 }
 function week(){
   const start=-((new Date().getDay()+6)%7);
@@ -178,8 +173,7 @@ function listings(page,cat,q='') {
   const test=p=>(!cat||cat===p.cat)&&matches([packLabel(p),p.title,p.subtitle,p.level,p.ref,p.intro].join(' '),q);
   const items=availablePacks.filter(test);
   const quizzes=items.filter(p=>canShow('p-'+p.id));
-  const lessons=items.filter(p=>canShow('m-'+p.id)).map(lessonRow).join('');
-  const volumes=books.filter(b=>b.url&&test(b)&&canShow('b-'+b.index)).map(bookRow).join('');
+  const volumes=saved?books.filter(b=>test(b)&&canShow('b-'+b.index)).map(bookRow).join(''):'';
   const catLink=cat?`/${cat}`:'';
   let html=saved?block('Materi belajar',study.savedRows(cat,q)):'';
   if(editorial){
@@ -188,29 +182,22 @@ function listings(page,cat,q='') {
       const resumed=Object.keys(db.drafts).map(id=>editorial.get(id)).filter(p=>p&&test(p)&&!editorial.published.some(x=>x.id===p.id));
       html+=block('Lanjutkan versi sebelumnya',resumed.map(packRow).join(''));
     }
-    if(page!=='materi')html+=block('Paket dari pengelola',live.filter(p=>p.questions.length&&canShow('p-'+p.id)).map(packRow).join(''));
-    if(page!=='bank')html+=block('Materi dari pengelola',live.filter(p=>canShow('m-'+p.id)).map(lessonRow).join(''));
+    html+=block('Paket dari pengelola',live.filter(p=>p.questions.length&&canShow('p-'+p.id)).map(packRow).join(''));
   }
   if(page==='bank'&&!cat&&q.trim())html+=block('Latihan listening',listening.search(q));
-  if(page!=='materi') {
-    html+=block('Paket latihan',quizzes.filter(p=>!p.adapted).map(packRow).join(''));
-    html+=block('Pratinjau lokal · Adaptasi menunggu izin',quizzes.filter(p=>p.adapted).map(packRow).join(''));
-  }
-  if(page!=='bank') html+=block('Ringkasan materi',lessons)+block('Koleksi Google Drive',volumes);
+  html+=block('Paket latihan',quizzes.filter(p=>!p.adapted).map(packRow).join(''));
+  html+=block('Pratinjau lokal · Adaptasi menunggu izin',quizzes.filter(p=>p.adapted).map(packRow).join(''));
+  if(saved)html+=block('Dokumen tersimpan',volumes);
   if(!html&&cat&&!q.trim()&&!saved)return empty('Belum ada paket tetap','Materi dan latihan per topik tetap tersedia.',
     `<a class="btn primary" href="#belajar/${cat}">Belajar ${category(cat).name}</a>`);
-  if(!html) return saved&&!cat&&!q.trim()?empty('Belum ada yang disimpan','Ketuk ikon penanda di materi atau paket latihan untuk menyimpannya di sini.','<a class="btn primary" href="#materi">Jelajahi materi</a>'):empty('Tidak ada hasil','Coba kata kunci lain atau pilih semua kategori.',
+  if(!html) return saved&&!cat&&!q.trim()?empty('Belum ada yang disimpan','Ketuk ikon penanda di materi atau paket latihan untuk menyimpannya di sini.','<a class="btn primary" href="#belajar">Jelajahi materi</a>'):empty('Tidak ada hasil','Coba kata kunci lain atau pilih semua kategori.',
     q.trim()?'<button class="btn soft" data-clear-search>Kosongkan pencarian</button>':'');
-  if(page==='materi'&&folders.length){
-    html+=`<div class="folder-links">${folders.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${ico('library-big',18)} ${label}</a>`).join('')}</div>`;
-  }
-  if(page==='bank'&&cat&&!q) html+=`<div class="related"><h2>Pelajari ${category(cat).name}</h2><p>Baca ringkasan dan lihat sumber tiap latihan.</p><a class="btn soft" href="#materi${catLink}">Lihat materi</a></div>`;
+  if(page==='bank'&&cat&&!q) html+=`<div class="related"><h2>Pelajari ${category(cat).name}</h2><p>Baca penjelasan, contoh, dan rujukan tiap materi.</p><a class="btn soft" href="#belajar${catLink}">Lihat materi</a></div>`;
   return html;
 }
 function catalog(page,cat){
   const [title,body]={
     bank:['Bank Soal',`Pilih dari ${catalogPacks().length} paket latihan dengan pembahasan di setiap soal.`],
-    materi:['Pustaka materi',folders.length?'Baca ringkasan atau buka salah satu dari 14 dokumen di Google Drive.':'Baca ringkasan, lalu coba latihan terkait.'],
     tersimpan:['Tersimpan','Temukan kembali latihan, materi, dan dokumen pilihanmu.']
   }[page];
   const manage=account?.signedIn()?`<div class="ed-row ed-actions">
@@ -232,20 +219,6 @@ function contentAudio(p,showTranscript){
   if(!doc?.audio)return '';
   return `<div class="ed-audio"><audio controls preload="none" aria-label="Audio materi" src="${escapeHTML(doc.audio)}"></audio>
     ${showTranscript?`<details><summary>Transkrip</summary><p>${escapeHTML(doc.transcript)}</p></details>`:''}</div>`;
-}
-function lesson(p){
-  if(p.record)return `<div class="narrow"><article class="panel lesson">
-    <div class="section-head">${tile(p)}${bookmark('m-'+p.id)}</div>
-    <h1>${escapeHTML(p.title)}</h1><p class="ed-copy">${escapeHTML(p.intro)}</p>
-    ${contentAudio(p,true)}${sourceLine(p)}${study.practiceLinks(p)}
-    </article></div>`;
-  return `<div class="narrow"><div class="crumb"><a href="#materi/${p.cat}">Materi</a> / ${packLabel(p)}</div>
-    <article class="panel lesson"><div class="section-head">${tile(p)}${bookmark('m-'+p.id)}</div>
-    ${pageHead(p.title,p.intro)}
-    ${p.notes.map(([title,body,example])=>`<section><h2>${title}</h2><p>${body}</p><blockquote>${example}</blockquote></section>`).join('')}
-    ${sourceLine(p)}
-    ${study.practiceLinks(p)}
-    </article></div>`;
 }
 function canReview(attempt){
   if(!Array.isArray(attempt?.order)||!attempt.order.length||typeof attempt.pack!=='string')return false;
@@ -332,7 +305,7 @@ function questionLesson(q){
 function practiceSource(p,q,targeted,checked){
   if(p.id===listening.id)return '';
   if(p.record&&checked)return sourceLine(p);
-  if(!checked)return `<a class="lesson-link" href="${targeted?'#belajar/'+q.lesson:'#baca/'+p.id}">${ico('book-open',17)} Pelajari materi</a>`;
+  if(!checked)return `<a class="lesson-link" href="${p.record?materialIndex.legacy(p.id):'#belajar/'+q.lesson}">${ico('book-open',17)} Pelajari materi</a>`;
   if(!targeted)return sourceLine(p);
   return `<div class="source">${ico('book-open',18)}<div>${questionLesson(q)}<small>${q.source}</small></div></div>`;
 }
@@ -496,8 +469,8 @@ function results(a) {
   }).join('')}</div>`;
 }
 function searchResults(q) {
-  const found=[...availablePacks,...books.filter(b=>b.url)].filter(p=>matches([p.title,p.subtitle,p.intro,packLabel(p),p.ref].join(' '),q));
-  return study.search(q)+listening.search(q)+found.map(p=>p.questions?`<div class="hit">${tile(p)}<div class="grow"><strong>${p.title}</strong><p>${category(p.cat).name}</p></div><a href="#baca/${p.id}">Materi</a><a href="#latihan/${p.id}">Latihan</a></div>`:`<a class="hit" href="${p.url}" target="_blank" rel="noopener"><span class="tile ${p.cat}">${ico('file-text')}</span><div class="grow"><strong>${p.title}</strong><p>${p.subtitle}</p></div>${p.format}</a>`).join('')||'<p class="nothing">Tidak ada hasil. Coba kata kunci lain.</p>';
+  const found=availablePacks.filter(p=>matches([p.title,p.intro,packLabel(p),p.ref].join(' '),q));
+  return study.search(q)+listening.search(q)+found.map(p=>`<a class="hit" href="#latihan/${p.id}">${tile(p)}<div class="grow"><strong>${p.title}</strong><p>Bank Soal · ${category(p.cat).name}</p></div>Latihan</a>`).join('')||'<p class="nothing">Tidak ada hasil. Coba kata kunci lain.</p>';
 }
 function openModal(type) {
   let title,content;
@@ -567,6 +540,13 @@ function render(keep=false){
     return;
   }
   const [section,detail]=route();
+  const anchor=location.hash.split('/')[2];
+  if(section==='materi'||section==='baca')
+    history.replaceState(history.state,'',materialIndex.legacy(detail,anchor));
+  if(section==='belajar'&&anchor?.startsWith('ed_')){
+    const latest=materialIndex.legacy(anchor);
+    if(latest!=='#belajar'&&latest!==location.hash)history.replaceState(history.state,'',latest);
+  }
   const replaced={review:detail==='kata'?'kamus':'progres',peta:'belajar',rencana:'beranda',kesalahan:'progres'};
   if(globalThis.rungUI&&(section==='drilling'||(section==='latihan'&&detail==='drill'&&!drilling.draft)))
     history.replaceState(null,'','#bank/drill');
@@ -642,12 +622,11 @@ function render(keep=false){
     main.innerHTML=drilling.page();
     drilling.setup(param);
   }
-  else if(['bank','materi','tersimpan'].includes(page))main.innerHTML=catalog(page,cat);
-  else if(['baca','latihan'].includes(page)&&param.startsWith('ed_')&&!activeVersion(param)){
+  else if(['bank','tersimpan'].includes(page))main.innerHTML=catalog(page,cat);
+  else if(page==='latihan'&&param.startsWith('ed_')&&!activeVersion(param)){
     main.innerHTML=empty('Versi ini tidak lagi tersedia','Kamu tetap bisa membaca pembahasan latihan yang sudah selesai di Progres.',
       '<a class="btn primary" href="#bank">Lihat Bank Soal</a>');
   }
-  else if(page==='baca'&&(availablePacks.includes(byId(param))||editorial?.get(param)))main.innerHTML=lesson(byId(param));
   else if(page==='progres'){
     const attempts=allAttempts();
     main.innerHTML=progress(attempts);
@@ -666,6 +645,7 @@ function render(keep=false){
     main.focus({preventScroll:true});
     window.scrollTo(0,0);
     globalThis.rungUI?.restoreView();
+    if(page==='belajar')materialIndex.reveal(location.hash.split('/')[2]);
   }
   if(h&&!keep){
     const number=Number(location.hash.split('/')[2]);

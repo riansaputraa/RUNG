@@ -69,6 +69,17 @@ nav a { gap:6px }
 .lesson-feedback:not(:empty) { padding:14px; margin-top:16px; border-radius:12px; background:#f0fbf7 }
 .lesson-feedback p { display:inline; margin-right:8px; color:#106647; font-size:.94rem }
 .s-source { border-top:1px solid var(--line); padding-top:20px; color:var(--violet); font-weight:700; font-size:.93rem }
+.lesson-more { border-block-start:1px solid var(--line); padding:8px 0; overflow-wrap:anywhere }
+.lesson-more summary { display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding:12px 0; font-weight:750; color:var(--violet) }
+.lesson-more[open] summary svg { transform:rotate(180deg) }
+.lesson-source { display:flex; align-items:center; gap:8px }
+.lesson-source .s-source { flex:1; min-width:0; border:0; padding:12px 0 }
+.lesson-source svg { flex-shrink:0 }
+.lesson-source small { color:var(--muted); font-weight:500 }
+.lesson-supplement { overflow-wrap:anywhere; margin:20px 0 }
+.lesson-supplement audio { max-width:100% }
+.lesson-related a { color:var(--violet); font-weight:700 }
+@media print { .lesson-more,.lesson-supplement,.lesson-related { display:none } }
 .study-aside { display:grid; gap:18px }
 .study-aside .study-btn { width:100%; margin-top:12px; text-align:left; justify-content:flex-start }
 .study-aside textarea,.s-add input { margin-top:12px; border:1px solid var(--line); background:#fafafe; font:inherit; color:inherit; border-radius:12px; width:100%; padding:12px; resize:vertical }

@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {Go,Heading,Icon} from './shared.jsx';
 
 // Use the same local dates as the header. Older records may only contain a daily total.
@@ -102,20 +103,39 @@ function Pin({lesson,pinned}){
 }
 
 export function Learn({cat}){
+  const view=globalThis.rungUI.view;
+  const [query,setQuery]=useState(view.query||'');
+  const groups=categories.filter(c=>!cat||cat===c.id).map(c=>({
+    ...c,items:lessons.filter(l=>l.topic===c.name)
+      .map(lesson=>({lesson,href:materialIndex.result(lesson,query)})).filter(item=>item.href)
+  })).filter(c=>c.items.length);
+  function search(value){
+    view.query=value;
+    setQuery(value);
+  }
   return <div className="study-page">
-    <Heading title="Belajar"><Go to="materi" kind="small-btn">Pustaka &amp; ringkasan</Go></Heading>
+    <Heading title="Belajar">
+      <label className="lesson-search"><Icon name="search" size={18}/>
+        <input type="search" aria-label="Cari materi atau rujukan" placeholder="Cari materi atau rujukan"
+          value={query} onChange={event=>search(event.target.value)}/>
+      </label>
+    </Heading>
+    {editorial?.failed&&<p role="alert">Materi pengelola belum dimuat. <button className="small-btn" data-reload-catalog>Coba lagi</button></p>}
     <div className="seg lesson-tabs">
       {[{id:'',name:'Semua'},...categories].map(({id,name})=><a key={id} href={'#belajar'+(id?'/'+id:'')} aria-current={id===cat?'page':undefined}>{name}</a>)}
     </div>
+    {!groups.length&&<div className="glass list">
+      <p role="status">Materi tidak ditemukan. Coba kata lain atau pilih Semua.</p>
+      <button className="small-btn" onClick={()=>search('')}>Kosongkan pencarian</button>
+    </div>}
     <div className="lesson-groups">
-      {categories.filter(c=>!cat||cat===c.id).map(c=>{
-        const group=lessons.filter(l=>l.topic===c.name);
+      {groups.map(({items:group,...c})=>{
         return <section className="glass list" key={c.id}>
           <div className="row"><h2>{c.name}</h2><small>{group.length} materi</small></div>
-          {group.map((lesson,i)=>{
+          {group.map(({lesson,href},i)=>{
             const {pinned,read}=study.lessonState(lesson);
             return <div key={lesson.id} className="lesson-entry">
-              <a className="item" href={'#belajar/'+lesson.id}>
+              <a className="item" href={href}>
                 <span className={'number '+(read?'checked':'')}>{read?<Icon name="check" size={18}/>:i+1}</span>
                 <span className="grow"><strong>{lesson.title}</strong><small>{lesson.summary}</small></span>
                 {read&&<span className="tag green">Dibaca</span>}

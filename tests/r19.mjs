@@ -111,7 +111,8 @@ async function check(width){
   await use(bookmark);
   await visible(bookmark+'[aria-pressed=true]');
   await checkCatalog('tersimpan','light');
-  await checkCatalog('materi','light');
+  await go('materi','.lesson-entry');
+  assert.equal(new URL(p.url()).hash,'#belajar');
   await nav('belajar','.lesson-entry');
   await audit('belajar');
   await use('[data-study="pin/parts"]');
@@ -238,7 +239,8 @@ async function check(width){
   await use('[aria-label="Mode gelap"]');
   await visible('[data-theme=dark]');
   await p.addStyleTag({content:'*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.glass,nav,.seg{background:var(--solid)!important}'});
-  await checkCatalog('materi','dark');
+  await go('materi/grammar','.lesson-entry');
+  assert.equal(new URL(p.url()).hash,'#belajar/grammar');
   await checkCatalog('tersimpan','dark');
   for(const [name,s] of [['belajar','.lesson-entry'],['bank','#bank-search'],['review','.review-filters'],['progres','#dashboard']]){
     await nav(name,s);

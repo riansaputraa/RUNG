@@ -2,13 +2,6 @@ const study = (() => {
   const key = 'rung.study.v1';
   const icon = glyph => ico(glyph, 19);
   const esc = text => escapeHTML(text);
-  const packFor = {
-    parts: 'parts', phrase: 'parts', present: 'present', ongoing: 'tenses',
-    past: 'tenses', future: 'tenses', 'daily-words': 'daily-words',
-    learning: 'idioms', idioms: 'idioms', context: 'toefl-words', affixes: 'affixes',
-    'toefl-detail': 'dinosaurs', 'toefl-purpose': 'dinosaurs', sequence: 'mediterranean',
-    truth: 'tourism', headings: 'boredom', opinions: 'artists'
-  };
   const byLesson = id => lessons.find(x => x.id === id);
   const category = lesson => categories.find(c => c.name === lesson.topic);
   const freshData = () => ({
@@ -101,7 +94,7 @@ const study = (() => {
   const btn = (action, label, glyph = '', kind = '', attrs = '') => `<button type="button" class="study-btn ${kind}" data-study="${action}" ${attrs}>${glyph ? icon(glyph) : ''}${label}</button>`;
   const link = (path, label, glyph = '', kind = '') => `<a class="study-btn ${kind}" href="#${path}">${glyph ? icon(glyph) : ''}${label}</a>`;
   const heading = (title, text, actions = '') => `<div class="study-head"><div><h1>${title}</h1><p>${text}</p></div><div class="study-actions">${actions}</div></div>`;
-  const noteSaved = id => data.saved.includes(id);
+  const noteSaved = id => data.saved.includes(id) || db.saved.some(key=>materialIndex.pinFor(key)===id);
   function bookmark(l) {
     const selected = noteSaved(l.id);
     const title = selected ? 'Hapus dari materi tersimpan' : 'Simpan materi';
@@ -206,12 +199,12 @@ const study = (() => {
       ${ids.length>3?`<details><summary>Lihat hasil ${ids.length} materi</summary>${rows}</details>`:rows}
       <div class="study-actions">${link('peta','Peta belajar','rows-3')}</div></section>`;
   }
-  function row(l,plan) {
+  function row(l,plan,href='#belajar/'+l.id) {
     const cat = category(l);
     const item=statusFor(l,plan);
     const badge=item.mastered||item.count||item.read||item.draft||item.opened?labelFor(item):'';
     return `<div class="lesson-row">
-      <a href="#belajar/${l.id}">
+      <a href="${href}">
         <span class="s-chip ${cat.id}">${icon(item.mastered ? 'circle-check' : cat.icon)}</span>
         <span class="s-info"><strong>${l.title}</strong><small>${l.summary}</small></span>
         ${badge ? `<span class="s-tag ${item.mastered?'':item.count===5?'warm':'read'}">${badge}</span>` : ''}
@@ -226,7 +219,7 @@ const study = (() => {
     const count = list.filter(l => data.memory[lessonKey(l)]).length;
     const selected = category(target);
     return heading('Belajar', 'Baca penjelasannya, lihat contoh, lalu coba ingat dengan bahasamu sendiri.',
-      link('peta','Peta belajar','rows-3')+link('materi', 'Pustaka & ringkasan', 'library-big')) + `
+      link('peta','Peta belajar','rows-3')) + `
       <section class="study-hero">
         <div class="study-art ${selected.id}"></div>
         <div class="s-info"><small>${target===next?`${currentTrack().name} · Langkah ${plan.target.index+1} dari ${plan.steps.length}`:selected.name}</small><h2>${target.title}</h2>
@@ -264,7 +257,6 @@ const study = (() => {
     data.last = l.id;
     if (trackLessons().includes(l)) data.lastByTrack[currentTrack().id] = l.id;
     save();
-    const source = l.sourceName ? {title:l.sourceName} : books[l.source];
     const sequence = lessons.filter(item => item.topic === l.topic);
     const idx = sequence.indexOf(l);
     const next = sequence[idx+1];
@@ -283,6 +275,7 @@ const study = (() => {
         <h2>Contoh pemakaian</h2>
         ${l.examples.map(([en, id, why]) => `<div class="s-example"><strong lang="en">${en}</strong><span>${id}</span><p>${why}</p></div>`).join('')}
         <p><strong>Ingat juga.</strong> ${l.tip}</p>`}
+        ${materialIndex.extra(l)}
         <section class="s-prompt" id="study-question">
           <h2>Tandai pemahamanmu</h2>
           <div class="study-actions">
@@ -291,8 +284,7 @@ const study = (() => {
           </div>
           <div class="lesson-feedback" role="status">${rec ? feedback(l) : ''}</div>
         </section>
-        ${source.url?`<a class="s-source" href="${source.url}" target="_blank" rel="noopener noreferrer">`:'<div class="s-source">'}
-          ${icon('file-text')}<span>${source.title}<small>${l.section}</small></span>${source.url?'</a>':'</div>'}
+        ${materialIndex.references(l)}
       </article>
       <aside class="study-aside">
         <div class="s-panel path-lesson" id="lesson-status">${lessonStatus(l)}</div>
@@ -432,25 +424,18 @@ const study = (() => {
   function activity(day) {
     return data.days[day]?.length || 0;
   }
-  function practiceLinks(p) {
-    const mainLesson = p.lesson || { idioms:'learning', tenses:'past' }[p.id] || p.id;
-    const lesson = byLesson(mainLesson) || lessons.find(l => packFor[l.id] === p.id);
-    if (!lesson) return '';
-    return `<div class="study-actions">
-      ${link('belajar/' + lesson.id, 'Pelajari ' + lesson.title, 'book-open')}
-      ${chapterLink(lesson)}
-    </div>`;
-  }
   function savedRows(cat, q) {
     const plan=journey();
-    return lessons.filter(l => noteSaved(l.id) && (!cat || category(l).id === cat)
-      && matches(l.title + ' ' + l.summary + ' ' + l.topic, q)).map(l => row(l,plan)).join('');
+    return lessons.filter(l => noteSaved(l.id) && (!cat || category(l).id === cat)).map(l=>{
+      const href=materialIndex.result(l,q);
+      return href?row(l,plan,href):'';
+    }).join('');
   }
   function search(q) {
     if (!q.trim()) return '';
-    const found = lessons.filter(l => matches(l.title + ' ' + l.summary + ' ' + l.topic, q));
+    const found = lessons.map(l=>({l,href:materialIndex.result(l,q)})).filter(item=>item.href);
     const words = allWords().filter(w => matches(w.en + ' ' + w.id, q)).slice(0,10);
-    return found.map(l => `<a class="hit" href="#belajar/${l.id}">${icon('book-open')}<div class="grow"><strong>${l.title}</strong><p>Belajar · ${l.topic}</p></div></a>`).join('')
+    return found.map(({l,href}) => `<a class="hit" href="${href}">${icon('book-open')}<div class="grow"><strong>${l.title}</strong><p>Belajar · ${l.topic}</p></div></a>`).join('')
       + words.map(w => `<a class="hit" href="#kamus/cari/${encodeURIComponent(w.en)}">${icon('book-a')}<div class="grow"><strong>${esc(w.en)}</strong><p>Kamus · ${esc(w.id)}</p></div></a>`).join('');
   }
   function stats() {
@@ -520,6 +505,7 @@ const study = (() => {
       case 'print-words': window.print(); break;
       case 'pin': {
         const already = noteSaved(value);
+        if(already)materialIndex.removePins(value);
         data.saved = already ? data.saved.filter(id => id !== value) : [...data.saved, value];
         save();
         if (route()[0] === 'tersimpan') $('#listings').innerHTML = listings('tersimpan', route()[1], $('main input').value);
@@ -572,7 +558,7 @@ const study = (() => {
       if (!document.activeElement.matches('[data-study-note], input')) render(true);
     }
   });
-  return {page,activity,journey,pathSummary,resultSummary,dueCount,reviewDue,stats,savedRows,practiceLinks,search,studied,
+  return {page,activity,journey,pathSummary,resultSummary,dueCount,reviewDue,stats,savedRows,search,studied,
     enter,currentDeck,
     dictionaryBody(deck){
       return deck.chapter?workbook.reader(deck,rememberedWord,true):vocabulary.catalog(deck,customForm,true);

@@ -73,9 +73,9 @@ export async function verifyContent({admin,student,go,btn,fit,synced}){
   await edit('[name=notes]').fill('Catatan internal QA');
   await btn(admin,'Terbitkan').click();
   await message('Versi 2 sudah terbit');
-  await see(student,'materi');
-  await student.locator('a[href^="#baca/ed_"]').first().click();
-  await student.locator('.lesson .ed-audio audio').waitFor();
+  await see(student,'tersimpan');
+  await go(student,'baca/ed_rutinitas_2');
+  await student.locator('.study-article .ed-audio audio').waitFor();
   assert.match(await student.locator('.ed-copy').innerText(),/simple present/);
   assert.equal(await student.evaluate(()=>JSON.stringify(globalThis.rungAccount.content.published).includes('Catatan internal QA')),false);
   await fit(student);
@@ -149,11 +149,11 @@ export async function verifyContent({admin,student,go,btn,fit,synced}){
   await message('Versi 1 sudah terbit');
   await see(student,'bank');
   assert.equal(await student.getByText('Belajar pagi').count(),0);
-  await see(student,'materi');
-  await student.getByText('Belajar pagi').click();
+  await go(student,'baca/ed_pagi_1');
+  await student.waitForURL('**/#belajar/*/ed_pagi_1');
   await student.locator('.ed-copy').filter({hasText:'My morning routine.'}).waitFor();
-  assert.equal(await student.locator('.lesson a[href^="#latihan/"]').count(),0);
+  assert.equal(await student.locator('.study-article a[href^="#latihan/"]').count(),0);
   await fit(student);
-  console.log('Lulus R14 — formulir pengelola seluler dan materi bacaan mandiri di pustaka.');
+  console.log('Lulus R14 — formulir pengelola seluler dan materi bacaan mandiri di Belajar.');
   console.log('Lulus R14 — impor, baris 2, audio, draf, izin dua akun, konflik, terbit, revisi, arsip, lanjut dan tinjau versi lama.');
 }

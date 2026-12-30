@@ -196,6 +196,14 @@ html{scroll-padding-bottom:100px}
 .modern .week-rail .earned{width:21px;height:21px;background:var(--action);border:none;color:white;opacity:1}
 .modern .week-rail span:last-of-type{visibility:hidden}
 .modern .week-rail .streak-flame{position:absolute;width:124%;height:auto;bottom:-3px;filter:drop-shadow(0 3px 5px #e76d3b33)}
+.modern .lesson-search{display:flex;align-items:center;gap:10px;max-width:100%;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:16px;background:var(--solid);color:var(--muted)}
+.modern .lesson-search input{width:23ch;min-width:0;padding:0;background:transparent;border:0;font:inherit;font-size:16px;color:var(--ink)}
+.modern .lesson-search input::placeholder{color:var(--muted)}
+.modern .lesson-search:focus-within{outline:2px solid var(--violet);outline-offset:2px}
+.modern .lesson-search input:focus-visible{outline:0}
+@media(max-width:540px){
+  .modern .lesson-search,.modern .lesson-search input{width:100%}
+}
 .modern .lesson-tabs,.modern .exam-tabs{width:fit-content;max-width:100%;flex-wrap:wrap;border-radius:24px;margin-bottom:20px}
 .modern :is(.exam-tabs,.lesson-tabs) a{display:inline-flex;align-items:center;min-height:44px;padding-inline:15px}
 .modern .lesson-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
