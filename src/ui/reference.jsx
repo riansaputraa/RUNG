@@ -1,4 +1,4 @@
-import {useLayoutEffect} from 'react';
+import {useLayoutEffect,useState} from 'react';
 import {Classic,Go,Heading,Icon,Item} from './shared.jsx';
 
 import {Guided,SkillMenu,Tryouts,guidedTitle,exams} from './practice.jsx';
@@ -68,6 +68,66 @@ function Catalog({cat}){
 }
 
 
+function DrillMenu(){
+  const {topics,levels}=drillBank;
+  const [count,setCount]=useState('10');
+  const [level,setLevel]=useState('up');
+  const total=Number(count);
+  const valid=Number.isInteger(total)&&total>=1&&total<=100;
+  const difficulty=level==='up'?'Bertahap':level==='mix'?'Acak':levels[Number(level)-1];
+  const draft=drilling.draft;
+  const groups=[{title:'Grammar & kosakata',icon:'book-a',topics:[]},{title:'Reading',icon:'book-open',topics:[]}];
+  const byTopic=new Map();
+  for(const q of drillBank.items.values()){
+    if(!byTopic.has(q.topic)){
+      const row={id:q.topic,name:topics[q.topic],size:0};
+      byTopic.set(q.topic,row);
+      groups[q.skill==='reading'?1:0].topics.push(row);
+    }
+    if(!Number(level)||q.level===Number(level))byTopic.get(q.topic).size++;
+  }
+  function begin(topic){
+    if(valid)drilling.start({track:'',topic,level,count:total,mode:'fresh',mixed:!topic});
+  }
+  return <div className="drill-menu">
+    {draft&&<div className="glass drill-resume"><Item to="latihan/drill" icon="play" title="Lanjut drilling"
+      detail={drilling.title(draft.config)+' · '+draft.answers.length+' dari '+draft.order.length+' soal terjawab'}/></div>}
+    <div className="drill-toolbar">
+      <h2>Pilih latihan</h2>
+      <details className="drill-options">
+        <summary><Icon name="settings" size={17}/>Atur sesi · {valid?total+' soal':'Periksa jumlah'} · {difficulty}<Icon name="chevron-down" size={16}/></summary>
+        <div className="glass drill-controls">
+          <label>Jumlah soal<input name="count" type="number" min="1" max="100" required value={count}
+            onChange={e=>setCount(e.target.value)} aria-invalid={!valid}/></label>
+          <label>Tingkat kesulitan<select value={level} name="level" onChange={e=>setLevel(e.target.value)}>
+            <option value="up">Bertahap</option><option value="mix">Acak semua tingkat</option>
+            {levels.map((label,i)=><option key={label} value={i+1}>{label}</option>)}
+          </select></label>
+        </div>
+      </details>
+    </div>
+    {!valid&&<p role="alert">Masukkan jumlah soal dari 1 sampai 100.</p>}
+    <button className="glass drill-mixed" data-topic="" disabled={!valid} onClick={()=>begin('')}>
+      <span className="badge"><Icon name="layers" size={24}/></span>
+      <span className="grow"><strong>Campuran semua materi</strong><small>
+        {total===byTopic.size?'Satu soal dari setiap submateri.':'Soal acak dari grammar, kosakata, dan reading.'}
+      </small></span>
+      <span className="cta"><Icon name="play" size={17}/>Mulai</span>
+    </button>
+    <div className="drill-topics">
+      {groups.map(group=><section className="glass list" key={group.title}>
+        <h2><Icon name={group.icon}/>{group.title}</h2>
+        {group.topics.map(({id,name,size},i)=><button key={id} data-topic={id} disabled={!valid||!size}
+          onClick={()=>begin(id)} aria-label={'Mulai '+name}>
+          <span className="number">{i+1}</span>
+          <span className="grow">{name.replace(/^Reading · /,'')}<small>{size.toLocaleString('id-ID')} variasi</small></span>
+          <Icon name="circle-play" size={22}/>
+        </button>)}
+      </section>)}
+    </div>
+  </div>;
+}
+
 const modes=[
   ['drill','Drilling','target'],['skill','Keterampilan','headphones'],['tryout','Tryout','graduation-cap'],['paket','Paket soal','notebook-pen']
 ];
@@ -79,14 +139,7 @@ export function Bank({param,cat}){
     <Heading title="Bank Soal"><span className="date">{drillBank.items.size.toLocaleString('id-ID')} variasi drilling</span></Heading>
     <div className="bank-modes">{modes.map(([id,title,icon])=><a key={id} className="glass" href={'#bank/'+id}
       aria-current={mode===id?'page':undefined}><Icon name={icon} size={21}/>{title}</a>)}</div>
-    {mode==='drill'&&<>
-      <section className="glass list">
-        {drilling.draft&&<Item to="latihan/drill" icon="play" title="Lanjut drilling" detail={drilling.title(drilling.draft.config)}/>}
-        <Item to="drilling/topik" icon="target" title="Per submateri" detail="Pilih topik, tingkat kesulitan dan jumlah soal."/>
-        <Item to="drilling/campuran" icon="layers" tone="green" title="Campuran semua materi" detail="Grammar, vocabulary dan reading dalam satu sesi."/>
-        <Item to="kesalahan" icon="rotate-ccw" title="Buku kesalahan" detail="Latih kembali soal yang masih salah."/>
-      </section>
-    </>}
+    {mode==='drill'&&<DrillMenu/>}
     {mode==='skill'&&<SkillMenu examId={Object.hasOwn(exams,sub)?sub:'itp'}/>}
     {mode==='tryout'&&<Tryouts/>}
     {mode==='paket'&&<>

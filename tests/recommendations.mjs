@@ -87,7 +87,8 @@ async function run(width){
   assert.equal(await p.locator('.finish .ring b').innerText(),'100%');
   assert.deepEqual(await p.evaluate(()=>study.retries.drafts['ulang-salah']),prior);
   await go('kesalahan');
-  await p.locator('.mistake-empty').waitFor();
+  await p.waitForURL('**/#progres');
+  assert.equal(await p.locator('[href^="#kesalahan"]').count(),0);
   await go('hasil/1000');
   await check('path','parts');
   assert.equal(await p.locator('.finish .ring b').innerText(),'50%');

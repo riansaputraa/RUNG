@@ -70,15 +70,16 @@ export async function verify(site,url,mail){
       await go('bank');
       await enter(first,true);
       await p.click('nav a[href="#bank"]');
-      await p.click('[href="#drilling/topik"]');
-      const topic=await p.locator('#drill-settings [name=topic] option:checked').textContent();
-      assert.ok(await p.inputValue('#drill-settings [name=topic]'));
-      await p.fill('#drill-settings [name=count]','1');
-      await p.click('#drill-settings button[type=submit]');
+      await p.click('.drill-options summary');
+      await p.fill('.drill-controls [name=count]','1');
+      await p.tap('[data-topic="forms"]');
+      await p.waitForSelector('#answer');
+      const topic=await p.evaluate(()=>drillBank.topics.forms);
       await p.locator('#answer .answer').first().click();
       await p.click('#answer button[type=submit]');
       await p.click('#answer button[type=submit]');
       await p.waitForSelector('.finish');
+      await p.locator('.review[open] .review-reason').waitFor();
       await p.click('nav a[href="#bank"]');
       await p.click('.bank-modes [href="#bank/skill"]');
       await p.click('[href="#simulasi/reading"]');
@@ -191,6 +192,8 @@ export async function verify(site,url,mail){
         }
         await go('bank');
         await p.waitForSelector('.bank-modes');
+        assert.equal(await p.locator('.drill-topics button').count(),10);
+        assert.doesNotMatch(await p.innerText('main'),/Buku kesalahan|Per submateri/i);
         await capture(theme+width+'bank');
       }
     }
@@ -226,17 +229,44 @@ export async function verify(site,url,mail){
     assert.ok(await p.locator('nav [href="#bank"][aria-current]').count());
     await go('review/kata');await p.waitForURL('**/#kamus');
     await go('review');await p.waitForURL('**/#progres');
-    for(const mode of ['topik','campuran']){
-      await go('bank');await p.click('[href="#drilling/'+mode+'"]');
-      await p.waitForSelector('#drill-settings');
-      assert.equal(!!await p.inputValue('[name=topic]'),mode==='topik');
-      await p.fill('[name=count]','1');
-      await p.click('#drill-settings button[type=submit]');
-      await p.locator('#answer .answer').first().click();
-      await p.click('#answer button[type=submit]');
-      await p.click('#answer button[type=submit]');
-      await p.waitForSelector('.finish');
+    for(const old of ['kesalahan/aktif/semua/1','latihan/ulang-salah','drilling/topik','drilling/campuran','latihan/drill']){
+      await go(old);
+      await p.waitForURL('**/#'+(old.includes('salah')?'progres':'bank/drill'));
+      assert.equal(await p.locator('#drill-settings,.mistake-list,[href^="#kesalahan"]').count(),0);
     }
+    for(const topic of ['tense','']){
+      await go('bank/drill');
+      await p.locator('[data-topic="'+topic+'"]').press('Enter');
+      await p.waitForSelector('#answer');
+      const questions=await p.evaluate(()=>drilling.draft.order.map(id=>drillBank.items.get(id)));
+      assert.equal(new Set(questions.map(q=>q.id)).size,10);
+      assert.equal(new Set(questions.map(q=>q.topic)).size,topic?1:10);
+      if(topic){
+        assert.ok(questions.every(q=>q.topic===topic));
+        await p.click('.session-title a');
+        await p.waitForSelector('.drill-resume');
+        p.once('dialog',dialog=>dialog.dismiss());
+        await p.click('[data-topic="vocab"]');
+        await p.click('.drill-resume a');
+        await p.waitForSelector('#answer');
+        assert.deepEqual(await p.evaluate(()=>drilling.draft.order),questions.map(q=>q.id));
+      }
+      for(const [i,q] of questions.entries()){
+        await p.locator('#answer .answer').nth(i?q.answer:(q.answer+1)%q.options.length).click();
+        await p.click('#answer button[type=submit]');
+        await p.waitForSelector('.feedback');
+        await p.click('#answer button[type=submit]');
+      }
+      await p.waitForSelector('.finish');
+      assert.equal(await p.locator('.review[open] .incorrect').count(),1);
+      assert.equal(await p.locator('.review[open] .correct').count(),9);
+      assert.deepEqual(await p.locator('.review[open] .review-reason').allTextContents(),questions.map(q=>q.why));
+      await p.reload();
+      await p.waitForSelector('.finish');
+      assert.equal(await p.locator('.review[open]').count(),10);
+      await fit();
+    }
+    console.log('Submateri dan campuran sekali klik, draf terlindungi, pembahasan 20 jawaban lulus.');
     await go('bank/skill/itp');
     assert.equal(await p.locator('.bank .item').count(),3);
     assert.doesNotMatch(await p.innerText('.bank .list'),/Speaking/);

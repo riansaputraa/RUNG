@@ -11,23 +11,9 @@ async function scenario(width) {
   p.on('pageerror',e=>errors.push(e.message));
   const go=path=>p.goto(new URL('#'+path,url).href);
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  const item=id=>p.locator(`[data-mistake="${id}"]`);
-  const topic=p.locator('#mistake-topic');
-  const original=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('rung.learn.v1')).history);
-  async function answer(choice) {
-    const id=await p.locator('#answer').getAttribute('data-question');
-    const option=choice??await p.evaluate(key=>lessonChecks.resolve(key).answer,id);
-    await p.locator('#answer .answer').nth(option).click();
-    await p.click('#answer button');
-    await p.locator('.feedback').waitFor();
-    await p.click('#answer button');
-    await p.waitForFunction(key=>document.querySelector('#answer')?.dataset.question!==key,id);
-  }
-  await go('review');
-  await p.click('.mistake-banner .study-btn');
-  await p.locator('.mistake-empty').waitFor();
-  assert.equal(await p.locator('[data-retry]').count(),0);
-  assert.equal(await p.locator('#mistake-topic option').count(),1);
+  await go('kesalahan');
+  await p.waitForURL('**/#progres');
+  assert.equal(await p.locator('[data-retry],.mistake-list,[href^="#kesalahan"]').count(),0);
   await fit();
 
   // Two regular sources of different topics and independent in-progress work.
@@ -40,60 +26,27 @@ async function scenario(width) {
     localStorage.setItem('rung.learn.v1',JSON.stringify({history,drafts}));
   });
   await p.reload();
-  await item('present-01').waitFor();
-  const history=await original();
-  await topic.selectOption('present');
-  await p.locator('.mistake-list h2').filter({hasText:'Simple present'}).waitFor();
-  assert.equal(await p.locator('.mistake-item').count(),1);
-  await p.click('.mistake-list-head button');
-  assert.equal(await p.locator('#answer').getAttribute('data-question'),'present-01');
-  await answer(2);
-  await p.click('.finish a[href^="#kesalahan"]');
-  await item('present-01').waitFor();
-  assert.equal(await topic.inputValue(),'present');
-  assert.equal(await p.locator('.mistake-item').count(),1);
-  const entry=item('present-01');
-  assert.match(await entry.innerText(),/2 percobaan/);
-  await entry.locator('summary').click();
-  assert.equal(await entry.locator('.mistake-history a').count(),2);
-  assert.match(await entry.locator('.mistake-history a').last().innerText(),/Jawaban awal/);
-  assert.equal(await entry.locator('a[href="#belajar/present"]').count(),1);
+  const original=await p.evaluate(()=>JSON.parse(localStorage.getItem('rung.learn.v1')));
+  await go('kesalahan/selesai/semua/1');
+  await p.waitForURL('**/#progres');
+  await p.click('a[href="#hasil/1000"]');
+  await p.locator('.finish').waitFor();
+  assert.equal(await p.locator('.review').count(),2);
+  await p.locator('.review[open] .incorrect').first().waitFor();
   await fit();
-  await entry.locator('[data-retry]').click();
-  await p.click('.session-title a');
+  await go('hasil/500/1');
+  await p.locator('.review[open] .review-reason').waitFor();
   await p.reload();
-  await p.click('.mistake-resume a');
-  await answer();
-  assert.equal(await p.locator('.finish .ring b').innerText(),'100%');
-  await p.click('.finish a[href^="#kesalahan"]');
-  await p.locator('.mistake-empty').waitFor();
-  assert.equal(await entry.count(),0);
-  await p.click('a[href^="#kesalahan/selesai/"]');
-  await entry.waitFor();
-  await p.reload();
-  assert.match(await entry.innerText(),/3 percobaan/);
-  await entry.locator('summary').click();
-  assert.equal(await entry.locator('.mistake-history a').count(),3);
-  await entry.locator('.mistake-history a').last().click();
-  await p.waitForURL('**/#hasil/1000/1');
-  assert.equal(await p.locator('.finish .ring b').innerText(),'50%');
-  assert.match(await p.locator('.review[open][data-number="1"]').innerText(),/Jawabanmu study/);
-  assert.deepEqual(await original(),history);
-  await go('review');
-  await p.click('.mistake-banner [data-retry]');
-  assert.equal(await p.locator('#answer').getAttribute('data-question'),'parts-01');
-  await answer();
-  await p.click('.finish a[href^="#kesalahan"]');
-  await p.locator('.mistake-empty').waitFor();
-  assert.match(await p.locator('.mistake-controls .study-tabs').innerText(),/Sudah diperbaiki · 2/);
-  await go('progres');
-  await p.locator('.progress a[href^="#hasil/"]').first().waitFor();
-  assert.equal(await p.locator('.progress a[href^="#hasil/"]').count(),5);
-  assert.equal(await p.evaluate(()=>db.drafts.parts.order[0][1]),1);
-  await fit();
+  await p.locator('.review[open] .review-reason').waitFor();
+  await go('latihan/ulang-salah');
+  await p.waitForURL('**/#progres');
+  assert.doesNotMatch(await p.innerText('main'),/Buku kesalahan/i);
+  const restored=await p.evaluate(()=>JSON.parse(localStorage.getItem('rung.learn.v1')));
+  assert.deepEqual(restored.history,original.history);
+  assert.deepEqual(restored.drafts,original.drafts);
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(`Lulus ${width}px — filter, 2 salah jadi 1 entri, lanjut, koreksi, riwayat asli dan antrean kosong.`);
+  console.log('Lulus',width,'px · tautan lama, pembahasan, riwayat dan draf.');
 }
 
 async function mixed() {
@@ -111,13 +64,16 @@ async function mixed() {
       return {pack,order,index:0,answers:[(item.answer+1)%item.options.length],time,score:0};
     }
     localStorage.setItem('rung.drill.v1',JSON.stringify({history:[old('drill',q.id,[q.id],1)],draft:null}));
-    localStorage.setItem('rung.study.v1',JSON.stringify({checks:{drafts:{},history:[old('cek-phrase',phrase,[phrase],2)]}}));
+    const pending={pack:'ulang-salah',order:ids,index:0,answers:[],started:10};
+    localStorage.setItem('rung.study.v1',JSON.stringify({
+      checks:{drafts:{},history:[old('cek-phrase',phrase,[phrase],2)]},
+      retries:{drafts:{'ulang-salah':pending},history:[]}
+    }));
     localStorage.setItem('rung.learn.v1',JSON.stringify({history:[old('tourism',ids[0],[['tourism',0]],3)]}));
     return ids;
   });
   await p.reload();
-  await p.goto(new URL('#kesalahan',url).href);
-  await p.click('.mistake-list-head button');
+  await p.goto(new URL('#latihan/ulang-salah',url).href);
   await p.locator('.passage[open]').waitFor();
   for(const [i,id] of keys.entries()){
     const answer=p.locator(`#answer[data-question="${id}"]`);
@@ -138,8 +94,13 @@ async function mixed() {
   await p.check('input[value="wrong"]');
   assert.ok(await p.locator('#drill-settings button').isDisabled());
   await p.goto(new URL('#kesalahan',url).href);
-  await p.locator('.mistake-empty').waitFor();
-  assert.match(await p.locator('.mistake-controls .study-tabs').innerText(),/Sudah diperbaiki · 3/);
+  await p.waitForURL('**/#progres');
+  const retry=await p.evaluate(()=>study.retries.history[0]);
+  assert.deepEqual(retry.order,keys);
+  await p.goto(new URL('#hasil/'+retry.time,url).href);
+  await p.locator('.finish').waitFor();
+  assert.equal(await p.locator('.review').count(),3);
+  assert.equal(await p.locator('[href^="#kesalahan"]').count(),0);
   assert.deepEqual(errors,[]);
   await p.close();
   console.log('Lulus — bacaan, cek penguasaan dan drilling dalam satu sesi. Antrean drilling ikut diperbarui.');

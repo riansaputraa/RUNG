@@ -125,14 +125,13 @@ async function check(width){
   await go('belajar/sentence/pola');
   assert.equal(await p.inputValue('textarea'),note);
   assert.match(await p.innerText('#lesson-status'),/Dikuasai/);
-  for(const route of ['review','kesalahan','progres']){
-    await go(route);
-    await p.waitForFunction(([route,title])=>document.querySelector('main').innerText.includes(
-      route==='kesalahan'?'Rani is checking the reports now':title),[route,title]);
-  }
+  await go('kesalahan');
+  await p.waitForURL('**/#progres');
+  await p.locator('.progress a[href^="#hasil/"]').filter({hasText:title}).first().click();
+  await p.locator('.review[open]').filter({hasText:'Rani is checking the reports now'}).waitFor();
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(`Lulus ${width}px — tiga tab, cetak 2 halaman, unduh PDF, 4/5, catatan, review, kesalahan dan progres.`);
+  console.log(`Lulus ${width}px — tiga tab, cetak 2 halaman, unduh PDF, 4/5, catatan dan pembahasan dari Progres.`);
 }
 
 try {

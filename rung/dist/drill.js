@@ -100,7 +100,46 @@ const drilling = (() => {
     if(ordered)questions.sort((a,b)=>a.level-b.level);
     return questions.map(q=>q.id);
   }
-  const title=config=>topics[config?.topic] || 'Semua topik';
+  // Distribute the questions across topics before moving on to a second round.
+  // The five levels and ten topics would otherwise repeat the same pairings.
+  function mixed(config,latest){
+    const groups=new Map();
+    for(const q of pool(config,latest)){
+      if(!groups.has(q.topic))groups.set(q.topic,[]);
+      groups.get(q.topic).push(q);
+    }
+    const rows=shuffle([...groups.values()]);
+    const questions=[];
+    for(let round=0;questions.length<config.count;round++){
+      const before=questions.length;
+      for(const [i,group] of rows.entries()){
+        if(!group.length)continue;
+        const fresh=group.filter(q=>!latest.has(q.id));
+        const choices=fresh.length?fresh:group;
+        const level=(round+i)%levels.length+1;
+        const match=config.level==='up'?choices.filter(q=>q.level===level):[];
+        const candidates=match.length?match:choices;
+        const q=candidates[Math.floor(Math.random()*candidates.length)];
+        questions.push(q);
+        group.splice(group.indexOf(q),1);
+        if(questions.length===config.count)break;
+      }
+      if(questions.length===before)break;
+    }
+    if(config.level==='up')questions.sort((a,b)=>a.level-b.level);
+    return questions.map(q=>q.id);
+  }
+  function start(cfg){
+    if(!Number.isInteger(cfg.count)||cfg.count<1||cfg.count>100)return;
+    if(state.draft&&!confirm('Ganti sesi drilling yang belum selesai? Jawaban sesi tersebut akan hilang.'))return;
+    const order=cfg.mixed?mixed(cfg,stats()):select(cfg,stats());
+    if(!order.length)return toast('Tidak ada soal yang sesuai.');
+    state.draft={pack:'drill',order,config:cfg,answers:[],index:0,started:Date.now()};
+    save();
+    if(location.hash==='#latihan/drill')render();
+    else location.hash='latihan/drill';
+  }
+  const title=config=>config?.mixed?'Campuran semua materi':topics[config?.topic] || 'Semua topik';
   function banner(track=''){
     const a=state.draft&&canReview(state.draft)?state.draft:null;
     const count=track?pool({track},new Map()).length:drillBank.size;
@@ -155,8 +194,7 @@ const drilling = (() => {
   }
   function setup(track){
     const form=document.querySelector('#drill-settings');
-    const previous=track==='campuran'?{track:'',topic:'',level:'mix'}:track==='topik'?{topic:Object.keys(topics)[0]}:
-      tracks.some(t=>t.id===track)?{track}:state.draft?.config || state.history[0]?.config;
+    const previous=tracks.some(t=>t.id===track)?{track}:state.draft?.config || state.history[0]?.config;
     if(previous)for(const [k,v] of Object.entries(previous)){
       if(form.elements.namedItem(k))form.elements.namedItem(k).value=v;
     }
@@ -167,14 +205,7 @@ const drilling = (() => {
     form.addEventListener('input',()=>summary(form));
     form.addEventListener('submit',e=>{
       e.preventDefault();
-      const cfg=config(form);
-      const order=select(cfg,stats());
-      if(!order.length)return summary(form);
-      if(state.draft&&!confirm('Ganti sesi drilling yang belum selesai? Jawaban sesi tersebut akan hilang.'))return;
-      state.draft={pack:'drill',order,config:cfg,answers:[],index:0,started:Date.now()};
-      save();
-      if(location.hash==='#latihan/drill')render();
-      else location.hash='latihan/drill';
+      start(config(form));
     });
   }
   function at(a,i){
@@ -193,5 +224,5 @@ const drilling = (() => {
     if(event.key===key&&!globalThis.rungAccount?.signedIn()){reload();render(true)}
   });
   return {get history(){return state.history},get draft(){return state.draft},
-    stats,select,pool,at,banner,page,setup,save,finish,title,reload};
+    stats,select,start,pool,at,banner,page,setup,save,finish,title,reload};
 })();

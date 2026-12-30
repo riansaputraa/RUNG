@@ -31,8 +31,6 @@ async function scenario(width){
   let fail=false;
   await p.route('**/a-change-of-plans.mp3',route=>fail?route.abort():route.continue());
 
-  await go('beranda');
-  await p.locator('.daily-path a[href="#latihan/listening"]').first().waitFor();
   await go('bank');
   await p.fill('.controls input','listening');
   await p.locator('#listings a[href="#latihan/listening"]').waitFor();
@@ -122,29 +120,17 @@ async function scenario(width){
   await playing(0);
   await fit();
   await go('kesalahan');
-  await p.selectOption('#mistake-topic','listening');
-  await p.locator('.mistake-list h2').filter({hasText:'Percakapan kampus'}).waitFor();
-  await p.click('.mistake-item summary');
-  await p.click('.mistake-item .study-actions a');
+  await p.waitForURL('**/#progres');
+  await p.click('.progress a[href^="#hasil/"]');
   await ready();
+  await p.locator('.review[open] .review-reason').first().waitFor();
   await p.click('.review[data-number="1"] .listen-evidence');
   await playing(0);
-  await go('kesalahan');
-  await p.click('.mistake-list-head button');
-  await ready();
-  await p.click('.listen-toggle');
-  await playing(0);
-  await select(1);
-  await submit();
-  await feedback();
-  await advance();
-  await p.locator('.finish').waitFor();
-  await p.click('.finish a[href^="#kesalahan"]');
-  await p.locator('.mistake-empty').waitFor();
+  assert.equal(await p.locator('[href^="#kesalahan"]').count(),0);
   assert.deepEqual((await state()).history,[first]);
   assert.deepEqual(errors,[]);
   await p.close();
-  console.log(`Lulus ${width}px — audio, transkrip, lima bukti, pemulihan jawaban, riwayat dan latihan ulang.`);
+  console.log('Lulus',width,'px · audio, transkrip, lima bukti, pemulihan jawaban dan pembahasan di riwayat.');
 }
 try{
   for(const width of [360,1280])await scenario(width);

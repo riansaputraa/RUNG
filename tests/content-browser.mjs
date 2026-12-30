@@ -127,7 +127,9 @@ export async function verifyContent({admin,student,go,btn,fit,synced}){
   assert.match(await student.locator('.review').first().innerText(),/Mia ___ to school every day[\s\S]*Jawaban benar walks/);
   await fit(student);
   await go(student,'kesalahan');
-  await student.locator('[data-mistake^="ed_"]').waitFor();
+  await student.waitForURL('**/#progres');
+  await student.locator('.progress a[href^="#hasil/"]').last().click();
+  await student.locator('.review[open] .review-reason').first().waitFor();
   await go(student,'latihan/ed_rutinitas_2');
   await student.getByText('Versi ini tidak lagi tersedia').waitFor();
   await admin.setViewportSize({width:360,height:820});

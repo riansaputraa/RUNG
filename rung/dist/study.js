@@ -470,7 +470,6 @@ const study = (() => {
       if (!deck) return wordLookup.page();
       return deck.chapter ? workbook.page(deck,workbench,rememberedWord) : vocabulary.page(deck,workbench,customForm);
     }
-    if (section === 'kesalahan') return mistakeBook.page();
     if (section === 'peta') return mapPage();
 
     const found = byLesson(detail);
@@ -548,14 +547,11 @@ const study = (() => {
     }
   }
   document.addEventListener('click', e => {
-    const retry=e.target.closest('[data-retry]');
-    if(retry)mistakeBook.start(retry.dataset.retry);
     const button = e.target.closest('[data-study]');
     if (button) handle(button);
   });
   document.addEventListener('change',e=>{
     if (e.target.closest('.v-preview .v-options')) vocabulary.changeOptions(e.target.form);
-    if(e.target.id==='mistake-topic')location.hash=mistakeBook.url(detail==='selesai',e.target.value);
   });
   document.addEventListener('input', e => {
     if (e.target.id === 'v-search') return vocabulary.search(e.target);

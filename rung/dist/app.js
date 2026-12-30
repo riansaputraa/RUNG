@@ -94,7 +94,7 @@ function streak() {
 }
 function header(page) {
   const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['kamus','book-a','Kamus'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
-  const active=({baca:'belajar',materi:'belajar','tes-awal':'bank',kesalahan:'bank',drilling:'bank',simulasi:'bank',latihan:'bank',hasil:'progres'})[page]||page;
+  const active=({baca:'belajar',materi:'belajar','tes-awal':'bank',drilling:'bank',simulasi:'bank',latihan:'bank',hasil:'progres'})[page]||page;
   if(globalThis.rungUI)return rungUI.header(links,active);
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
@@ -284,7 +284,7 @@ function progress(attempts){
     <p class="progress-hint">Rata-rata dihitung dari ${attempts.length} sesi latihan selesai. Tes awal dan simulasi dihitung terpisah.</p>
     ${study.stats()}
     <div class="stats">${stats.map(([title,n,icon])=>`<div class="panel">${ico(icon,24)}<div>${title}<strong>${n}</strong></div></div>`).join('')}</div>
-    <div class="columns progress"><section><div class="section-head"><h2>Riwayat latihan</h2><a href="#kesalahan">Buku kesalahan</a></div>
+    <div class="columns progress"><section><div class="section-head"><h2>Riwayat latihan</h2></div>
     <div class="rows">${attempts.map(h=>`<a class="row" href="#hasil/${h.time}">
       ${tile(h.pack==='drill'?{cat:'vocab',icon:'target'}:h.pack==='daily'?{cat:'grammar',icon:'goal'}:byId(h.pack))}
       <div class="grow"><div class="row-title">${escapeHTML(titleFor(h.pack,h))}</div><div class="meta"><span>${practiceLabel(h.pack)}</span><span>${h.answers.filter((_,i)=>correct(h,i)).length}/${h.order.length} benar</span><span>${new Date(h.time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</span></div></div>
@@ -377,7 +377,7 @@ function workout(id){
   const lesson=audio?listening.topic:lessons.find(l=>l.id===q.lesson);
   const heading=focus?'Latihan fokus · '+lesson.title:retry?'Latihan ulang · '+lesson.topic:
     (audio?'Listening':check?'Cek penguasaan':drill?'Drilling':packLabel(p))+' · '+p.level;
-  const exitUrl=retry?mistakeBook.back(a):drill?'#drilling':
+  const exitUrl=retry?'#progres':drill?(globalThis.rungUI?'#bank/drill':'#drilling'):
     (focus||audio||check||id==='daily')?'#bank/paket':'#bank/'+p.cat;
   const title=focus?(a.focus||'Perbaiki jawabanmu'):retry?lesson.title:drill?p.title:titleFor(id,a);
   const chosen=a.answers[i];
@@ -470,11 +470,11 @@ function results(a) {
   const retry=record&&!activeVersion(a.pack)?'<a class="btn primary" href="#bank">Pilih latihan terbaru</a>':
     `<a class="btn ${advance?'soft':'primary'}" href="#latihan/${a.pack}">${ico('rotate-ccw',17)} ${draftFor(a.pack)?'Lanjut':'Ulangi'} latihan</a>`;
   const actions=a.pack===mistakeBook.id||recommendations.get(a.pack)
-    ? `<a class="btn primary" href="${mistakeBook.back(a)}">Buku kesalahan</a><a class="btn soft" href="#progres">Lihat progres</a>`
+    ? '<a class="btn primary" href="#progres">Lihat progres</a>'
     :check
     ? (advance?`<a class="btn primary" href="#${plan.targetUrl}">Lanjut belajar ${ico('chevron-right',17)}</a>`+retry
       :retry+`<a class="btn soft" href="#belajar/${check.lesson}">Baca materi</a>`)
-    :(a.pack==='drill'?'<a class="btn primary" href="#drilling">Atur sesi berikutnya</a>':retry)+'<a class="btn soft" href="#progres">Lihat progres</a>';
+    :(a.pack==='drill'?`<a class="btn primary" href="${globalThis.rungUI?'#bank/drill':'#drilling'}">Pilih latihan berikutnya</a>`:retry)+'<a class="btn soft" href="#progres">Lihat progres</a>';
   return `<div class="narrow results"><section class="panel finish">
     <div class="ring" style="--pct:${a.score}%"><b>${a.score}%</b></div>
     <h1>${count===a.answers.length?'Sempurna!':'Latihan selesai!'}</h1>
@@ -482,16 +482,17 @@ function results(a) {
     <p>${count} dari ${a.answers.length} jawaban benar</p>
     <div class="ctas">${actions}</div>
   </section>
-  <div class="study-actions"><a class="btn soft" href="#bank">Bank Soal</a></div><h2>Pembahasan</h2>
+  ${a.pack==='drill'?'':'<div class="study-actions"><a class="btn soft" href="#bank">Bank Soal</a></div>'}
+  <h2>Pembahasan</h2>
   ${a.order.some((_,i)=>at(a,i)[0].id===listening.id)?listening.player(a):''}
   ${a.answers.map((selected,i)=>{
     const [p,q]=at(a,i);
     const good=correct(a,i);
-    return `<details class="panel review" data-number="${i+1}" ${good?'':'open'}><summary>${ico(good?'circle-check':'circle-x')}<span>${i+1}. ${questionText(q)}</span>${ico('chevron-down',17)}</summary>
+    return `<details class="panel review" data-number="${i+1}" ${globalThis.rungUI||!good?'open':''}><summary>${ico(good?'circle-check':'circle-x')}<span>${i+1}. ${questionText(q)}</span>${ico('chevron-down',17)}</summary>
       ${contentAudio(p,true)}
-      ${good?'':`<p>Jawabanmu <strong>${escapeHTML(q.options[selected])}</strong></p>`}
-      <p>Jawaban benar <strong>${escapeHTML(q.options[q.answer])}</strong></p>
-      <p>${escapeHTML(q.why)}</p>${p.id===listening.id?listening.evidence(q):questionLesson(q)}</details>`
+      <p class="review-answer ${good?'correct':'incorrect'}">${good?'Jawaban benar':'Jawabanmu salah ·'} <strong>${escapeHTML(q.options[selected])}</strong>${good?' · Pilihanmu tepat.':''}</p>
+      ${good?'':`<p>Jawaban benar <strong>${escapeHTML(q.options[q.answer])}</strong></p>`}
+      <p class="review-reason">${escapeHTML(q.why)}</p>${p.id===listening.id?listening.evidence(q):questionLesson(q)}</details>`
   }).join('')}</div>`;
 }
 function searchResults(q) {
@@ -566,7 +567,9 @@ function render(keep=false){
     return;
   }
   const [section,detail]=route();
-  const replaced={review:detail==='kata'?'kamus':'progres',peta:'belajar',rencana:'beranda'};
+  const replaced={review:detail==='kata'?'kamus':'progres',peta:'belajar',rencana:'beranda',kesalahan:'progres'};
+  if(globalThis.rungUI&&(section==='drilling'||(section==='latihan'&&detail==='drill'&&!drilling.draft)))
+    history.replaceState(null,'','#bank/drill');
   if(Object.hasOwn(replaced,section))history.replaceState(null,'','#'+replaced[section]);
   if(section==='belajar'&&location.hash.split('/')[2]==='hafal')
     history.replaceState(null,'','#bank/hafalan/'+detail);
@@ -605,7 +608,7 @@ function render(keep=false){
     return render(keep);
   }
   if(page==='latihan'&&param===mistakeBook.id&&!draftFor(param)){
-    history.replaceState(null,'','#kesalahan');
+    history.replaceState(null,'','#progres');
     return render(keep);
   }
   if(page==='latihan'&&recommendations.get(param)&&!draftFor(param)){
@@ -631,7 +634,7 @@ function render(keep=false){
       <a class="data-link" href="#data">Cara RUNG menyimpan data</a></section>`;
     if(account)account.mount($('#account-view'));
   }
-  else if(['belajar','kamus','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
+  else if(['belajar','kamus'].includes(page))main.innerHTML=study.page(page,param);
   else if(page==='bank'&&param==='hafalan')main.innerHTML=study.page('belajar',location.hash.split('/')[2]);
   else if(page==='tes-awal')main.innerHTML=placementView.page(param);
   else if(page==='simulasi')main.innerHTML=itpView.page(param);
