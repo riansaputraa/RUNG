@@ -137,8 +137,52 @@ html{scroll-padding-bottom:100px}
   body.page #header,body.page .sky,body.page #account-status{display:none}
 }
 
-/* Keep the dictionary tabs in the same column even when no export is available. */
-/* Only the three interactive Kamus tabs. Print previews and A4 sheets live outside .dictionary. */
+/* The print controls use the app theme. Keep the two A4 layouts independent of it. */
+@media screen{
+  main.classic:has(.wb-preview,.v-preview){
+    --ink:inherit;--muted:inherit;--violet:inherit;--line:inherit;
+    color:var(--ink);color-scheme:inherit;background:var(--solid);border:1px solid var(--shine);
+    min-height:0;padding:clamp(14px,4vw,26px);padding-top:clamp(8px,2vw,18px)
+  }
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    main.classic:has(.wb-preview,.v-preview){background:var(--glass);backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+  }
+  main.classic .study-page:has(.wb-preview,.v-preview){margin:0}
+  main.classic .v-preview{max-width:210mm}
+  main.classic :is(.wb-preview,.v-preview) .study-head{margin-bottom:16px;align-items:end}
+  main.classic :is(.wb-preview,.v-preview) h1{font-size:clamp(1.4rem,4.8vw,1.85rem)}
+  main.classic :is(.wb-preview,.v-preview) .v-back{min-height:44px;margin:0}
+  main.classic :is(.wb-preview,.v-preview) .study-btn.solid{background:var(--action);border-color:transparent;color:white}
+  main.classic :is(.wb-preview,.v-preview) .study-btn.solid:hover:enabled{background:color-mix(in srgb,var(--action) 88%,black)}
+  main.classic :is(.wb-preview,.v-preview) :focus-visible{outline-color:var(--focus)}
+  main.classic .v-options{gap:8px 18px;padding:12px 16px;border-color:var(--line);background:var(--paper)}
+  main.classic .v-options label{width:auto;min-width:0;min-height:44px;justify-content:start}
+  main.classic .v-options input{accent-color:var(--action);flex:none}
+  main.classic .wb-options{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+  main.classic .wb-options select{
+    flex:1;min-width:0;max-width:100%;min-height:44px;text-overflow:ellipsis;
+    font-size:1rem;color:var(--ink);background:var(--solid);border-color:var(--line)
+  }
+  main.classic :is(.wb-preview,.v-preview) .v-caption{color:var(--muted);margin:14px 0;font-size:.875rem}
+  main.classic :is(.wb-sheets,.v-sheets){color-scheme:light;text-size-adjust:none;-webkit-text-size-adjust:none}
+  main.classic .wb-sheets .wb-paper{height:auto;aspect-ratio:297/210}
+  main.classic .v-sheets .v-sheet{height:auto;aspect-ratio:210/297}
+  main.classic :is(.wb-sheets,.v-sheets)>:last-child{margin-bottom:0}
+}
+@media screen and (max-width:800px){
+  main.classic .wb-options{grid-template-columns:minmax(0,1fr)}
+  main.classic .wb-options label:has(select){display:grid;grid-template-columns:3em minmax(0,1fr)}
+}
+@media screen and (max-width:600px){
+  main.classic :is(.wb-preview,.v-preview) .study-head{display:grid;grid-template-columns:minmax(0,1fr)}
+  main.classic .v-options{padding:12px 12px 6px}
+  main.classic .v-options label{font-size:.875rem}
+}
+@media screen and (max-width:360px){
+  main.classic .wb-options select{font-size:.875rem;padding-inline:5px}
+}
+
+/* Only the three interactive Kamus tabs. */
 @media screen{
   .dictionary>.classic.inset{
     color-scheme:inherit;--ink:inherit;--muted:inherit;--line:inherit;--violet:inherit;
@@ -180,6 +224,7 @@ html{scroll-padding-bottom:100px}
   .dictionary .inset .v-row:focus-visible{outline-offset:-3px}
   .dictionary .inset .v-tools input:focus-visible{outline:0}
 }
+/* Keep the dictionary tabs in the same column even when no export is available. */
 .modern .dictionary .heading{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .modern .print-slot{display:flex;justify-content:flex-end;min-width:0}
 .modern .start-grid,.modern .lesson-groups,.modern .bank-modes{display:grid;gap:var(--gap)}

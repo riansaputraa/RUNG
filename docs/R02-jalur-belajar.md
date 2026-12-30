@@ -4,6 +4,8 @@
 
 ## Dari beranda ke latihan
 
+**31 Desember 2026 · Cetak Kamus** — Di prototipe React, pilih **Cetak / PDF** dari Per tema (07) atau bab 54 (13) untuk membuka [78](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=252-8493) atau 79. Dari Kata saya (08), **Simpan kata** membuka contoh daftar (80) lalu **Cetak / PDF** membuka [81](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=252-9898). Gunakan tombol **Kamus** untuk kembali. Dialog cetak tersedia di website.
+
 **30 Desember 2026 · Pra-R25** — Masuk lewat Google atau email dan kata sandi. Setelah masuk, pilih **Mulai belajar** di Beranda untuk melihat seluruh materi. Buka **Bank Soal** untuk drilling, keterampilan, tryout atau paket latihan. **Progres** memuat sesi yang sedang berjalan, hasil dan perkembangan. Kunjungan ke halaman masuk tidak menambah streak.
 
 ### Arsip jalur R02

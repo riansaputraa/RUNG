@@ -585,6 +585,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Catatan performa** — Waktu unduh Kamus bervariasi. Satu sesi desktop melewati batas 100 detik. Pada uji ulang Chrome tanpa QUIC, data utama selesai pada detik ke-24 dan frasa tambahan pada detik ke-45 sejak awal sesi. Penyebab keterlambatan belum terisolasi.
 
+**31 Desember 2026 · Revisi pratinjau cetak Kamus** — Kontrol mengikuti tema. Judul, pengaturan, keterangan dan kertas memiliki batas kiri dan kanan yang sama. Pada lebar 390 px, isi kini berjarak 32 px dari kedua sisi layar. `npm run test:kamus-theme` lulus di Chrome untuk lebar 320, 360, 390, 430, 757 dan 1280 px dalam dua tema. Pengukuran mencakup bab 1, 54, 200 dan Kata saya. Sebanyak 24 PDF satu halaman diuji ukuran dan orientasi A4-nya. [Figma layar 78–81](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=252-8493) mencakup 24 frame, 78 sambungan baru dan 268 interaksi terperiksa. Uji lokal memakai simulasi sentuh dan keyboard. Cetak fisik belum diuji.
+
 ### R26 Grammar Book
 
 **Hasil yang dicari** — Pelajar dapat mencari satu aturan tata bahasa dan melihat kapan serta bagaimana memakainya.

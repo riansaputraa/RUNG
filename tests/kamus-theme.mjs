@@ -78,13 +78,60 @@ async function check(width,theme){
   };
   const tab=async prefix=>{await use('.wb-tabs a[href^="#kamus/'+prefix+'"]')};
   const ask=async value=>{await p.fill('.wb-query input',value);await p.press('.wb-query input','Enter')};
+  const preview=async selector=>{
+    await p.waitForSelector(selector);
+    await fit();
+    const boxes=await p.evaluate(selector=>{
+      const box=s=>{
+        const el=document.querySelector(s);
+        const {left,right,height,width}=el.getBoundingClientRect();
+        return {left,right:innerWidth-right,width,height,overflow:el.scrollWidth-el.clientWidth};
+      };
+      return Object.fromEntries(['main','.study-head','h1','.study-btn.solid','.v-options','.v-caption',selector,
+        ...document.querySelector('.wb-options')?['#wb-chapter','[name=range]']:[]].map(s=>[s,box(s)]));
+    },selector);
+    const sheet=boxes[selector];
+    const near=(a,b)=>assert.ok(Math.abs(a-b)<1,`${p.url()} ${width}px · ${a} ≠ ${b}`);
+    assert.ok(sheet.left-boxes.main.left>=12);
+    near(sheet.left,sheet.right);
+    near(sheet.height,sheet.width*(selector.includes('wb-')?210/297:297/210));
+    for(const s of ['.study-head','.v-options','.v-caption']){
+      near(boxes[s].left,sheet.left);
+      near(boxes[s].right,sheet.right);
+    }
+    near(boxes.h1.left,sheet.left);
+    near(boxes['.study-btn.solid'].right,sheet.right);
+    if(width<=600)near(boxes['.study-btn.solid'].left,sheet.left);
+    for(const [s,b] of Object.entries(boxes))assert.ok(b.overflow<=1,s+' overflow '+b.overflow);
+    if(boxes['#wb-chapter']&&width<=800){
+      near(boxes['#wb-chapter'].left,boxes['[name=range]'].left);
+      near(boxes['#wb-chapter'].right,boxes['[name=range]'].right);
+    }
+    assert.equal(await p.locator('.v-options').evaluate(n=>getComputedStyle(n).colorScheme),theme);
+    assert.equal(await p.locator(selector).first().evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(255, 255, 255)');
+  };
   const pdf=async selector=>{
     await use('.print-slot a');
-    await p.waitForSelector(selector);
+    await preview(selector);
+    if(selector.includes('wb-')){
+      for(const n of ['1','54','200']){
+        await p.selectOption('#wb-chapter',n);
+        await p.waitForURL('**/#kamus/cetak/'+n+'/bab');
+        await preview(selector);
+      }
+    }
+    await capture(selector.includes('wb-')?'print-topic':'print-mine');
+    await p.check('.v-options [name=mono]');
+    await preview(selector);
     await p.emulateMedia({media:'print'});
+    assert.equal(await p.locator('.study-head,.v-options,.v-caption,header').filter({visible:true}).count(),0);
     assert.equal(await p.locator(selector).first().evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(255, 255, 255)');
     const bytes=await p.pdf({preferCSSPageSize:true,printBackground:true});
     assert.ok(bytes.length>3000&&bytes.toString('ascii',0,5)==='%PDF-');
+    const content=bytes.toString('latin1');
+    assert.equal(content.match(/\/Type\s*\/Page\b/g)?.length,1);
+    const [,w,h]=content.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/);
+    assert.ok(Math.abs(w-(selector.includes('wb-')?842:595))<2&&Math.abs(h-(selector.includes('wb-')?595:842))<2);
     await p.emulateMedia({media:'screen'});
     await p.goBack();
     await p.waitForSelector('.wb-tabs');
@@ -130,5 +177,5 @@ async function check(width,theme){
   await p.close();
 }
 try{
-  for(const width of [390,1280,757,360])for(const theme of ['dark','light'])await check(width,theme);
+  for(const width of [320,390,1280,757,360,430])for(const theme of ['dark','light'])await check(width,theme);
 }finally{await browser.close()}
