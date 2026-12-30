@@ -489,6 +489,7 @@
 - [x] Sinkronkan prototipe HP, tablet dan desktop dalam dua tema. Periksa lima menu, alur masuk, tab Kamus dan pilihan ujian.
 - [x] Pasang Pra-R25 di alamat tetap Vercel dan verifikasi login wajib pada halaman awal serta tautan langsung.
 - [x] Perbaiki ilustrasi Beranda yang terpotong di tablet. Tampilkan tanggal bulat, ikon kegiatan, penanda mingguan dan api pada kalender 30 hari dalam kedua tema.
+- [x] Sejajarkan kartu pada setiap baris Belajar. Pertahankan satu kolom di layar kecil dan gunakan lebar penuh saat satu kategori dipilih.
 
 **30 Desember 2026 · Bukti lokal** — Build React lulus. [Tes Pra-R25](tests/pra25.mjs) memeriksa sembilan URL sebelum masuk, delapan kombinasi tema dan ukuran, delapan sesi dan catatan yang pulih setelah masuk ulang serta 140 jawaban ITP. Login saja menghasilkan nol hari aktif. Menandai materi dibaca menghasilkan satu hari aktif. [Uji lintas perangkat](tests/r24.mjs) lulus pada enam profil Chrome, WebKit dan Edge, termasuk audio, orientasi dan cetak. Log lokal tersimpan di `tmp/build25final.log`, `tmp/p25test5.log` dan `tmp/r24afinal.log`.
 
@@ -507,6 +508,10 @@
 - Build dan `npm run test:pra25` lulus. Hasilnya mencakup 12 kombinasi layar dan tema, dua akun terpisah, delapan sesi yang pulih dan 140 jawaban ITP. Simulasi 6 Desember–4 Januari pada 11 lebar layar dari 320 hingga 1280 px menampilkan enam baris minggu, 30 tanggal, 22 hari aktif dan streak lima hari tanpa luapan horizontal. Lihat `tmp/streak-pra.log` dan `tmp/streak-year.log`.
 - Di Vercel, 54 referensi aset cocok. Dua belas rute tanpa sesi tetap meminta login pada 390 dan 1280 px. Beranda dengan data uji tampil pada 390, 918 dan 1280 px. Satu percobaan melewati 9,5 detik lalu lulus saat diulang. Berkas logo yang permintaannya sempat dibatalkan saat pindah halaman merespons HTTP 200 dan cocok dengan build. Lihat `tmp/streak-gate-alias.log` dan `tmp/streak-live2.log`. Belum diuji di HP fisik dengan akun asli.
 - Sebanyak 18 bingkai Figma untuk layar 01, 39 dan 43 diperbarui. Perbandingan dengan website mencakup [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-13268), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-5852) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-2923). Seluruh tombol **Mulai belajar** tetap membuka layar 02 dan keenam tautan progres tamu tetap membuka layar 44.
+
+**30 Desember 2026 · Grid Belajar** — [Halaman Belajar](https://rung-r17-hp-rung10.vercel.app/#belajar) memakai [pratinjau terbaru](https://vercel.com/rung10/rung-r17-preview/4qEhdKNrsc3ZsH8Z9XqPPzqEmUoe). Di lebar 1280 px, kartu Grammar dan Vocabulary sama tinggi pada 718 px, TOEFL dan IELTS pada 425 px. Semua 20 materi tetap ada. Build dan [tes Pra-R25](tests/pra25.mjs) lulus. Uji tambahan tanpa blur mencakup 10 lebar layar dari 320 hingga 1440 px dalam dua tema. Lihat `tmp/gridfix-pra.log` dan `tmp/gridfix-noblur.log`.
+
+Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lulus pada 390, 918 dan 1280 px dalam dua tema. Kelima filter dan tautan materi pertama berfungsi. Pengujian memakai Chrome dengan simulasi sentuh dan papan ketik. Belum diuji di HP fisik dengan akun asli. Lihat `tmp/gridfix-gate-alias.log` dan `tmp/gridfix-live.log`. Enam layar 02 di Figma sudah memuat semua materi. Perbandingan mencakup [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-13723), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-6312) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-3391). Tautan Pustaka dan Parts of speech tetap menuju layar 28 dan 40.
 
 ## Prioritas 3 · Materi pembelajaran
 

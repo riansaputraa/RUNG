@@ -198,7 +198,13 @@ html{scroll-padding-bottom:100px}
 .modern .week-rail .streak-flame{position:absolute;width:124%;height:auto;bottom:-3px;filter:drop-shadow(0 3px 5px #e76d3b33)}
 .modern .lesson-tabs,.modern .exam-tabs{width:fit-content;max-width:100%;flex-wrap:wrap;border-radius:24px;margin-bottom:20px}
 .modern :is(.exam-tabs,.lesson-tabs) a{display:inline-flex;align-items:center;min-height:44px;padding-inline:15px}
-.modern .lesson-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.modern .lesson-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:761px){
+  .modern .lesson-groups>.list{display:flex;flex-direction:column}
+  .modern .lesson-groups>.list:only-child{grid-column:1/-1}
+  .modern .lesson-groups .lesson-entry{flex:1 0 auto}
+  .modern .lesson-groups .item{align-self:stretch}
+}
 .modern .bank-modes{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px;gap:12px}
 .modern .bank-modes a{display:flex;align-items:center;justify-content:center;gap:9px;padding:17px 8px;font-weight:750;border-radius:18px}
 .modern .bank-modes a[aria-current]{background:var(--action);color:white}

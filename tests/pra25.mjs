@@ -156,7 +156,28 @@ export async function verify(site,url,mail){
         await p.waitForSelector('.lesson-entry');
         assert.equal(await p.locator('.lesson-entry').count(),await p.evaluate(()=>lessons.length));
         assert.doesNotMatch(await p.innerText('main'),/Latihan terkait|Kata hari ini|Review/);
+        const groups=p.locator('.lesson-groups>section');
+        const cards=await groups.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
+        assert.equal(cards.length,4);
+        if(width>760){
+          for(const [left,right] of [[cards[0],cards[1]],[cards[2],cards[3]]]){
+            assert.equal(left.top,right.top);
+            assert.equal(left.bottom,right.bottom);
+            assert.ok(left.right<right.left);
+          }
+          assert.equal(cards[1].left,cards[3].left);
+          assert.ok(cards[0].bottom<cards[2].top);
+        }else{
+          assert.ok(cards.every((card,i)=>card.left===cards[0].left&&(!i||card.top>cards[i-1].bottom)));
+        }
         await capture(theme+width+'learn');
+        const vocabulary=p.locator('.lesson-tabs a[href="#belajar/vocab"]');
+        if(width===1280)await vocabulary.press('Enter');
+        else await vocabulary.tap();
+        await p.locator('.lesson-tabs a[href="#belajar/vocab"][aria-current]').waitFor();
+        assert.equal(await groups.count(),1);
+        assert.equal((await groups.boundingBox()).width,(await p.locator('.lesson-groups').boundingBox()).width);
+        await fit();
         let start;
         for(const route of ['kamus','kamus/bab/1','kamus/mine']){
           await go(route);
