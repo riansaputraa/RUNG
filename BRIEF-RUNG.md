@@ -488,6 +488,7 @@
 - [x] Pastikan satu drilling submateri dan satu Reading mandiri muncul masing-masing sekali di Progres setelah muat ulang.
 - [x] Sinkronkan prototipe HP, tablet dan desktop dalam dua tema. Periksa lima menu, alur masuk, tab Kamus dan pilihan ujian.
 - [x] Pasang Pra-R25 di alamat tetap Vercel dan verifikasi login wajib pada halaman awal serta tautan langsung.
+- [x] Perbaiki ilustrasi Beranda yang terpotong di tablet. Tampilkan tanggal bulat, ikon kegiatan, penanda mingguan dan api pada kalender 30 hari dalam kedua tema.
 
 **30 Desember 2026 · Bukti lokal** — Build React lulus. [Tes Pra-R25](tests/pra25.mjs) memeriksa sembilan URL sebelum masuk, delapan kombinasi tema dan ukuran, delapan sesi dan catatan yang pulih setelah masuk ulang serta 140 jawaban ITP. Login saja menghasilkan nol hari aktif. Menandai materi dibaca menghasilkan satu hari aktif. [Uji lintas perangkat](tests/r24.mjs) lulus pada enam profil Chrome, WebKit dan Edge, termasuk audio, orientasi dan cetak. Log lokal tersimpan di `tmp/build25final.log`, `tmp/p25test5.log` dan `tmp/r24afinal.log`.
 
@@ -500,6 +501,12 @@
 **Batas simulasi** — TOEFL iBT memakai [Practice Test 1 dari ETS](https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-1.pdf) dengan soal tetap dan naskah Listening. Paket ini berisi 40 butir Reading dan 34 Listening. [Format ujian iBT](https://www.ets.org/toefl/test-takers/ibt/about/content.html) memberi jumlah acuan 50 dan 47. [IELTS Academic](https://ielts.org/take-a-test/test-types/ielts-academic-test) memakai [latihan British Council](https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic). Keduanya menggunakan soal di sumber luar, waktu acuan, lembar jawaban dan evaluasi mandiri atau pendamping. RUNG tidak meniru adaptivitas iBT atau menerbitkan skor resmi.
 
 **Figma** — [Panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) mencatat alur terbaru. Perbandingan visual meliputi [Beranda HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-13268), [Kamus tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-10385) dan [keterampilan ITP desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-12169). Layar Review dan Agenda telah dikeluarkan dari prototipe aktif.
+
+**30 Desember 2026 · Revisi Beranda** — Gambar penguin kini mengisi sisi kanan kartu tablet. Kalender membedakan streak saat ini dari jumlah hari aktif. Ikon mengikuti catatan materi, kosakata, jawaban soal dan latihan ujian per akun. Masuk saja tidak menambah streak. [Beranda di alamat tetap](https://rung-r17-hp-rung10.vercel.app/#beranda) memakai [pratinjau yang diperbarui](https://vercel.com/rung10/rung-r17-preview/8e3ea8EWBaxe7Lv7opTA2YY8k1Kh).
+
+- Build dan `npm run test:pra25` lulus. Hasilnya mencakup 12 kombinasi layar dan tema, dua akun terpisah, delapan sesi yang pulih dan 140 jawaban ITP. Simulasi 6 Desember–4 Januari pada 11 lebar layar dari 320 hingga 1280 px menampilkan enam baris minggu, 30 tanggal, 22 hari aktif dan streak lima hari tanpa luapan horizontal. Lihat `tmp/streak-pra.log` dan `tmp/streak-year.log`.
+- Di Vercel, 54 referensi aset cocok. Dua belas rute tanpa sesi tetap meminta login pada 390 dan 1280 px. Beranda dengan data uji tampil pada 390, 918 dan 1280 px. Satu percobaan melewati 9,5 detik lalu lulus saat diulang. Berkas logo yang permintaannya sempat dibatalkan saat pindah halaman merespons HTTP 200 dan cocok dengan build. Lihat `tmp/streak-gate-alias.log` dan `tmp/streak-live2.log`. Belum diuji di HP fisik dengan akun asli.
+- Sebanyak 18 bingkai Figma untuk layar 01, 39 dan 43 diperbarui. Perbandingan dengan website mencakup [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-13268), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-5852) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-2923). Seluruh tombol **Mulai belajar** tetap membuka layar 02 dan keenam tautan progres tamu tetap membuka layar 44.
 
 ## Prioritas 3 · Materi pembelajaran
 

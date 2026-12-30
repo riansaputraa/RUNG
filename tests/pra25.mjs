@@ -125,14 +125,34 @@ export async function verify(site,url,mail){
     assert.equal(await p.locator('.day-grid .on').count(),0);
     assert.equal(await p.evaluate(()=>drillBank.items.size),11000);
     console.log('Login wajib, daftar, Beranda, 11.000 ID');
-    for(const width of [360,390,757,1280]){
-      await p.setViewportSize({width,height:width===1280?1060:width===757?1024:844});
+    const widths=[360,390,600,757,918,1280];
+    for(const width of widths){
+      await p.setViewportSize({width,height:width===1280?1060:width>=600?1024:844});
       for(const theme of ['dark','light']){
         if(await p.getAttribute('html','data-theme')!==theme)await btn(theme==='dark'?'Mode gelap':'Mode terang').click();
         await go('beranda');
         await p.waitForSelector('.hero .cta');
+        await p.evaluate(()=>document.fonts.ready);
+        const calendar=await p.evaluate(()=>{
+          const bounds=s=>document.querySelector(s).getBoundingClientRect();
+          const art=bounds('.hero .scene'),hero=bounds('.hero');
+          const days=[...document.querySelectorAll('.day-grid time')];
+          return {
+            artFillsCard:Math.abs(art.right-hero.right)<2&&Math.abs(art.bottom-hero.bottom)<2&&
+              getComputedStyle(document.querySelector('.hero .scene')).backgroundSize==='cover',
+            round:days.every(d=>Math.abs(d.offsetWidth-d.offsetHeight)<=1),
+            today:days.at(-1).getAttribute('datetime')===dateKey()&&days.at(-1).ariaCurrent==='date',
+            weeks:new Set(days.map(d=>d.offsetTop)).size,
+            markers:document.querySelectorAll('.week-rail span').length,
+            clearsNav:bounds('.streak-flame').bottom+scrollY<=document.documentElement.scrollHeight-(innerHeight-bounds('nav').top)
+          };
+        });
+        assert.ok(calendar.artFillsCard&&calendar.round&&calendar.today,JSON.stringify(calendar));
+        assert.equal(calendar.markers,calendar.weeks);
+        if(width<=720)assert.ok(calendar.clearsNav);
         await capture(theme+width+'home');
-        await p.tap('.hero .cta');
+        if(width===1280)await p.locator('.hero .cta').press('Enter');
+        else await p.tap('.hero .cta');
         await p.waitForSelector('.lesson-entry');
         assert.equal(await p.locator('.lesson-entry').count(),await p.evaluate(()=>lessons.length));
         assert.doesNotMatch(await p.innerText('main'),/Latihan terkait|Kata hari ini|Review/);
@@ -153,7 +173,7 @@ export async function verify(site,url,mail){
         await capture(theme+width+'bank');
       }
     }
-    console.log('8 kombinasi tema dan layar, posisi tab Kamus identik');
+    console.log(widths.length*2,'kombinasi tema dan layar, ilustrasi dan kalender Beranda, posisi tab Kamus identik');
     await go('belajar/parts');
     await p.fill('[data-study-note]','Catatan uji akun satu');
     await p.click('[data-study="rate-lesson/known"]');
@@ -161,6 +181,9 @@ export async function verify(site,url,mail){
     await go('beranda');
     await p.waitForSelector('.day-grid .on');
     assert.equal(await p.locator('.day-grid .on').count(),1);
+    assert.match(await p.getAttribute('.day-grid .on','aria-label'),/belajar materi/);
+    assert.equal(await p.locator('.week-rail .earned').count(),1);
+    assert.deepEqual(await p.locator('.streak-stats dd').allTextContents(),['1 hari','1 / 30']);
     assert.equal(await p.evaluate(()=>streak()),1);
     await go('bank/paket');
     await p.locator('.check-lesson').first().locator('summary').first().click();

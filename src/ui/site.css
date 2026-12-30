@@ -130,51 +130,8 @@ html{scroll-padding-bottom:100px}
   #toast.visible{bottom:98px}
 }
 @media(max-width:385px){.modern .tools .streak .fire{display:block}}
-.modern .home .hero .copy{width:51%;padding:clamp(26px,4vw,52px) 0 clamp(35px,5vw,64px) clamp(26px,4vw,52px)}
-.modern .home .hero p{max-width:390px}
-.modern .home-summary{
-  display:grid;grid-template-columns:1fr 1fr;margin:var(--gap) 0 10px;
-  padding:22px 0
-}
-.modern .home-summary>:is(a,button){
-  justify-content:start;text-align:left;gap:14px;min-width:0;padding:0 clamp(24px,4vw,52px)
-}
-.modern .home-summary>a{border-left:1px solid var(--line)}
-.modern .home-summary small{margin-top:3px}
-.modern .home-summary>:is(a,button)>svg{margin-left:auto;color:var(--muted)}
-.modern .home-summary>:is(a,button):hover,.modern .home-note a{color:var(--violet)}
-.modern .home-note{font-size:14px;text-align:center}
+.modern .home-note{font-size:14px;text-align:center;color:var(--violet)}
 .modern .home-note a:hover{text-decoration:underline}
-@media(min-width:721px){
-  .modern .home .hero .scene{
-    background-position:right bottom;background-size:auto min(100%,36vw);
-    mask-image:linear-gradient(90deg,transparent 35%,#000 62%),linear-gradient(transparent calc(100% - 36vw),#000 calc(100% - 33vw));
-    mask-composite:intersect
-  }
-}
-@media(max-width:720px){
-  .modern .home .date,.modern .home-summary .badge{display:none}
-  .modern .home .hero .copy{width:100%;padding:20px 21px 125px}
-  .modern .home .hero .copy p{max-width:100%}
-  .modern .home .hero .scene{
-    background-position:64% bottom;background-size:auto 155px;
-    mask-image:linear-gradient(transparent calc(100% - 155px),#000 calc(100% - 110px))
-  }
-  .modern .home-summary{padding:16px 0;font-size:14px}
-  .modern .home-summary>:is(a,button){gap:4px;padding:0 15px}
-  .modern .home-summary small,.modern .home-note{font-size:13px}
-}
-@media(min-width:480px) and (max-width:720px){
-  .modern .home .hero .scene{
-    background-position:right bottom;
-    mask-image:linear-gradient(90deg,transparent calc(100% - 465px),#000 calc(100% - 310px)),linear-gradient(transparent calc(100% - 155px),#000 calc(100% - 110px));
-    mask-composite:intersect
-  }
-}
-@media(max-width:365px){
-  .modern .home-summary>:is(a,button){padding:0 10px}
-  .modern .home-summary small{font-size:12px}
-}
 @media print {
   body.page,main.classic{padding:0;margin:0;background:white;box-shadow:none;overflow:visible;width:auto}
   body.page #header,body.page .sky,body.page #account-status{display:none}
@@ -184,19 +141,61 @@ html{scroll-padding-bottom:100px}
 .modern .dictionary .heading{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .modern .print-slot{display:flex;justify-content:flex-end;min-width:0}
 .modern .start-grid,.modern .lesson-groups,.modern .bank-modes{display:grid;gap:var(--gap)}
-.modern .start-grid{grid-template-columns:1.35fr 1fr;align-items:stretch}
-.modern .home .start-grid .hero .copy{width:66%;padding:clamp(24px,3vw,42px) 0 44px clamp(24px,3vw,42px)}
-.modern .home .start-grid .hero h2{margin-top:0}
-.modern .activity-month{padding:clamp(18px,2vw,28px)}
-.modern .activity-month h2{font-size:20px}
-.modern .run,.modern .day-grid time{display:flex;align-items:center;justify-content:center;gap:4px}
-.modern .run{font-size:13px;font-weight:750}
-.modern .day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:20px;text-align:center}
-.modern .day-grid>small{font-size:12px;color:var(--muted);font-weight:650;padding-bottom:7px}
-.modern .day-grid time{min-height:38px;border-radius:13px;font-weight:650;font-size:14px;background:var(--line)}
-.modern .day-grid time small{font-size:10px;color:inherit}
-.modern .day-grid time[aria-current]{outline:2px solid var(--violet);outline-offset:1px}
-.modern .day-grid .on{background:var(--action);color:white}
+.modern .start-grid{grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr)}
+/* Anchor the art to the card. Its original canvas is 3:1, with the penguin at 60%. */
+.modern .home .hero{align-items:start}
+.modern .home .hero .copy{padding:clamp(30px,3vw,42px);width:75%}
+.modern .home .hero h2{margin-top:0;max-width:10em;text-wrap:balance}
+.modern .home .hero p{max-width:235px;text-wrap:pretty}
+.modern .home .hero .scene{
+  inset:auto 0 0;height:64%;background-size:cover;background-position:53% bottom;
+  mask-image:linear-gradient(transparent,#000 32%)
+}
+.modern .home .hero:after{background:linear-gradient(120deg,var(--hero) 24%,transparent 60%)}
+.modern .activity-month{
+  --cell:38px;--step-y:10px;--rail:34px;
+  display:grid;align-content:center;gap:20px;padding:clamp(21px,2vw,28px)
+}
+.modern .month-name{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
+.modern .month-name h2{font-size:21px}
+.modern .month-name small,.modern .streak-stats dt{color:var(--muted);font-size:13px;font-weight:600}
+.modern .streak-stats{display:flex;align-items:center;margin:18px 0 0}
+.modern .streak-stats div+div{padding-left:26px;margin-left:26px;border-left:1px solid var(--line)}
+.modern .streak-stats dd{margin:2px 0 0;font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.03em}
+.modern .streak-stats dd span{color:var(--muted);font-size:.78em;font-weight:650}
+.modern .month-body{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:14px}
+.modern .day-grid{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:var(--step-y);justify-items:center;
+  align-items:center;grid-template-rows:20px;grid-auto-rows:var(--cell)
+}
+.modern .day-grid>small{font-size:12px;font-weight:650}
+.modern .day-grid time{
+  position:relative;display:grid;place-items:center;width:min(var(--cell),85%);aspect-ratio:1;
+  border-radius:50%;font-size:14px;line-height:1;font-weight:650;font-variant-numeric:tabular-nums;
+  background:color-mix(in srgb,var(--violet) 9%,transparent);color:var(--muted)
+}
+.modern .day-grid time[aria-current]{outline:2px solid var(--violet);outline-offset:1px;font-weight:800}
+.modern .day-grid time[aria-current]:not(.on){color:var(--violet);background:var(--tint)}
+.modern .day-grid .on{
+  background:linear-gradient(145deg,#fcfaff,#dad1ff);color:#5130b0;
+  box-shadow:inset 0 0 0 1px #ffffffc7,0 2px 5px #3d27821c
+}
+.modern .day-grid .on>svg{width:56%;height:56%;stroke-width:2.1}
+.modern .day-grid .on i,.modern .week-rail span{display:grid;place-items:center;border-radius:50%}
+.modern .day-grid .on i{
+  position:absolute;right:-2px;top:-2px;width:14px;height:14px;
+  background:var(--action);color:white;border:1.5px solid var(--solid)
+}
+.modern .day-grid .on i svg,.modern .week-rail span svg{stroke-width:3}
+.modern .week-rail{
+  display:grid;align-self:end;justify-items:center;align-items:center;position:relative;
+  grid-auto-rows:var(--cell);gap:var(--step-y);border-radius:50px;
+  background:linear-gradient(180deg,#9571ff24,#9475ff44)
+}
+.modern .week-rail span{width:11px;height:11px;border:2px solid var(--violet);opacity:.46}
+.modern .week-rail .earned{width:21px;height:21px;background:var(--action);border:none;color:white;opacity:1}
+.modern .week-rail span:last-of-type{visibility:hidden}
+.modern .week-rail .streak-flame{position:absolute;width:124%;height:auto;bottom:-3px;filter:drop-shadow(0 3px 5px #e76d3b33)}
 .modern .lesson-tabs,.modern .exam-tabs{width:fit-content;max-width:100%;flex-wrap:wrap;border-radius:24px;margin-bottom:20px}
 .modern :is(.exam-tabs,.lesson-tabs) a{display:inline-flex;align-items:center;min-height:44px;padding-inline:15px}
 .modern .lesson-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
@@ -220,8 +219,7 @@ html{scroll-padding-bottom:100px}
 .modern .progress small{line-height:1.55}
 .modern .progress.exam-records{display:block}
 @media(max-width:990px){
-  .modern .start-grid{grid-template-columns:1fr}
-  .modern .day-grid time{min-height:40px}
+  .modern .start-grid{grid-template-columns:minmax(0,1fr)}
   .modern .dictionary .heading{grid-template-columns:1fr auto}
   .modern .dictionary .wb-tabs{grid-area:2 / 1 / 3 / 3;justify-self:start}
   .modern .dictionary .print-slot{grid-area:1 / 2;min-height:46px}
@@ -235,21 +233,39 @@ html{scroll-padding-bottom:100px}
   .modern .progress .item>small{flex-basis:100%;max-width:none;padding-left:0;text-align:left}
   .modern .progress .item>svg{display:none}
 }
-@media(min-width:721px){
-  .modern .home .start-grid .hero .copy{width:48%}
-  .modern .home .start-grid .hero .scene{
-    background-size:auto 77%;background-position:28% bottom;
-    mask-image:linear-gradient(90deg,transparent 40%,#000 62%),linear-gradient(transparent 22%,#000 48%)
-  }
+@media(min-width:600px) and (max-width:990px){
+  .modern .home .hero{width:100%;min-width:0;aspect-ratio:3;min-height:228px;align-items:center}
+  .modern .home .hero .scene{height:100%;background-position:53% center;mask-image:linear-gradient(90deg,transparent 25%,#000 53%)}
+  .modern .home .hero:after{background:linear-gradient(90deg,var(--hero) 10%,transparent 59%)}
+  .modern .home .hero .copy{width:47%;padding:24px 0 24px 30px;align-self:center}
+  .modern .home .hero h2{max-width:none}
+  .modern .home .hero p{max-width:none}
+  .modern .activity-month{grid-template-columns:1fr minmax(350px,58%);padding:28px;align-items:center;gap:16px}
+  .modern .month-name,.modern .streak-stats{display:grid;gap:5px;justify-content:start}
+  .modern .month-name h2{font-size:clamp(18px,2.4vw,24px)}
+  .modern .streak-stats{margin-top:22px;gap:18px}
+  .modern .streak-stats div+div{padding:0;margin:0;border:0}
 }
 @media(max-width:720px){
-  .modern .home .start-grid .hero .copy{width:100%;padding:22px 21px 132px}
-  .modern .day-grid time{flex-direction:column;gap:0;min-height:34px;font-size:13px}
-  .modern .day-grid{margin-top:12px}
-  .modern .day-grid .on{position:relative}
-  .modern .day-grid .on svg{position:absolute;right:0;top:0;width:10px;height:10px}
-  .modern .activity-month h2{font-size:17px}
-  .modern .run{font-size:12px}
+  .modern .home .date{display:none}
+  .modern .home-note{font-size:13px}
+}
+@media(max-width:599px){
+  .modern .home .hero .copy{width:100%;padding:18px 21px clamp(102px,28vw,158px)}
+  .modern .home .hero h2,.modern .home .hero .copy p{max-width:none}
+  .modern .home .hero .scene{height:clamp(126px,35vw,200px);background-position:62% bottom;mask-image:linear-gradient(transparent,#000 27%)}
+  .modern .home .hero:after{background:none}
+  .modern .activity-month{--cell:clamp(29px,8.5vw,40px);--step-y:6px;--rail:28px;gap:12px;padding:15px 18px}
+  .modern .month-name h2{font-size:18px}
+  .modern .month-name small,.modern .streak-stats dt{font-size:12px}
+  .modern .streak-stats{margin-top:10px}
+  .modern .streak-stats dd{font-size:19px}
+  .modern .month-body{gap:9px}
+  .modern .day-grid time{font-size:13px}
+  .modern .day-grid>small{font-size:11px}
+  .modern .day-grid .on i{width:12px;height:12px}
+}
+@media(max-width:720px){
   .modern .dictionary .print-slot a{font-size:12px}
   .modern .exam-tabs{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
   .modern .exam-tabs a{white-space:normal;justify-content:center;text-align:center;padding:5px;line-height:1.3}

@@ -27,7 +27,9 @@ Halaman **05 · React R17** mengikuti [build React](R17-react-supabase.md). Keti
 
 Beranda terang tetap tersedia di [desktop 1280 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-2), [tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-5852) dan [HP 390 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-11022). Menu aktif terdiri dari 01 Beranda, 02 Belajar, 03 Kamus, 05 Bank Soal dan 06 Progres. Layar 04 Review dan 41 Agenda sudah dihapus. Di layar 03, gunakan tab untuk membuka 07 Per tema dan 08 Kata saya. Setiap bingkai memperlihatkan area awal layar. Gunakan website untuk mencoba aktivitas belajar dan menyimpan progres.
 
-Di layar 01 dan 39, **Mulai belajar** membuka layar 02. Pilih [Parts of speech di layar 40](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=169-147) dari daftar materi. Kalender Beranda menampilkan 30 hari terakhir. Aktivitas dan hasil tiap akun dapat diuji di website.
+Di layar 01, 39 dan 43, **Mulai belajar** membuka layar 02. Pilih [Parts of speech di layar 40](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=169-147) dari daftar materi.
+
+Kalender Beranda menampilkan 30 hari terakhir. Lingkaran berbingkai menandai hari ini. Ikon pada hari aktif menunjukkan kegiatan belajar, sedangkan centang di kanan menandai minggu yang punya aktivitas. **Streak saat ini** menghitung hari belajar berturut-turut. **Hari aktif** menghitung semua tanggal dengan kegiatan belajar dalam 30 hari tersebut. Layar 01 memakai data contoh. Di website, angka mengikuti aktivitas akun yang masuk.
 
 | Pilihan Bank Soal | Layar | Isi |
 | --- | --- | --- |
