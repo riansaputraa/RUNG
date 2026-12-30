@@ -32,7 +32,10 @@ export async function verify(site,url,mail){
     }else await btn('Masuk').click();
     await p.waitForURL(url+'/#beranda');
     await p.locator('.hero').waitFor();
-    assert.equal(await p.locator('.day-grid time').count(),30);
+    assert.equal(await p.locator('.day-grid time').count(),await p.evaluate(()=>{
+      const now=new Date();
+      return new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+    }));
     assert.equal(await p.locator('.track-switch').count(),0);
     assert.deepEqual(await p.locator('nav a').allTextContents(),['Beranda','Belajar','Kamus','Bank Soal','Progres']);
   }
@@ -142,7 +145,7 @@ export async function verify(site,url,mail){
             artFillsCard:Math.abs(art.right-hero.right)<2&&Math.abs(art.bottom-hero.bottom)<2&&
               getComputedStyle(document.querySelector('.hero .scene')).backgroundSize==='cover',
             round:days.every(d=>Math.abs(d.offsetWidth-d.offsetHeight)<=1),
-            today:days.at(-1).getAttribute('datetime')===dateKey()&&days.at(-1).ariaCurrent==='date',
+            today:days.find(d=>d.ariaCurrent==='date')?.getAttribute('datetime')===dateKey(),
             weeks:new Set(days.map(d=>d.offsetTop)).size,
             markers:document.querySelectorAll('.week-rail span').length,
             clearsNav:bounds('.streak-flame').bottom+scrollY<=document.documentElement.scrollHeight-(innerHeight-bounds('nav').top)
@@ -207,7 +210,7 @@ export async function verify(site,url,mail){
     assert.equal(await p.locator('.day-grid .on').count(),1);
     assert.match(await p.getAttribute('.day-grid .on','aria-label'),/belajar materi/);
     assert.equal(await p.locator('.week-rail .earned').count(),1);
-    assert.deepEqual(await p.locator('.streak-stats dd').allTextContents(),['1 hari','1 hari','1 / 30']);
+    assert.deepEqual(await p.locator('.streak-stats dd').allTextContents(),['1 hari','1 hari','1 / '+await p.locator('.day-grid time').count()]);
     assert.equal(await p.evaluate(()=>streak()),1);
     await go('bank/drill');
     await p.locator('.check-lesson>summary').click();

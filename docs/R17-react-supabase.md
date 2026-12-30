@@ -46,7 +46,7 @@ Alamat `127.0.0.1` menunjuk ke perangkat yang membuka tautan. Di HP, gunakan [pr
 
 ## Uji pratinjau di HP
 
-Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada 30 Desember 2026, alamat ini diperbarui ke [Pra-R25 dengan kalender langsung dan perbaikan logout](https://vercel.com/rung10/rung-r17-preview/E3Lnbk5Y2z4FqRmRN5MrvLYYdoht). Coba [tautan langsung ke Bank Soal](https://rung-r17-hp-rung10.vercel.app/#bank) di jendela privat baru. Tanpa sesi RUNG, halaman harus beralih ke `#akun` tanpa menu belajar atau pilihan tamu. Sesi yang masih valid tetap dapat digunakan. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
+Buka [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/) di browser HP. Pada 31 Desember 2026, alamat ini diperbarui ke [Pra-R25 dengan kalender bulanan](https://vercel.com/rung10/rung-r17-preview/CsiC3R8URgYqB8jZznQUkVE2pAVu). Coba [tautan langsung ke Bank Soal](https://rung-r17-hp-rung10.vercel.app/#bank) di jendela privat baru. Tanpa sesi RUNG, halaman harus beralih ke `#akun` tanpa menu belajar atau pilihan tamu. Sesi yang masih valid tetap dapat digunakan. Untuk uji sinkronisasi, gunakan akun RUNG yang sama di kedua perangkat.
 
 Biarkan Beranda terbuka di HP. Di laptop, pilih **Sudah paham** sesudah membaca satu materi. Kalender HP menandai hari ini tanpa perlu memuat ulang. Selesaikan drilling di tanggal yang sama. Keterangan kegiatan bertambah, jumlah hari aktif tetap sama. Keluar dari salah satu perangkat dan pastikan perangkat lain masih dapat membuka progres.
 

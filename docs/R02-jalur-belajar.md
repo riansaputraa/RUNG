@@ -29,9 +29,11 @@ Beranda terang tetap tersedia di [desktop 1280 px](https://www.figma.com/design/
 
 Di layar 01, 39 dan 43, **Mulai belajar** membuka layar 02. Pilih [Parts of speech di layar 40](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=169-147) dari daftar materi.
 
-Kalender Beranda menampilkan 30 hari terakhir. Lingkaran berbingkai menandai hari ini. Ikon pada hari aktif menunjukkan kegiatan belajar, sedangkan centang di kanan menandai minggu yang punya aktivitas. Layar 01 memakai data contoh. Layar 39 dan 43 menunjukkan akun tanpa aktivitas.
+Kalender Beranda membuka bulan berjalan sesuai waktu setempat. Gunakan panah untuk mundur atau maju, termasuk melintasi pergantian tahun. Tekan nama bulan untuk memilih bulan, isi tahun, lalu pilih **Buka**. Tekan **Hari ini** untuk kembali. Angka tanggal tetap terbaca pada hari aktif. Bingkai menandai hari ini, ikon kecil menunjukkan jenis kegiatan, dan tanggal mendatang tidak dihitung.
 
-**Streak saat ini** menghitung hari belajar berturut-turut. Jika hari ini belum belajar, rentetan sampai kemarin masih berlaku hingga tengah malam setempat. **Terpanjang** menunjukkan rekor sepanjang riwayat akun. **Hari aktif** menghitung tanggal belajar yang berbeda dalam 30 hari terakhir.
+**Streak saat ini** menghitung hari belajar berturut-turut. Jika hari ini belum belajar, rentetan sampai kemarin masih berlaku hingga tengah malam setempat. **Terpanjang** menunjukkan rekor sepanjang riwayat akun. **Hari aktif** menghitung tanggal belajar yang berbeda pada bulan yang dipilih. Saat melihat riwayat, pembaruan akun dan pergantian hari tidak memindahkan bulan yang sedang dibaca.
+
+Pada prototipe Figma, layar 01 memakai data contoh. Layar 39 dan 43 menunjukkan akun tanpa aktivitas. Dari ketiganya, panah membuka contoh [64 November 2026](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=234-9904) atau [65 Januari 2027](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=234-10267). Judul membuka [66 Pilih bulan dan tahun](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=234-10630). Gunakan website untuk mencoba tanggal lain dan memasukkan tahun sendiri.
 
 Pilih **Sudah paham** atau **Perlu diulang** setelah membaca, pelajari kosakata, atau selesaikan latihan atau tryout. Angka dan ikon di Beranda diperbarui otomatis. Membuka halaman, masuk akun atau menyimpan draf jawaban tidak menambah hari aktif. Aktivitas lanjutan pada tanggal yang sama tetap dihitung satu hari.
 

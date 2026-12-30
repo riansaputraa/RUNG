@@ -156,10 +156,25 @@ html{scroll-padding-bottom:100px}
   --cell:38px;--step-y:10px;--rail:34px;
   display:grid;align-content:center;gap:20px;padding:clamp(21px,2vw,28px)
 }
-.modern .month-name{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
-.modern .month-name h2{font-size:21px}
-.modern .month-name small,.modern .streak-stats dt{color:var(--muted);font-size:13px;font-weight:600}
-.modern .streak-stats{display:flex;align-items:start;margin:18px 0 0}
+.modern .month-info{min-width:0}
+.modern .month-name{display:flex;align-items:center;justify-content:space-between;gap:0 4px;flex-wrap:wrap}
+.modern .month-name h2{font-size:21px;min-width:0}
+.modern .month-name h2 button{letter-spacing:-.035em;gap:5px;font-weight:800;overflow-wrap:anywhere;text-align:left}
+.modern .month-name h2 svg{color:var(--violet);flex:none}
+.modern .month-name [aria-expanded=true] svg{transform:rotate(180deg)}
+.modern .month-nav{display:flex;align-items:center;color:var(--violet);flex-shrink:0}
+.modern .month-nav button{min-width:44px;border-radius:14px}
+.modern .month-nav button:nth-child(2) svg{transform:rotate(180deg)}
+.modern .month-nav button:disabled{opacity:.4}
+.modern .month-nav .month-today{padding:0 12px;font-size:13px;background:var(--tint);white-space:nowrap}
+.modern .month-name button:hover:not(:disabled){color:var(--ink)}
+.modern .month-nav button:hover:not(:disabled){background:color-mix(in srgb,var(--violet) 16%,transparent)}
+.modern .month-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,.76fr) auto;gap:6px;margin:8px 0}
+.modern .month-picker :is(select,input,button){min-width:0;min-height:44px;border-radius:12px;padding:0 8px}
+.modern .month-picker :is(select,input){font-size:16px;background:var(--solid);border:1px solid var(--line)}
+.modern .month-picker button{font-size:14px;color:white;background:var(--action);min-width:50px}
+.modern .streak-stats dt{color:var(--muted);font-size:13px;font-weight:600}
+.modern .streak-stats{display:flex;align-items:start;margin:12px 0 0}
 .modern .streak-stats div+div{padding-left:clamp(8px,2vw,23px);margin-left:clamp(8px,2vw,23px);border-left:1px solid var(--line)}
 .modern .streak-stats dd{margin:2px 0 0;font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.03em}
 .modern .streak-stats dd span{color:var(--muted);font-size:.78em;font-weight:650}
@@ -176,17 +191,18 @@ html{scroll-padding-bottom:100px}
 }
 .modern .day-grid time[aria-current]{outline:2px solid var(--violet);outline-offset:1px;font-weight:800}
 .modern .day-grid time[aria-current]:not(.on){color:var(--violet);background:var(--tint)}
-.modern .day-grid .on{
-  background:linear-gradient(145deg,#fcfaff,#dad1ff);color:#5130b0;
+.modern .day-grid time.on{
+  background:var(--violet);color:var(--solid);font-weight:800;
   box-shadow:inset 0 0 0 1px #ffffffc7,0 2px 5px #3d27821c
 }
-.modern .day-grid .on>svg{width:56%;height:56%;stroke-width:2.1}
+.modern .day-grid time.future{background:none;font-weight:500}
 .modern .day-grid .on i,.modern .week-rail span{display:grid;place-items:center;border-radius:50%}
 .modern .day-grid .on i{
   position:absolute;right:-2px;top:-2px;width:14px;height:14px;
   background:var(--action);color:white;border:1.5px solid var(--solid)
 }
-.modern .day-grid .on i svg,.modern .week-rail span svg{stroke-width:3}
+.modern .day-grid .on i svg{stroke-width:2.3;max-width:85%}
+.modern .week-rail span svg{stroke-width:3}
 .modern .week-rail{
   display:grid;align-self:end;justify-items:center;align-items:center;position:relative;
   grid-auto-rows:var(--cell);gap:var(--step-y);border-radius:50px;
@@ -361,10 +377,14 @@ html{scroll-padding-bottom:100px}
   .modern .home .hero .copy{width:47%;padding:24px 0 24px 30px;align-self:center}
   .modern .home .hero h2{max-width:none}
   .modern .home .hero p{max-width:none}
+}
+@media(min-width:680px) and (max-width:990px){
   .modern .activity-month{grid-template-columns:1fr minmax(350px,58%);padding:28px;align-items:center;gap:16px}
-  .modern .month-name,.modern .streak-stats{display:grid;gap:5px;justify-content:start}
-  .modern .month-name h2{font-size:clamp(18px,2.4vw,24px)}
-  .modern .streak-stats{margin-top:16px;gap:12px}
+  .modern .month-name,.modern .streak-stats{display:grid;gap:0;justify-content:start}
+  .modern .month-name h2{font-size:clamp(19px,2.6vw,24px)}
+  .modern .streak-stats{margin-top:12px;gap:10px}
+  .modern .month-picker{grid-template-columns:minmax(0,1fr) minmax(75px,.73fr)}
+  .modern .month-picker button{grid-column:1/-1}
   .modern .streak-stats div+div{padding:0;margin:0;border:0}
 }
 @media(max-width:720px){
@@ -376,9 +396,10 @@ html{scroll-padding-bottom:100px}
   .modern .home .hero h2,.modern .home .hero .copy p{max-width:none}
   .modern .home .hero .scene{height:clamp(126px,35vw,200px);background-position:62% bottom;mask-image:linear-gradient(transparent,#000 27%)}
   .modern .home .hero:after{background:none}
-  .modern .activity-month{--cell:clamp(29px,8.5vw,40px);--step-y:6px;--rail:28px;gap:12px;padding:15px 18px}
-  .modern .month-name h2{font-size:18px}
-  .modern .month-name small,.modern .streak-stats dt{font-size:12px}
+  .modern .activity-month{--cell:clamp(29px,8.5vw,40px);--step-y:6px;--rail:28px;gap:12px;padding:10px 18px 15px}
+  .modern .month-name h2{font-size:clamp(16px,4.5vw,19px)}
+  .modern .month-nav .month-today{font-size:12px;padding:0 8px}
+  .modern .streak-stats dt{font-size:12px}
   .modern .streak-stats{margin-top:10px}
   .modern .streak-stats div{flex:1;min-width:0}
   .modern .streak-stats dt{line-height:1.3}
@@ -389,6 +410,13 @@ html{scroll-padding-bottom:100px}
   .modern .day-grid time{font-size:13px}
   .modern .day-grid>small{font-size:11px}
   .modern .day-grid .on i{width:12px;height:12px}
+}
+@media(max-width:365px){
+  .modern .activity-month{padding-inline:12px}
+  .modern .month-name h2{font-size:15px}
+  .modern .month-name h2 button{gap:2px}
+  .modern .month-nav{margin-right:-8px}
+  .modern .month-nav .month-today{padding:0 5px}
 }
 @media(max-width:720px){
   .modern .dictionary .print-slot a{font-size:12px}

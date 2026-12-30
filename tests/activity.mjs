@@ -45,6 +45,21 @@ export async function verify(site,url,mail,sql){
   const button=(p,name)=>p.getByRole('button',{name,exact:true});
   const go=(p,hash)=>p.goto(url+'/#'+hash);
   const today='.day-grid time[aria-current=date]';
+  async function jump(p,year,month){
+    await p.locator('#month-title button').click();
+    await p.selectOption('.month-picker select',String(month-1));
+    await p.fill('.month-picker input',String(year));
+    await button(p,'Buka').click();
+  }
+  async function calendar(p,year,month,size){
+    const keys=await p.locator('.day-grid time').evaluateAll(days=>days.map(d=>[d.dateTime,d.textContent]));
+    const ym=year+'-'+String(month).padStart(2,'0');
+    assert.deepEqual(keys,Array.from({length:size},(_,i)=>[ym+'-'+String(i+1).padStart(2,'0'),String(i+1)]));
+    const offset=(new Date(Date.UTC(year,month-1,1)).getUTCDay()+6)%7;
+    assert.equal(await p.locator('.day-grid time').first().evaluate(d=>Number(d.style.gridColumnStart)),offset+1);
+    assert.equal(await p.locator('.week-rail span').count(),Math.ceil((offset+size)/7));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
   async function login(p,email,newUser=false){
     await go(p,'akun');
     await button(p,'Daftar akun').waitFor();
@@ -62,10 +77,15 @@ export async function verify(site,url,mail,sql){
     await p.waitForSelector(today);
   }
   async function stats(p,active,run=active,best=run){
-    await p.waitForFunction(n=>document.querySelectorAll('.day-grid time').length===30&&
-      document.querySelectorAll('.day-grid .on').length===n,active,{timeout:5500});
+    await p.waitForSelector(today);
+    const size=await p.evaluate(()=>{
+      const d=new Date();
+      return new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    });
+    await p.waitForFunction(([n,total])=>document.querySelectorAll('.day-grid time').length===total&&
+      document.querySelectorAll('.day-grid .on').length===n,[active,size],{timeout:5500});
     assert.deepEqual(await p.locator('.streak-stats dd').allTextContents(),
-      [run+' hari',best+' hari',active+' / 30']);
+      [run+' hari',best+' hari',active+' / '+size]);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
   async function until(statement){
@@ -160,6 +180,44 @@ export async function verify(site,url,mail,sql){
     assert.equal(allowed(owner,sid,'streak:another'),'0');
     assert.equal(allowed(owner,owner,row.topic),'0');
     assert.equal(sql("select has_table_privilege('anon','realtime.messages','select')"),'f');
+    await go(main,'beranda');
+    await stats(main,1);
+    for(const p of [phone,main]){
+      await jump(p,2023,12);
+      await button(p,'Bulan berikutnya').click();
+      await calendar(p,2024,1,31);
+      await button(p,'Bulan sebelumnya').click();
+      await calendar(p,2023,12,31);
+      for(const [year,n] of [[1900,28],[2000,29],[2100,28],[2400,29],[2024,29]]){
+        await jump(p,year,2);
+        await calendar(p,year,2,n);
+      }
+      assert.equal(await p.locator(today).count(),0);
+      await p.locator('#month-title button').click();
+      await p.keyboard.press('Escape');
+      assert.equal(await p.locator('.month-picker').count(),0);
+    }
+    // A delayed sync brings a real change to the selected month in this
+    // disposable database. A future date must never light up the calendar.
+    sql(`begin; set local role authenticated;
+      set local "request.jwt.claims"='${JSON.stringify({sub:owner,session_id:sid})}';
+      update public.rung_progress set revision=revision+1,
+        payload=jsonb_set(payload,'{study,days}',(payload#>'{study,days}') ||
+          '{"2024-02-29":["lesson/parts"],"2400-02-29":["lesson/parts"]}'::jsonb)
+        where user_id='${owner}'; commit;`);
+    await notify(4);
+    await phone.waitForSelector('time.on[datetime="2024-02-29"]');
+    assert.deepEqual(await phone.locator('.streak-stats dd').allTextContents(),['1 hari','1 hari','1 / 29']);
+    await jump(phone,2400,2);
+    assert.equal(await phone.locator('.day-grid time.future').count(),29);
+    assert.equal(await phone.locator('.day-grid .on').count(),0);
+    await button(phone,'Hari ini').click();
+    await stats(phone,1);
+    await phone.reload();
+    await jump(phone,2024,2);
+    await phone.waitForSelector('time.on[datetime="2024-02-29"]');
+    await button(phone,'Hari ini').click();
+    console.log('Kalender HP dan desktop, lintas tahun, kabisat, riwayat, waktu mendatang dan pembaruan bulan terbuka lulus.');
     await go(main,'akun');
     await main.locator('.account-box [role=status]').filter({hasText:'Tersinkron di akun'}).waitFor();
     const sessions=()=>Number(sql("select count(*) from auth.sessions where user_id='"+owner+"'"));
@@ -180,8 +238,7 @@ export async function verify(site,url,mail,sql){
     await stats(main,0);
     console.log('RLS pemilik, topik salah, sesi tidak aktif, logout lintas tab dan akun lain lulus.');
 
-    // This account has a historical record outside the window, two days up to
-    // yesterday and a day that will leave the window at local midnight.
+    // First two days end yesterday. Older history may fall in other months.
     const days=await main.evaluate(()=>[0,1,-1,-2,-29,...Array.from({length:34},(_,i)=>-50-i)].map(i=>dateKey(i-1)));
     const [before,after,...history]=days;
     const payload={learn:{dates:Object.fromEntries(history.map(k=>[k,1]))},study:{},drill:{}};
@@ -193,11 +250,12 @@ export async function verify(site,url,mail,sql){
     await clockPage.clock.install({time:new Date(midnight-60000)});
     await clockPage.clock.pauseAt(new Date(midnight-2000));
     await go(clockPage,'beranda');
-    await stats(clockPage,3,2,34);
+    const inMonth=date=>history.filter(k=>k.slice(0,7)===date.slice(0,7)).length;
+    await stats(clockPage,inMonth(before),2,34);
     assert.equal(await clockPage.getAttribute(today,'datetime'),before);
     await clockPage.clock.fastForward(2500);
     await clockPage.waitForSelector(today+'[datetime="'+after+'"]');
-    await stats(clockPage,2,0,34);
+    await stats(clockPage,inMonth(after),0,34);
     await clockPage.clock.resume();
     console.log('Pergantian hari Jakarta, jeda sehari, riwayat lama dan rekor 34 hari lulus.');
     await go(main,'bank/sesi/ibt');
@@ -207,11 +265,11 @@ export async function verify(site,url,mail,sql){
       await section.locator('h2').filter({hasText:skill}).waitFor();
       if(['Reading','Listening'].includes(skill))await section.locator('input').fill('5');
       else await section.locator('textarea').last().fill('Evaluasi uji lokal');
-      await stats(clockPage,2,0,34);
+      await stats(clockPage,inMonth(after),0,34);
       await main.click('.guided form .cta');
     }
     await main.waitForURL('**/#progres/*');
-    await stats(clockPage,3,1,34);
+    await stats(clockPage,inMonth(after)+1,1,34);
     assert.deepEqual(errors,[]);
     console.log('Tryout terpandu hanya mengaktifkan hari ini setelah bagian terakhir.');
   }finally{await browser.close()}

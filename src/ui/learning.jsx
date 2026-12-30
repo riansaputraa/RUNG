@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Go,Heading,Icon} from './shared.jsx';
 
 // Use the same local dates as the header. Older records may only contain a daily total.
@@ -23,44 +23,80 @@ function StreakFlame(){
   </svg>;
 }
 
+const months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const weekdays=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 function Calendar({now}){
-  const dates=Array.from({length:30},(_,i)=>{
-    const key=dateKey(i-29,now);
-    return {key,date:new Date(key+'T12:00'),activity:activityFor(key)};
+  const current=now.getFullYear()*12+now.getMonth();
+  // Follow local midnight until a specific month is selected. Sync redraws
+  // the current selection without losing the user's place in the history.
+  const [selection,setSelection]=useState(null);
+  const [open,setOpen]=useState(false);
+  const title=useRef(null);
+  const index=selection??current,year=Math.floor(index/12),month=index%12;
+  const period=months[month]+' '+year;
+  // Weekdays and leap years repeat every 400 years. Use UTC only for this
+  // pattern, avoiding time changes and Date's special treatment of years 1–99.
+  const cycle=2000+year%400;
+  const offset=(new Date(Date.UTC(cycle,month,1)).getUTCDay()+6)%7;
+  const length=new Date(Date.UTC(cycle,month+1,0)).getUTCDate();
+  const dates=Array.from({length},(_,i)=>{
+    const day=i+1;
+    const key=[String(year).padStart(4,'0'),String(month+1).padStart(2,'0'),String(day).padStart(2,'0')].join('-');
+    const future=index>current||(index===current&&day>now.getDate());
+    return {key,day,future,activity:future?null:activityFor(key)};
   });
-  const start=dates[0].date;
-  const months={month:'short'};
-  const acrossYears=start.getFullYear()!==now.getFullYear();
-  const period=start.getMonth()===now.getMonth()
-    ?now.toLocaleDateString('id-ID',{month:'long',year:'numeric'})
-    :start.toLocaleDateString('id-ID',acrossYears?{...months,year:'numeric'}:months)+' – '+
-      now.toLocaleDateString('id-ID',{...months,year:'numeric'});
-  const offset=(start.getDay()+6)%7;
+  function show(next){
+    setSelection(next===current?null:next);
+    setOpen(false);
+  }
+  function jump(event){
+    event.preventDefault();
+    const data=new FormData(event.currentTarget);
+    show(Number(data.get('year'))*12+Number(data.get('month')));
+    title.current.focus();
+  }
   const weeks=Math.ceil((dates.length+offset)/7);
   const activeWeeks=new Set();
   dates.forEach(({activity},i)=>{if(activity)activeWeeks.add(Math.floor((offset+i)/7))});
   return <section className="glass activity-month" aria-labelledby="month-title">
-    <div className="month-info">
+    <div className="month-info" onKeyDown={e=>{
+      if(open&&e.key==='Escape'){setOpen(false);title.current.focus()}
+    }}>
       <div className="month-name">
-        <h2 id="month-title">{period}</h2>
-        <small>30 hari terakhir</small>
+        <h2 id="month-title" aria-live="polite">
+          <button ref={title} aria-label={'Pilih bulan dan tahun, '+period} aria-expanded={open}
+            onClick={()=>setOpen(!open)}>{period}<Icon name="chevron-down" size={16}/></button>
+        </h2>
+        <div className="month-nav">
+          <button className="month-today" onClick={()=>show(current)}>Hari ini</button>
+          <button aria-label="Bulan sebelumnya" disabled={index===12} onClick={()=>show(index-1)}><Icon name="chevron-right"/></button>
+          <button aria-label="Bulan berikutnya" disabled={!Number.isSafeInteger(index+1)} onClick={()=>show(index+1)}><Icon name="chevron-right"/></button>
+        </div>
       </div>
+      {open&&<form className="month-picker" onSubmit={jump}>
+        <select aria-label="Bulan" name="month" defaultValue={month} autoFocus>
+          {months.map((name,i)=><option value={i} key={name}>{name}</option>)}
+        </select>
+        <input type="number" aria-label="Tahun" name="year" inputMode="numeric" min="1"
+          max={Math.floor((Number.MAX_SAFE_INTEGER-11)/12)} defaultValue={year} required/>
+        <button type="submit">Buka</button>
+      </form>}
       <dl className="streak-stats" aria-live="polite" aria-atomic="true">
         <div><dt>Streak saat ini</dt><dd>{streak(now)} hari</dd></div>
         <div><dt>Terpanjang</dt><dd>{longestStreak(now)} hari</dd></div>
-        <div><dt>Hari aktif</dt><dd>{dates.filter(d=>d.activity).length} <span>/ 30</span></dd></div>
+        <div><dt>Hari aktif</dt><dd>{dates.filter(d=>d.activity).length} <span>/ {length}</span></dd></div>
       </dl>
     </div>
     <div className="month-body">
       <div className="day-grid">
-        {['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=><small aria-hidden="true" key={d}>{d}</small>)}
-        {dates.map(({key,date,activity},i)=>{
-          const today=i===dates.length-1;
-          const label=(today?'Hari ini, ':'')+date.toLocaleDateString('id-ID',{dateStyle:'full'})+
-            ' · '+(activity?.label||'belum belajar');
+        {weekdays.map(d=><small aria-hidden="true" key={d}>{d.slice(0,3)}</small>)}
+        {dates.map(({key,day,activity,future},i)=>{
+          const today=index===current&&day===now.getDate();
+          const label=(today?'Hari ini, ':'')+weekdays[(i+offset)%7]+', '+day+' '+period+
+            ' · '+(future?'akan datang':activity?.label||'belum belajar');
           return <time dateTime={key} key={key} title={label} aria-label={label} aria-current={today?'date':undefined}
-            style={!i?{gridColumnStart:offset+1}:undefined} className={activity?'on':''}>
-            {activity?<><Icon name={activity.icon}/><i><Icon name="check" size={10}/></i></>:date.getDate()}
+            style={!i?{gridColumnStart:offset+1}:undefined} className={activity?'on':future?'future':''}>
+            {day}{activity&&<i><Icon name={activity.icon} size={10}/></i>}
           </time>;
         })}
       </div>

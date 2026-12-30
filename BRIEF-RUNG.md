@@ -480,7 +480,7 @@
 **Lingkup** — Audit lokal sebelum R25, dilanjutkan dengan pembaruan pratinjau Vercel atas permintaan pemilik. Akun, penyimpanan progres dan alamat kembali Supabase dipertahankan. Pemilik kemudian menyetujui migrasi khusus kalender langsung di Supabase RUNG. Rilis memakai build lokal tanpa push GitHub.
 
 - [x] Wajibkan login pada semua rute aplikasi. Pertahankan Google dan email dengan kata sandi. Setelah berhasil masuk, buka Beranda.
-- [x] Tampilkan kalender aktivitas belajar 30 hari per akun dan arahkan **Mulai belajar** ke seluruh materi. Hilangkan pilihan jalur dari Beranda.
+- [x] Tampilkan kalender aktivitas belajar per akun dan arahkan **Mulai belajar** ke seluruh materi. Hilangkan pilihan jalur dari Beranda.
 - [x] Pisahkan materi di Belajar dari latihan di Bank Soal. Hapus menu Review dan alihkan tautan lama ke Progres atau Kamus tanpa menghapus riwayat.
 - [x] Pertahankan posisi tab Kamus saat tombol cetak muncul atau hilang.
 - [x] Pertahankan 11.000 ID drilling dan sediakan pilihan submateri, campuran, keterampilan tunggal serta tryout. ITP Level 1 memuat Listening, Structure & Written Expression dan Reading.
@@ -488,7 +488,7 @@
 - [x] Pastikan satu drilling submateri dan satu Reading mandiri muncul masing-masing sekali di Progres setelah muat ulang.
 - [x] Sinkronkan prototipe HP, tablet dan desktop dalam dua tema. Periksa lima menu, alur masuk, tab Kamus dan pilihan ujian.
 - [x] Pasang Pra-R25 di alamat tetap Vercel dan verifikasi login wajib pada halaman awal serta tautan langsung.
-- [x] Perbaiki ilustrasi Beranda yang terpotong di tablet. Tampilkan tanggal bulat, ikon kegiatan, penanda mingguan dan api pada kalender 30 hari dalam kedua tema.
+- [x] Perbaiki ilustrasi Beranda yang terpotong di tablet. Tampilkan tanggal bulat, ikon kegiatan, penanda mingguan dan api pada kalender dalam kedua tema.
 - [x] Sejajarkan kartu pada setiap baris Belajar. Pertahankan satu kolom di layar kecil dan gunakan lebar penuh saat satu kategori dipilih.
 - [x] Buka drilling langsung dari daftar submateri atau campuran. Letakkan pembahasan di hasil sesi dan arahkan tautan lama Buku Kesalahan ke Progres.
 - [x] Satukan Pustaka dan ringkasan ke Belajar secara lokal. Pertahankan isi unik, rujukan, filter, tautan lama, penanda, catatan, status baca dan riwayat.
@@ -496,6 +496,7 @@
 - [x] Perbarui pratinjau tetap dengan revisi Belajar dan Bank Soal. Periksa versi tanpa sesi dan navigasi dengan sesi RUNG aktif.
 - [x] Uji kalender langsung per akun di lingkungan lokal, termasuk sesi terpisah dengan layanan Realtime simulasi, pergantian hari dan rekor terpanjang.
 - [x] Pasang kanal privat di Supabase dan kalender di alamat tetap Vercel. Uji sinkronisasi lintas browser dan verifikasi pencabutan sesi QA di server.
+- [x] Ganti batas 30 hari dengan kalender bulanan. Sediakan panah lintas tahun, pilihan bulan dan tahun, serta tombol **Hari ini**. Uji riwayat lama, tahun kabisat dan pembaruan saat melihat bulan lain.
 
 **30 Desember 2026 · Bukti lokal** — Build React lulus. [Tes Pra-R25](tests/pra25.mjs) memeriksa sembilan URL sebelum masuk, delapan kombinasi tema dan ukuran, delapan sesi dan catatan yang pulih setelah masuk ulang serta 140 jawaban ITP. Login saja menghasilkan nol hari aktif. Menandai materi dibaca menghasilkan satu hari aktif. [Uji lintas perangkat](tests/r24.mjs) lulus pada enam profil Chrome, WebKit dan Edge, termasuk audio, orientasi dan cetak. Log lokal tersimpan di `tmp/build25final.log`, `tmp/p25test5.log` dan `tmp/r24afinal.log`.
 
@@ -554,6 +555,13 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 - Uji awal menemukan muat ulang saat keluar bisa membatalkan permintaan logout. [Perbaikan](src/account/session.mjs) menunggu permintaan selesai. [Uji regresi](tests/activity.mjs) lulus. Pada versi final dua permintaan logout berstatus HTTP 204. Jumlah sesi QA kedua di server turun dari 2 ke 1 lalu 0. Sesi desktop tetap aktif setelah HP keluar. Kedua browser menolak akses langsung ke Beranda setelah keluar.
 - Dua akun QA sintetis tetap terpisah dari pengguna asli. Akun uji pertama diblokir 24 jam dan hanya dua sesi uji lamanya yang diberi waktu kedaluwarsa langsung. RLS memastikan sesi tersebut tidak dapat membaca progres atau sinyal. Kedua akun QA berakhir dengan nol sesi aktif. Tidak ada progres pengguna asli yang diubah untuk tes.
 - Alamat tetap mengembalikan HTTP 200. Seluruh 55 referensi aset cocok. Ikon yang batal dimuat saat perpindahan rute diperiksa terpisah dan identik. Sembilan rute tanpa login pada 390 dan 1280 px mengarah ke Akun. Beranda dengan sesi aktif memuat tiga statistik. Log lokal `tmp/rt-ship-logout.log`, `tmp/rt-final-check.log` dan `tmp/rt-final-gate-alias.log`.
+
+**31 Desember 2026 · Kalender bulanan di [Beranda RUNG](https://rung-r17-hp-rung10.vercel.app/#beranda)**
+
+- Kalender membuka bulan berjalan menurut waktu setempat. **Hari aktif** mengikuti bulan yang dipilih, sementara streak saat ini dan rekor memakai seluruh riwayat akun. Tanggal mendatang tidak menambah aktivitas. Tidak ada migrasi atau perubahan riwayat pengguna.
+- `npm run build` dan [`npm run test:activity`](tests/activity.mjs) lulus. Dalam uji dua sesi lokal dengan simulasi Realtime, tanggal 29 Februari 2024 langsung aktif di layar HP tanpa berpindah bulan. Uji meliputi Februari 1900, 2000, 2024, 2100 dan 2400, pergantian tahun, penyegaran, isolasi akun dan rekor 34 hari. Saat jam uji Jakarta melewati 31 Desember ke 1 Januari, kalender mengikuti bulan baru atau tetap pada riwayat yang dipilih. Log lokal `tmp/month-test.log` dan `tmp/month-clock.log`.
+- Dua tema pada tujuh lebar 320–1280 px lulus 112 pemeriksaan tata letak. [Prototipe Beranda](docs/R02-jalur-belajar.md#desain-website-di-figma) memuat contoh bulan sebelumnya, berikutnya dan pemilih bulan pada layar 64–66. Perbandingan 72 frame desktop, tablet dan HP serta 348 tujuan klik di Figma lulus.
+- [Deployment Vercel](https://vercel.com/rung10/rung-r17-preview/CsiC3R8URgYqB8jZznQUkVE2pAVu) siap. Di alamat tetap, Chrome membuka Januari 2027 dari Desember 2026, menampilkan 29 tanggal pada Februari 2024, lalu kembali dengan **Hari ini**. Pada lebar efektif 390 px, November menampilkan 30 tanggal tanpa luapan horizontal. Sembilan rute tanpa sesi tetap menuju Akun di 390 dan 1280 px. Uji HP memakai emulasi. Sinkronisasi bulan lama diuji lokal, tanpa menulis aktivitas pada akun live. Log lokal `tmp/month-fig.log`, `tmp/month-check.log` dan `tmp/month-gate2-alias.log`.
 
 ## Prioritas 3 · Materi pembelajaran
 
