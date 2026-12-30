@@ -54,9 +54,7 @@ const study = (() => {
   let data = readData();
   let revealed = false;
   let undo = null;
-  let wordList = false;
   let filter = 'all';
-  let reviewFilter = 'all';
   let section, detail;
   function save() {
     try { (globalThis.rungAccount?.store??localStorage).setItem(key, JSON.stringify(data)); }
@@ -106,7 +104,7 @@ const study = (() => {
   const noteSaved = id => data.saved.includes(id);
   function bookmark(l) {
     const selected = noteSaved(l.id);
-    const title = selected ? 'Hapus dari materi tersimpan' : 'Simpan untuk review';
+    const title = selected ? 'Hapus dari materi tersimpan' : 'Simpan materi';
     return btn('pin/' + l.id, '', selected ? 'bookmark-check' : 'bookmark', 'study-square' + (selected ? ' marked' : ''),
       `aria-label="${title} · ${l.title}" title="${title}" aria-pressed="${selected}"`);
   }
@@ -195,7 +193,7 @@ const study = (() => {
     const item=statusFor(l,journey());
     return `<h2>Penguasaan materi</h2>
       <strong class="path-status ${item.mastered?'mastered':''}">${labelFor(item)}</strong>
-      <p>${evidenceText(item)} ${rule}</p>${checkLink(l,true)}`;
+      <p>${evidenceText(item)} ${rule}</p>`;
   }
   function resultSummary(a,plan) {
     const ids=[...new Set(a.order.map((_,i)=>at(a,i)[1].lesson))].filter(id=>plan.results.has(id));
@@ -256,20 +254,18 @@ const study = (() => {
     return vocabulary.collection(allWords(),topic,data.sessions,rememberedWord);
   }
   function lessonPage(l) {
-    const path = trackLessons();
-    data.last = l.id;
-    if (path.includes(l)) data.lastByTrack[currentTrack().id] = l.id;
-    save();
-    const source = l.sourceName ? {title:l.sourceName} : books[l.source];
-    const practice=lessonWords(l);
-    if (location.hash.split('/')[2]==='hafal') {
+    if (location.hash.startsWith('#bank/hafalan/')) {
+      const practice=lessonWords(l);
       return `<div class="v-session">
-        <div class="study-head"><div>${workbook.back('#belajar/'+l.id,l.title)}<h1>${practice.title}</h1></div></div>
+        <div class="study-head"><div>${workbook.back('#bank','Bank Soal')}<h1>${practice.title}</h1></div></div>
         <section class="s-panel s-session">${workbench(practice)}</section>
       </div>`;
     }
-    const pack = availablePacks.find(p => p.id === packFor[l.id]);
-    const sequence = path.includes(l) ? path : lessons.filter(item => item.topic === l.topic);
+    data.last = l.id;
+    if (trackLessons().includes(l)) data.lastByTrack[currentTrack().id] = l.id;
+    save();
+    const source = l.sourceName ? {title:l.sourceName} : books[l.source];
+    const sequence = lessons.filter(item => item.topic === l.topic);
     const idx = sequence.indexOf(l);
     const next = sequence[idx+1];
     const rec = data.memory[lessonKey(l)];
@@ -277,7 +273,7 @@ const study = (() => {
       ${btn('print-sentence','Cetak','printer','quiet','title="Cetak semua bagian materi dalam dua halaman A4"')}
       <a class="study-btn quiet" href="./assets/RUNG-Susunan-Kalimat.pdf" download title="Unduh materi lengkap · PDF 2 halaman">${icon('file-text')}Unduh PDF</a>
     </div>` : '';
-    return `<div class="study-line"><div class="study-actions">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${link('peta','Peta belajar','target','quiet')}${link('rencana','Rencana harian','calendar-days','quiet')}${printActions}</div>${bookmark(l)}</div>
+    return `<div class="study-line"><div class="study-actions">${link('belajar', 'Daftar materi', 'rows-3', 'quiet')}${printActions}</div>${bookmark(l)}</div>
       <div class="study-split">
       <article class="s-panel study-article">
         <strong class="s-topic">${l.topic==='TOEFL'?'TOEFL iBT':l.topic} · Materi ${idx + 1} dari ${sequence.length}</strong>
@@ -288,10 +284,7 @@ const study = (() => {
         ${l.examples.map(([en, id, why]) => `<div class="s-example"><strong lang="en">${en}</strong><span>${id}</span><p>${why}</p></div>`).join('')}
         <p><strong>Ingat juga.</strong> ${l.tip}</p>`}
         <section class="s-prompt" id="study-question">
-          <h2>Coba ingat</h2><p>${l.prompt}</p>
-          <details><summary>Lihat pembahasan ${icon('chevron-down')}</summary>
-          <strong>${l.answer}</strong><p>${l.why}</p></details>
-          <p class="path-note">Pilih salah satu untuk menandai materi sudah dibaca dan mengatur jadwal review.</p>
+          <h2>Tandai pemahamanmu</h2>
           <div class="study-actions">
             ${btn('rate-lesson/again', 'Perlu diulang', 'rotate-ccw')}
             ${btn('rate-lesson/known', 'Sudah paham', 'check', 'solid')}
@@ -307,85 +300,23 @@ const study = (() => {
           <textarea data-study-note="${l.id}" aria-label="Catatan ${l.title}" rows="5" maxlength="3000" placeholder="Tulis contohmu sendiri atau bagian yang ingin kamu ingat…">${esc(data.notes[l.id] || '')}</textarea>
           <small class="s-muted">${globalThis.rungAccount?.signedIn()?'Catatan ikut disinkronkan ke akun.':'Tersimpan otomatis di browser ini.'}</small>
         </div>
-        <div class="s-panel"><h2>Latihan terkait</h2>
-          ${chapterLink(l)}
-          ${btn('memorize/'+(practice.index%practice.words.length), vocabulary.actionLabel(practice), 'play')}
-          ${pack ? link('latihan/' + pack.id, 'Soal · ' + pack.title, 'notebook-pen') : ''}
-        </div>
+        <div class="s-panel"><h2>Kosakata materi</h2>${chapterLink(l)}</div>
         <div class="s-panel"><h2>${next ? 'Materi berikutnya' : 'Selesai membaca?'}</h2>
-          ${next ? link('belajar/' + next.id, next.title, 'book-open') : link('review', 'Review materi', 'history')}</div>
+          ${next ? link('belajar/' + next.id, next.title, 'book-open') : link('belajar','Semua materi','book-open')}</div>
       </aside></div>`;
   }
   function feedback(l) {
-    const record = data.memory[lessonKey(l)];
-    return `<p>Sudah dibaca. ${isDue(lessonKey(l)) ? 'Masuk antrean review hari ini.' : 'Review berikutnya pada ' + date(record.due) + '.'}</p>
-      ${checkLink(l)}
-      ${link('review', 'Buka review', 'history', 'quiet')}`;
+    return data.memory[lessonKey(l)]?'<p>Materi sudah ditandai dibaca.</p>':'';
   }
-  function reviewModel() {
-    const ready = dueLessons();
-    const words = dueWords().length;
-    const collected = lessons.filter(l => data.notes[l.id] || noteSaved(l.id) || data.memory[lessonKey(l)]);
-    const filters = [
-      ['all', 'Semua materi', lessons], ['mine', 'Materi saya', collected], ['due', 'Perlu diulang', ready],
-      ['pinned', 'Disimpan', collected.filter(l => noteSaved(l.id))],
-      ['notes', 'Catatan', collected.filter(l => data.notes[l.id])]
-    ];
-    const list = filters.find(([id]) => id === reviewFilter)[2];
-    const next = Object.values(data.memory).filter(r => r.due > recall.dateKey()).map(r => r.due).sort()[0];
-    return {ready,words,filters,list,next,reviewFilter};
-  }
-  function reviewPage() {
-    const {ready,words,filters,list,next}=reviewModel();
-    return heading('Review', 'Coba jawab dari ingatan, lalu buka ringkasan untuk mengecek jawabanmu.',
-      link('belajar', 'Pilih materi', 'book-open')) +
-      `<section class="study-hero">
-        <div class="study-art vocab"></div><div class="s-info">
-        <small>Jadwal hari ini</small><h2>${ready.length} materi · ${words} kata</h2>
-        <p>${ready.length + words ? 'Ulangi yang masih sulit dan yang sudah waktunya diingat lagi.' : next ? 'Review berikutnya pada ' + date(next) + '. Kamu tetap bisa mengulang sekarang.' : 'Pilih “Sudah ingat” atau “Perlu diulang” untuk menjadwalkan review.'}</p>
-        </div><div class="study-actions">
-        ${ready.length ? btn('review-filter/due','Ulangi materi','history','solid') : ''}
-        ${link(words ? 'review/kata' : 'kamus/bab', words ? 'Ulangi kata' : 'Hafalkan kata', 'book-a', ready.length ? '' : 'solid')}
-        </div></section>
-      ${mistakeBook.summary()}
-      <div class="study-head" id="saved-lessons"><h2>Review materi</h2></div>
-      <div class="study-tabs">${filters.map(([id, label, items]) =>
-        btn('review-filter/' + id, label + ' · ' + items.length, '', reviewFilter === id ? 'marked' : '', `aria-pressed="${reviewFilter === id}"`)).join('')}</div>
-      <div class="s-review-list">${list.map(l => {
-        const note = data.notes[l.id];
-        const rec = data.memory[lessonKey(l)];
-        const status = !rec ? 'Belum dinilai' : isDue(lessonKey(l)) ? 'Ulangi hari ini' : 'Review ' + date(rec.due);
-        return `<section class="s-panel review-card">
-          <div class="study-head"><div><small>${l.topic} · ${status}</small><h2>${l.title}</h2></div>${bookmark(l)}</div>
-          <p>${l.prompt}</p>
-          <details><summary>Lihat ringkasan & jawaban ${icon('chevron-down')}</summary>
-            <strong>${l.answer}</strong><p>${l.why}</p><p class="s-highlight">${l.rule}</p>
-            <div class="study-actions">${btn('review-again/' + l.id, 'Perlu diulang', 'rotate-ccw')}${btn('review-known/' + l.id, 'Sudah ingat', 'check', 'solid')}</div>
-          </details>
-          ${note ? `<div class="study-note"><strong>Catatanku</strong><p>${esc(note)}</p></div>` : ''}
-          ${link('belajar/' + l.id, 'Baca materi', 'book-open', 'quiet')}
-        </section>`;
-      }).join('') || `<section class="s-panel s-empty"><h2>${reviewFilter === 'due' ? 'Tidak ada materi yang perlu diulang.' : 'Belum ada materi di sini.'}</h2>
-      <p>Buka materi, lalu tekan ikon penanda atau tulis catatan untuk menyimpannya di sini.</p>${link('belajar', 'Jelajahi materi', 'book-open', 'solid')}</section>`}</div>`;
-  }
-
   function currentDeck() {
-    if (section === 'review') return {id:'due'};
     if (section==='belajar') return lessonWords(byLesson(detail));
     if (detail==='mine') return vocabulary.collection(allWords(),null,data.sessions,rememberedWord);
     return workbook.deck(detail,data.sessions,rememberedWord);
   }
   function activeSession(deck) {
-    if (deck.ordered) return {order:deck.words.map(w=>w.key), index:deck.index};
-    const current=data.sessions.due;
-    const keys=new Set(reviewPool().map(w=>w.key));
-    if(current && current.order.every(key=>keys.has(key))) return current;
-    data.sessions.due={order:recall.queue([...keys],data.memory,'due'),index:0,day:recall.dateKey()};
-    save();
-    return data.sessions.due;
+    return {order:deck.words.map(w=>w.key), index:deck.index};
   }
   function savePosition(deck, index) {
-    if (!deck.ordered) return;
     data.sessions[deck.id] = vocabulary.position(deck.words, index);
   }
   function gradeWord(known) {
@@ -400,10 +331,9 @@ const study = (() => {
     session.index++;
     savePosition(deck, session.index);
     revealed = false;
-    if (deck.id !== 'due') delete data.sessions.due;
     save();
     refresh('flip');
-    if (deck.ordered) document.querySelector('.v-session')?.scrollIntoView({block:'start'});
+    document.querySelector('.v-session')?.scrollIntoView({block:'start'});
   }
   function undoWord() {
     const deck = currentDeck();
@@ -421,30 +351,16 @@ const study = (() => {
   }
   function workbench(deck) {
     const session = activeSession(deck);
-    const { order, index } = session;
-    const word = deck.ordered?deck.words[index]:reviewPool().find(w => w.key === order[index]);
+    const {index} = session;
+    const word = deck.words[index];
     const back = undo ? btn('undo', 'Batalkan penilaian', 'rotate-ccw', 'quiet') : '';
-    if (!word) {
-      if (deck.ordered) return vocabulary.finished(deck, back);
-      const again = order.filter(k => isDue(k)).length;
-      const completed = order.length - again;
-      const text = !order.length ? 'Antrean review hari ini kosong.' :
-        `${completed} kata diingat · ${again} perlu diulang`;
-      return `<div class="s-empty study-card"><span class="s-chip vocab">${icon('trophy')}</span>
-        <h2>${order.length ? 'Sesi selesai!' : 'Semua sudah diulang'}</h2><p>${text}</p>
-        <div class="study-actions">
-          ${again ? btn('restart/due','Ulangi ' + again + ' kata','history','solid') : ''}
-          ${link('review','Kembali ke Review','history')}
-        </div>${back}</div>`;
-    }
+    if (!word) return vocabulary.finished(deck, back);
     const speak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ?
       btn('speak', '', 'speech', 'study-square', 'aria-label="Dengarkan pelafalan" title="Dengarkan pelafalan"') : '';
     const next = recall.rate(data.memory[word.key], true);
     const due = next.due === recall.dateKey(1) ? 'besok' : date(next.due);
-    const status = deck.ordered ? vocabulary.status(deck) : `<div class="study-line card-status">
-      <strong>Kata ${index + 1} dari ${order.length}</strong></div>`;
-    return `${status}
-    ${deck.ordered ? progress(deck.words[index].offset,deck.words[index].total) : progress(index + 1, order.length)}
+    return `${vocabulary.status(deck)}
+    ${progress(word.offset,word.total)}
     <div class="study-card ${revealed ? 'is-open' : ''}" aria-live="polite">
       <span class="s-kicker">${esc(word.type)}</span>
       <div class="study-term"><h2 lang="en">${esc(word.en)}</h2>${speak}</div>
@@ -455,26 +371,11 @@ const study = (() => {
     </div>
     ${revealed ? `<div class="study-grades">
         ${btn('again','<span>Belum hafal<small>Ulangi hari ini</small></span>', 'history', 'grade-again')}
-        ${btn('remember','<span>Sudah hafal<small>Review ' + due + '</small></span>', 'check', 'grade-known')}
+        ${btn('remember','<span>Sudah hafal<small>Ulangi ' + due + '</small></span>', 'check', 'grade-known')}
       </div>` : ''}
     <div class="study-line study-foot">${back || '<span>Progres tersimpan di browser ini.</span>'}
       ${deck.topic ? link('belajar/'+detail,'Kembali ke materi','book-open','quiet') :
-        deck.ordered ? link('kamus/'+deck.scope,deck.chapter?'Kembali ke bab':'Kata saya','rows-3','quiet') :
-        link('review','Kembali ke Review','history','quiet')}</div>`;
-  }
-  function reviewWords() {
-    const words=dueWords();
-    return `<div class="v-session v-review">
-      <div class="study-head"><div>${workbook.back('#review','Review')}<h1>Review kosakata</h1></div>
-        ${link('rencana','Rencana harian','calendar-days')}</div>
-      <section class="s-panel s-session">
-        <div class="study-line"><h2>Hari ini</h2>
-          ${btn('list',wordList?'Lanjut review':'Daftar kata','rows-3','quiet')}</div>
-        ${wordList ? `<div class="s-words">${words.map(w=>`<div class="s-word"><div>
-          <strong lang="en">${esc(w.en)}</strong><p>${esc(w.id)}</p>
-          ${w.example?`<small lang="en">${esc(w.example)}</small>`:''}
-        </div></div>`).join('')||'<p>Tidak ada kata untuk diulang hari ini.</p>'}</div>` : workbench(currentDeck())}
-      </section></div>`;
+        link('kamus/'+deck.scope,deck.chapter?'Kembali ke bab':'Kata saya','rows-3','quiet')}</div>`;
   }
   function customForm() {
     return `<details class="s-add" ${!data.custom.length ? 'open' : ''}><summary>Tambah kata sendiri ${icon('pencil')}</summary>
@@ -492,7 +393,7 @@ const study = (() => {
     if (data.custom.some(c => c[0].toLowerCase() === word.toLowerCase())) return toast('Kata ini sudah kamu simpan.');
     data.custom.unshift([word, 'Kata buatanku', meaning, example, '']);
     delete data.sessions.mine;
-    wordList = revealed = false;
+    revealed = false;
     undo = null;
     save();
     refresh();
@@ -558,7 +459,6 @@ const study = (() => {
     const tiles = [
       ['belajar', 'Materi dibaca', studied().length + ' / ' + lessons.length, 'book-open'],
       ['kamus/bab', 'Kata diingat', known + ' / ' + words.length, 'book-a'],
-      ['review', 'Review hari ini', dueCount(), 'history']
     ];
     return `<div class="stats">${tiles.map(([url, title, n, glyph]) =>
       `<a href="#${url}" class="panel">${ico(glyph,24)}<div>${title}<strong>${n}</strong></div></a>`).join('')}</div>`;
@@ -572,7 +472,7 @@ const study = (() => {
     }
     if (section === 'kesalahan') return mistakeBook.page();
     if (section === 'peta') return mapPage();
-    if (section === 'review') return detail==='kata' ? reviewWords() : reviewPage();
+
     const found = byLesson(detail);
     return found ? lessonPage(found) : catalog();
   }
@@ -581,14 +481,7 @@ const study = (() => {
     detail = param;
     filter = categories.some(c => c.id === param) ? param : 'all';
     undo = null;
-    wordList = revealed = false;
-    if (section === 'review') reviewFilter = globalThis.rungUI?.view.reviewFilter ||
-      (dueLessons().length ? 'due' :
-      (studied().length || data.saved.length || Object.keys(data.notes).length) ? 'mine' : 'all');
-    if (section==='review' && detail==='kata') {
-      const pending=data.sessions.due;
-      if (pending && (pending.day!==recall.dateKey() || pending.index===pending.order.length)) delete data.sessions.due;
-    }
+    revealed = false;
   }
   function page(name,param) {
     enter(name,param);
@@ -598,7 +491,7 @@ const study = (() => {
     const root = document.querySelector('.study-page');
     if (!root) return;
     if(!globalThis.rungUI?.refreshStudy(section))root.innerHTML = content();
-    header(section);
+    header(location.hash.startsWith('#bank/hafalan/')?'bank':section);
     if (focus) root.querySelector('[data-study="' + focus + '"]')?.focus({preventScroll:true});
   }
   function rateLesson(l, known) {
@@ -606,21 +499,9 @@ const study = (() => {
     data.memory[key] = recall.rate(data.memory[key], known);
     recordDay(key);
     save();
-    if (section === 'belajar') {
-      document.querySelector('.lesson-feedback').innerHTML = feedback(l);
-      document.querySelector('#lesson-status').innerHTML = lessonStatus(l);
-      header(section);
-    } else {
-      const cards=[...document.querySelectorAll('.review-card')];
-      const index=cards.findIndex(card=>card.contains(document.activeElement));
-      refresh();
-      const updated=document.querySelectorAll('.review-card');
-      if(index!==-1){
-        const next=updated[Math.min(index,updated.length-1)]?.querySelector('summary');
-        (next||document.querySelector('[data-study^="review-filter/"][aria-pressed=true]'))?.focus();
-      }
-      toast(known ? 'Review berikutnya pada ' + date(data.memory[key].due) + '.' : 'Masuk antrean review hari ini.');
-    }
+    document.querySelector('.lesson-feedback').innerHTML = feedback(l);
+    document.querySelector('#lesson-status').innerHTML = lessonStatus(l);
+    header(section);
   }
   function handle(button) {
     const [action, value] = button.dataset.study.split('/');
@@ -632,7 +513,7 @@ const study = (() => {
         if (!deck.ordered || !deck.words[index]) break;
         savePosition(deck, index);
         save();
-        const target = deck.topic?'#belajar/'+detail+'/hafal':'#kamus/'+deck.scope+'/hafal';
+        const target = deck.topic?'#bank/hafalan/'+detail:'#kamus/'+deck.scope+'/hafal';
         if (location.hash === target) render();
         else location.hash = target;
         break;
@@ -643,28 +524,17 @@ const study = (() => {
         data.saved = already ? data.saved.filter(id => id !== value) : [...data.saved, value];
         save();
         if (route()[0] === 'tersimpan') $('#listings').innerHTML = listings('tersimpan', route()[1], $('main input').value);
-        else if (route()[0] === 'review' || globalThis.rungUI?.catalogOpen()) {
+        else if (globalThis.rungUI?.catalogOpen()) {
           refresh('pin/'+value);
-          if(!button.isConnected&&document.activeElement===document.body)
-            document.querySelector('.review-filters [aria-pressed=true]')?.focus();
         }else{
           const row=button.parentElement;
           button.outerHTML = bookmark(byLesson(value));
           row.querySelector('[data-study^="pin/"]')?.focus({preventScroll:true});
         }
-        toast(already ? 'Penanda dihapus.' : 'Materi disimpan untuk Review.');
+        toast(already ? 'Penanda dihapus.' : 'Materi masuk ke Tersimpan.');
         break;
       }
       case 'rate-lesson': rateLesson(byLesson(detail), value === 'known'); break;
-      case 'review-known':
-      case 'review-again': rateLesson(byLesson(value), action === 'review-known'); break;
-      case 'review-filter':
-        reviewFilter = value;
-        if(globalThis.rungUI)rungUI.view.reviewFilter=value;
-        refresh(action + '/' + value);
-        if (value === 'due') document.getElementById('saved-lessons').scrollIntoView({block:'nearest'});
-        break;
-      case 'list': wordList = !wordList; refresh('list'); break;
       case 'remove': removeWord(Number(value)); break;
       case 'flip':
         revealed = true;
@@ -675,12 +545,6 @@ const study = (() => {
       case 'undo': undoWord(); break;
       case 'again':
       case 'remember': gradeWord(action === 'remember'); break;
-      case 'restart':
-        delete data.sessions.due;
-        undo=null;
-        revealed=false;
-        refresh('flip');
-        break;
     }
   }
   document.addEventListener('click', e => {
@@ -713,14 +577,14 @@ const study = (() => {
     }
   });
   return {page,activity,journey,pathSummary,resultSummary,dueCount,reviewDue,stats,savedRows,practiceLinks,search,studied,
-    enter,reviewModel,currentDeck,
+    enter,currentDeck,
     dictionaryBody(deck){
       return deck.chapter?workbook.reader(deck,rememberedWord,true):vocabulary.catalog(deck,customForm,true);
     },
     lessonState(l){
       const rec=data.memory[lessonKey(l)];
       return {pinned:noteSaved(l.id),note:data.notes[l.id],read:!!rec,
-        status:!rec?'Belum dinilai':isDue(lessonKey(l))?'Ulangi hari ini':'Review '+date(rec.due)};
+        status:!rec?'Belum dinilai':isDue(lessonKey(l))?'Ulangi hari ini':'Ulangi '+date(rec.due)};
     },
     personalWords:()=>data.custom.map(([en,type,id,example])=>({en,type,id,example})),
     reload(){data=readData();undo=null},

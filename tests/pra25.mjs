@@ -1,0 +1,231 @@
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright-core';
+import {verifyExam} from './itp.mjs';
+
+export async function verify(site,url,mail){
+  const browser=await chromium.launch({channel:'chrome'});
+  const dir='tmp/pra25';
+  await mkdir(dir,{recursive:true});
+  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
+  p.setDefaultTimeout(10000);
+  const errors=[];
+  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message.slice(0,180))});
+  const btn=name=>p.getByRole('button',{name,exact:true});
+  const go=async hash=>{await p.goto(url+'/#'+hash)};
+  const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url());
+  const capture=async name=>{await fit();await p.screenshot({path:dir+'/'+name+'.png'})};
+  const pw=randomBytes(18).toString('hex')+'!9aA';
+  const first='satu@example.test',second='dua@example.test';
+  async function enter(email,signup){
+    await btn('Daftar akun').waitFor();
+    if(signup)await btn('Daftar akun').click();
+    await p.fill('[type=email]',email);
+    await p.fill('[name=password]',pw);
+    if(signup){
+      await p.fill('[name=confirmation]',pw);
+      await btn('Buat akun').click();
+      await p.click('.code-option summary');
+      await p.fill('[name=token]',await mail(email));
+      await btn('Konfirmasi email').click();
+    }else await btn('Masuk').click();
+    await p.waitForURL(url+'/#beranda');
+    await p.locator('.hero').waitFor();
+    assert.equal(await p.locator('.day-grid time').count(),30);
+    assert.equal(await p.locator('.track-switch').count(),0);
+    assert.deepEqual(await p.locator('nav a').allTextContents(),['Beranda','Belajar','Kamus','Bank Soal','Progres']);
+  }
+  async function exit(){
+    await go('akun');
+    await p.locator('.account-box [role=status]').filter({hasText:'Tersinkron di akun'}).waitFor();
+    await btn('Keluar dari akun').click();
+    await btn('Daftar akun').waitFor();
+  }
+  async function guided(exam,skill){
+    await go('bank/sesi/'+exam+(skill?'/'+skill:''));
+    await p.click('.guided .cta');
+    const parts=skill?[skill]:exam==='ibt'?['reading','listening','writing','speaking']:['listening','reading','writing','speaking'];
+    for(const [i,id] of parts.entries()){
+      const section=p.locator('.guided form');
+      await section.locator('h2').filter({hasText:new RegExp(id,'i')}).waitFor();
+      const src=new URL(await section.locator('a').first().getAttribute('href'));
+      assert.ok(['www.ets.org','takeielts.britishcouncil.org'].includes(src.hostname));
+      if(['listening','reading'].includes(id))await section.locator('input').fill(String(10+i));
+      else await section.locator('textarea').last().fill('Umpan balik uji '+id);
+      if(!i&&!skill){
+        await p.reload();
+        await p.locator('.guided form').waitFor();
+        assert.equal(await p.locator('.guided input').inputValue(),'10');
+      }
+      await p.click('.guided form .cta');
+    }
+    await p.waitForURL('**/#progres/*');
+    await p.waitForSelector('.guided section');
+    assert.equal(await p.locator('.guided section').count(),parts.length);
+  }
+  try{
+    // Isolate the two session types so duplicate rows cannot hide behind a correct total.
+    if(process.argv.includes('--history')){
+      await go('bank');
+      await enter(first,true);
+      await p.click('nav a[href="#bank"]');
+      await p.click('[href="#drilling/topik"]');
+      const topic=await p.locator('#drill-settings [name=topic] option:checked').textContent();
+      assert.ok(await p.inputValue('#drill-settings [name=topic]'));
+      await p.fill('#drill-settings [name=count]','1');
+      await p.click('#drill-settings button[type=submit]');
+      await p.locator('#answer .answer').first().click();
+      await p.click('#answer button[type=submit]');
+      await p.click('#answer button[type=submit]');
+      await p.waitForSelector('.finish');
+      await p.click('nav a[href="#bank"]');
+      await p.click('.bank-modes [href="#bank/skill"]');
+      await p.click('[href="#simulasi/reading"]');
+      await p.click('[data-exam=begin]');
+      await p.locator('.exam-question label').first().click();
+      await p.locator('[data-exam=finish]').first().click();
+      await p.getByRole('button',{name:'Ya, akhiri ujian'}).press('Enter');
+      await p.waitForSelector('.exam-result');
+      assert.equal(await p.locator('.exam-explain').count(),50);
+      const checkRows=async()=>{
+        const items=p.locator('.progress .item');
+        await items.first().waitFor();
+        assert.equal(await items.count(),2);
+        const drill=items.filter({hasText:'Drilling'}).filter({hasText:topic});
+        const reading=items.filter({hasText:'TOEFL ITP · Reading'});
+        assert.equal(await drill.count(),1);
+        assert.equal(await reading.count(),1);
+        assert.match(await drill.innerText(),/Selesai[\s\S]*\d+%/);
+        assert.match(await reading.innerText(),/Keterampilan[\s\S]*Selesai[\s\S]*\d+\/50 benar/);
+      };
+      await p.click('nav a[href="#progres"]');
+      await checkRows();
+      await p.reload();
+      await checkRows();
+      await exit();
+      await enter(first,false);
+      assert.equal(await p.locator('.day-grid .on').count(),1);
+      assert.equal(await p.evaluate(()=>streak()),1);
+      await go('review');
+      await p.waitForURL('**/#progres');
+      await checkRows();
+      assert.deepEqual(errors,[]);
+      console.log('Lulus · satu drilling',topic,'dan satu Reading ITP, masing-masing satu hasil setelah reload dan login ulang. Streak satu hari.');
+      return;
+    }
+    for(const route of ['latihan/parts','admin','progres','kamus/bab/8','simulasi','belajar/parts','bank/sesi/ibt','review','drilling']){
+      await go(route);
+      await p.waitForURL('**/#akun');
+      await btn('Daftar akun').waitFor();
+      assert.equal(await p.locator('nav,.hero,.wb-reader,.exam-entry,#answer').count(),0);
+    }
+    await capture('login');
+    await enter(first,true);
+    assert.equal(await p.locator('.day-grid .on').count(),0);
+    assert.equal(await p.evaluate(()=>drillBank.items.size),11000);
+    console.log('Login wajib, daftar, Beranda, 11.000 ID');
+    for(const width of [360,390,757,1280]){
+      await p.setViewportSize({width,height:width===1280?1060:width===757?1024:844});
+      for(const theme of ['dark','light']){
+        if(await p.getAttribute('html','data-theme')!==theme)await btn(theme==='dark'?'Mode gelap':'Mode terang').click();
+        await go('beranda');
+        await p.waitForSelector('.hero .cta');
+        await capture(theme+width+'home');
+        await p.tap('.hero .cta');
+        await p.waitForSelector('.lesson-entry');
+        assert.equal(await p.locator('.lesson-entry').count(),await p.evaluate(()=>lessons.length));
+        assert.doesNotMatch(await p.innerText('main'),/Latihan terkait|Kata hari ini|Review/);
+        await capture(theme+width+'learn');
+        let start;
+        for(const route of ['kamus','kamus/bab/1','kamus/mine']){
+          await go(route);
+          await p.locator('.wb-tabs [aria-current]').waitFor();
+          await p.evaluate(()=>document.fonts.ready);
+          await p.waitForFunction(route=>document.querySelector('.wb-tabs [aria-current]')?.hash.startsWith('#'+route.split('/').slice(0,2).join('/')),route);
+          const boxes=await p.locator('.wb-tabs a').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));
+          if(!start)start=boxes;
+          assert.deepEqual(boxes,start);
+          await fit();
+        }
+        await go('bank');
+        await p.waitForSelector('.bank-modes');
+        await capture(theme+width+'bank');
+      }
+    }
+    console.log('8 kombinasi tema dan layar, posisi tab Kamus identik');
+    await go('belajar/parts');
+    await p.fill('[data-study-note]','Catatan uji akun satu');
+    await p.click('[data-study="rate-lesson/known"]');
+    assert.doesNotMatch(await p.innerText('main'),/Latihan terkait|Buka Review/);
+    await go('beranda');
+    await p.waitForSelector('.day-grid .on');
+    assert.equal(await p.locator('.day-grid .on').count(),1);
+    assert.equal(await p.evaluate(()=>streak()),1);
+    await go('bank/paket');
+    await p.locator('.check-lesson').first().locator('summary').first().click();
+    await p.locator('.check-lesson a[href^="#latihan/cek-"]').first().click();
+    for(let i=0;i<5;i++){
+      await p.locator('#answer .answer').first().click();
+      await p.click('#answer button[type=submit]');
+      await p.click('#answer button[type=submit]');
+    }
+    await p.waitForSelector('.finish');
+    await go('bank/paket');
+    await p.locator('.check-lesson').first().locator('summary').first().click();
+    await p.locator('.check-lesson a[href^="#bank/hafalan/"]').first().click();
+    await p.waitForSelector('.study-card');
+    await p.click('[data-study=flip]');
+    await p.click('[data-study=remember]');
+    await p.click('[data-study=undo]');
+    await p.waitForSelector('[data-study=remember]');
+    assert.ok(await p.locator('nav [href="#bank"][aria-current]').count());
+    await go('review/kata');await p.waitForURL('**/#kamus');
+    await go('review');await p.waitForURL('**/#progres');
+    for(const mode of ['topik','campuran']){
+      await go('bank');await p.click('[href="#drilling/'+mode+'"]');
+      await p.waitForSelector('#drill-settings');
+      assert.equal(!!await p.inputValue('[name=topic]'),mode==='topik');
+      await p.fill('[name=count]','1');
+      await p.click('#drill-settings button[type=submit]');
+      await p.locator('#answer .answer').first().click();
+      await p.click('#answer button[type=submit]');
+      await p.click('#answer button[type=submit]');
+      await p.waitForSelector('.finish');
+    }
+    await go('bank/skill/itp');
+    assert.equal(await p.locator('.bank .item').count(),3);
+    assert.doesNotMatch(await p.innerText('.bank .list'),/Speaking/);
+    await p.click('[href="#simulasi/structure"]');
+    await p.click('[data-exam=begin]');
+    await p.locator('.exam-question label').first().click();
+    await p.click('[data-exam=finish]');await p.click('[data-exam=confirm]');
+    await p.waitForSelector('.exam-result');
+    assert.equal(await p.locator('.exam-explain').count(),40);
+    await guided('ibt','speaking');
+    await guided('ielts','writing');
+    await guided('ibt');
+    await guided('ielts');
+    await go('progres');await p.waitForSelector('.progress .item');
+    await capture('progres');
+    assert.equal(await p.locator('.progress .item').count(),8);
+    await exit();await enter(second,true);
+    assert.equal(await p.locator('.day-grid .on').count(),0);
+    await go('progres');await p.waitForSelector('.progress');
+    assert.equal(await p.locator('.progress .item').count(),0);
+    await exit();await enter(first,false);
+    await go('progres');await p.waitForSelector('.progress .item');
+    assert.equal(await p.locator('.progress .item').count(),8);
+    await go('belajar/parts');
+    assert.equal(await p.inputValue('[data-study-note]'),'Catatan uji akun satu');
+    console.log('Dua akun terpisah, 8 sesi dan catatan pulih setelah masuk lagi.');
+    await p.goto('about:blank');
+    await verifyExam(p,{base:url+'/',mobile:false});
+    assert.deepEqual(errors,[]);
+    console.log('Simulasi ITP lengkap lulus, 140 jawaban.');
+  }catch(e){
+    console.log(p.url().split('#').pop(),(await p.innerText('main',{timeout:1000}).catch(()=>'' )).slice(0,270));
+    await p.screenshot({path:dir+'/gagal.png'}).catch(()=>{});
+    throw e;
+  }finally{await browser.close()}
+}

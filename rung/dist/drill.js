@@ -155,7 +155,8 @@ const drilling = (() => {
   }
   function setup(track){
     const form=document.querySelector('#drill-settings');
-    const previous=tracks.some(t=>t.id===track)?{track}:state.draft?.config || state.history[0]?.config;
+    const previous=track==='campuran'?{track:'',topic:'',level:'mix'}:track==='topik'?{topic:Object.keys(topics)[0]}:
+      tracks.some(t=>t.id===track)?{track}:state.draft?.config || state.history[0]?.config;
     if(previous)for(const [k,v] of Object.entries(previous)){
       if(form.elements.namedItem(k))form.elements.namedItem(k).value=v;
     }
@@ -170,7 +171,7 @@ const drilling = (() => {
       const order=select(cfg,stats());
       if(!order.length)return summary(form);
       if(state.draft&&!confirm('Ganti sesi drilling yang belum selesai? Jawaban sesi tersebut akan hilang.'))return;
-      state.draft={pack:'drill',order,config:cfg,answers:[],index:0};
+      state.draft={pack:'drill',order,config:cfg,answers:[],index:0,started:Date.now()};
       save();
       if(location.hash==='#latihan/drill')render();
       else location.hash='latihan/drill';

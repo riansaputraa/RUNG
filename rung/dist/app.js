@@ -79,16 +79,22 @@ function dateKey(offset=0, base=new Date()) {
   d.setDate(d.getDate()+offset);
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
+function markActivity(){
+  (db.activeDays??={})[dateKey()]=true;
+}
+function learnedOn(day){
+  return !!(db.activeDays?.[day]||db.dates[day]>0||study.activity(day));
+}
 function streak() {
   let days=0;
-  const active=day=>db.dates[day]||study.activity(day);
+  const active=learnedOn;
   let i=active(dateKey())?0:-1;
   while(active(dateKey(i--))) days++;
   return days;
 }
 function header(page) {
-  const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['kamus','book-a','Kamus'],['review','history','Review'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
-  const active=({baca:'belajar',materi:'belajar',peta:'belajar','tes-awal':'belajar',kesalahan:'review',drilling:'bank',simulasi:'bank',latihan:route()[1]===mistakeBook.id?'review':'bank',hasil:'progres',rencana:'progres'})[page]||page;
+  const links=[['beranda','house','Beranda'],['belajar','book-open','Belajar'],['kamus','book-a','Kamus'],['bank','notebook-pen','Bank Soal'],['progres','chart-column','Progres']];
+  const active=({baca:'belajar',materi:'belajar','tes-awal':'bank',kesalahan:'bank',drilling:'bank',simulasi:'bank',latihan:'bank',hasil:'progres'})[page]||page;
   if(globalThis.rungUI)return rungUI.header(links,active);
   $('#header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="#beranda"><img src="./assets/rung.svg" width="40" height="40" alt="">Rung</a>
@@ -149,53 +155,7 @@ function goalPanel(){
     <div class="weekly"><h3>Aktivitas minggu ini</h3>${week()}</div>
     </aside>`;
 }
-function home(){
-  const track=currentTrack();
-  const plan=study.journey();
-  const next=plan.target.lesson;
-  const due=study.dueCount();
-  const didDaily=db.history.some(h=>h.pack==='daily'&&dateKey(0,h.time)===dateKey());
-  const sorted=track.packs.map(byId).filter(p=>p&&!p.adapted).sort((a,b)=>priority(b)-priority(a));
-  function priority(p){return db.drafts[p.id]?2:db.history.some(h=>h.pack===p.id)?0:1}
-  const mini=track.id==='itp' && !plan.target.draft && (db.drafts['itp-structure'] || (!placementView.latest()&&!db.history.some(h=>h.pack==='itp-structure')));
-  const action=mini ? (db.drafts['itp-structure']?'Lanjut tes mini':'Mulai tes mini') : plan.done&&!plan.practice?'Ulangi materi':plan.started?'Lanjut belajar':'Mulai belajar';
-  const subtitle=mini ? '3 soal dengan pembahasan · Sekitar 2 menit' :
-    (plan.practice?'Cek penguasaan':`Langkah ${plan.target.index+1} dari ${plan.steps.length}`)+' · '+next.title;
-  return `<section class="hero">
-    <div class="scene"></div>
-    <div class="intro">
-      ${trackButton()}
-        <h1>${mini?'Tes mini Structure':plan.done?'Jalur sudah dikuasai!':plan.started?'Lanjut belajar hari ini?':track.id==='general'?'Siap belajar hari ini?':'Latihan '+track.name}</h1>
-        <p>${mini?subtitle:`<a class="home-position" href="#peta" aria-label="Peta belajar · ${subtitle}">${subtitle} ${ico('chevron-right',15)}</a>`}</p>
-        <div class="ctas"><a class="btn primary" href="#${mini?'latihan/itp-structure':plan.targetUrl}">${ico(mini?'pen-line':'book-open',18)}${action}</a>
-        ${due?`<a class="btn hero-vocab" href="#review">${ico('history',18)}Review (${due})</a>`:
-          `<a class="btn hero-vocab" href="#kamus">${ico('book-a',18)}Buka Kamus</a>`}</div>
-    </div>
-  </section>
-  ${dailyPlanView.banner(plan)}
-  ${track.id==='itp'||db.itpExam?.draft?itpView.banner():''}
-  ${placementView.banner(true)}
-  <section class="categories">
-    <div class="section-head"><h2>Kategori belajar</h2><a href="#materi">Pustaka materi</a></div>
-    <div class="cat-grid">${categories.map(c=>{
-      const list=availablePacks.filter(p=>p.cat===c.id);
-      return `<a class="category ${c.id}" href="#belajar/${c.id}"><div><h3>${c.name}</h3><p>${lessons.filter(l=>l.topic===c.name).length} materi <span>·</span> ${list.reduce((a,p)=>a+p.questions.length,0)} soal</p></div><span class="art"></span></a>`
-    }).join('')}</div>
-  </section>
-  <div class="columns">
-      <section class="featured"><div class="section-head"><h2>Belajar hari ini</h2><a href="#peta">Peta belajar</a></div>
-      <div class="rows daily-path">
-        ${recommendationView.card(plan)}
-        ${[
-          ['review','vocab','history','Review materi & vocab',due?due+' perlu diulang hari ini':'Ringkasan, catatan, dan jadwal ulang','Review'],
-          ['latihan/'+listening.id,'vocab',listening.pack.icon,'Latihan listening',listening.description(),listening.action()],
-          ['latihan/daily','toefl','goal','Tantangan harian','10 soal campuran · ± 5 menit',db.drafts.daily?'Lanjut':didDaily?'Ulangi':'Mulai']
-        ].map(([url,cat,icon,title,meta,action])=>`<article class="row">${tile({cat,icon})}<div class="grow"><div class="row-title"><a href="#${url}">${title}</a></div><div class="meta">${meta}</div></div><a class="btn soft" href="#${url}">${action}</a></article>`).join('')}
-      </div></section>
-    ${goalPanel()}
-  </div><section class="list-block"><div class="section-head"><h2>Paket latihan</h2><a href="#bank">Bank Soal</a></div>
-    ${sorted.length?`<div class="rows">${sorted.slice(0,3).map(packRow).join('')}</div>`:drilling.banner(track.id)}</section>`
-}
+function home(){return '<a class="btn primary" href="#belajar">Mulai belajar</a>'}
 const pageHead=(title,subtitle)=>`<div class="page-intro"><h1>${title}</h1><p>${subtitle}</p></div>`;
 const empty=(title,body,link='')=>`<div class="empty panel">${ico('book-open',36)}<h3>${title}</h3><p>${body}</p>${link}</div>`;
 function searchBar(value=''){
@@ -278,7 +238,6 @@ function lesson(p){
     <div class="section-head">${tile(p)}${bookmark('m-'+p.id)}</div>
     <h1>${escapeHTML(p.title)}</h1><p class="ed-copy">${escapeHTML(p.intro)}</p>
     ${contentAudio(p,true)}${sourceLine(p)}${study.practiceLinks(p)}
-    ${p.questions.length?`<a class="btn primary" href="#latihan/${p.id}">${db.drafts[p.id]?'Lanjut':'Mulai'} latihan</a>`:''}
     </article></div>`;
   return `<div class="narrow"><div class="crumb"><a href="#materi/${p.cat}">Materi</a> / ${packLabel(p)}</div>
     <article class="panel lesson"><div class="section-head">${tile(p)}${bookmark('m-'+p.id)}</div>
@@ -286,7 +245,6 @@ function lesson(p){
     ${p.notes.map(([title,body,example])=>`<section><h2>${title}</h2><p>${body}</p><blockquote>${example}</blockquote></section>`).join('')}
     ${sourceLine(p)}
     ${study.practiceLinks(p)}
-    <a class="btn primary" href="#latihan/${p.id}">${ico('play',17)} ${db.drafts[p.id]?'Lanjut':'Mulai'} latihan</a>
     </article></div>`;
 }
 function canReview(attempt){
@@ -419,8 +377,8 @@ function workout(id){
   const lesson=audio?listening.topic:lessons.find(l=>l.id===q.lesson);
   const heading=focus?'Latihan fokus · '+lesson.title:retry?'Latihan ulang · '+lesson.topic:
     (audio?'Listening':check?'Cek penguasaan':drill?'Drilling':packLabel(p))+' · '+p.level;
-  const exitUrl=location.hash.split('/')[2]==='rencana'?'#rencana':
-    focus?'#beranda':retry?mistakeBook.back(a):audio?'#bank':check?'#belajar/'+check.lesson:drill?'#drilling':id==='daily'?'#beranda':'#bank/'+p.cat;
+  const exitUrl=retry?mistakeBook.back(a):drill?'#drilling':
+    (focus||audio||check||id==='daily')?'#bank/paket':'#bank/'+p.cat;
   const title=focus?(a.focus||'Perbaiki jawabanmu'):retry?lesson.title:drill?p.title:titleFor(id,a);
   const chosen=a.answers[i];
   const checked=chosen!==undefined;
@@ -524,11 +482,7 @@ function results(a) {
     <p>${count} dari ${a.answers.length} jawaban benar</p>
     <div class="ctas">${actions}</div>
   </section>
-  ${recommendationView.card(plan,true)}
-  ${study.resultSummary(a,plan)}
-  ${availablePacks.includes(byId(a.pack))?study.practiceLinks(byId(a.pack)):''}
-  <div class="study-actions"><a class="btn soft" href="#review">${ico('history')} Review materi & soal</a>
-    <a class="btn soft" href="#rencana">${ico('calendar-days')} Rencana harian</a></div><h2>Pembahasan</h2>
+  <div class="study-actions"><a class="btn soft" href="#bank">Bank Soal</a></div><h2>Pembahasan</h2>
   ${a.order.some((_,i)=>at(a,i)[0].id===listening.id)?listening.player(a):''}
   ${a.answers.map((selected,i)=>{
     const [p,q]=at(a,i);
@@ -566,14 +520,12 @@ function openModal(type) {
     content=`<form id="settings">
       ${goal?'':'<img src="./assets/profile.svg" alt="" width="72" height="72">'}
       ${goal?'':`<label>Nama panggilan<input name="name" autocomplete="nickname" placeholder="Masukkan nama" maxlength="24" value="${escapeHTML(db.name)}"></label>`}
-      ${goal?'':`<label>Jalur belajar<select name="track">${tracks.map(t=>`<option value="${t.id}" ${t===currentTrack()?'selected':''}>${t.name}</option>`).join('')}</select></label>`}
       <label>Target soal per hari<input type="number" min="1" max="200" step="1" required name="target" value="${db.target}"></label>
       <p>${account?.signedIn()?'Nama, target, dan progres mengikuti akunmu.':'Sebagai tamu, progres tersimpan di browser ini.'}</p>
       ${goal?'':'<a class="data-link" href="#data">Cara RUNG menyimpan data</a>'}
       ${!goal&&globalThis.rungUI?'<a class="btn soft" href="#tersimpan">Materi dan latihan tersimpan</a>':''}
       <button class="btn primary">Simpan</button>
       ${goal?'':`<a class="btn soft" href="#akun">${ico('user-round',18)} ${account&&!account.signedIn()?'Masuk atau daftar':'Akun dan sinkronisasi'}</a>`}
-      <a class="btn soft" href="#rencana">${ico('calendar-days',18)} Atur rencana harian</a>
     </form>`;
   }
   modal.innerHTML=`<div class="section-head"><h2 id="modal-title">${title}</h2><button class="plain" aria-label="Tutup" data-action="close">${ico('x')}</button></div>${content}`;
@@ -583,15 +535,12 @@ function openModal(type) {
 function dataInfo(){
   return `<article class="narrow panel lesson data-info">
     <h1>Penyimpanan data</h1>
-    <p>${account?.signedIn()?'Kamu sedang masuk dengan akun.':'Kamu sedang belajar sebagai tamu.'}</p>
     <h2>Di browser ini</h2>
-    <p>RUNG menyimpan nama panggilan, target, catatan, kosakata, jadwal review, jawaban, sesi yang belum selesai dan riwayat di penyimpanan lokal. Gunakan browser, profil dan alamat situs yang sama untuk melanjutkan.</p>
-    <p>Menghapus data situs atau menutup sesi privat dapat menghilangkan progres tamu dan perubahan yang belum tersinkron. Orang lain yang memakai profil browser ini juga bisa membuka progres tamu.</p>
-    ${account?`<h2>Jika kamu masuk</h2>
+    <p>RUNG menyimpan nama panggilan, target, catatan, kosakata, jawaban, evaluasi, sesi yang belum selesai dan riwayat. Menghapus data situs atau menutup sesi privat dapat menghilangkan perubahan yang belum tersinkron.</p>
+    <h2>Di akunmu</h2>
       <p>Email digunakan untuk masuk melalui Supabase. Progres akun disalin ke perangkat ini dan disinkronkan ke server. Riwayat latihan pengelola menyertakan versi soal yang dikerjakan.</p>
-      <p>Pilih Gabungkan progres tamu untuk memindahkan progres ke akun atau Tetap pisahkan untuk menyimpannya di browser. Di perangkat bersama, tunggu status Tersinkron di akun sebelum keluar. Keluar tidak menghapus data di server.</p>
-      <a class="btn soft" href="#akun">Akun dan sinkronisasi</a>`:
-      '<p>Versi tamu ini tidak menyinkronkan progres ke server. Hindari memasukkan informasi pribadi di catatan.</p>'}
+      <p>Jika ada progres tamu dari versi lama, gabungkan hanya jika itu milikmu. Di perangkat bersama, tunggu status Tersinkron di akun sebelum keluar. Keluar tidak menghapus data di server.</p>
+      <a class="btn soft" href="#akun">Akun dan sinkronisasi</a>
     <a class="btn primary" href="#progres">Lihat progres</a>
   </article>`;
 }
@@ -600,6 +549,27 @@ function route(){
   return [page||'beranda',param||''];
 }
 function render(keep=false){
+  // Authorize every hash transition before resolving any route or restoring drafts.
+  if(!account?.signedIn()){
+    if(location.hash!=='#akun')history.replaceState(null,'',location.pathname+'#akun');
+    if(modal.open)modal.close();
+    if(!account){
+      main.innerHTML='<section class="panel empty"><h1>Masuk ke RUNG</h1><p role="alert">Layanan akun belum dikonfigurasi.</p></section>';
+      return;
+    }
+    if($('#account-view'))return;
+    globalThis.rungUI?.header([],null);
+    main.className='wrap classic';
+    main.innerHTML='<section class="account-page"><h1>Akun dan sinkronisasi</h1><div id="account-view"></div></section>';
+    account.mount($('#account-view'));
+    document.title='Masuk · Rung';
+    return;
+  }
+  const [section,detail]=route();
+  const replaced={review:detail==='kata'?'kamus':'progres',peta:'belajar',rencana:'beranda'};
+  if(Object.hasOwn(replaced,section))history.replaceState(null,'','#'+replaced[section]);
+  if(section==='belajar'&&location.hash.split('/')[2]==='hafal')
+    history.replaceState(null,'','#bank/hafalan/'+detail);
   itpView.advance();
   account?.unmount();
   if(modal.open)modal.close();
@@ -622,7 +592,7 @@ function render(keep=false){
     if(page==='vocabulary'){
       if(!param)target='kamus/bab';
       else if(param!=='kamus')target='kamus/'+location.hash.split('/').slice(1).join('/');
-    }else if(param==='due')target='review/kata';
+    }else if(param==='due')target='kamus';
     else if(param==='mine')target='kamus/mine';
     else{
       const topic=vocabDecks.find(d=>d.id===param);
@@ -646,9 +616,7 @@ function render(keep=false){
   const cat=category(param)?param:'';
   const h=page==='hasil'&&allAttempts().find(x=>String(x.time)===param);
   header(page);
-  if(globalThis.rungUI?.show(page,param,cat)){
-    if(page==='progres')dashboardView.mount(allAttempts());
-  }
+  if(globalThis.rungUI?.show(page,param,cat)){} // React owns this screen.
   else if(page==='data')main.innerHTML=dataInfo();
   else if(page==='admin'){
     const intro=pageHead('Kelola konten','Siapkan materi dan soal, periksa jawaban, lalu terbitkan ke katalog pelajar.');
@@ -659,15 +627,13 @@ function render(keep=false){
   }
   else if(page==='akun'){
     main.innerHTML=`<section class="account-page"><h1>Akun dan sinkronisasi</h1>
-      <div id="account-view">${account?'':`<div class="panel account-box"><h2>Mode tamu</h2>
-        <p>Sinkronisasi belum diaktifkan di versi ini. Progres tetap tersimpan di browser ini.</p>
-        <a href="#beranda" class="btn primary">Lanjut sebagai tamu</a></div>`}</div>
+      <div id="account-view"></div>
       <a class="data-link" href="#data">Cara RUNG menyimpan data</a></section>`;
     if(account)account.mount($('#account-view'));
   }
-  else if(['belajar','review','kamus','peta','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
+  else if(['belajar','kamus','kesalahan'].includes(page))main.innerHTML=study.page(page,param);
+  else if(page==='bank'&&param==='hafalan')main.innerHTML=study.page('belajar',location.hash.split('/')[2]);
   else if(page==='tes-awal')main.innerHTML=placementView.page(param);
-  else if(page==='rencana')main.innerHTML=dailyPlanView.page();
   else if(page==='simulasi')main.innerHTML=itpView.page(param);
   else if(page==='drilling'||(page==='latihan'&&param==='drill'&&!drilling.draft)){
     main.innerHTML=drilling.page();
@@ -697,19 +663,6 @@ function render(keep=false){
     main.focus({preventScroll:true});
     window.scrollTo(0,0);
     globalThis.rungUI?.restoreView();
-  }
-  if(page==='belajar'&&location.hash.split('/')[2]==='review'&&!keep){
-    const prompt=$('#study-question');
-    if(prompt){
-      prompt.tabIndex=-1;
-      prompt.focus({preventScroll:true});
-      prompt.scrollIntoView({block:'center'});
-    }
-  }
-  if(page==='peta'&&!keep&&param&&param===placementView.latest()?.target){
-    const step=main.querySelector('.placement-tip')?.closest('.path-step');
-    step?.querySelector('.path-title').focus({preventScroll:true});
-    step?.scrollIntoView({block:'center'});
   }
   if(h&&!keep){
     const number=Number(location.hash.split('/')[2]);
@@ -836,10 +789,10 @@ async function startRung(){
     try{
       await account.init(()=>{
         loadProgress();
-        if(!['akun','admin','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
+    if(!['akun','admin','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
           !document.activeElement.matches('input,textarea,select'))render(true);
       },lessons);
-      loadProgress();
+      if(account.signedIn())loadProgress();
     }catch{
       main.innerHTML='<section class="panel empty"><h1>Progres belum bisa dimuat</h1><p role="alert">Periksa penyimpanan browser dan koneksi, lalu coba lagi.</p><button class="btn primary">Muat ulang</button></section>';
       main.querySelector('button').onclick=()=>location.reload();
@@ -854,8 +807,9 @@ async function startRung(){
     render();
   });
   window.addEventListener('storage',e=>{
-    if(e.key===key&&e.newValue&&!account?.signedIn()){loadLearn();render(true)}
+    if(!account?.signedIn()&&location.hash!=='#akun')render();
   });
+  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
   render();
   if(!canSave)toast('Penyimpanan tidak tersedia. Progres hanya berlaku di sesi ini.');
 }

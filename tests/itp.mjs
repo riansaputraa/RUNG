@@ -10,7 +10,7 @@ export async function verifyExam(p,{base,mobile,rotate,background,nav,extended=f
   const btn=id=>p.locator(`[data-exam="${id}"]`).first();
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const clock=()=>p.locator('.exam-timer b').innerText();
-  const origin=Date.parse('2026-12-26T01:00:00Z');
+  const origin=Date.now();
   const at=seconds=>p.clock.setFixedTime(new Date(origin+seconds*1000));
   const question=n=>p.locator(`[data-question="itp01-${String(n).padStart(3,'0')}"]`).waitFor();
   const count=()=>p.evaluate(()=>db.itpExam.history.length);
@@ -24,7 +24,8 @@ export async function verifyExam(p,{base,mobile,rotate,background,nav,extended=f
   await at(0);
   await go('bank');
   if(mobile&&extended)await p.route('**/itp-01.mp3',route=>route.abort(),{times:1});
-  await p.click('.exam-entry');
+  await p.click('.exam-entry, [href="#bank/tryout"]');
+  if(p.url().endsWith('#bank/tryout'))await p.click('.bank [href="#simulasi"]');
   if(mobile&&extended){
     await btn('retry').waitFor();
     assert.ok(await btn('begin').isDisabled());
@@ -124,10 +125,11 @@ export async function verifyExam(p,{base,mobile,rotate,background,nav,extended=f
   assert.match(await p.locator('.exam-explain').first().innerText(),/On Thursday morning/);
   await fit();
   await p.reload();
-  assert.equal(await count(),1);
+  await p.locator('.exam-result').waitFor();
+  assert.equal(await p.evaluate(()=>db.itpExam.history.filter(a=>a.only==null).length),1);
   if(nav)await nav('progres','.exam-records');
   else await go('progres');
-  await p.locator('.exam-records a').click();
+  await p.locator('.exam-records a[href^="#simulasi/"]').first().click();
   await p.locator('.exam-result').waitFor();
   if(!extended){
     assert.deepEqual(errors,[]);

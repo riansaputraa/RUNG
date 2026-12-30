@@ -1,7 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {Header} from './shared.jsx';
-import {Home,Learn,Review} from './learning.jsx';
+import {Home,Learn} from './learning.jsx';
 import {Dictionary,Bank,Progress} from './reference.jsx';
 import {navigationState,startNavigation} from './navigation.mjs';
 
@@ -14,11 +14,11 @@ function draw(){
   flushSync(()=>screen.render(<Page key={revision} {...props}/>));
 }
 
-const pages={beranda:Home,belajar:Learn,review:Review,kamus:Dictionary,bank:Bank,progres:Progress};
+const pages={beranda:Home,belajar:Learn,kamus:Dictionary,bank:Bank,progres:Progress};
 function show(page,param,cat){
   const detail=location.hash.split('/');
   const classic=(page==='belajar'&&lessons.some(l=>l.id===param))||
-    (page==='review'&&param==='kata')||
+    (page==='bank'&&param==='hafalan'&&lessons.some(l=>l.id===detail[2]))||
     (page==='kamus'&&(param==='cetak'||(param==='mine'&&['hafal','cetak'].includes(detail[2]))||
       (param==='bab'&&detail[3]==='hafal')));
   const Page=!classic&&Object.hasOwn(pages,page)&&pages[page];
@@ -28,12 +28,9 @@ function show(page,param,cat){
     main.className='wrap classic';
     return false;
   }
-  if(['belajar','review','kamus'].includes(page))study.enter(page,param);
+  if(['belajar','kamus'].includes(page))study.enter(page,param);
   if(page==='kamus'&&param==='bab')navigationState.rememberChapter(study.currentDeck().chapter.number);
   const props={param,cat};
-  if(Page===Home||Page===Learn)props.plan=study.journey();
-  // Opening the account landing page must not create or rewrite saved progress.
-  if(Page===Home)props.agenda=dailyPlanView.current(props.plan,undefined,{preview:true});
   if(Page===Progress)props.attempts=allAttempts();
   main.className='modern';
   screen??=createRoot(main);
@@ -51,7 +48,8 @@ if(!window.CSSScopeRule){
   document.querySelector('.sky').remove();
   document.getElementById('header').className='';
   delete document.documentElement.dataset.theme;
-}else{
+}
+{
   startNavigation();
   globalThis.rungUI=Object.assign(navigationState,{
     show,

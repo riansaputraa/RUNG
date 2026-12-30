@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {mkdir,rm,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {preview} from './r24-server.mjs';
+import {randomBytes} from 'node:crypto';
 
 // Keep optional browser downloads inside the ignored workspace.
 if(existsSync('tmp/r24-browsers'))process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('tmp/r24-browsers');
@@ -16,11 +16,10 @@ const matrix=[
   ['laptop',chromium,'chrome',{viewport:{width:1366,height:768}}],
   ['edge',chromium,'msedge',{viewport:{width:1280,height:720}}]
 ];
-const requested=new Set(process.argv.slice(2));
+const requested=new Set(process.argv.slice(process.argv.indexOf("--r24")+1));
 const chosen=matrix.filter(([id])=>!requested.size||requested.has(id));
 assert.ok(!requested.size||chosen.length===requested.size,'Pilih android, iphone, ipad, tablet, laptop atau edge');
-const server=await preview();
-const base=server.base;
+let base,mail;
 
 async function run(id,engine,channel,options){
   const browser=await engine.launch(channel?{channel}:{});
@@ -88,10 +87,20 @@ async function run(id,engine,channel,options){
   }
   try{
     await p.goto(base+'#beranda');
+    const email=id+'@example.test',pw=randomBytes(16).toString('hex')+'!5Aa';
+    const button=name=>p.getByRole('button',{name,exact:true});
+    await use(button('Daftar akun'));
+    await p.fill('[type=email]',email);
+    await p.fill('[name=password]',pw);
+    await p.fill('[name=confirmation]',pw);
+    await use(button('Buat akun'));
+    await use(p.locator('.code-option summary'));
+    await p.fill('[name=token]',await mail(email));
+    await use(button('Konfirmasi email'));
     await p.locator('.hero .cta').waitFor();
     const navTree=await p.getByRole('navigation',{name:'Utama'}).ariaSnapshot();
     assert.deepEqual(Array.from(navTree.matchAll(/- link "([^"]+)"/g),m=>m[1]),
-      ['Beranda','Belajar','Kamus','Review','Bank Soal','Progres']);
+      ['Beranda','Belajar','Kamus','Bank Soal','Progres']);
     assert.equal(await p.getAttribute('html','data-theme'),'dark');
     await audit('Beranda');
     if(!mobile){
@@ -113,8 +122,9 @@ async function run(id,engine,channel,options){
     await dialog.waitFor({state:'hidden'});
     await rotate('Profil tersimpan');
     assert.match(await p.innerText('h1'),/Pelajar/);
-    assert.match(await p.innerText('.home-summary'),/15 soal/);
+    assert.equal(await p.evaluate(()=>db.target),15);
     await use(p.getByRole('link',{name:'Mulai belajar',exact:true}));
+    await use(p.locator('.lesson-entry a[href="#belajar/parts"]'));
     const note=p.getByRole('textbox',{name:'Catatan Parts of speech'});
     await note.fill('R24 · '+id);
     await background(()=>rotate('Catatan'));
@@ -122,7 +132,10 @@ async function run(id,engine,channel,options){
     await p.reload();
     assert.equal(await note.inputValue(),'R24 · '+id);
     await rotate('Materi');
-    await use(p.locator('#lesson-status a[href="#latihan/cek-parts"]'));
+    await nav('bank','.bank-modes');
+    await use(p.locator('[href="#bank/paket"]'));
+    await use(p.locator('.check-lesson summary').first());
+    await use(p.locator('.check-lesson a[href="#latihan/cek-parts"]'));
     const form=p.locator('#answer');
     for(let i=0;i<5;i++){
       const q=await form.getAttribute('data-question');
@@ -136,9 +149,7 @@ async function run(id,engine,channel,options){
     }
     assert.equal(await p.innerText('.finish .ring b'),'100%');
     await audit('Latihan');
-    await nav('review','.review-filters');
-    await use(p.locator('[data-study="review-filter/notes"]'));
-    assert.equal(await p.innerText('.review-card blockquote p'),'R24 · '+id);
+    await nav('progres','.progress');
     await nav('belajar','.lesson-entry');
     await nav('kamus','.wb-tabs');
     await use(p.getByRole('link',{name:'Per tema',exact:true}));
@@ -180,7 +191,8 @@ async function run(id,engine,channel,options){
       assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,1);
     }
     await p.emulateMedia({media:'screen'});
-    await nav('bank','.listen-banner');
+    await nav('bank','.bank-modes');
+    await use(p.locator('[href="#bank/paket"]'));
     await use(p.locator('.listen-banner a'));
     await p.waitForSelector('.listen-toggle:enabled');
     await use(p.getByRole('button',{name:'Putar percakapan'}));
@@ -207,6 +219,8 @@ async function run(id,engine,channel,options){
     throw error;
   }finally{await browser.close()}
 }
-try{
+export async function verify(site,url,inbox){
+  base=url+'/';
+  mail=inbox;
   for(const row of chosen)await run(...row);
-}finally{server.close()}
+}

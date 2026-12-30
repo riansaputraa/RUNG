@@ -1,6 +1,7 @@
 const itpView=(()=>{
   const {items,sections,clock,stats,live}=itpExam;
   const data=()=>db.itpExam??{history:[],draft:null};
+  const selected=()=>['listening','structure','reading'].indexOf(route()[1]);
   const date=time=>new Date(time).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const letter=i=>'ABCD'[i];
   const remaining=d=>clock(d.end-Date.now());
@@ -85,7 +86,7 @@ const itpView=(()=>{
       audio?'Dengarkan pertanyaan dan pilih jawaban terbaik.':q.part==='Structure'?'Lengkapi kalimat berikut.':'Jawab berdasarkan bacaan.';
     const last=number===s.count;
     return `<section class="exam-work">
-      <div class="exam-top"><div><small>TOEFL ITP · Bagian ${d.section+1} dari 3</small><h1>${s.name}</h1></div>
+      <div class="exam-top"><div><small>TOEFL ITP · ${d.only!=null?'Latihan keterampilan':'Bagian '+(d.section+1)+' dari 3'}</small><h1>${s.name}</h1></div>
         <div class="exam-timer" role="timer" aria-label="Sisa waktu bagian ini">${ico('clock-3',20)} <b>${remaining(d)}</b></div></div>
       <div class="exam-meter"><span style="width:${100*(s.count-state.blank)/s.count}%"></span></div>
       ${audio?`<div class="exam-live">${ico('audio-lines',23)}<strong>Rekaman · <span id="exam-playing"></span></strong>
@@ -120,21 +121,22 @@ const itpView=(()=>{
   }
 
   function result(h){
-    const counts=sections.map((s,i)=>stats(h,i));
+    const counts=sections.map((s,i)=>({...stats(h,i),i})).filter(({i})=>h.only==null||h.only===i);
+    const total=h.only==null?items.length:sections[h.only].count;
     const right=counts.reduce((n,v)=>n+v.right,0);
     const choice=(q,i)=>i===null?'Kosong':letter(i)+'. '+escapeHTML(q.options[i]);
     return `<section class="exam-result">
-      <div class="exam-heading"><p>TOEFL ITP · Level 1 · ${date(h.time)}</p><h1>Hasil simulasi</h1></div>
+      <div class="exam-heading"><p>TOEFL ITP · Level 1 · ${date(h.time)}</p><h1>${h.only==null?'Hasil simulasi':'Hasil latihan · '+sections[h.only].name}</h1></div>
       <div class="panel exam-summary">
-        <div><strong>${right} / 140 benar</strong><h2>Akurasi ${Math.round(100*right/140)}%</h2></div>
+        <div><strong>${right} / ${total} benar</strong><h2>Akurasi ${Math.round(100*right/total)}%</h2></div>
         <p><b>Estimasi skor ITP belum tersedia.</b> Paket ini belum melalui penyetaraan skor. Akurasi simulasi dihitung terpisah dari rata-rata latihan.</p>
       </div>
-      <div class="exam-scores">${counts.map(({right,wrong,blank},i)=>`<div class="panel">
+      <div class="exam-scores">${counts.map(({right,wrong,blank,i})=>`<div class="panel">
         <h2>${sections[i].short}</h2><strong>${right}/${sections[i].count} benar</strong>
         <p>${wrong} salah · ${blank} kosong${h.timeouts.includes(i)?' · Waktu habis':''}</p></div>`).join('')}
       </div>
       <div class="exam-line"><h2>Pembahasan</h2><a class="exam-link" href="#progres">Lihat progres ${ico('chevron-right',16)}</a></div>
-      ${sections.map((s,i)=>`<details class="panel exam-review">
+      ${sections.filter((s,i)=>h.only==null||h.only===i).map(s=>`<details class="panel exam-review">
         <summary>${s.name} ${ico('chevron-down',18)}</summary>
         ${items.slice(s.first,s.first+s.count).map((q,n)=>{
           const index=s.first+n,value=h.answers[index],good=value===q.answer;
@@ -154,15 +156,23 @@ const itpView=(()=>{
   }
   function page(param){
     const {draft,history:list}=data();
+    const h=list.find(entry=>String(entry.started)===param);
+    if(h)return result(h);
     if(draft){
       if(draft.section===0&&lastLive!==live(draft,Date.now()))draft.index=live(draft,Date.now());
       return work(draft);
     }
-    const h=list.find(entry=>String(entry.started)===param);
-    return h?result(h):intro();
+    const i=selected(),s=sections[i];
+    if(!s)return intro();
+    return `<section class="panel exam-heading">
+      <a class="exam-link" href="#bank/skill/itp">Bank Soal</a>
+      <p>Latihan TOEFL ITP · Level 1</p><h1>${s.name}</h1>
+      <p>${s.count} soal · ${s.minutes} menit. Hanya bagian ini yang dinilai. Soal diambil dari simulasi ITP 01.</p>
+      ${i===0?'<p>Rekaman diputar sekali. Pastikan suara perangkat aktif.</p><p class="exam-load" role="status"></p>':''}
+      <button class="btn primary" data-exam="begin" ${i===0?'disabled':''}>Mulai latihan</button></section>`;
   }
   function confirmEnd(d){
-    const s=sections[d.section],{blank,marked}=stats(d,d.section),last=d.section===2;
+    const s=sections[d.section],{blank,marked}=stats(d,d.section),last=d.only!=null||d.section===2;
     modal.innerHTML=`<div class="exam-dialog"><h2 id="modal-title">${last?'Akhiri ujian?':'Tutup bagian '+s.short+'?'}</h2>
       <p>${blank} soal kosong · ${marked} ditandai ragu</p>
       <p>${last?'Jawaban akan dinilai dan pembahasan akan dibuka.':'Timer bagian berikutnya langsung dimulai.'} Kamu tidak bisa kembali ke bagian ini.</p>
@@ -178,8 +188,8 @@ const itpView=(()=>{
       itpPlayer.retry(d);
       return;
     }
-    if(action==='begin'&&!d&&itpPlayer.status()==='ready'){
-      db.itpExam={...data(),draft:itpExam.begin(Date.now())};
+    if(action==='begin'&&!d&&(selected()>0||itpPlayer.status()==='ready')){
+      db.itpExam={...data(),draft:itpExam.begin(Date.now(),selected()<0?undefined:selected())};
       save();
       history.replaceState(null,'','#simulasi');
       return render();
@@ -221,6 +231,7 @@ const itpView=(()=>{
     const d=data().draft;
     if(!d||items[d.index].id!==input.closest('fieldset').dataset.question)return;
     if(itpExam.respond(d,d.index,Number(input.value),Date.now())){
+      markActivity();
       save();
       updateMap(d);
     }
@@ -272,7 +283,7 @@ const itpView=(()=>{
     clearInterval(timer);
     const d=page==='simulasi'?data().draft:null;
     itpPlayer.mount(d);
-    if(page!=='simulasi'||$('.exam-result')){lastLive=null;return}
+    if(page!=='simulasi'||$('.exam-result')||(!d&&selected()>0)){lastLive=null;return}
     if(!d)itpPlayer.prepare();
     lastLive=d?.section===0?live(d,Date.now()):null;
     timer=setInterval(tick,250);

@@ -32,7 +32,9 @@ const env={...process.env,PGHOST:host,PGPORT:String(port+1),PGUSER:'postgres',PG
 const sql=input=>run('psql',['-X','-q','-v','ON_ERROR_STOP=1'],{env,input});
 const uri=user=>`postgres://${user}:${password}@${host}:${port+1}/postgres?sslmode=disable`;
 const inbox=new Map(),children=[];
+const matrix=process.argv.includes('--r24');
 const fixtures=['satu@example.test','dua@example.test'];
+if(matrix)fixtures.push(...['android','iphone','ipad','tablet','laptop','edge'].map(id=>id+'@example.test'));
 if(privacy)fixtures.push('tiga@example.test');
 // Short-lived service credential for the disposable loopback Auth server only.
 function localService(){
@@ -84,7 +86,7 @@ const gateway=createServer((req,res)=>{
   if(req.url==='/template')return res.end('<p>RungTest {{ .Token }}</p>');
   if(handler&&req.url==='/functions/v1/rung-delete-account')return serveFunction(req,res);
   const match=req.url.match(/^\/(auth|rest)\/v1(\/.*)$/);
-  if((demo||links||privacy)&&!match&&req.method==='GET')return demoSite(req,res);
+  if((matrix||demo||links||privacy||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
   if(!match){res.writeHead(404);return res.end()}
   const proxy=request({hostname:host,port:port+(match[1]==='auth'?2:3),path:match[2],
     method:req.method,headers:req.headers},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});
@@ -106,11 +108,21 @@ function demoSite(req,res){
   const path=new URL(req.url,url).pathname;
   const file=resolve(site,path==='/'?'index.html':path.slice(1));
   const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml',
-    '.mp3':'audio/mpeg','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png'}[extname(file)];
+    '.mp3':'audio/mpeg','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.json':'application/json'}[extname(file)];
   if(type&&file.startsWith(site+sep)){
     try{
       const content=readFileSync(file);
       res.setHeader('Content-Type',type);
+      if(type==='audio/mpeg'){
+        res.setHeader('Accept-Ranges','bytes');
+        const match=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
+        if(match){
+          const start=Number(match[1]),end=Math.min(content.length-1,Number(match[2]||content.length-1));
+          if(start>end){res.writeHead(416,{'Content-Range':'bytes */'+content.length});return res.end()}
+          res.writeHead(206,{'Content-Range':'bytes '+start+'-'+end+'/'+content.length,'Content-Length':end-start+1});
+          return res.end(content.subarray(start,end+1));
+        }
+      }
       return res.end(content);
     }catch{}
   }
@@ -180,7 +192,7 @@ try{
     // Serve the generated build and API together to avoid relying on a hosted project.
     if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
     else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
-    const {verify}=await import(privacy?'./r23.mjs':'./account-browser.mjs');
+    const {verify}=await import(matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
     await verify(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);
       const code=inbox.get(email);

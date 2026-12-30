@@ -11,7 +11,7 @@ const accessTitles={
   signup:'Daftar ke RUNG',confirm:'Konfirmasi emailmu',code:'Periksa emailmu'
 };
 function accessMessage(error,mode){
-  if(error.code==='email_address_not_authorized')return 'Pengiriman email masih terbatas untuk tim penguji RUNG. Kamu bisa lanjut sebagai tamu.';
+  if(error.code==='email_address_not_authorized')return 'Pengiriman email masih terbatas untuk tim penguji RUNG. Gunakan Google atau akun yang sudah terdaftar.';
   if(mode==='signup'||mode==='resend'){
     if(error.status===429||error.code==='over_email_send_rate_limit')
       return 'Batas pengiriman email tercapai. Periksa kotak masuk dan spam sebelum mencoba lagi nanti.';
@@ -272,8 +272,7 @@ function Panel({state}){
       <h2>{user?'Progres belajar':'Belajar di perangkat lain'}</h2>
       <p>{user?'Masuk dengan email yang sama di perangkat lain. Gunakan Sinkronkan sekarang untuk mengambil perubahan terbaru.':
         'Gunakan alamat email yang sama di HP dan laptop agar progres belajarmu tetap terhubung.'}</p>
-      {!user&&<p>Progres tamu tersimpan di browser ini. Setelah masuk, kamu bisa memilih untuk menggabungkannya.</p>}
-      <a className="btn soft" href={user?'#progres':'#beranda'}>{user?'Lihat progres':'Lanjut sebagai tamu'}</a>
+      {user&&<a className="btn soft" href="#progres">Lihat progres</a>}
       {user&&<>
         <ExportProgress state={state}/>
         <button id="open-delete" className="btn account-danger" disabled={working} onClick={()=>setMode('delete')}>Hapus akun</button>
@@ -296,7 +295,7 @@ globalThis.rungAccount={
     await account.init(reload,update);
     if(account.snapshot().user)await account.content.init(lessons);
   },
-  signedIn:()=>!!account.snapshot().user,
+  signedIn:account.current,
   guestPending:()=>account.snapshot().guest,
   unmount(){root?.unmount();root=undefined;editorRoot?.unmount();editorRoot=undefined},
   edit(node,lessons){

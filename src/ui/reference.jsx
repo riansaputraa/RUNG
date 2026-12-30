@@ -1,5 +1,7 @@
 import {useLayoutEffect} from 'react';
-import {Classic,Go,Goal,Heading,Icon,Item} from './shared.jsx';
+import {Classic,Go,Heading,Icon,Item} from './shared.jsx';
+
+import {Guided,SkillMenu,Tryouts,guidedTitle,exams} from './practice.jsx';
 
 function Lookup(){
   // The offline index and its result list are shared with the printable dictionary.
@@ -38,33 +40,26 @@ export function Dictionary({param}){
     <Heading title="Kamus">
       <div className="seg wb-tabs" role="navigation" aria-label="Bagian Kamus">{tabs.map(([id,to,title,icon])=>
         <a key={id} href={to} aria-current={tab===id?'page':undefined}><Icon name={icon} size={17}/>{title}</a>)}</div>
-      {deck?.words.length>0&&<a className="small-btn" href={print}><Icon name="printer" size={18}/>Cetak / PDF</a>}
+      <div className="print-slot">{deck?.words.length>0&&<a className="small-btn" href={print}><Icon name="printer" size={18}/>Cetak / PDF</a>}</div>
     </Heading>
     {deck?<Classic className="inset" html={study.dictionaryBody(deck)}/>:<Lookup/>}
   </div>;
 }
 
-export function Bank({cat}){
+function Catalog({cat}){
   const query=rungUI.view.query||'';
-  function focusSearch(){
-    const input=document.getElementById('bank-search');
-    input.focus({preventScroll:true});
-    input.scrollIntoView({block:'center'});
-  }
   return <div className="catalog">
-    <Heading title="Bank Soal"><button className="small-btn" onClick={focusSearch}>
-      <Icon name="search" size={17}/>Cari paket</button></Heading>
     <p>Pilih dari {catalogPacks().length} paket latihan dengan pembahasan di setiap soal.</p>
     {account?.signedIn()&&<div className="buttons">
       {editorial.editor&&<a className="small-btn" href="#admin">Kelola konten</a>}
       <button className="text-link" data-reload-catalog="">Perbarui katalog</button>
       {editorial.failed&&<p role="alert">Katalog pengelola belum bisa dimuat. Periksa koneksi lalu coba lagi.</p>}
     </div>}
-    <Classic className="supplement" html={itpView.banner()+'<div class="practice-banners">'+drilling.banner()+listening.banner()+'</div>'}/>
+    <Classic className="supplement" html={listening.banner()}/>
     <div className="classic inset">
       <div className="controls">
         <div className="filters">{[{id:'',name:'Semua'},...categories].map(c=>
-          <a key={c.id} href={'#bank'+(c.id?'/'+c.id:'')} aria-current={cat===c.id?'true':undefined}>{c.name}</a>)}</div>
+          <a key={c.id} href={'#bank/'+(c.id||'paket')} aria-current={cat===c.id?'true':undefined}>{c.name}</a>)}</div>
         <label className="search"><Icon name="search" size={21}/><input id="bank-search" aria-label="Cari paket latihan" type="search" placeholder="Cari paket latihan…" defaultValue={query}/></label>
       </div>
       <Classic id="listings" html={listings('bank',cat,query)}/>
@@ -72,31 +67,102 @@ export function Bank({cat}){
   </div>;
 }
 
-export function Progress({attempts}){
-  const answered=Object.values(db.dates).reduce((sum,n)=>sum+n,0);
-  const offered=new Set(catalogPacks().map(p=>p.id));
-  const finished=new Set(attempts.map(h=>h.pack).filter(id=>offered.has(id))).size;
+
+const modes=[
+  ['drill','Drilling','target'],['skill','Keterampilan','headphones'],['tryout','Tryout','graduation-cap'],['paket','Paket soal','notebook-pen']
+];
+export function Bank({param,cat}){
+  const [, ,sub,skill]=location.hash.split('/');
+  if(param==='sesi')return <Guided examId={sub} skill={skill}/>;
+  const mode=cat?'paket':modes.find(([key])=>key===param)?.[0]||'drill';
+  return <div className="bank">
+    <Heading title="Bank Soal"><span className="date">{drillBank.items.size.toLocaleString('id-ID')} variasi drilling</span></Heading>
+    <div className="bank-modes">{modes.map(([id,title,icon])=><a key={id} className="glass" href={'#bank/'+id}
+      aria-current={mode===id?'page':undefined}><Icon name={icon} size={21}/>{title}</a>)}</div>
+    {mode==='drill'&&<>
+      <section className="glass list">
+        {drilling.draft&&<Item to="latihan/drill" icon="play" title="Lanjut drilling" detail={drilling.title(drilling.draft.config)}/>}
+        <Item to="drilling/topik" icon="target" title="Per submateri" detail="Pilih topik, tingkat kesulitan dan jumlah soal."/>
+        <Item to="drilling/campuran" icon="layers" tone="green" title="Campuran semua materi" detail="Grammar, vocabulary dan reading dalam satu sesi."/>
+        <Item to="kesalahan" icon="rotate-ccw" title="Buku kesalahan" detail="Latih kembali soal yang masih salah."/>
+      </section>
+    </>}
+    {mode==='skill'&&<SkillMenu examId={Object.hasOwn(exams,sub)?sub:'itp'}/>}
+    {mode==='tryout'&&<Tryouts/>}
+    {mode==='paket'&&<>
+      <Catalog cat={cat}/>
+      {!cat&&<section className="glass list">
+        <h2>Latihan tambahan</h2>
+        <Item to="latihan/daily" title="Tantangan harian" icon="goal" detail="10 soal campuran"/>
+        <Item to="tes-awal" title="Tes awal" icon="target" detail={currentTrack().name}/>
+        <h2>Cek penguasaan</h2>
+        {lessons.map(l=><details key={l.id} className="check-lesson"><summary>{l.title}</summary>
+          <div className="buttons"><Go to={'latihan/cek-'+l.id} kind="small-btn">Kerjakan 5 soal</Go>
+            <Go to={'bank/hafalan/'+l.id} kind="text-link">Hafalan kata</Go></div>
+          <p>{l.prompt}</p><details><summary>Lihat pembahasan</summary><p>{l.answer}</p><p>{l.why}</p></details>
+        </details>)}
+      </section>}
+    </>}
+  </div>;
+}
+
+const stamp=time=>time?new Date(time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
+const modeName=a=>a.pack==='drill'?'Drilling':a.pack===listening.id?'Listening':practiceLabel(a.pack);
+function sessionRows(attempts){
+  const rows=attempts.map(a=>({time:a.time,type:modeName(a),title:titleFor(a.pack,a),score:a.score+'%',to:'hasil/'+a.time}));
+  const exam=db.itpExam||{};
+  for(const a of [...(exam.history||[]),...(exam.draft?[exam.draft]:[])]){
+    const indices=a.only==null?[0,1,2]:[a.only];
+    const right=indices.reduce((n,i)=>n+itpExam.stats(a,i).right,0);
+    const total=indices.reduce((n,i)=>n+itpExam.sections[i].count,0);
+    rows.push({time:a.time||a.started,type:a.only==null?'Tryout':'Keterampilan',
+      title:'TOEFL ITP'+(a.only==null?'':' · '+itpExam.sections[a.only].name),
+      score:a.time?right+'/'+total+' benar':a.answers.filter(v=>v!==null).length+'/'+total+' dijawab',
+      to:a.time?'simulasi/'+a.started:'simulasi',pending:!a.time,timedOut:a.timeouts?.length>0});
+  }
+  for(const a of [...(db.guided?.history||[]),...Object.values(db.guided?.drafts||{})]){
+    const title=guidedTitle(a);
+    rows.push({time:a.time||a.started,type:a.skill?'Keterampilan':'Tryout',title,
+      score:a.time?'Evaluasi mandiri':a.results.length+' bagian selesai',
+      to:a.time?'progres/'+a.started:'bank/sesi/'+a.exam+(a.skill?'/'+a.skill:''),pending:!a.time});
+  }
+  const drafts=[drilling.draft,...[db,study.checks,study.listening,study.retries].flatMap(s=>Object.values(s.drafts||{}))];
+  for(const a of drafts){
+    if(!a||!a.order?.length||!canReview(a))continue;
+    rows.push({time:a.started,type:modeName(a),title:titleFor(a.pack,a),pending:true,
+      score:a.answers.length+'/'+a.order.length+' dijawab',to:'latihan/'+a.pack});
+  }
+  return rows.sort((a,b)=>(b.time||0)-(a.time||0));
+}
+
+export function Progress({attempts,param}){
+  const rows=sessionRows(attempts);
+  const report=db.guided?.history.find(a=>String(a.started)===param);
+  if(report)return <div className="guided">
+    <Heading title={guidedTitle(report)}><Go to="progres" kind="small-btn">Semua hasil</Go></Heading>
+    <p>Evaluasi mandiri · {stamp(report.time)}</p>
+    {report.results.map(r=><section key={r.id} className="glass list">
+      <h2>{r.name}</h2><p>{r.max?r.right+' dari '+r.max+' benar':r.feedback}</p>
+      {[r[0],r[1],r[2]].filter(Boolean).map((text,i)=><p key={i}>{text}</p>)}
+    </section>)}
+  </div>;
   const avg=attempts.length?Math.round(attempts.reduce((s,h)=>s+h.score,0)/attempts.length):null;
-  const stats=[['Soal terjawab',answered,'list-checks'],['Paket selesai',finished+' / '+offered.size,'circle-check'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
+  const stats=[['Sesi selesai',rows.filter(a=>!a.pending).length,'list-checks'],['Belum selesai',rows.filter(a=>a.pending).length,'clock-3'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
   return <>
-    <Heading title="Progres belajar"><Go to="rencana" kind="small-btn">Agenda</Go></Heading>
+    <Heading title="Progres belajar"/>
     <div className="summaries">{stats.map(([label,value,icon])=>
       <div key={label} className="glass list"><Icon name={icon} size={24}/><div><small>{label}</small><h2>{value}</h2></div></div>)}</div>
-    <p className="hint">Rata-rata dari {attempts.length} sesi latihan selesai. Tes awal dan simulasi dihitung terpisah.</p>
+    <p className="hint">Rata-rata dari {attempts.length} latihan dengan koreksi otomatis, di luar sesi ITP dan evaluasi mandiri.</p>
     {attempts.length<histories().reduce((n,list)=>n+list.length,0)&&<p>Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>}
-    <section className="classic inset" id="dashboard" aria-label="Perkembangan per keterampilan"/>
-    <h2 className="subheading">Agenda dan jalur belajar</h2>
-    <Classic className="supplement" html={dailyPlanView.banner()+(db.itpExam?.draft?itpView.banner():'')+
-      study.pathSummary()+placementView.banner()+itpView.records()+study.stats()}/>
-    <div className="columns progress">
-      <section className="glass list">
-        <div className="row"><h2>Riwayat latihan</h2><a className="text-link" href="#kesalahan">Buku kesalahan</a></div>
-        {attempts.map(h=><Item key={h.time} to={'hasil/'+h.time} icon="list-checks" title={titleFor(h.pack,h)}
-          detail={practiceLabel(h.pack)+' · '+h.answers.filter((_,i)=>correct(h,i)).length+'/'+h.order.length+' benar · '+
-            new Date(h.time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})} side={h.score+'%'}/>)}
-        {!attempts.length&&<><p>Selesaikan satu paket untuk melihat skor dan pembahasannya.</p><Go to="bank" kind="text-link">Pilih latihan</Go></>}
-      </section>
-      <Goal onProgress/>
-    </div>
+    {attempts.length>0&&<section className="glass list trend">
+      <h2>Akurasi latihan terakhir</h2>
+      {attempts.slice(0,7).reverse().map(a=><div key={a.time}><span>{titleFor(a.pack,a)}</span><progress max="100" value={a.score}/><b>{a.score}%</b></div>)}
+    </section>}
+    <section className="glass list progress exam-records">
+      <h2>Riwayat sesi</h2>
+      {rows.map((r,i)=><Item key={r.to+i} to={r.to} icon={r.pending?'clock-3':'list-checks'} title={r.title}
+        detail={[r.type,stamp(r.time),r.pending?'Belum selesai':r.timedOut?'Selesai · Waktu habis':'Selesai'].filter(Boolean).join(' · ')} side={r.score}/>)}
+      {!rows.length&&<p>Hasil latihan dan tryout akan muncul di sini.</p>}
+    </section>
   </>;
 }

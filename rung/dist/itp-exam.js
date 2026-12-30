@@ -45,8 +45,10 @@ const itpExam=(()=>{
   }
   const form='itp-01';
   const duration=i=>sections[i].minutes*60000;
-  function begin(now){
-    return {pack:form,kind:'simulation',started:now,section:0,index:0,end:now+duration(0),
+  function begin(now,only){
+    const section=only??0;
+    return {pack:form,kind:'simulation',started:now,section,index:sections[section].first,end:now+duration(section),
+      ...(only==null?{}:{only}),
       answers:Array(items.length).fill(null),flags:[],timeouts:[]};
   }
   const elapsed=(d,now)=>Math.max(0,(now-d.started)/1000);
@@ -75,7 +77,7 @@ const itpExam=(()=>{
       const expired=d.end<=now;
       if(expired)d.timeouts.push(d.section);
       const boundary=expired?d.end:now;
-      if(d.section===sections.length-1){
+      if(d.only!=null||d.section===sections.length-1){
         if(!store.history.some(h=>h.started===d.started))store.history.unshift({...d,time:boundary});
         store.draft=null;
         return true;

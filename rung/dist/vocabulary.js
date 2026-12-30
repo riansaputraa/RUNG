@@ -102,7 +102,7 @@ const vocabulary = (() => {
       <h2>Sampai di akhir daftar</h2><p>${tally(book)}</p>
       <div class="study-actions">
         <button data-study="memorize/0" class="study-btn">${ico('rotate-ccw',17)}Ulangi hafalan</button>
-        <a class="study-btn solid" href="#review">Buka Review</a>
+        <a class="study-btn solid" href="#kamus">Kembali ke Kamus</a>
       </div>${undo}</div>`;
   }
   function page(book,workbench,customForm) {

@@ -33,7 +33,7 @@ function mergeValue(base,local,remote,path,importing){
   if(local===undefined)return undefined;
   if(remote===undefined&&base===undefined)return local;
   if(name==='history'){
-    const id=a=>a.kind==='simulation'?[a.pack,a.started].join('/'):JSON.stringify([a.time,a.pack,a.order]);
+    const id=a=>['simulation','guided'].includes(a.kind)?[a.pack,a.started].join('/'):JSON.stringify([a.time,a.pack,a.order]);
     const unique=new Map([...(remote||[]),...local].map(a=>[id(a),a]));
     return [...unique.values()].sort((a,b)=>b.time-a.time);
   }
@@ -55,6 +55,11 @@ function mergeValue(base,local,remote,path,importing){
   }
   if(name==='draft'||parent==='drafts'){
     if(!remote)return local;
+    if(local.kind==='guided'&&remote.kind==='guided'){
+      if(local.started!==remote.started)return local.started>remote.started?local:remote;
+      if(local.index!==remote.index)return local.index>remote.index?local:remote;
+      return local.updated>=remote.updated?local:remote;
+    }
     const size=a=>a.answers?.length||0;
     return size(local)>size(remote)?local:remote;
   }
@@ -75,7 +80,7 @@ export function mergeProgress(base,local,remote,importing=false){
     (merged.learn.dates??={})[day]=counted(merged.learn)+Math.max(0,legacy(local.learn),legacy(remote.learn));
   }
   // A completed attempt wins over an older draft restored by another device.
-  for(const store of [merged.learn,merged.learn.itpExam,merged.study.checks,merged.study.listening,merged.study.retries,
+  for(const store of [merged.learn,merged.learn.itpExam,merged.learn.guided,merged.study.checks,merged.study.listening,merged.study.retries,
     merged.drill,...Object.values(merged.study.placement||{})]){
     if(!store?.history?.length)continue;
     const completed=d=>d?.started&&store.history.some(a=>a.started===d.started&&a.pack===d.pack);

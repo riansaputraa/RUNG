@@ -22,6 +22,7 @@
 | Desain sebelum migrasi | [R17A Design System & Liquid Glass UI](#r17a-design-system--liquid-glass-ui) |
 | Prioritas 1 · Migrasi setelah R17A | [R17 Bangun website dengan React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) |
 | Prioritas 2 · Kualitas dan keandalan | [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) → [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus) → [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal) → [R22 Optimalisasi performa](#r22-optimalisasi-performa) → [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data) → [R23A Beranda ringkas dan alur setelah masuk](#r23a-beranda-ringkas-dan-alur-setelah-masuk) → [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat) |
+| Audit sebelum R25 | [R24A Pra-R25 · Audit akses dan alur belajar](#r24a-pra-r25--audit-akses-dan-alur-belajar) |
 | Prioritas 3 · Materi pembelajaran | [R25 Kurikulum bahasa Inggris lengkap](#r25-kurikulum-bahasa-inggris-lengkap) → [R26 Grammar Book](#r26-grammar-book) → [R27 Reading Corner](#r27-reading-corner) → [R28 Listening Library](#r28-listening-library) |
 | Prioritas 4 · Kenyamanan dan pengelolaan | [R29 Mode gelap dan personalisasi](#r29-mode-gelap-dan-personalisasi) → [R30 Mode offline dan PWA](#r30-mode-offline-dan-pwa) → [R31 Pencarian global](#r31-pencarian-global) → [R32 Kamus personal lanjutan](#r32-kamus-personal-lanjutan) → [R33 Masukan dan pelaporan bug](#r33-masukan-dan-pelaporan-bug) → [R34 Dasbor admin lanjutan](#r34-dasbor-admin-lanjutan) |
 | Prioritas 5 · Praktik dan ujian | [R35 Pronunciation Practice](#r35-pronunciation-practice) → [R36 Writing Practice](#r36-writing-practice) → [R37 Speaking Practice](#r37-speaking-practice) → [R38 Simulasi ujian lanjutan](#r38-simulasi-ujian-lanjutan) |
@@ -30,7 +31,7 @@
 
 **Urutan kerja · 28 Desember 2026** — Ikuti urutan tabel dari atas ke bawah. Setelah Grammar dasar R18, kerjakan desain R17A sebelum migrasi R17. Sebanyak 21 usulan baru diberi kode R19–R39 sesuai prioritas pengerjaan. [O01 Kosakata dari bacaan](#o01-kosakata-dari-bacaan) masuk ke jalur utama di R27 dan R32. Kedua brief tersebut mencatat progresnya.
 
-**Navigasi** — Pertahankan enam menu utama **Beranda, Belajar, Kamus, Review, Bank Soal, dan Progres**. Tempatkan materi dan latihan baru di menu yang sesuai. Gunakan pencarian di bagian atas, pengaturan di profil, dan area admin untuk pengelola.
+**Navigasi sejak Pra-R25** — Setelah masuk, gunakan lima menu utama **Beranda, Belajar, Kamus, Bank Soal, dan Progres**. Tempatkan materi di Belajar dan latihan di Bank Soal. Riwayat tetap tersedia di Progres. Rujukan lama ke Review bersifat historis.
 
 **Cara mencatat progres** — Centang `[x]` hanya untuk langkah yang sudah terbukti. Satu brief selesai jika seluruh kotaknya tercentang, termasuk uji terakhir. Tulis hasil uji dan tanggal di bawah brief tersebut. Kalau ada kendala, tambahkan baris **Terhambat** diikuti alasan dan cara membukanya. Jalankan `node scripts/status-brief.mjs` untuk melihat rekap dari checklist ini.
 
@@ -473,6 +474,27 @@
 **29 Desember 2026 · [Hasil R24](docs/R24-pengujian-lintas-perangkat.md)** — Enam profil [uji otomatis](tests/r24.mjs) menuntaskan *Parts of speech* dan simulasi ITP 140 soal. Pemutaran MP3 di WebKit, akses rekaman hingga soal terakhir dan judul nomor Kamus diperbaiki dan diuji ulang. Satu sesi WebKit di profil iPad sempat tertutup. Pengulangan berhasil. HP dan tablet memakai emulasi. Perpindahan aplikasi disimulasikan. Pengujian manual di perangkat seluler, Safari asli, pembaca layar dan printer belum dilakukan.
 
 **Figma** — Tabel bab pertama dibandingkan dengan website untuk [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=40-5731), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=40-7675) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-4974). Sebanyak 24 judul nomor dirapikan. Semua 325 tujuan interaksi pada 24 frame tetap sama.
+
+### R24A Pra-R25 · Audit akses dan alur belajar
+
+**Lingkup** — Revisi lokal sebelum R25. Gunakan akun dan penyimpanan progres yang sudah ada. Tanpa migrasi produksi, push atau deploy.
+
+- [x] Wajibkan login pada semua rute aplikasi. Pertahankan Google dan email dengan kata sandi. Setelah berhasil masuk, buka Beranda.
+- [x] Tampilkan kalender aktivitas belajar 30 hari per akun dan arahkan **Mulai belajar** ke seluruh materi. Hilangkan pilihan jalur dari Beranda.
+- [x] Pisahkan materi di Belajar dari latihan di Bank Soal. Hapus menu Review dan alihkan tautan lama ke Progres atau Kamus tanpa menghapus riwayat.
+- [x] Pertahankan posisi tab Kamus saat tombol cetak muncul atau hilang.
+- [x] Pertahankan 11.000 ID drilling dan sediakan pilihan submateri, campuran, keterampilan tunggal serta tryout. ITP Level 1 memuat Listening, Structure & Written Expression dan Reading.
+- [x] Catat tanggal, jenis, materi atau keterampilan, hasil dan status per akun. Periksa draf, riwayat setelah masuk ulang dan pemisahan dua akun.
+- [x] Pastikan satu drilling submateri dan satu Reading mandiri muncul masing-masing sekali di Progres setelah muat ulang.
+- [x] Sinkronkan prototipe HP, tablet dan desktop dalam dua tema. Periksa lima menu, alur masuk, tab Kamus dan pilihan ujian.
+
+**30 Desember 2026 · Bukti lokal** — Build React lulus. [Tes Pra-R25](tests/pra25.mjs) memeriksa sembilan URL sebelum masuk, delapan kombinasi tema dan ukuran, delapan sesi dan catatan yang pulih setelah masuk ulang serta 140 jawaban ITP. Login saja menghasilkan nol hari aktif. Menandai materi dibaca menghasilkan satu hari aktif. [Uji lintas perangkat](tests/r24.mjs) lulus pada enam profil Chrome, WebKit dan Edge, termasuk audio, orientasi dan cetak. Log lokal tersimpan di `tmp/build25final.log`, `tmp/p25test5.log` dan `tmp/r24afinal.log`.
+
+**30 Desember 2026 · Riwayat** — `npm run test:pra25 -- --history` lulus dengan akun sementara. Drilling *Kelas dan bentuk kata* dan Reading ITP mandiri masing-masing menghasilkan satu baris lengkap dengan status dan nilai, termasuk setelah muat ulang dan masuk kembali. Dua sesi pada tanggal yang sama dihitung sebagai satu hari aktif. Tautan `#review` membuka Progres dan `#review/kata` membuka Kamus. Konfirmasi Reading diuji lewat papan ketik setelah klik otomatis pada dialog HP tidak stabil. Bukti tersimpan di `tmp/p25-history-final.log`. Login Google diuji dengan simulasi. Pengujian ini tidak memakai akun produksi atau HP fisik.
+
+**Batas simulasi** — TOEFL iBT memakai [Practice Test 1 dari ETS](https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-1.pdf) dengan soal tetap dan naskah Listening. Paket ini berisi 40 butir Reading dan 34 Listening. [Format ujian iBT](https://www.ets.org/toefl/test-takers/ibt/about/content.html) memberi jumlah acuan 50 dan 47. [IELTS Academic](https://ielts.org/take-a-test/test-types/ielts-academic-test) memakai [latihan British Council](https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic). Keduanya menggunakan soal di sumber luar, waktu acuan, lembar jawaban dan evaluasi mandiri atau pendamping. RUNG tidak meniru adaptivitas iBT atau menerbitkan skor resmi.
+
+**Figma** — [Panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) mencatat alur terbaru. Perbandingan visual meliputi [Beranda HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-13268), [Kamus tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-10385) dan [keterampilan ITP desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-12169). Layar Review dan Agenda telah dikeluarkan dari prototipe aktif.
 
 ## Prioritas 3 · Materi pembelajaran
 

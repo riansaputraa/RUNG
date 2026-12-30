@@ -132,7 +132,7 @@ const mistakeBook = (() => {
     const emptyText=fixed?'Soal yang kamu jawab benar setelah sempat salah akan muncul di sini.':
       topic?'Coba topik lain atau lihat soal yang sudah diperbaiki.':
       list.length?'Kamu sudah memperbaiki semua soal. Riwayatnya tetap bisa dibuka.':'Selesaikan satu sesi latihan. Soal yang belum tepat akan muncul di sini.';
-    return `<a class="mistake-back" href="#review">← Review</a>
+    return `<a class="mistake-back" href="#bank">← Bank Soal</a>
       <div class="study-head mistake-heading"><div><h1>Buku kesalahan</h1>
         <p>Ulangi soal yang masih salah. Selesaikan sesi untuk memindahkan jawaban yang benar ke “Sudah diperbaiki”.</p></div>
       </div>

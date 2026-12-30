@@ -45,6 +45,11 @@ export function Header({links,active}){
     setDark(!dark);
     try{localStorage.setItem('rung.theme',theme)}catch{/* Keep the selection for this page. */}
   }
+  const themeButton=<button className="round" onClick={toggle} aria-label={dark?'Mode terang':'Mode gelap'}><Icon name={dark?'sun':'moon'}/></button>;
+  if(!links.length)return <>
+    <a className="logo" href="#akun"><img width="37" height="37" src="./assets/rung.svg" alt=""/>Rung</a>
+    <div className="tools">{themeButton}</div>
+  </>;
   const count=streak();
   return <>
     <a className="logo" href="#beranda"><img width="37" height="37" src="./assets/rung.svg" alt=""/>Rung</a>
@@ -53,7 +58,7 @@ export function Header({links,active}){
     <div className="tools">
       <button className="round" data-action="search" aria-label="Cari materi atau latihan" title="Cari"><Icon name="search"/></button>
       <a className="round saved" href="#tersimpan" aria-label="Tersimpan" title="Tersimpan"><Icon name="bookmark"/></a>
-      <button className="round" onClick={toggle} aria-label={dark?'Mode terang':'Mode gelap'}><Icon name={dark?'sun':'moon'}/></button>
+      {themeButton}
       <a className="streak" href="#progres" aria-label={count+' hari berturut-turut'}>
         <span className="fire" dangerouslySetInnerHTML={{__html:flame}}/><span>{count} hari</span></a>
       <button className="round" data-action="profile" aria-label="Profil belajar"><img alt="" src="./assets/profile.svg" width="38" height="38"/></button>

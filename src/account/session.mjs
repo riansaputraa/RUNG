@@ -56,13 +56,12 @@ export function session(url,key){
   }
   const store={
     getItem(key){
-      if(!user)return localStorage.getItem(key);
+      if(!user||!state)return null;
       const value=state.data[keys[key]];
       return Object.keys(value).length?JSON.stringify(value):null;
     },
     setItem(key,raw){
-      if(stopped)return;
-      if(!user)return localStorage.setItem(key,raw);
+      if(!current()||!state)return;
       const field=keys[key],value=JSON.parse(raw);
       if(same(value,state.data[field]))return;
       const latest=shared();
@@ -135,11 +134,21 @@ export function session(url,key){
             recovering=result.data.redirectType==='recovery';
             if(user&&!recovering)history.replaceState(null,'',location.pathname+'#beranda');
           }
-        }catch{/* A failed exchange must leave the guest's data accessible. */}
+        }catch{/* Preserve the existing local data if a one-use code fails. */}
       }
       if(!user)accessError=fromGoogle
         ?'Masuk dengan Google belum selesai. Coba lagi atau gunakan email.'
         :'Tautan tidak bisa digunakan. Minta ulang email konfirmasi atau pemulihan, lalu buka di browser yang sama.';
+    }
+    // Verify the identity with Auth before reading any cached account payload.
+    if(user){
+      const checked=await client.auth.getUser();
+      if(checked.error&&![401,403].includes(checked.error.status))throw checked.error;
+      if(!checked.data.user||checked.data.user.id!==user.id){
+        await client.auth.signOut({scope:'local'});
+        user=undefined;
+        accessError='Sesi berakhir. Silakan masuk kembali.';
+      }else user=checked.data.user;
     }
     client.auth.onAuthStateChange((event,session)=>{
       if(event==='PASSWORD_RECOVERY'&&session?.user&&session.user.id!==user?.id){
@@ -232,7 +241,7 @@ export function session(url,key){
     if(data?.code!=='deleted')throw Error('unavailable');
     await endSession();
   }
-  return {store,init,sync,transfer,snapshot,logout,exportProgress,deleteAccount,content:contentCatalog(client),
+  return {store,init,sync,transfer,snapshot,current,logout,exportProgress,deleteAccount,content:contentCatalog(client),
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     accessError:()=>accessError,
     signIn:(email,password)=>client.auth.signInWithPassword({email,password}),

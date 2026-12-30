@@ -48,9 +48,8 @@ try{
     return r.fulfill({path});
   });
   await p.goto(url+'/#beranda');
-  await p.waitForSelector('.hero');
-  assert.equal(googleLoads,0);
-  await p.goto(url+'/#akun');
+  await p.waitForURL(url+'/#akun');
+  assert.equal(await p.locator('.hero,nav').count(),0);
   const google=p.getByRole('button',{name:'Google test'});
   await google.waitFor();
   const [prompted,id,hash]=await p.evaluate(()=>{
@@ -88,6 +87,7 @@ try{
   await phone.route('**/*',route=>{
     const req=route.request(),u=new URL(req.url());
     if(u.origin!==url){errors.push(u.origin);return route.abort()}
+    if(u.pathname==='/auth/v1/user')return route.fulfill({json:{id:'fixture',email:'pelajar@example.test',app_metadata:{provider:'google'},user_metadata:{}}});
     if(u.pathname.startsWith('/auth/'))calls.push(u.pathname);
     if(u.pathname==='/auth/v1/authorize'){
       redirects.push(u.searchParams);

@@ -32,13 +32,13 @@ const placementView=(()=>{
     return `${head('Temukan titik awal belajarmu')}
       <section class="panel placement-card">
         <h2>${total()} soal · Sekitar 4 menit</h2>
-        <p>Jawab sebisamu tanpa batas waktu. Hasilnya memberi satu saran materi di peta belajar.</p>
+        <p>Jawab sebisamu tanpa batas waktu. Hasilnya memberi satu saran materi di Belajar.</p>
         <ul class="placement-skills">${placement.tracks[currentTrack().id].map((id,i)=>`<li>
           <b>${i+1}</b><strong>${label(id)}</strong><small>${placement.sample} soal</small></li>`).join('')}</ul>
         <p>Soal yang dilewati tidak dihitung salah. Tes ini tidak mengubah penguasaan materi atau rata-rata latihan.</p>
         <div class="placement-actions">
           ${draft?resume(draft):action('start','Mulai tes '+ico('chevron-right',17),'primary')}
-          ${draft?'<a class="btn soft" href="#peta">Kembali ke peta</a>':action('skip','Lewati tes')}
+          ${draft?'<a class="btn soft" href="#bank/paket">Kembali ke Bank Soal</a>':action('skip','Lewati tes')}
         </div>
       </section>`;
   }
@@ -69,8 +69,8 @@ const placementView=(()=>{
       </article></div>`;
   }
   function reason(result){
-    if(result.reason==='clear')return 'Semua jawaban benar. Lanjutkan dari posisi di peta belajar untuk mencoba latihan yang lebih lengkap.';
-    if(result.reason==='limited')return 'Jawaban belum cukup untuk menentukan bagian yang perlu dilatih. Saran ini mengikuti posisi di peta belajar saat tes selesai.';
+    if(result.reason==='clear')return 'Semua jawaban benar. Buka Bank Soal untuk mencoba latihan yang lebih lengkap.';
+    if(result.reason==='limited')return 'Jawaban belum cukup untuk menentukan bagian yang perlu dilatih. Saran ini mengikuti materi yang sudah kamu pelajari.';
     const row=result.results.find(r=>r.lesson===result.target);
     const text=`Di bagian ${label(row.lesson).replace(' · ',' tentang ').toLowerCase()}, ${row.right} dari ${row.answered} jawabanmu benar.`;
     if(result.reason==='tie')return text+' Ada beberapa bagian dengan hasil terendah yang sama. Saran ini mengikuti urutan bagian di tes.';
@@ -111,7 +111,7 @@ const placementView=(()=>{
         <h2>${l.title}</h2><p>${reason(result)}</p>
         <div class="placement-actions">
           <a class="btn primary" href="#belajar/${l.id}">Buka materi ${ico('chevron-right',17)}</a>
-          <a class="btn soft" href="#peta/${l.id}">Lihat di peta</a>
+          <a class="btn soft" href="#belajar">Lihat semua materi</a>
         </div>
       </section>
       <section class="panel placement-card">
@@ -170,7 +170,7 @@ const placementView=(()=>{
       data.skipped=true;
       study.savePractice();
       if(route()[0]==='beranda')render(true);
-      else location.hash='peta';
+      else location.hash='bank/paket';
     }
   }
   return {latest,banner,mapLink,page,choose,advance,handle};
