@@ -626,6 +626,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Figma** — 186 frame dalam dua tema dan tiga ukuran diperbarui, termasuk [pilihan mode](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=265-3882) dan [contoh Mode Tes](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=265-3473). 28 frame memakai tata letak terang terbaru dengan palet gelap dari frame HP setelah dua kiriman kedaluwarsa. 456 tujuan klik diperiksa tanpa tautan putus. Pilihan Indra pada layar 20 disambungkan ke pembahasan 21 pada keenam profil. Perbandingan visual dilakukan pada sampel.
 
+**31 Desember 2026 · R26A dirilis** — [Commit 52e8727](https://github.com/riansaputraa/RUNG/commit/52e87274a96d57cc78938c0d5ca7fefb41be03c6) dikonfirmasi di main. [Pratinjau](https://rung-r17-preview-7r1vvwluf-rung10.vercel.app/) lulus 5 rute sebelum dialihkan ke [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/). Di alamat tetap, HTTP 200, 56 versi aset dan isi 8 berkas inti cocok. Saat keluar, 12 rute per lebar (390 dan 1280 px) meminta login. Aset live dengan akun dan penyimpanan simulasi lulus 92 pemeriksaan tampilan serta uji dua mode, jawaban pertama, waktu habis, muat ulang, pengulangan ITP dan hasil tunggal. Tidak memakai kredensial produksi atau HP fisik.
+
 ### R27 Reading Corner
 
 - [ ] **Temuan R26A** — Beri penunjuk paragraf bukti untuk setiap jawaban dan bedakan identifikasi fakta, pendapat, judul serta inferensi pada bacaan Academic dan GT.
