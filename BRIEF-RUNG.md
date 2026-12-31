@@ -601,6 +601,10 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Desain dan build** — [Panduan alur React](docs/R02-jalur-belajar.md#dari-beranda-ke-latihan) dan [Figma](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=255-14880) sinkron untuk HP, tablet dan desktop di dua tema. Layar 02 dan 40 mempertahankan ID lama. Layar 82–86 mencontohkan pencarian dan latihan. Dari 42 frame, 550 interaksi terperiksa termasuk 192 sambungan yang disetel. Build lokal di port 4190 memberi HTTP 200 dan HTML sesuai hasil build.
 
+**31 Desember 2026 · R26, tema dan tata letak** — Di versi sebelumnya, panel *Parts of speech* dan *Simulasi TOEFL ITP* berwarna putih dalam mode gelap. [Aturan layar](src/ui/modules.css) menyamakan warna materi, catatan, soal, audio, jawaban, pembahasan, hasil, dialog dan pesan status dengan tema aktif. Batas kiri dan kanan halaman mengikuti header. Aturan hanya berlaku di layar, kertas A4 tetap putih.
+
+**Bukti regresi** — [Uji Chrome](tests/theme-layout.mjs) lulus 552 pemeriksaan tampilan dan geometri termasuk 25 materi, alur soal, pemuatan, hasil kosong, kegagalan audio dan katalog. Matriks utama memakai 320, 360, 390, 430, 757 dan 1280 px di kedua tema. Kasus tambahan memakai 390 dan 1280 px. Lulus juga `materials`, `bank-catalog`, `test:pra25` (11.000 ID, 140 jawaban ITP, dua akun lokal), `test:r25`, `test:kamus-theme` dan `npm run build`. HP diuji lewat simulasi sentuh di Chrome.
+
 ### R27 Reading Corner
 
 **Hasil yang dicari** — Pelajar membaca sesuai tingkat, memahami konteks, dan menyimpan kosakata tanpa kehilangan posisi baca.

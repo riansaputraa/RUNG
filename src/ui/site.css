@@ -1,4 +1,4 @@
-/* Keep readable paper and the old palette inside interactive module boundaries. */
+/* Base palette for legacy components. Screen overrides live in modules.css. */
 .classic,dialog,#toast,#account-status {
   --ink:#202139;--muted:#535b77;--violet:#5839c1;--line:#e6e7f0;
   color-scheme:light
@@ -61,25 +61,6 @@ main.classic{margin-top:24px;margin-bottom:36px;max-width:1160px}
   .classic .grammar-form td{padding-top:3px;border-top:0}
   .classic .grammar-fix :is(strong,del){display:block;margin:0}
 }
-@media screen{
-  main.classic:has(.grammar-rule){
-    color-scheme:inherit;--ink:inherit;--muted:inherit;--line:inherit;--violet:inherit;
-    --light:var(--tint);--soft:var(--tint);--accent:var(--action);
-    color:var(--ink);background:none;box-shadow:none;padding-block:0;min-height:0
-  }
-  main.classic:has(.grammar-rule) .s-panel{background:var(--paper);color:var(--ink)}
-  main.classic:has(.grammar-rule) :is(.study-article p,.path-lesson p,.sentence li,.sentence td,.sentence-parts div){color:var(--muted)}
-  main.classic:has(.grammar-rule) :is(.study-btn,textarea){background:var(--solid);border-color:var(--line);color:var(--violet)}
-  main.classic:has(.grammar-rule) textarea{color:var(--ink)}
-  main.classic:has(.grammar-rule) textarea::placeholder{color:var(--muted);opacity:1}
-  main.classic:has(.grammar-rule) :is(.study-btn,.sentence a):hover{background:var(--tint)}
-  main.classic:has(.grammar-rule) :is(.study-btn.solid,.sentence-tabs [aria-current]){background:var(--action);color:white}
-  main.classic:has(.grammar-rule) :is(.sentence-parts div:first-child,.lesson-feedback:not(:empty):has(p)){background:var(--mint)}
-  main.classic:has(.grammar-rule) :is(.sentence-parts div:first-child span,.lesson-feedback p,.grammar-fix strong){color:var(--positive)}
-  main.classic:has(.grammar-rule) :focus-visible{outline-color:var(--focus)}
-  [data-theme=dark] .classic .grammar-fix del{color:#ffb2bc}
-  .classic .grammar-fix,.classic .study-article:has(.grammar-rule) .s-example{border-color:var(--violet)}
-}
 @media print{.classic .grammar-rule{display:none}}
 .pin{color:var(--muted);flex:none}
 .pin[aria-pressed=true]{color:var(--violet);background:var(--tint)}
@@ -108,7 +89,7 @@ html{scroll-padding-bottom:100px}
   }
   main.classic .account-page :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
   /* Restore side gutters for these panels without overriding the bottom safe area in main.wrap. */
-  main.classic:has(>.catalog,>.account-page){padding-inline:var(--gap)}
+  main.classic:has(>.account-page){padding-inline:var(--gap)}
   main.classic>.catalog .ed-link{min-height:44px}
   :is(.classic,dialog) :focus-visible{outline:3px solid #4323ac;outline-offset:3px}
   :is(.classic,dialog) .search:focus-within,.classic .answer:has(input:focus-visible){
@@ -142,7 +123,6 @@ html{scroll-padding-bottom:100px}
 }
 @media(max-width:1160px){.modern nav a{padding-inline:6px}}
 @media(max-width:720px){
-  main.classic .drill-page>:is(.crumb,.page-intro),main.classic .session:has([data-question^="v"]) .session-title{padding-inline:12px}
   main.classic #answer[data-question^="v"] .question-actions button{scroll-margin-bottom:96px}
   .modern nav a{font-size:clamp(10px,2.7vw,12px);letter-spacing:-.025em}
   .modern .seg.wb-tabs a{min-height:44px}
@@ -465,7 +445,6 @@ html{scroll-padding-bottom:100px}
 .drill-menu button:enabled:hover .number{background:var(--action);color:white}
 @media(max-width:720px){
   .drill-topics{grid-template-columns:minmax(0,1fr)}
-  main.classic:has(>.results){padding-inline:12px}
   main.classic .results .ctas a{min-height:44px;white-space:normal}
   .drill-mixed{padding:16px;gap:10px}
   .drill-mixed strong{font-size:16px}

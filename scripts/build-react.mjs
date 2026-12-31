@@ -27,7 +27,7 @@ export async function buildReact(url,key,out=reactDir){
   writeFileSync(join(out,'react-base.css'),old.slice(0,boundary)+'@scope (:root, .classic) to (.modern) {\n'+old.slice(boundary)+'\n}');
   const glass=read('design/r17a/glass.css').replace(/^@import .*$/m,'');
   const css=[read('design/r17a/tokens.css'),'@scope (:root) to (.classic, dialog, #toast, #account-status) {',
-    glass,'}',read('src/ui/site.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
+    glass,'}',read('src/ui/site.css'),read('src/ui/modules.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
   writeFileSync(join(out,'react-ui.css'),css);
   const index=join(out,'index.html');
   // Resolve the preference before styles load, even on a slow connection.

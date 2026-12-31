@@ -1,0 +1,154 @@
+/* Shared reader, practice and results surfaces. Keep print and the account
+   components in charge of their own palettes. */
+@media screen{
+  :root{
+    --danger:#a42b43;
+    --danger-surface:#ffedf0;
+    --on-action:#fff;
+    --control-line:color-mix(in srgb,var(--muted) 55%,var(--solid))
+  }
+  [data-theme=dark]{
+    --danger:#ffb5c1;
+    --danger-surface:#542638;
+    --control-line:color-mix(in srgb,var(--muted) 62%,var(--solid))
+  }
+
+  /* Same outer edges as the glass header. Only the individual cards have
+     padding, so a full-width card and the section above it always line up. */
+  main.wrap.classic:not(:has(>.account-page,.wb-preview,.v-preview)){
+    width:min(1160px,92%);max-width:1160px;margin:var(--gap) auto 36px;
+    background:transparent;box-shadow:none;min-height:0;padding:0;
+    --card-pad:clamp(16px,2.4vw,26px)
+  }
+  @media (720px < width <= 1180px){
+    main.wrap.classic:not(:has(>.account-page,.wb-preview,.v-preview)){width:94%}
+  }
+  body.page dialog{
+    background:var(--solid);border:1px solid var(--shine);box-shadow:var(--shadow);
+    max-width:calc(100% - 28px);padding:clamp(16px,4vw,28px);margin:auto
+  }
+  body.page dialog::backdrop{background:color-mix(in srgb,#0c0c24 62%,transparent)}
+  body.page #toast,body.page #account-status:not([hidden]){
+    --ink:inherit;--muted:inherit;--violet:inherit;color-scheme:inherit;
+    color:var(--ink);background:var(--solid);box-shadow:var(--shadow);overflow-wrap:anywhere
+  }
+  body.page #account-status:not([hidden]){background:var(--peach);color:var(--orange)}
+  body.page #account-status a{color:inherit}
+
+  /* Preserve native controls, including audio and dialogs, on a theme change. */
+  :is(main.wrap.classic:not(:has(>.account-page,.wb-preview,.v-preview)),body.page dialog){
+    color-scheme:inherit;--ink:inherit;--muted:inherit;--line:inherit;--violet:inherit;
+    --accent:var(--action);--soft:var(--tint);--light:var(--tint);
+    color:var(--ink);overflow-wrap:anywhere;accent-color:var(--action);
+
+    & :is(.panel,.s-panel,.row,.lesson-row){
+      background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:var(--shadow);min-width:0
+    }
+    & :is(.s-panel,.panel.question,.panel.passage,.exam-home .panel,.exam-layout .panel,.panel.finish,.panel.review){
+      padding:var(--card-pad)
+    }
+    & :is(.row,.track-list button):hover{border-color:var(--violet);background:var(--solid)}
+    & :is(.plain,.bookmark,.ctas span,.placement-actions .quiet,.listen-top span,.listen-clock,.exam-flag){color:var(--muted)}
+    & :is(.purple,.plain:hover,.marked,.row-title a:hover,.lesson-row a:hover strong,.exam-link,.link,.listen-script summary){color:var(--violet)}
+    & .marked svg{fill:var(--tint)}
+    & :is(.study-article p,.s-prompt p,.path-lesson p,.lesson p,.lesson blockquote,.passage p,.review p,
+        .placement-card p,.placement-skills small,.exam-intro ul,.exam-story p,.exam-script p,.drill-hint,
+        .drill-modes label,#drill-summary p,.drill-banner p,.v-summary p,.sentence :is(ol,ul,li,table),.sentence-parts div){
+      color:var(--muted)
+    }
+    & :is(.study-term h2,.listen-script button,.drill-context,.feedback p){color:var(--ink)}
+    & :is(.study-note,.placement-skills .practice>b,.s-tag.warm,.grade-again,.b1,.toefl,.exam-section:nth-of-type(3)>span){
+      background:var(--peach);color:var(--orange);border-color:var(--line)
+    }
+    & :is(.s-tag,.grade-known,.b0,.vocab,.placement-skills .good>b,.path-status.mastered,.lesson-feedback:not(:empty):has(p),
+        .exam-live,.exam-grid .filled,.exam-section:nth-of-type(2)>span,.sentence-parts div:first-child){
+      background:var(--mint);color:var(--positive);border-color:var(--line)
+    }
+    & :is(.ielts,.placement-tip){background:var(--ice);color:var(--blue)}
+    & :is(.path-status,.s-tag.read,.placement-skills .limited>b){background:var(--tint);color:var(--muted)}
+    & :is(.grammar,.s-chip,.placement-symbol,.drill-symbol,.exam-entry>span,.exam-section>span,.exam-timer){
+      background:var(--tint);color:var(--violet)
+    }
+    & :is(.v-checked,.lesson-feedback p,.grammar-fix strong,.sentence-parts div:first-child span){color:var(--positive)}
+    & :is(.grammar-fix del,.listen-notice,.b2,.exam-timer.urgent){color:var(--danger)}
+    & :is(.exam-timer.urgent,.b2){background:var(--danger-surface)}
+    & :is(.grammar-fix,.s-example,.drill-context){border-color:var(--violet)}
+    & :is(.study-card,.placement-target,.exam-summary,.study-hero,.drill-banner,.v-focus,.listen-player){
+      background:linear-gradient(130deg,var(--tint),var(--paper));border-color:var(--line);box-shadow:var(--shadow)
+    }
+    & :is(.study-sample,.listen-script){border-color:var(--line)}
+    & :is(.study-card.is-open,.exam-script,.exam-summary>div,.listen-evidence,#drill-summary){
+      background:var(--solid);border-color:var(--line)
+    }
+    & :is(.study-btn,.soft,.filters a,.exam-grid button,.study-card .study-square,.placement-target .soft){
+      color:var(--violet);background:var(--solid);border-color:var(--line);min-height:44px
+    }
+    & :is(.study-btn,.soft,.filters a,.sentence a,.exam-grid button,.track-list button,.placement-actions .quiet):hover:enabled,
+    & :is(a.study-btn,a.soft,.filters a,.sentence a):hover,& .listen-script button:is(:hover,.speaking){
+      background:var(--tint);color:var(--violet);border-color:var(--violet)
+    }
+    & :is(.study-btn.solid,.primary,.filters [aria-current],.sentence-tabs [aria-current],.listen-toggle,.exam-grid [aria-current=step]){
+      background:var(--action);color:var(--on-action);border-color:transparent
+    }
+    & :is(.study-btn.solid,.primary,.listen-toggle):not(:disabled):hover{
+      background:color-mix(in srgb,var(--action) 85%,black);color:var(--on-action)
+    }
+    & :is(.study-btn,.btn,.plain,.v-back,.exam-link){min-height:44px;white-space:normal}
+    & :is(.btn,.study-btn){max-width:100%;text-align:center;line-height:1.45}
+    & :is(.search,textarea,select,input:not([type=radio],[type=checkbox],[type=range]),#settings input,#settings select){
+      color:var(--ink);background:var(--solid);border-color:var(--control-line);min-width:0;max-width:100%
+    }
+    & :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+    & .search input{background:transparent}
+    & :is(.search:focus-within,.listen-wave:focus-within,.answer:has(input:focus-visible),.exam-question label:has(:focus-visible),:focus-visible){
+      outline:3px solid var(--focus);outline-offset:2px
+    }
+    & .search input:focus-visible{outline:none}
+    & :is(.meter,.exam-meter,.answer b,.exam-question label span){background:var(--tint)}
+    & .ring{background:conic-gradient(color-mix(in srgb,var(--violet) 60%,var(--action)) var(--pct),var(--tint) var(--pct))}
+    & .ring:before{background:var(--solid)}
+    & .ring b{color:var(--violet)}
+    & :is(.answer,.exam-question label){border-color:var(--control-line);min-width:0}
+    & :is(.answer,.exam-question label):is(:has(input:checked:enabled),:has(input:enabled):hover){
+      background:var(--tint);border-color:var(--violet)
+    }
+    & :is(.answer:has(input:checked:enabled) b,.exam-question label:has(:checked) span){
+      background:var(--action);color:var(--on-action)
+    }
+    & :is(.right,.wrong){background:var(--state-bg);color:var(--state-fg);border-color:var(--state-fg)}
+    & .right{--state-bg:var(--mint);--state-fg:var(--positive)}
+    & .wrong{--state-bg:var(--danger-surface);--state-fg:var(--danger)}
+    & :is(.answer.right,.answer.wrong) b{background:var(--solid);color:inherit}
+    & :is(.review .i-circle-check,.review .correct,.exam-explain summary .right){color:var(--positive)}
+    & :is(.review .i-circle-x,.review .incorrect){color:var(--danger)}
+    & .exam-explain summary span{color:var(--orange)}
+    & .exam-grid button:disabled{color:var(--muted);background:var(--solid)}
+    & .exam-grid .filled:not([aria-current]){color:var(--positive);background:var(--mint)}
+    & .exam-grid .flagged{border-color:var(--orange)}
+    & .exam-flag[aria-pressed=true]{background:var(--peach);color:var(--orange);border-color:var(--orange)}
+
+    & :is(.study-split,.study-aside,.work,.columns,.exam-layout,.session-title,.exam-top,.exam-line,.study-line,.study-actions,.ctas,.study-head,.hit,.row)>*{min-width:0}
+    & :is(.study-line,.session-title,.exam-line,.exam-live,.exam-actions,.question-actions,.ctas,.section-head){flex-wrap:wrap}
+    & :is(.session-title,.study-line)>.btn,& .exam-timer{flex:none}
+    & :is(audio,video,img){max-width:100%}
+    & :is(.session-title,.study-line) h1{overflow-wrap:anywhere}
+    & :is(.exam-question label,.answer,.review summary,.hit)>svg{flex:none}
+    & .study-aside textarea{display:block;margin-bottom:8px}
+  }
+  @media(max-width:900px){
+    main.classic .exam-top{background:var(--solid);padding:12px;border-radius:var(--control);gap:8px}
+  }
+  @media(max-width:600px){
+    main.classic :is(.session-title,.exam-line,.question-actions,.ctas){gap:10px}
+    main.classic :is(.session-title,.exam-line,.question-actions,.ctas,.study-actions) .btn{padding-inline:12px}
+    main.classic .session-title>div{flex:1 1 155px}
+    main.classic .exam-timer{padding:8px}
+    main.classic .exam-summary div{white-space:normal}
+    main.classic .exam-actions button{flex:1 1 105px}
+    main.classic .exam-flag{min-height:44px}
+    main.classic .question-actions .btn{width:100%}
+    main.classic .lesson-link{margin-top:12px}
+    main.classic .study-line:has(.sentence-actions) .study-actions{gap:6px}
+    main.classic .study-line:has(.sentence-actions) .study-btn{padding-inline:6px}
+  }
+}
