@@ -23,7 +23,7 @@
 | Prioritas 1 · Migrasi setelah R17A | [R17 Bangun website dengan React dan Supabase](#r17-bangun-website-dengan-react-dan-supabase) |
 | Prioritas 2 · Kualitas dan keandalan | [R19 Audit UI dan UX](#r19-audit-ui-dan-ux) → [R20 Validasi akurasi Kamus](#r20-validasi-akurasi-kamus) → [R21 Penyempurnaan bank soal](#r21-penyempurnaan-bank-soal) → [R22 Optimalisasi performa](#r22-optimalisasi-performa) → [R23 Keamanan dan pengelolaan data](#r23-keamanan-dan-pengelolaan-data) → [R23A Beranda ringkas dan alur setelah masuk](#r23a-beranda-ringkas-dan-alur-setelah-masuk) → [R24 Pengujian lintas perangkat](#r24-pengujian-lintas-perangkat) |
 | Audit sebelum R25 | [R24A Pra-R25 · Audit akses dan alur belajar](#r24a-pra-r25--audit-akses-dan-alur-belajar) |
-| Prioritas 3 · Materi pembelajaran | [R25 Kurikulum bahasa Inggris lengkap](#r25-kurikulum-bahasa-inggris-lengkap) → [R26 Grammar Book](#r26-grammar-book) → [R27 Reading Corner](#r27-reading-corner) → [R28 Listening Library](#r28-listening-library) |
+| Prioritas 3 · Materi pembelajaran | [R25 Kurikulum bahasa Inggris lengkap](#r25-kurikulum-bahasa-inggris-lengkap) → [R26 Grammar Book](#r26-grammar-book) → [R26A Audit standar TOEFL & IELTS](#r26a-audit-standar-toefl--ielts) → [R27 Reading Corner](#r27-reading-corner) → [R28 Listening Library](#r28-listening-library) |
 | Prioritas 4 · Kenyamanan dan pengelolaan | [R29 Mode gelap dan personalisasi](#r29-mode-gelap-dan-personalisasi) → [R30 Mode offline dan PWA](#r30-mode-offline-dan-pwa) → [R31 Pencarian global](#r31-pencarian-global) → [R32 Kamus personal lanjutan](#r32-kamus-personal-lanjutan) → [R33 Masukan dan pelaporan bug](#r33-masukan-dan-pelaporan-bug) → [R34 Dasbor admin lanjutan](#r34-dasbor-admin-lanjutan) |
 | Prioritas 5 · Praktik dan ujian | [R35 Pronunciation Practice](#r35-pronunciation-practice) → [R36 Writing Practice](#r36-writing-practice) → [R37 Speaking Practice](#r37-speaking-practice) → [R38 Simulasi ujian lanjutan](#r38-simulasi-ujian-lanjutan) |
 | Prioritas 6 · Rilis | [R39 Persiapan peluncuran publik](#r39-persiapan-peluncuran-publik) |
@@ -609,7 +609,26 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Figma** — 17 layar × 3 ukuran × 2 tema diperbarui pada frame lama. 264 interaksi diperiksa, termasuk [Parts of speech](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=169-1468) dan [Simulasi ITP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=188-2090). Keduanya dibandingkan dengan tampilan Chrome. Nomor dan alur tetap.
 
+### R26A Audit standar TOEFL & IELTS
+
+**Hasil yang dicari** — Pelajar tahu perbedaan latihan umum, latihan keterampilan dan simulasi, serta kapan jawaban akan dibahas. Hasil belajar terbantu terpisah dari hasil tes.
+
+- [x] Catat acuan resmi ETS ITP, iBT sejak Januari 2026, IELTS Academic dan General Training beserta rubrik, keterampilan, tugas, tingkat, waktu, jumlah, skor dan aturan audio.
+- [x] Petakan seluruh materi dan 11.000 variasi ke latihan umum atau jenis tugas yang relevan. Periksa sumber, izin, batas R15 dan konten eksternal. Prioritaskan kesenjangan untuk R27, R28 dan R35–R38.
+- [x] Validasi seluruh variasi secara otomatis. Selesaikan sampel berlapis per jenis dan templat tanpa melihat kunci. Periksa pembahasan, bukti bacaan, audio dan kesulitan. Perbaiki temuan terverifikasi dan laporkan batas cakupan.
+- [x] Beri pilihan sebelum latihan. Mode Belajar tanpa waktu, langsung kunci pilihan pertama dan tampilkan pembahasan. Mode Tes memakai batas waktu dan menahan kunci hingga selesai. Tryout hanya Mode Tes sesuai aturan waktu dan audio format yang tersedia.
+- [x] Tampilkan soal keliru dan kosong, pilihan pengguna, kunci, penjelasan, bukti serta alasan pengecoh bila tersedia. Bisa mengulang kesalahan tanpa menu Review. Simpan satu hasil berlabel per sesi dan pisahkan nilai tes dari latihan terbantu.
+- [x] Uji benar, salah, kosong, batas waktu, muat ulang, lanjut draf, privasi jawaban dan progres per akun tanpa duplikat. Cek tema serta navigasi HP, tablet dan desktop, lalu sinkronkan Figma.
+
+**31 Desember 2026 · R26A lokal** — [Matriks, sumber, izin dan bukti](docs/R26A-audit-ujian.md). 25 materi dan 11.000 variasi dipetakan, 150/150 sampel tanpa kunci cocok. Mode Belajar langsung membahas pilihan pertama. Mode Tes menyimpan tenggat dan menunda pembahasan. Tryout hanya Mode Tes. Pengulangan soal salah dan kosong tersedia pada soal internal. iBT dan IELTS eksternal tetap memakai evaluasi mandiri. RUNG tidak mengendalikan kunci atau audio di situs pihak ketiga.
+
+**Bukti uji** — `npm run test:r26a` lulus 13 tes data, 564 pemeriksaan tampilan dan [skenario dua mode](tests/practice-modes.mjs). Uji akun lokal Pra-R25 dan R25 serta katalog lulus. Pemulihan setelah login dan muat ulang, ITP 140 jawaban, pemisahan nilai dan hasil tunggal diperiksa. Tidak ada penilaian ahli, pengujian HP fisik atau rilis R26A.
+
+**Figma** — 186 frame dalam dua tema dan tiga ukuran diperbarui, termasuk [pilihan mode](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=265-3882) dan [contoh Mode Tes](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=265-3473). 28 frame memakai tata letak terang terbaru dengan palet gelap dari frame HP setelah dua kiriman kedaluwarsa. 456 tujuan klik diperiksa tanpa tautan putus. Pilihan Indra pada layar 20 disambungkan ke pembahasan 21 pada keenam profil. Perbandingan visual dilakukan pada sampel.
+
 ### R27 Reading Corner
+
+- [ ] **Temuan R26A** — Beri penunjuk paragraf bukti untuk setiap jawaban dan bedakan identifikasi fakta, pendapat, judul serta inferensi pada bacaan Academic dan GT.
 
 **Hasil yang dicari** — Pelajar membaca sesuai tingkat, memahami konteks, dan menyimpan kosakata tanpa kehilangan posisi baca.
 
@@ -622,6 +641,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 - [ ] **Uji** — Simpan *by heart* dua kali dari kutipan yang sama. Pastikan hanya ada satu entri. Buka kutipan dari Kata saya, kembali ke paragraf asal, lalu periksa posisi baca, jawaban, dan penanda soal setelah muat ulang.
 
 ### R28 Listening Library
+
+- [ ] **Temuan R26A** — Sediakan audio orisinal atau berizin beserta transkrip, penanda bukti, aturan pemutaran per format dan uji pemulihan audio.
 
 **Hasil yang dicari** — Pelajar bisa berlatih memahami berbagai penutur dan menemukan bagian yang sulit didengar.
 
@@ -686,6 +707,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 ### R35 Pronunciation Practice
 
+- [ ] **Temuan R26A** — Uji keterpahaman dan ketepatan pengulangan dengan sampel berizin dan rujukan penilai, tanpa mengonversi pelafalan menjadi skor resmi.
+
 **Hasil yang dicari** — Pelajar bisa mendengar contoh, merekam pelafalannya, lalu mengenali bagian yang perlu diulang.
 
 - [ ] Sediakan contoh bunyi, kata, dan kalimat di Belajar yang terhubung ke Kamus. Tampilkan IPA, tekanan suku kata, dan pasangan bunyi yang sering tertukar.
@@ -693,6 +716,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 - [ ] **Uji** — Bandingkan *ship* dan *sheep*. Coba izin diterima, ditolak, serta perangkat tanpa mikrofon. Periksa pemutaran, penghapusan, dan kemampuan melanjutkan latihan.
 
 ### R36 Writing Practice
+
+- [ ] **Temuan R26A** — Pisahkan rubrik iBT per tugas dan IELTS Academic/GT, termasuk surat, deskripsi visual serta bobot Task 2. Uji terhadap contoh yang dinilai penguji.
 
 **Hasil yang dicari** — Pelajar memahami alasan suatu koreksi dan bisa membandingkan tulisan sebelum serta sesudah revisi.
 
@@ -702,6 +727,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 ### R37 Speaking Practice
 
+- [ ] **Temuan R26A** — Bedakan pengulangan dan wawancara iBT dari tiga bagian Speaking IELTS. Bandingkan hasil antarpenilai dengan contoh yang diizinkan.
+
 **Hasil yang dicari** — Pelajar berlatih menanggapi lawan bicara dalam percakapan dengan beberapa giliran.
 
 - [ ] Siapkan skenario kegiatan harian, kampus, wawancara, dan pekerjaan. Cantumkan peran, tujuan percakapan, tingkat kesulitan, serta contoh tanggapan.
@@ -709,6 +736,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 - [ ] **Uji** — Selesaikan percakapan kampus dan wawancara. Hentikan sesi di tengah, lanjutkan, dan ulangi satu jawaban. Periksa urutan giliran, penghapusan rekaman, dan ringkasan latihan di Progres.
 
 ### R38 Simulasi ujian lanjutan
+
+- [ ] **Temuan R26A** — Sediakan formulir orisinal lengkap per format, termasuk GT. Uji waktu, aturan audio, bukti jawaban, kendali kunci, variasi pengecoh dan kalibrasi. Jangan klaim adaptivitas atau konversi resmi tanpa validasi.
 
 **Hasil yang dicari** — Pelajar bisa berlatih dengan beberapa paket TOEFL ITP serta simulasi lengkap TOEFL iBT dan IELTS sesuai format pilihan.
 

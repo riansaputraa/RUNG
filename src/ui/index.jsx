@@ -41,6 +41,7 @@ function show(page,param,cat){
   return true;
 }
 
+import {training} from './training.js';
 // Browsers without scoped styles can still load their saved answers and sign in.
 if(!window.CSSScopeRule){
   document.querySelector('link[href^="./react-base.css"]').href='./style.css';
@@ -54,6 +55,7 @@ if(!window.CSSScopeRule){
   startNavigation();
   globalThis.rungUI=Object.assign(navigationState,{
     grammarBook,
+    training,
     show,
     header(links,active){
       bar??=createRoot(document.getElementById('header'));

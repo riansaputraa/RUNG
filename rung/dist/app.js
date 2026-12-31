@@ -344,17 +344,19 @@ function saveDraft(id){
   else if(practiceStore(id)!==db)study.savePractice();
   else save();
 }
-function workout(id){
+function workout(id,training){
   const drill=id==='drill', check=lessonChecks.get(id), retry=id===mistakeBook.id;
   const focus=recommendations.get(id);
   const targeted=drill||check||retry||focus||id===listening.id;
   if(!draftFor(id)) {
+    if(globalThis.rungUI&&!training)return rungUI.training.intro(id);
     const drafts=practiceStore(id).drafts;
     if(editorial?.get(id)){
       (db.contentVersions??={})[id]=editorial.get(id).record;
       editorial.restore(db.contentVersions);
     }
     drafts[id]={pack:id,order:check?lessonChecks.pick(check.lesson):questionSet(id),answers:[],index:0,started:Date.now()};
+    if(training)rungUI.training.configure(drafts[id],training);
     if(check||id===listening.id){
       const format=location.hash.split('/')[2];
       const fromPath=check&&trackLessons().some(l=>l.id===check.lesson);
@@ -375,12 +377,13 @@ function workout(id){
     (check||id==='daily')?'#bank/drill':(focus||audio)?'#bank/paket':'#bank/'+p.cat;
   const title=focus?(a.focus||'Perbaiki jawabanmu'):retry?lesson.title:drill?p.title:titleFor(id,a);
   const chosen=a.answers[i];
-  const checked=chosen!==undefined;
+  const test=a.training==='test';
+  const checked=!test&&chosen!==undefined;
   const selected=checked?chosen:a.pending;
   const ok=correct(a,i);
   const text=p.passage?`<details class="panel passage" open><summary>${ico('book-open-text')} Teks bacaan ${ico('chevron-down',18)}</summary><div lang="en">${p.passage.map(s=>`<p>${s}</p>`).join('')}</div></details>`:'';
   return `<div class="session ${audio?'listening-session':text?'reading':'narrow'}">
-    <div class="session-title"><div><span class="purple">${heading}</span><h1>${escapeHTML(title)}</h1></div>
+    <div class="session-title"><div><span class="purple">${heading}${a.training?' · '+rungUI.training.modeLabel(a):''}</span>${test?'<strong class="exam-timer" role="timer" aria-label="Sisa waktu" data-countdown></strong>':''}<h1>${escapeHTML(title)}</h1></div>
       <a class="btn soft" href="${exitUrl}">Simpan & keluar</a></div>
     <div class="meter"><span style="width:${a.answers.length*100/a.order.length}%"></span></div>
     <div class="work">${audio?listening.player(a):text}<article class="panel question">
@@ -390,25 +393,22 @@ function workout(id){
       <form id="answer" data-question="${q.id}"><fieldset ${checked?'disabled':''}><legend lang="en">${questionText(q)}</legend>
         ${q.options.map((v,n)=>{
           const state=checked?(n===q.answer?'right':n===chosen?'wrong':''):'';
-          return `<label class="answer ${state}"><input type="radio" name="option" value="${n}" required ${selected===n?'checked':''}><b>${'ABCD'[n]}</b><span lang="en">${escapeHTML(v)}</span>${state?ico(state==='right'?'circle-check':'circle-x'):''}</label>`
+          return `<label class="answer ${state}"><input type="radio" name="option" value="${n}" ${test?'':'required'} ${selected===n?'checked':''}><b>${'ABCD'[n]}</b><span lang="en">${escapeHTML(v)}</span>${state?ico(state==='right'?'circle-check':'circle-x'):''}</label>`
         }).join('')}
       </fieldset>
       ${checked?`<div class="feedback ${ok?'right':'wrong'}" role="status"><strong>${ok?'Jawabanmu benar!':'Jawaban yang tepat adalah '+ 'ABCD'[q.answer]+'.'}</strong><p>${escapeHTML(q.why)}</p>${audio?listening.evidence(q):''}</div>`:''}
       <div class="question-actions">
-        <button type="submit" class="btn primary" ${selected===undefined?'disabled':''}>${checked?(i+1===a.order.length?'Lihat hasil':'Soal berikutnya'):'Cek jawaban'}</button>
+        ${a.training==='learn'&&!checked?'<small>Pilih jawaban untuk melihat pembahasan.</small>':
+          `<button type="submit" class="btn primary" ${!test&&selected===undefined?'disabled':''}>${test?(i+1===a.order.length?'Selesaikan tes':selected===undefined?'Lewati soal':'Berikutnya'):checked?(i+1===a.order.length?'Lihat hasil':'Soal berikutnya'):'Cek jawaban'}</button>`}
       </div></form>
-      ${practiceSource(p,q,targeted,checked)}
+      ${test?'':practiceSource(p,q,targeted,checked)}
     </article></div></div>`;
 }
-function respond(form) {
-  const id=route()[1], drill=id==='drill', a=draftFor(id);
-  if(!a)return;
-  const i=a.index;
-  if(a.answers.length===i){
-    const n=new FormData(form).get('option');
-    if(n===null)return;
+function recordAnswer(a,n){
+    const id=a.pack;
     delete a.pending;
-    a.answers.push(Number(n));
+    a.answers.push(n);
+    if(n===-1)return;
     const day=dateKey();
     // Stable per-attempt counters allow two devices to contribute on the same day.
     a.started??=Date.now();
@@ -417,8 +417,25 @@ function respond(form) {
     counts[attemptId]=(counts[attemptId]||0)+1;
     if(!db.dates[day])(db.practiceDays??={})[day]??=false;
     db.dates[day]=(db.dates[day]||0)+1;
-    if(drill||practiceStore(id)!==db)saveDraft(id);
-    save();
+}
+function respond(form){
+  const id=route()[1],a=draftFor(id);
+  if(!a||!form.isConnected)return;
+  if(globalThis.rungUI?.training.expired(a))return rungUI.training.timeout(a);
+  const i=a.index;
+  if(a.answers.length===i){
+    const n=new FormData(form).get('option');
+    if(n===null&&a.training!=='test')return;
+    recordAnswer(a,n===null?-1:Number(n));
+    if(a.training==='test'){
+      if(i+1===a.order.length)return completePractice(a);
+      a.index++;
+      saveDraft(id);
+      if(practiceStore(id)!==db||id==='drill')save();
+      return render();
+    }
+    saveDraft(id);
+    if(practiceStore(id)!==db||id==='drill')save();
     const scroller=$('.passage div');
     const pos=scroller?.scrollTop;
     const open=$('.passage')?.open;
@@ -444,10 +461,14 @@ function respond(form) {
       $('.passage').open=false;
       $('.passage').scrollIntoView({block:'start'});
     }
-  } else {
+  } else completePractice(a);
+}
+function completePractice(a,show=true){
+    const id=a.pack,drill=id==='drill';
+    if(draftFor(id)!==a)return;
     const count=a.answers.filter((_,n)=>correct(a,n)).length;
-    const result={...a,kind:'practice',score:Math.round(100*count/a.order.length),time:Date.now()};
-    (db.practiceDays??={})[dateKey(0,result.time)]=true;
+    const result={...a,kind:'practice',score:Math.round(100*count/a.order.length),time:a.timedOut?a.end:Date.now()};
+    if(a.answers.some(n=>n>=0))(db.practiceDays??={})[dateKey(0,result.time)]=true;
     if(drill||practiceStore(id)!==db)save();
     if(drill)drilling.finish(result);
     else {
@@ -456,8 +477,7 @@ function respond(form) {
       delete store.drafts[id];
       saveDraft(id);
     }
-    location.replace('#hasil/'+result.time);
-  }
+    if(show)location.replace('#hasil/'+result.time);
 }
 function courseResult(check,course,retry) {
   const current=course.steps.find(step=>step.id===check.lesson);
@@ -490,9 +510,9 @@ function results(a) {
   return `<div class="narrow results"><section class="panel finish">
     <div class="ring" style="--pct:${a.score}%"><b>${a.score}%</b></div>
     <h1>${count===a.answers.length?'Sempurna!':'Latihan selesai!'}</h1>
-    <p>${practiceLabel(a.pack)} · ${escapeHTML(titleFor(a.pack,a))}${record?' · v'+record.revision:''}</p>
+    <p>${a.training?rungUI.training.modeLabel(a)+' · ':''}${a.timedOut?'Waktu habis · ':''}${practiceLabel(a.pack)} · ${escapeHTML(titleFor(a.pack,a))}${record?' · v'+record.revision:''}</p>
     <p>${count} dari ${a.answers.length} jawaban benar</p>
-    <div class="ctas">${actions}</div>
+    <div class="ctas">${globalThis.rungUI&&count<a.answers.length&&(!record||activeVersion(a.pack))?'<button class="btn soft" data-repeat-errors>Ulangi yang salah atau kosong · '+(a.answers.length-count)+'</button>':''}${actions}</div>
   </section>
   ${a.pack==='drill'?'':'<div class="study-actions"><a class="btn soft" href="#bank">Bank Soal</a></div>'}
   <h2>Pembahasan</h2>
@@ -501,8 +521,9 @@ function results(a) {
     const [p,q]=at(a,i);
     const good=correct(a,i);
     return `<details class="panel review" data-number="${i+1}" ${globalThis.rungUI||!good?'open':''}><summary>${ico(good?'circle-check':'circle-x')}<span>${i+1}. ${questionText(q)}</span>${ico('chevron-down',17)}</summary>
+      ${p.passage?`<details class="reading-evidence"><summary>Teks bacaan</summary>${p.passage.map(t=>`<p lang="en">${t}</p>`).join('')}</details>`:''}
       ${contentAudio(p,true)}
-      <p class="review-answer ${good?'correct':'incorrect'}">${good?'Jawaban benar':'Jawabanmu salah ·'} <strong>${escapeHTML(q.options[selected])}</strong>${good?' · Pilihanmu tepat.':''}</p>
+      <p class="review-answer ${good?'correct':'incorrect'}">${good?'Jawaban benar':selected===-1?'Tidak dijawab ·':'Jawabanmu salah ·'} <strong>${selected===-1?'Kosong':escapeHTML(q.options[selected])}</strong>${good?' · Pilihanmu tepat.':''}</p>
       ${good?'':`<p>Jawaban benar <strong>${escapeHTML(q.options[q.answer])}</strong></p>`}
       <p class="review-reason">${escapeHTML(q.why)}</p>${p.id===listening.id?listening.evidence(q):questionLesson(q)}</details>`
   }).join('')}</div>`;
@@ -561,7 +582,7 @@ function route(){
   const [page,param]=location.hash.slice(1).split('/');
   return [page||'beranda',param||''];
 }
-function render(keep=false){
+function render(keep=false,training){
   // A second storage event can arrive between clearing this account and reloading.
   if(!main.isConnected)return;
   // Authorize every hash transition before resolving any route or restoring drafts.
@@ -595,6 +616,7 @@ function render(keep=false){
   if(section==='belajar'&&location.hash.split('/')[2]==='hafal')
     history.replaceState(null,'','#bank/hafalan/'+detail);
   itpView.advance();
+  globalThis.rungUI?.training.closeExpired();
   account?.unmount();
   if(modal.open)modal.close();
   const [page,param]=route();
@@ -673,7 +695,7 @@ function render(keep=false){
     main.innerHTML=progress(attempts);
     dashboardView.mount(attempts);
   }
-  else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||recommendations.get(param)||lessonChecks.get(param)||fixedPacks.includes(byId(param))||editorial?.get(param)?.questions.length))main.innerHTML=workout(param);
+  else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||recommendations.get(param)||lessonChecks.get(param)||fixedPacks.includes(byId(param))||editorial?.get(param)?.questions.length))main.innerHTML=workout(param,training);
   else if(page==='hasil'&&h)main.innerHTML=results(h);
   else if(page==='beranda')main.innerHTML=home();
   else main.innerHTML=`<section class="panel empty"><h1>Halaman tidak ditemukan</h1>
@@ -681,6 +703,7 @@ function render(keep=false){
     <a href="#beranda" class="btn primary">Kembali ke Beranda</a></section>`;
   listeningPlayer.mount();
   itpView.mount(page);
+  globalThis.rungUI?.training.mount(page,param);
   document.title=(page==='beranda'?'Belajar Bahasa Inggris':$('main h1')?.textContent||'Belajar Bahasa Inggris')+' · Rung';
   if(!keep){
     main.focus({preventScroll:true});
@@ -712,6 +735,12 @@ document.addEventListener('click',e=>{
   }
   if(modal.open&&e.target.closest('a'))modal.close();
   if(!button)return;
+  if(button.dataset.training)return render(false,button.dataset.training);
+  if(button.hasAttribute('data-repeat-errors')){
+    const a=allAttempts().find(a=>String(a.time)===route()[1]);
+    if(a)rungUI.training.repeat(a);
+    return;
+  }
   if(button.hasAttribute('data-clear-search')){
     const search=$('main .controls input');
     search.value='';
@@ -767,10 +796,13 @@ document.addEventListener('input',e=>{
   if(e.target.matches('#answer input[name=option]:checked')){
     const id=route()[1], draft=draftFor(id);
     if(draft&&draft.answers.length===draft.index){
+      if(globalThis.rungUI?.training.expired(draft))return rungUI.training.timeout(draft);
+      if(draft.training==='learn')return respond(e.target.form);
       draft.pending=Number(e.target.value);
       saveDraft(id);
       const submit=$('#answer [type=submit]');
       submit.disabled=false;
+      if(draft.training==='test'&&draft.index<draft.order.length-1)submit.textContent='Berikutnya';
       if(id==='drill'&&globalThis.rungUI&&innerWidth<=720&&submit.getBoundingClientRect().top<innerHeight){
         submit.scrollIntoView({block:'nearest'});
       }

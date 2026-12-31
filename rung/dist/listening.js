@@ -89,7 +89,7 @@ const listening=(()=>{
         <select aria-label="Kecepatan audio">${rules.rates.map(rate=>`<option value="${rate}" ${rate===1?'selected':''}>${String(rate).replace('.',',')}×</option>`).join('')}</select>
       </div>
       <div class="listen-notice" role="status"><span>Memuat audio…</span> <button type="button" hidden>Coba lagi</button></div>
-      ${rules.transcript?`<details class="listen-script">
+      ${rules.transcript&&(attempt.training!=='test'||attempt.time)?`<details class="listen-script">
         <summary>${ico('text-quote',18)} Transkrip percakapan ${ico('chevron-down',17)}</summary>
         ${lines.map(({start,speaker,text},i)=>`<button type="button" data-cue="${i}" disabled>
           <b>${ico('play',13)} ${stamp(start)}</b><span lang="en"><strong>${speaker}</strong>${escapeHTML(text)}</span>

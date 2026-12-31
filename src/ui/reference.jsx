@@ -2,7 +2,7 @@ import {useLayoutEffect,useState} from 'react';
 import {ChapterPractice} from './course.jsx';
 import {Classic,Go,Heading,Icon,Item} from './shared.jsx';
 
-import {Guided,SkillMenu,Tryouts,guidedTitle,exams} from './practice.jsx';
+import {Guided,SkillMenu,Tryouts,guidedTitle,exams,ModeChoice} from './practice.jsx';
 
 function Lookup(){
   // The offline index and its result list are shared with the printable dictionary.
@@ -103,7 +103,9 @@ function QuickPractice(){
   </div>;
 }
 
+import {modeLabel} from './training.js';
 function DrillMenu(){
+  const [training,setTraining]=useState('learn');
   const {topics,levels}=drillBank;
   const [count,setCount]=useState('10');
   const [level,setLevel]=useState('up');
@@ -122,7 +124,7 @@ function DrillMenu(){
     if(!Number(level)||q.level===Number(level))byTopic.get(q.topic).size++;
   }
   function begin(topic){
-    if(valid)drilling.start({track:'',topic,level,count:total,mode:'fresh',mixed:!topic});
+    if(valid)drilling.start({track:'',topic,level,count:total,mode:'fresh',mixed:!topic},training);
   }
   return <div className="drill-menu">
     {draft&&<div className="glass drill-resume"><Item to="latihan/drill" icon="play" title="Lanjut drilling"
@@ -141,6 +143,7 @@ function DrillMenu(){
         </div>
       </details>
     </div>
+    <ModeChoice value={training} set={setTraining} minutes={valid?total:null}/>
     {!valid&&<p role="alert">Masukkan jumlah soal dari 1 sampai 100.</p>}
     <button className="glass drill-mixed" data-topic="" disabled={!valid} onClick={()=>begin('')}>
       <span className="badge"><Icon name="layers" size={24}/></span>
@@ -184,22 +187,22 @@ export function Bank({param,cat}){
 }
 
 const stamp=time=>time?new Date(time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
-const modeName=a=>a.pack==='drill'?'Drilling':a.pack===listening.id?'Listening':practiceLabel(a.pack);
+const modeName=a=>(a.pack==='drill'?'Drilling':a.pack===listening.id?'Listening':practiceLabel(a.pack))+(a.training?' · '+modeLabel(a):'');
 function sessionRows(attempts){
-  const rows=attempts.map(a=>({time:a.time,type:modeName(a),title:titleFor(a.pack,a),score:a.score+'%',to:'hasil/'+a.time}));
+  const rows=attempts.map(a=>({time:a.time,type:modeName(a),timedOut:a.timedOut,title:titleFor(a.pack,a),score:a.score+'%',to:'hasil/'+a.time}));
   const exam=db.itpExam||{};
   for(const a of [...(exam.history||[]),...(exam.draft?[exam.draft]:[])]){
     const indices=a.only==null?[0,1,2]:[a.only];
     const right=indices.reduce((n,i)=>n+itpExam.stats(a,i).right,0);
-    const total=indices.reduce((n,i)=>n+itpExam.sections[i].count,0);
-    rows.push({time:a.time||a.started,type:a.only==null?'Tryout':'Keterampilan',
+    const total=a.subset?.length||indices.reduce((n,i)=>n+itpExam.sections[i].count,0);
+    rows.push({time:a.time||a.started,type:(a.only==null?'Tryout':'Keterampilan')+' · '+(a.training==='learn'?'Mode Belajar':'Mode Tes'),
       title:'TOEFL ITP'+(a.only==null?'':' · '+itpExam.sections[a.only].name),
       score:a.time?right+'/'+total+' benar':a.answers.filter(v=>v!==null).length+'/'+total+' dijawab',
       to:a.time?'simulasi/'+a.started:'simulasi',pending:!a.time,timedOut:a.timeouts?.length>0});
   }
   for(const a of [...(db.guided?.history||[]),...Object.values(db.guided?.drafts||{})]){
     const title=guidedTitle(a);
-    rows.push({time:a.time||a.started,type:a.skill?'Keterampilan':'Tryout',title,
+    rows.push({time:a.time||a.started,type:(a.skill?'Keterampilan':'Tryout')+(a.training?' · '+modeLabel(a):''),title,
       score:a.time?'Evaluasi mandiri':a.results.length+' bagian selesai',
       to:a.time?'progres/'+a.started:'bank/sesi/'+a.exam+(a.skill?'/'+a.skill:''),pending:!a.time});
   }
@@ -207,7 +210,7 @@ function sessionRows(attempts){
   for(const a of drafts){
     if(!a||!a.order?.length||!canReview(a))continue;
     rows.push({time:a.started,type:modeName(a),title:titleFor(a.pack,a),pending:true,
-      score:a.answers.length+'/'+a.order.length+' dijawab',to:'latihan/'+a.pack});
+      score:a.answers.filter(n=>n>=0).length+'/'+a.order.length+' dijawab',to:'latihan/'+a.pack});
   }
   return rows.sort((a,b)=>(b.time||0)-(a.time||0));
 }
@@ -217,23 +220,26 @@ export function Progress({attempts,param}){
   const report=db.guided?.history.find(a=>String(a.started)===param);
   if(report)return <div className="guided">
     <Heading title={guidedTitle(report)}><Go to="progres" kind="small-btn">Semua hasil</Go></Heading>
-    <p>Evaluasi mandiri · {stamp(report.time)}</p>
+    <p>Evaluasi mandiri · {modeLabel(report)} · {stamp(report.time)}</p>
     {report.results.map(r=><section key={r.id} className="glass list">
-      <h2>{r.name}</h2><p>{r.max?r.right+' dari '+r.max+' benar':r.feedback}</p>
+      <h2>{r.name}</h2>{r.timedOut&&<small>Waktu bagian habis</small>}<p>{r.max?r.right+' dari '+r.max+' benar':r.feedback}</p>
       {[r[0],r[1],r[2]].filter(Boolean).map((text,i)=><p key={i}>{text}</p>)}
     </section>)}
   </div>;
-  const avg=attempts.length?Math.round(attempts.reduce((s,h)=>s+h.score,0)/attempts.length):null;
+  const tests=attempts.filter(a=>a.training==='test');
+  const learn=attempts.filter(a=>a.training!=='test');
+  const average=list=>Math.round(list.reduce((s,h)=>s+h.score,0)/list.length);
+  const avg=learn.length?average(learn):null;
   const stats=[['Sesi selesai',rows.filter(a=>!a.pending).length,'list-checks'],['Belum selesai',rows.filter(a=>a.pending).length,'clock-3'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
   return <>
     <Heading title="Progres belajar"/>
     <div className="summaries">{stats.map(([label,value,icon])=>
       <div key={label} className="glass list"><Icon name={icon} size={24}/><div><small>{label}</small><h2>{value}</h2></div></div>)}</div>
-    <p className="hint">Rata-rata dari {attempts.length} latihan dengan koreksi otomatis, di luar sesi ITP dan evaluasi mandiri.</p>
+    <p className="hint">Latihan terbantu dan sesi lama · {learn.length}. Mode Tes · {tests.length}{tests.length?' sesi, rata-rata '+average(tests)+'%':''}. ITP dan evaluasi mandiri dicatat terpisah.</p>
     {attempts.length<histories().reduce((n,list)=>n+list.length,0)&&<p>Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>}
     {attempts.length>0&&<section className="glass list trend">
       <h2>Akurasi latihan terakhir</h2>
-      {attempts.slice(0,7).reverse().map(a=><div key={a.time}><span>{titleFor(a.pack,a)}</span><progress max="100" value={a.score}/><b>{a.score}%</b></div>)}
+      {attempts.slice(0,7).reverse().map(a=><div key={a.time}><span>{titleFor(a.pack,a)} · {modeLabel(a)}</span><progress max="100" value={a.score}/><b>{a.score}%</b></div>)}
     </section>}
     <section className="glass list progress exam-records">
       <h2>Riwayat sesi</h2>

@@ -1,6 +1,29 @@
 /* Shared reader, practice and results surfaces. Keep print and the account
    components in charge of their own palettes. */
 @media screen{
+  main .practice-choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-block:16px}
+  main .practice-choice .seg{display:flex;max-width:100%;gap:4px}
+  main .practice-choice button,main .session-mode button{
+    background:var(--solid);border:1px solid var(--line);color:var(--ink);border-radius:var(--control);
+    font-weight:700;min-height:44px;min-width:0;padding:10px 14px;cursor:pointer
+  }
+  main .practice-choice button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
+  main .practice-choice small,main .session-mode small{display:block;color:var(--muted);font-weight:500;line-height:1.5}
+  main .session-mode button{display:flex;width:100%;text-align:left;align-items:center;gap:14px;padding:18px;margin-top:12px}
+  main .session-mode svg{flex:none;color:var(--violet)}
+  main .session-mode button:hover,main .practice-choice button:hover{border-color:var(--violet)}
+  main .session-mode h1{margin-block:16px 8px}
+  main .feedback p,main .review-reason{white-space:pre-line}
+  main .session-title [data-countdown]{display:inline-flex;font-variant-numeric:tabular-nums;margin-inline:8px}
+  main .practice-choice label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:44px}
+  main .practice-choice input[type=radio]{width:18px;height:18px}
+  main .exam-question .feedback{padding:16px;border-radius:var(--control);margin-block:14px}
+  main .exam-question .feedback p{margin:6px 0 0}
+  main .exam-question audio{width:100%}
+  @media(max-width:480px){
+    main .practice-choice .seg{width:100%}
+    main .practice-choice button{flex:1;padding-inline:4px;font-size:.86rem}
+  }
   :root{
     --danger:#a42b43;
     --danger-surface:#ffedf0;
@@ -109,7 +132,7 @@
     & .ring:before{background:var(--solid)}
     & .ring b{color:var(--violet)}
     & :is(.answer,.exam-question label){border-color:var(--control-line);min-width:0}
-    & :is(.answer,.exam-question label):is(:has(input:checked:enabled),:has(input:enabled):hover){
+    & .exam-question label:has(:checked),& :is(.answer,.exam-question label):is(:has(input:checked:enabled),:has(input:enabled):hover){
       background:var(--tint);border-color:var(--violet)
     }
     & :is(.answer:has(input:checked:enabled) b,.exam-question label:has(:checked) span){

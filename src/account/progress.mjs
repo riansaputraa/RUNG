@@ -33,7 +33,8 @@ function mergeValue(base,local,remote,path,importing){
   if(local===undefined)return undefined;
   if(remote===undefined&&base===undefined)return local;
   if(name==='history'){
-    const id=a=>['simulation','guided'].includes(a.kind)?[a.pack,a.started].join('/'):JSON.stringify([a.time,a.pack,a.order]);
+    const id=a=>(a.training&&a.started)||['simulation','guided'].includes(a.kind)
+      ?[a.pack,a.started].join('/'):JSON.stringify([a.time,a.pack,a.order]);
     const unique=new Map([...(remote||[]),...local].map(a=>[id(a),a]));
     return [...unique.values()].sort((a,b)=>b.time-a.time);
   }

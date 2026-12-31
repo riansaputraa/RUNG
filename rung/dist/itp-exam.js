@@ -58,23 +58,23 @@ const itpExam=(()=>{
   }
   function canVisit(d,index,now){
     const s=sections[d.section];
-    return !!s&&now<d.end&&Number.isInteger(index)&&index>=s.first&&index<s.first+s.count&&
-      (d.section!==0||index<=live(d,now));
+    return !!s&&Number.isInteger(index)&&index>=s.first&&index<s.first+s.count&&
+      (d.training==='learn'?(!d.subset||d.subset.includes(index)):now<d.end&&(d.section!==0||index<=live(d,now)));
   }
   function stats(d,section){
     const s=sections[section];
-    const answers=d.answers.slice(s.first,s.first+s.count);
-    const blank=answers.filter(v=>v===null).length;
-    const right=answers.filter((v,i)=>v===items[s.first+i].answer).length;
+    const indices=d.subset||Array.from({length:s.count},(_,i)=>s.first+i);
+    const blank=indices.filter(i=>d.answers[i]===null).length;
+    const right=indices.filter(i=>d.answers[i]===items[i].answer).length;
     const marked=d.flags.filter(i=>i>=s.first&&i<s.first+s.count).length;
-    return {right,blank,marked,wrong:s.count-blank-right};
+    return {right,blank,marked,wrong:indices.length-blank-right};
   }
   function advance(store,now,confirm=false){
     const d=store.draft;
     if(!d)return false;
     let changed=false;
-    while(d.end<=now||confirm){
-      const expired=d.end<=now;
+    while((d.training!=='learn'&&d.end<=now)||confirm){
+      const expired=d.training!=='learn'&&d.end<=now;
       if(expired)d.timeouts.push(d.section);
       const boundary=expired?d.end:now;
       if(d.only!=null||d.section===sections.length-1){
@@ -92,6 +92,7 @@ const itpExam=(()=>{
     return changed;
   }
   function respond(d,index,value,now){
+    if(d.training==='learn'&&d.answers[index]!==null)return false;
     if(!canVisit(d,index,now)||!Number.isInteger(value)||value<0||value>3)return false;
     d.answers[index]=value;
     return true;

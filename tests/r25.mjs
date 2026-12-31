@@ -49,8 +49,8 @@ export async function verify(site,url,mail){
     const id=await form.getAttribute('data-question');
     const q=await p.evaluate(([id,test])=>(test?placement:lessonChecks).resolve(id),[id,placementTest]);
     await form.locator('.answer').nth(right?q.answer:(q.answer+1)%q.options.length).click();
-    await form.locator('[type=submit]').click();
-    if(!placementTest){
+    if(placementTest)await form.locator('[type=submit]').click();
+    else{
       await p.waitForSelector('.feedback');
       await form.locator('[type=submit]').click();
     }
@@ -101,6 +101,7 @@ export async function verify(site,url,mail){
     await use('.chapter-practice details:last-of-type summary');
     assert.equal(await p.locator('.chapter-practice details[open] p').count(),2);
     await use('.chapter-actions .cta');
+    await use('[data-training=learn]');
     await respond(true);
     await use('.session-title a');
     await logout();
@@ -115,6 +116,7 @@ export async function verify(site,url,mail){
     await use('.course-focus .cta');
     await use('.lesson-feedback a');
     await use('.chapter-actions .cta');
+    await use('[data-training=learn]');
     await grade(4);
     assert.match(await p.innerText('.course-result'),/Dikuasai/);
     await use('.course-result a.primary');
@@ -142,6 +144,7 @@ export async function verify(site,url,mail){
     await use('[data-study="rate-lesson/known"]');
     await use('.lesson-feedback a');
     await use('.chapter-actions .cta');
+    await use('[data-training=learn]');
     await grade(5);
     await use('.course-result a.primary');
     await p.waitForURL('**/#belajar/ongoing');

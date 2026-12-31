@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {practiceModes} from './practice-modes.mjs';
 import {resolve,sep} from 'node:path';
 import {chromium} from 'playwright-core';
 import {buildReact} from '../scripts/build-react.mjs';
@@ -8,7 +9,7 @@ const remote=base!=='https://rung.test';
 if(!remote)await buildReact('http://127.0.0.1:57511','sb_publishable_local_test',site);
 assert.ok(base==='https://rung-r17-hp-rung10.vercel.app'||base==='https://rung.test'||/^https:\/\/rung-r17-preview-[a-z0-9]+-rung10\.vercel\.app$/.test(base));
 const browser=await chromium.launch({args:['--disable-quic'],channel:process.env.QA_BROWSER||'chrome'});
-async function check(width,theme){
+async function check(width,theme,modes=false){
   const touch=width<1000;
   const p=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',hasTouch:touch});
   const errors=[];
@@ -127,6 +128,12 @@ async function check(width,theme){
     if(modal)await p.evaluate(()=>document.documentElement.dataset.theme=localStorage.getItem('rung.theme'));
   };
   try{
+    if(modes){
+      await practiceModes({p,route,wait,inspect,nav});
+      assert.deepEqual(errors,[]);
+      assert.equal(failures.size,0);
+      return;
+    }
     await nav('belajar');await wait('.lesson-entry');await inspect('learn');
     await use('.lesson-entry [href="#belajar/parts"]');await wait('.study-article');await wait('.study-aside textarea');await inspect('parts',true);
     await nav('bank');await wait('.drill-menu');await inspect('bank',true);
@@ -139,14 +146,14 @@ async function check(width,theme){
     await p.fill('.lesson-search input','simple present');await use('[href="#belajar/present"]');
     await wait('.grammar-form');await inspect('grammar');
     await use('.lesson-feedback a');await wait('.chapter-practice');await inspect('practice');
-    await use('.chapter-actions .cta');await wait('#answer');await inspect('question',true);
+    await use('.chapter-actions .cta');await inspectIntro();await use('[data-training=learn]');await wait('#answer');await inspect('question',true);
     await p.locator('#answer label').first().click();await inspect('checked');
-    await p.click('#answer [type=submit]');await wait('.feedback');await inspect('feedback',true);
+    await wait('.feedback');await inspect('feedback',true);
     for(let i=1;i<=5;i++){
       await p.click('#answer [type=submit]');
       if(i===5)break;
       await p.waitForSelector('#answer fieldset:not([disabled])');
-      await p.locator('#answer label').first().click();await p.click('#answer [type=submit]');await wait('.feedback');
+      await p.locator('#answer label').first().click();await wait('.feedback');
     }
     await wait('.finish');await inspect('results',true);
     await route('bank/skill','.exam-tabs');await use('[href="#simulasi/reading"]');
@@ -160,7 +167,7 @@ async function check(width,theme){
     await route('bank/drill','.drill-menu');await p.click('.drill-options summary');await p.fill('[name=count]','1');
     await use('[data-topic="tense"]');await wait('#answer');await inspect('drill-active',true);
     dropAudio=!remote;
-    await route('latihan/listening','.listen-player');
+    await route('latihan/listening','.session-mode');await use('[data-training=learn]');await wait('.listen-player');
     if(dropAudio){
       await wait('.listen-notice button:visible');await inspect('audio-failed',true);
       dropAudio=false;
@@ -179,6 +186,9 @@ async function check(width,theme){
     throw e;
   }finally{await p.close()}
   // Extra coverage on the isolated build, including failed catalog requests.
+  async function inspectIntro(){
+    await wait('.session-mode');await inspect('choose-mode',true);
+  }
   async function more(){
     const ids=await p.evaluate(()=>lessons.map(l=>l.id));
     assert.ok(ids.length>=25);
@@ -211,8 +221,8 @@ async function check(width,theme){
     await use('.pack-catalog [data-reload-catalog]');
     await p.waitForSelector('.pack-catalog [role=alert]',{state:'hidden'});
     await p.fill('#bank-search','Parts of Speech');
-    await use('#listings .row .btn');await wait('#answer');await inspect('pack-active',true);
-    await route('latihan/daily','#answer');await inspect('daily');
+    await use('#listings .row .btn');await use('[data-training=test]');await wait('#answer');await inspect('pack-active',true);
+    await route('latihan/daily','.session-mode');await use('[data-training=learn]');await wait('#answer');await inspect('daily');
     await route('tes-awal','[data-placement=start]');await inspect('placement');
     await use('[data-placement=start]');await wait('#placement-answer');await inspect('placement-answer',true);
     for(let i=0;i<6;i++){
@@ -241,4 +251,7 @@ async function check(width,theme){
     }
   }
 }
-try{await check(390,'dark')}finally{await browser.close()}
+try{
+  if(process.env.QA_MODES_ONLY!=='1')await check(390,'dark');
+  if(!remote)await check(390,'dark',true);
+}finally{await browser.close()}

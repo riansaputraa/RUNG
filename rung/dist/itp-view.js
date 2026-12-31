@@ -72,38 +72,48 @@ const itpView=(()=>{
     return q.prompt.replace(/\[([^\]]+)\]/g,(_,word)=>`<u>${word}</u><sup>${letter(pos++)}</sup>`);
   }
   function grid(d,s){
-    const limit=d.section===0?live(d,Date.now()):items.length;
+    const limit=d.section===0&&d.training!=='learn'?live(d,Date.now()):items.length;
     return Array.from({length:s.count},(_,n)=>{
       const i=n+s.first,flag=d.flags.includes(i),answered=d.answers[i]!==null;
+      if(d.subset&&!d.subset.includes(i))return '';
       return `<button type="button" data-exam="jump" data-index="${i}" ${i>limit?'disabled':''}
         class="${answered?'filled':''} ${flag?'flagged':''}" ${i===d.index?'aria-current="step"':''}
         aria-label="Soal ${n+1}, ${answered?'terjawab':'kosong'}${flag?', ragu':''}">${n+1}${flag?ico('flag',11):''}</button>`;
     }).join('');
   }
   function work(d){
-    const s=sections[d.section],q=items[d.index],audio=d.section===0,number=d.index-s.first+1;
+    const learn=d.training==='learn',answered=d.answers[d.index]!==null;
+    const s=sections[d.section],q=items[d.index],audio=d.section===0&&!learn;
+    // Parts B and C share a recording across a group of questions.
+    const audioStart=learn&&q.transcript?items.findIndex(item=>item.transcript===q.transcript):d.index;
+    const size=d.subset?.length||s.count,number=d.subset?d.subset.indexOf(d.index)+1:d.index-s.first+1;
     const marked=d.flags.includes(d.index),state=stats(d,d.section);
     const instruction=q.part==='Written Expression'?'Pilih bagian bergaris bawah yang harus diperbaiki.':
       audio?'Dengarkan pertanyaan dan pilih jawaban terbaik.':q.part==='Structure'?'Lengkapi kalimat berikut.':'Jawab berdasarkan bacaan.';
-    const last=number===s.count;
+    const last=number===size;
     return `<section class="exam-work">
       <div class="exam-top"><div><small>TOEFL ITP · ${d.only!=null?'Latihan keterampilan':'Bagian '+(d.section+1)+' dari 3'}</small><h1>${s.name}</h1></div>
-        <div class="exam-timer" role="timer" aria-label="Sisa waktu bagian ini">${ico('clock-3',20)} <b>${remaining(d)}</b></div></div>
-      <div class="exam-meter"><span style="width:${100*(s.count-state.blank)/s.count}%"></span></div>
+        ${learn?'<strong>Mode Belajar</strong>':`<div class="exam-timer" role="timer" aria-label="Sisa waktu bagian ini">${ico('clock-3',20)} <b>${remaining(d)}</b></div>`}</div>
+      <div class="exam-meter"><span style="width:${100*(size-state.blank)/size}%"></span></div>
       ${audio?`<div class="exam-live">${ico('audio-lines',23)}<strong>Rekaman · <span id="exam-playing"></span></strong>
         <span class="exam-load" role="status"></span></div>`:''}
       <div class="exam-layout ${q.passage?'with-reading':''}">
         ${q.passage?passage(q):''}
         <article class="panel exam-question">
-          <div class="exam-line"><strong>Soal ${number} dari ${s.count}</strong>
+          <div class="exam-line"><strong>Soal ${number} dari ${size}</strong>
             <button class="exam-flag" data-exam="flag" aria-pressed="${marked}">${ico('flag',16)} Ragu</button>
           </div>
           <p>${audio?'Part '+q.part+' · ':''}${instruction}</p>
-          <fieldset aria-label="Soal ${number}" data-question="${q.id}">
+          ${learn&&d.section===0?`<audio controls preload="metadata" src="./assets/itp-01.mp3#t=${itpCues[audioStart][0]},${itpCues[d.index][1]}"></audio>`:''}
+          <fieldset ${learn&&answered?'disabled':''} aria-label="Soal ${number}" data-question="${q.id}">
             ${audio?'':`<legend lang="en">${prompt(q)}</legend>`}
             ${q.options.map((text,i)=>`<label lang="en"><input type="radio" name="exam-answer" value="${i}" ${d.answers[d.index]===i?'checked':''}>
               <span>${letter(i)}</span>${text}</label>`).join('')}
           </fieldset>
+          ${learn&&answered?`<div class="feedback ${q.answer===d.answers[d.index]?'right':'wrong'}" role="status">
+            <strong>${q.answer===d.answers[d.index]?'Benar':'Belum tepat'} · ${letter(q.answer)}. ${escapeHTML(q.options[q.answer])}</strong>
+            <p>${escapeHTML(q.why)}</p>
+            ${q.transcript?`<p lang="en">${escapeHTML(q.transcript.join(' '))}</p>`:''}</div>`:''}
           <div class="exam-line exam-actions">
             <button class="btn soft" data-exam="prev" ${number===1?'disabled':''}>Sebelumnya</button>
             ${last?`<button class="btn primary" data-exam="finish">${d.section===2?'Akhiri ujian':'Tutup bagian'}</button>`:
@@ -112,9 +122,9 @@ const itpView=(()=>{
           </div>
         </article>
         <aside class="panel exam-map">
-          <h2>Navigasi soal</h2><p>${s.count-state.blank} terjawab · ${state.marked} ragu</p>
+          <h2>Navigasi soal</h2><p>${size-state.blank} terjawab · ${state.marked} ragu</p>
           <div class="exam-grid">${grid(d,s)}</div>
-          <small>${canSave?'Tersimpan di perangkat ini.':'Penyimpanan perangkat bermasalah.'} Waktu tetap berjalan saat kamu keluar.</small>
+          <small>${canSave?'Tersimpan di perangkat ini.':'Penyimpanan perangkat bermasalah.'} ${learn?'Pilihan pertama dicatat.':'Waktu tetap berjalan saat kamu keluar.'}</small>
           ${audio?'':`<button class="btn soft" data-exam="finish">${d.section===2?'Akhiri ujian':'Tutup bagian'}</button>`}
         </aside>
       </div>
@@ -123,25 +133,27 @@ const itpView=(()=>{
 
   function result(h){
     const counts=sections.map((s,i)=>({...stats(h,i),i})).filter(({i})=>h.only==null||h.only===i);
-    const total=h.only==null?items.length:sections[h.only].count;
+    const total=h.subset?.length||(h.only==null?items.length:sections[h.only].count);
     const right=counts.reduce((n,v)=>n+v.right,0);
     const choice=(q,i)=>i===null?'Kosong':letter(i)+'. '+escapeHTML(q.options[i]);
     return `<section class="exam-result">
-      <div class="exam-heading"><p>TOEFL ITP · Level 1 · ${date(h.time)}</p><h1>${h.only==null?'Hasil simulasi':'Hasil latihan · '+sections[h.only].name}</h1></div>
+      <div class="exam-heading"><p>TOEFL ITP · Level 1 · ${h.training==='learn'?'Mode Belajar':'Mode Tes'} · ${date(h.time)}</p><h1>${h.only==null?'Hasil simulasi':'Hasil latihan · '+sections[h.only].name}</h1></div>
       <div class="panel exam-summary">
         <div><strong>${right} / ${total} benar</strong><h2>Akurasi ${Math.round(100*right/total)}%</h2></div>
         <p><b>Estimasi skor ITP belum tersedia.</b> Paket ini belum melalui penyetaraan skor. Akurasi simulasi dihitung terpisah dari rata-rata latihan.</p>
       </div>
       <div class="exam-scores">${counts.map(({right,wrong,blank,i})=>`<div class="panel">
-        <h2>${sections[i].short}</h2><strong>${right}/${sections[i].count} benar</strong>
+        <h2>${sections[i].short}</h2><strong>${right}/${h.subset?.length||sections[i].count} benar</strong>
         <p>${wrong} salah · ${blank} kosong${h.timeouts.includes(i)?' · Waktu habis':''}</p></div>`).join('')}
       </div>
       <div class="exam-line"><h2>Pembahasan</h2><a class="exam-link" href="#progres">Lihat progres ${ico('chevron-right',16)}</a></div>
-      ${sections.filter((s,i)=>h.only==null||h.only===i).map(s=>`<details class="panel exam-review">
+      ${sections.filter((s,i)=>h.only==null||h.only===i).map(s=>`<details class="panel exam-review" open>
         <summary>${s.name} ${ico('chevron-down',18)}</summary>
+        ${!data().draft&&missed(h,s).length?`<button class="btn soft" data-exam="missed" data-section="${sections.indexOf(s)}">Ulangi yang salah atau kosong · ${missed(h,s).length}</button>`:''}
         ${items.slice(s.first,s.first+s.count).map((q,n)=>{
           const index=s.first+n,value=h.answers[index],good=value===q.answer;
-          return `<details class="exam-explain">
+          if(h.subset&&!h.subset.includes(index))return '';
+          return `<details class="exam-explain" ${good?'':'open'}>
             <summary><b>Soal ${n+1}</b>${h.flags.includes(index)?ico('flag',16):''}
               <span class="${good?'right':''}">${good?'Benar':value===null?'Kosong':'Salah'}</span> ${ico('chevron-down',16)}</summary>
             ${q.passage?passage(q):''}
@@ -160,7 +172,7 @@ const itpView=(()=>{
     const h=list.find(entry=>String(entry.started)===param);
     if(h)return result(h);
     if(draft){
-      if(draft.section===0&&lastLive!==live(draft,Date.now()))draft.index=live(draft,Date.now());
+      if(draft.training!=='learn'&&draft.section===0&&lastLive!==live(draft,Date.now()))draft.index=live(draft,Date.now());
       return work(draft);
     }
     const i=selected(),s=sections[i];
@@ -168,8 +180,13 @@ const itpView=(()=>{
     return `<section class="panel exam-heading">
       <a class="exam-link" href="#bank/skill/itp">Bank Soal</a>
       <p>Latihan TOEFL ITP · Level 1</p><h1>${s.name}</h1>
-      <p>${s.count} soal · ${s.minutes} menit. Hanya bagian ini yang dinilai. Soal diambil dari simulasi ITP 01.</p>
-      ${i===0?'<p>Rekaman diputar sekali. Pastikan suara perangkat aktif.</p><p class="exam-load" role="status"></p>':''}
+      <p>${s.count} soal dari simulasi ITP 01 · Hanya bagian ini yang dinilai.</p>
+      <div class="practice-choice">
+        <label><input type="radio" name="itp-mode" value="test" checked>Mode Tes · ${s.minutes} menit</label>
+        <label><input type="radio" name="itp-mode" value="learn">Mode Belajar · Tanpa timer</label>
+      </div>
+      <p>Di Mode Belajar, pilihan pertama langsung dibahas. Di Mode Tes, pembahasan muncul setelah selesai.</p>
+      ${i===0?'<p>Di Mode Tes, rekaman diputar sekali. Pastikan suara perangkat aktif.</p><p class="exam-load" role="status"></p>':''}
       <button class="btn primary" data-exam="begin" ${i===0?'disabled':''}>Mulai latihan</button></section>`;
   }
   function confirmEnd(d){
@@ -181,16 +198,32 @@ const itpView=(()=>{
       <button class="btn primary" data-exam="confirm">${last?'Ya, akhiri ujian':'Ya, lanjutkan'}</button></div>`;
     modal.showModal();
   }
+  function missed(h,s){
+    return (h.subset||Array.from({length:s.count},(_,i)=>s.first+i)).filter(i=>h.answers[i]!==items[i].answer);
+  }
   function handle(button){
     const action=button.dataset.exam;
     if(advance())return render();
     const d=data().draft;
+    if(action==='missed'&&!d){
+      const past=data().history.find(h=>String(h.started)===route()[1]),only=Number(button.dataset.section);
+      if(!past||!sections[only]||(past.only!=null&&past.only!==only))return;
+      const subset=missed(past,sections[only]);
+      if(!subset.length)return;
+      data().draft={...itpExam.begin(Date.now(),only),training:'learn',subset,index:subset[0],end:null};
+      save();
+      location.hash='simulasi';
+      return;
+    }
     if(action==='retry'){
       itpPlayer.retry(d);
       return;
     }
     if(action==='begin'&&!d&&(selected()>0||itpPlayer.status()==='ready')){
-      db.itpExam={...data(),draft:itpExam.begin(Date.now(),selected()<0?undefined:selected())};
+      const draft=itpExam.begin(Date.now(),selected()<0?undefined:selected());
+      draft.training=draft.only!=null&&document.querySelector('[name=itp-mode]:checked')?.value==='learn'?'learn':'test';
+      if(draft.training==='learn')draft.end=null;
+      db.itpExam={...data(),draft};
       save();
       history.replaceState(null,'','#simulasi');
       return render();
@@ -208,7 +241,8 @@ const itpView=(()=>{
       button.setAttribute('aria-pressed',String(pressed));
       return updateMap(d);
     }
-    const target=action==='jump'?Number(button.dataset.index):d.index+(action==='next'?1:-1);
+    const delta=action==='next'?1:-1;
+    const target=action==='jump'?Number(button.dataset.index):d.subset?d.subset[d.subset.indexOf(d.index)+delta]:d.index+delta;
     if(!itpExam.canVisit(d,target,Date.now()))return;
     visit(d,target);
   }
@@ -233,6 +267,7 @@ const itpView=(()=>{
     if(!d||items[d.index].id!==input.closest('fieldset').dataset.question)return;
     if(itpExam.respond(d,d.index,Number(input.value),Date.now())){
       save();
+      if(d.training==='learn')return render(true);
       updateMap(d);
     }
   }
@@ -282,6 +317,7 @@ const itpView=(()=>{
   function mount(page){
     clearInterval(timer);
     const d=page==='simulasi'?data().draft:null;
+    if(d?.training==='learn'){itpPlayer.mount(null);return}
     itpPlayer.mount(d);
     if(page!=='simulasi'||$('.exam-result')||(!d&&selected()>0)){lastLive=null;return}
     if(!d)itpPlayer.prepare();

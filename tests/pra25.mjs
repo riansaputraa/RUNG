@@ -49,6 +49,15 @@ export async function verify(site,url,mail){
     await go('bank/sesi/'+exam+(skill?'/'+skill:''));
     await p.click('.guided .cta');
     const parts=skill?[skill]:exam==='ibt'?['reading','listening','writing','speaking']:['listening','reading','writing','speaking'];
+    if(!skill){
+      for(const id of parts){
+        const section=p.locator('.guided form');
+        await section.locator('h2').filter({hasText:new RegExp(id,'i')}).waitFor();
+        await section.locator('[role=timer]').waitFor();
+        assert.equal(await section.locator('.text-link,input[type=number]').count(),0);
+        await section.locator('.cta').click();
+      }
+    }
     for(const [i,id] of parts.entries()){
       const section=p.locator('.guided form');
       await section.locator('h2').filter({hasText:new RegExp(id,'i')}).waitFor();
@@ -79,7 +88,7 @@ export async function verify(site,url,mail){
       await p.waitForSelector('#answer');
       const topic=await p.evaluate(()=>drillBank.topics.forms);
       await p.locator('#answer .answer').first().click();
-      await p.click('#answer button[type=submit]');
+      await p.waitForSelector('.feedback');
       await p.click('#answer button[type=submit]');
       await p.waitForSelector('.finish');
       await p.locator('.review[open] .review-reason').waitFor();
@@ -215,9 +224,10 @@ export async function verify(site,url,mail){
     await go('bank/drill');
     await p.locator('.check-lesson>summary').click();
     await p.locator('.check-lesson a[href^="#latihan/cek-"]').first().click();
+    await p.click('[data-training=learn]');
     for(let i=0;i<5;i++){
       await p.locator('#answer .answer').first().click();
-      await p.click('#answer button[type=submit]');
+      await p.waitForSelector('.feedback');
       await p.click('#answer button[type=submit]');
     }
     await p.waitForSelector('.finish');
@@ -256,7 +266,6 @@ export async function verify(site,url,mail){
       }
       for(const [i,q] of questions.entries()){
         await p.locator('#answer .answer').nth(i?q.answer:(q.answer+1)%q.options.length).click();
-        await p.click('#answer button[type=submit]');
         await p.waitForSelector('.feedback');
         await p.click('#answer button[type=submit]');
       }

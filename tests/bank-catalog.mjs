@@ -89,6 +89,7 @@ async function check(width,theme,exercise){
   await use('[data-save="p-parts"]');
   await p.waitForSelector('[data-save="p-parts"][aria-pressed=true]');
   await use('#listings .row .btn');
+  await use('[data-training=learn]');
   await p.waitForSelector('#answer');
   await p.goBack();
   await p.waitForSelector('#bank-search');
@@ -98,6 +99,7 @@ async function check(width,theme,exercise){
   await use('.filters [href="#bank/paket"]');
   await p.waitForSelector('.filters [href="#bank/paket"][aria-current]');
   await use('.listen-banner a');
+  await use('[data-training=learn]');
   await p.waitForSelector('.listen-player');
   await drill();
   await use('.check-lesson>summary');
@@ -125,6 +127,7 @@ async function check(width,theme,exercise){
     await p.waitForSelector('#placement-answer');
     await drill();
     await use('[href="#latihan/daily"]');
+    await use('[data-training=learn]');
     await p.waitForSelector('#answer');
     const daily=await p.evaluate(()=>db.drafts.daily.order);
     assert.equal(daily.length,10);
@@ -136,9 +139,10 @@ async function check(width,theme,exercise){
     await use('.check-lesson>summary');
     await p.selectOption('.check-topic select','phrase');
     await use('[href="#latihan/cek-phrase"]');
+    await use('[data-training=learn]');
     for(let i=0;i<5;i++){
       await p.locator('#answer .answer').first().click();
-      await p.click('#answer button');
+      await p.waitForSelector('.feedback');
       await p.click('#answer button');
       if(i===0){
         await nav('progres');

@@ -120,8 +120,10 @@ export async function verifyExam(p,{base,mobile,rotate,background,nav,extended=f
   assert.match(await p.locator('.exam-summary').innerText(),/139 \/ 140 benar/);
   assert.match(await p.locator('.exam-summary').innerText(),/Estimasi skor ITP belum tersedia/);
   assert.equal(await p.locator('.exam-explain').count(),140);
-  await p.locator('.exam-review>summary').first().click();
-  await p.locator('.exam-explain>summary').first().click();
+  assert.equal(await p.locator('.exam-review[open]').count(),3);
+  assert.equal(await p.locator('.exam-explain[open]').count(),1);
+  if(!await p.locator('.exam-explain').first().evaluate(d=>d.open))
+    await p.locator('.exam-explain>summary').first().click();
   assert.match(await p.locator('.exam-explain').first().innerText(),/On Thursday morning/);
   await fit();
   await p.reload();

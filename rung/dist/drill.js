@@ -129,12 +129,13 @@ const drilling = (() => {
     if(config.level==='up')questions.sort((a,b)=>a.level-b.level);
     return questions.map(q=>q.id);
   }
-  function start(cfg){
+  function start(cfg,training){
     if(!Number.isInteger(cfg.count)||cfg.count<1||cfg.count>100)return;
     if(state.draft&&!confirm('Ganti sesi drilling yang belum selesai? Jawaban sesi tersebut akan hilang.'))return;
     const order=cfg.mixed?mixed(cfg,stats()):select(cfg,stats());
     if(!order.length)return toast('Tidak ada soal yang sesuai.');
     state.draft={pack:'drill',order,config:cfg,answers:[],index:0,started:Date.now()};
+    if(training)rungUI.training.configure(state.draft,training);
     save();
     if(location.hash==='#latihan/drill')render();
     else location.hash='latihan/drill';
@@ -223,6 +224,12 @@ const drilling = (() => {
   window.addEventListener('storage',event=>{
     if(event.key===key&&!globalThis.rungAccount?.signedIn()){reload();render(true)}
   });
-  return {get history(){return state.history},get draft(){return state.draft},
+  function repeat(draft){
+    if(state.draft)return false;
+    state.draft=draft;
+    save();
+    return true;
+  }
+  return {get history(){return state.history},get draft(){return state.draft},repeat,
     stats,select,start,pool,at,banner,page,setup,save,finish,title,reload};
 })();
