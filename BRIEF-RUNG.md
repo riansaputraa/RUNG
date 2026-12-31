@@ -605,6 +605,10 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Bukti regresi** — [Uji Chrome](tests/theme-layout.mjs) lulus 552 pemeriksaan tampilan dan geometri termasuk 25 materi, alur soal, pemuatan, hasil kosong, kegagalan audio dan katalog. Matriks utama memakai 320, 360, 390, 430, 757 dan 1280 px di kedua tema. Kasus tambahan memakai 390 dan 1280 px. Lulus juga `materials`, `bank-catalog`, `test:pra25` (11.000 ID, 140 jawaban ITP, dua akun lokal), `test:r25`, `test:kamus-theme` dan `npm run build`. HP diuji lewat simulasi sentuh di Chrome.
 
+**31 Desember 2026 · Rilis R26** — [Pratinjau](https://rung-r17-preview-c574unt0k-rung10.vercel.app/) dan [alamat tetap](https://rung-r17-hp-rung10.vercel.app/) memakai `183919d` termasuk Grammar Book `d11bbbd` dan pratinjau A4 `28e0917`. HTTP 200, 56 versi aset dan isi delapan berkas inti cocok. Uji awal pratinjau sempat *timeout*, uji ulang 5 rute dan 12 rute per lebar di alamat tetap lulus tanpa sesi. Dua sesi Chrome terisolasi 390/1280 px memakai aset live dan respons akun lokal. Pada *Parts of speech* dan ITP, panel putih berubah menjadi `rgba(29,32,59,.97)` di tema gelap. Sebanyak 88 pemeriksaan tampilan live lulus. Tidak menguji kredensial produksi maupun HP fisik.
+
+**Figma** — 17 layar × 3 ukuran × 2 tema diperbarui pada frame lama. 264 interaksi diperiksa, termasuk [Parts of speech](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=169-1468) dan [Simulasi ITP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=188-2090). Keduanya dibandingkan dengan tampilan Chrome. Nomor dan alur tetap.
+
 ### R27 Reading Corner
 
 **Hasil yang dicari** — Pelajar membaca sesuai tingkat, memahami konteks, dan menyimpan kosakata tanpa kehilangan posisi baca.
