@@ -702,6 +702,13 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **1 Januari 2027 · R29 dirilis** — Migrasi r29_avatars terpasang di Supabase RUNG. Bucket privat menerima JPEG hingga 256 KiB, dengan empat kebijakan pemilik dan RLS aktif. Fungsi rung-delete-account versi 2 aktif dan menolak permintaan tanpa sesi. [Commit rilis](https://github.com/riansaputraa/RUNG/commit/44ef2b3) terpasang pada [alamat tetap Vercel](https://rung-r17-hp-rung10.vercel.app/). HTTP 200, 56 versi aset dan byte bundle cocok. Uji Chrome lulus lima rute tanpa sesi serta delapan pemeriksaan Profil dan Pengaturan dengan sesi simulasi di dua tema dan dua ukuran. Supabase menolak alamat contoh untuk akun disposable, sehingga unggah, ganti, dan hapus foto lewat akun produksi masih belum teruji.
 
+### R29A Rapikan tab Akun dan Privasi
+
+- [x] Samakan lebar tab dengan Tampilan dan Audio. Isi lebar kartu Akun dan rapikan susunan kartu Privasi di desktop dan HP.
+- [x] Uji tema, email panjang dan konfirmasi keyboard. Perbarui bingkai Figma yang berubah.
+
+**1 Januari 2027 · R29A teruji lokal** — Uji Chrome melalui `node tests/settings-layout.mjs` lulus 16 pemeriksaan pada 320, 390, 757 dan 1280 px dalam dua tema dengan akun simulasi. Kedua tab sejajar dengan Tampilan. Kartu Privasi berjajar dari tepi atas di desktop dan bertumpuk di HP. Uji email panjang serta buka dan batal konfirmasi penghapusan via keyboard lulus. Dua belas bingkai Figma diperbarui dengan ID dan tujuan tab yang sama. R29A disimpan lokal.
+
 ### R30 Mode offline dan PWA
 
 **Hasil yang dicari** — Pelajar bisa memasang RUNG di perangkat dan mengakses materi pilihan tanpa koneksi.

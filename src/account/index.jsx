@@ -252,7 +252,8 @@ function Panel({state}){
   if(user&&mode==='delete')return <DeleteAccount state={state} cancel={()=>{
     setMode('password');requestAnimationFrame(()=>document.getElementById('open-delete')?.focus());
   }}/>;
-  return <>{settingsSection&&<SettingsTabs current={settingsSection}/>}<div className="account-grid">
+  return <>{settingsSection&&<SettingsTabs current={settingsSection}/>}
+    <div className={'account-grid'+(settingsSection==='akun'?' settings-security':settingsSection==='privasi'?' settings-privacy':'')}>
     {user?<section className="panel account-box">
       <h2>{user.email}</h2>
       {account.content.editor&&<a className="btn primary" href="#admin">Kelola konten</a>}

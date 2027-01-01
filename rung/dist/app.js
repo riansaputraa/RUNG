@@ -710,7 +710,9 @@ function render(keep=false,training){
     if(editorial?.editor)account.edit($('#editor-view'),lessons);
   }
   else if(page==='akun'||page==='pengaturan'){
-    main.innerHTML=`<section class="account-page"><h1>${page==='pengaturan'?'Pengaturan':'Akun dan sinkronisasi'}</h1>
+    const settings=page==='pengaturan';
+    main.innerHTML=`<section class="account-page${settings?' settings-page':''}">
+      ${settings?'<div class="heading"><h1>Pengaturan</h1></div>':'<h1>Akun dan sinkronisasi</h1>'}
       <div id="account-view"></div>
       <a class="data-link" href="#data">Cara RUNG menyimpan data</a></section>`;
     if(account)account.mount($('#account-view'),page==='pengaturan'?param:'');
