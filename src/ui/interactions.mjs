@@ -8,7 +8,8 @@ document.addEventListener('click',event=>{
   const group=next?.closest(movingTabs);
   const current=group?.querySelector('[aria-current]');
   if(!motionAllowed()||!current||current===next)return;
-  pending={url:next.hash,rect:current.getBoundingClientRect(),time:performance.now()};
+  const selector=movingTabs.split(',').find(name=>group.matches(name));
+  pending={url:next.hash,selector,rect:current.getBoundingClientRect()};
 });
 document.addEventListener('change',event=>{
   if(!event.target.matches('[name=itp-mode]')||!motionAllowed())return;
@@ -19,9 +20,8 @@ document.addEventListener('change',event=>{
 export function glideTab(){
   const move=pending;
   pending=null;
-  if(!move||move.url!==location.hash||performance.now()-move.time>500||!motionAllowed())return;
-  const selected=[...document.querySelectorAll(movingTabs)].flatMap(group=>[...group.querySelectorAll('[aria-current]')])
-    .find(item=>item.hash===move.url);
+  if(!move||move.url!==location.hash||!motionAllowed())return;
+  const selected=document.querySelector(move.selector+' [aria-current]');
   if(selected)slide(move.rect,selected);
 }
 function slide(from,selected){

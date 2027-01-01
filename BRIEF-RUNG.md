@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R31 Pencarian global](#r31-pencarian-global).
+**Prioritas berikutnya** — [R32 Kamus personal lanjutan](#r32-kamus-personal-lanjutan).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R31”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R31”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R32”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R32”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -725,13 +725,22 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 - Build ulang, tujuh uji unit akun termasuk penggabungan hasil luring per ID, dan regresi R23 lulus. Cache service worker berisi tujuh berkas publik. Tidak menyimpan halaman akun, token atau kunci Mode Tes. Belum diuji pada HP fisik dan Safari.
 - [Figma dan panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui pada layar 02 dan 123–125, tiga ukuran, dua tema dan 42 tujuan klik. R30 disimpan lokal.
 
+**1 Januari 2027 · R30 dirilis** — [fec79f0](https://github.com/riansaputraa/RUNG/commit/fec79f0) terverifikasi di main dan [alamat tetap Vercel](https://rung-r17-hp-rung10.vercel.app/). Manifest, tujuh berkas shell, service worker, penolakan akses tanpa sesi, unduh, muat ulang luring dan sinkron satu hasil setelah kembali online lulus di Chrome dengan akun simulasi. Instalasi nyata pada HP dan akun produksi belum diuji.
+
 ### R31 Pencarian global
 
 **Hasil yang dicari** — Pelajar menemukan materi, kata, soal, catatan, atau riwayat dari satu kolom pencarian.
 
-- [ ] Perluas pencarian di bagian atas website. Kelompokkan hasil menurut jenis, tampilkan potongan yang cocok, dan sediakan filter topik, tingkat, serta jalur ujian.
-- [ ] Buka hasil langsung pada kata, paragraf, atau latihan yang relevan. Pertahankan kueri dan filter saat kembali. Batasi hasil pribadi pada pemiliknya dan jaga agar kunci ujian aktif tetap tersembunyi.
-- [ ] **Uji** — Cari *borrow*, *meminjam*, dan potongan catatan pribadi. Coba filter, pencarian tanpa hasil, dan kembali dari halaman tujuan. Pastikan catatan serta riwayat tidak muncul setelah berganti akun.
+- [x] Perluas pencarian di bagian atas website. Kelompokkan hasil menurut jenis, tampilkan potongan yang cocok, dan sediakan filter topik, tingkat, serta jalur ujian.
+- [x] Buka hasil langsung pada kata, paragraf, atau latihan yang relevan. Pertahankan kueri dan filter saat kembali. Batasi hasil pribadi pada pemiliknya dan jaga agar kunci ujian aktif tetap tersembunyi.
+- [x] Terapkan **08 Search Expand** sesuai [R29](#r29-mode-gelap-dan-personalisasi): ikon membuka kolom pencarian dengan fokus langsung, tombol tutup/Escape mengembalikan fokus, dan kueri tetap tersedia saat kembali; tidak ada layout shift atau penghalang akses tanpa animasi.
+- [x] **Uji** — Cari *borrow*, *meminjam*, dan potongan catatan pribadi. Coba filter, pencarian tanpa hasil, dan kembali dari halaman tujuan. Pastikan catatan serta riwayat tidak muncul setelah berganti akun.
+
+**1 Januari 2027 · R31 teruji lokal** — [Panduan pencarian](docs/R31-pencarian.md). Ikon header membuka pencarian lima jenis hasil dan filter topik, tingkat serta ujian. Hasil mengarah ke kata, paragraf, catatan, paket atau topik latihan. Kueri dan filter kembali bersama dialog.
+
+- npm run test:r31 lulus dengan dua akun di Chrome, Auth, PostgREST dan PostgreSQL lokal. Borrow dan meminjam masing-masing mengambil satu bagian Kamus. Tidak ada unduhan basis Kamus lengkap selama mengetik. Ukuran maksimum satu bagian 211.614 byte sebelum kompresi. Filter, kosong, Enter/Escape, Kembali, fokus catatan, empat lebar 320–1280 px, dua tema, hasil tes aktif dan pergantian akun diperiksa.
+- Build dan regresi pengaturan gerak lulus. Animasi pencarian 200 ms, fokus keyboard dan pengurangan gerak sistem teruji. Opsi, kunci dan pembahasan tidak disalin ke indeks.
+- [Figma dan panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui pada layar 83, 122 dan 126–128. Tiga ukuran, dua tema dan tujuan membuka serta menutup dialog dan contoh hasil diperiksa. R31 disimpan lokal.
 
 ### R32 Kamus personal lanjutan
 

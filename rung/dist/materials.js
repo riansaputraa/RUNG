@@ -134,7 +134,7 @@ const materialIndex = (() => {
   function reveal(anchor){
     if(!anchor)return;
     const target=document.getElementById(anchor);
-    if(!target?.matches('.lesson-more,.lesson-source,.lesson-supplement'))return;
+    if(!target?.matches('.lesson-more,.lesson-source,.lesson-supplement,[data-study-note]'))return;
     const parent=target.closest('details');
     if(parent)parent.open=true;
     target.focus({preventScroll:true});

@@ -299,7 +299,7 @@ const study = (() => {
       <aside class="study-aside">
         <div class="s-panel path-lesson" id="lesson-status">${lessonStatus(l)}</div>
         <div class="s-panel"><h2>Catatanku</h2>
-          <textarea data-study-note="${l.id}" aria-label="Catatan ${l.title}" rows="5" maxlength="3000" placeholder="Tulis contohmu sendiri atau bagian yang ingin kamu ingat…">${esc(data.notes[l.id] || '')}</textarea>
+          <textarea id="catatan" data-study-note="${l.id}" aria-label="Catatan ${l.title}" rows="5" maxlength="3000" placeholder="Tulis contohmu sendiri atau bagian yang ingin kamu ingat…">${esc(data.notes[l.id] || '')}</textarea>
           <small class="s-muted">${globalThis.rungAccount?.signedIn()?'Catatan ikut disinkronkan ke akun.':'Tersimpan otomatis di browser ini.'}</small>
         </div>
         ${unit?`<div class="s-panel course-resources">

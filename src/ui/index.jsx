@@ -12,11 +12,53 @@ import {Profile,Settings} from './settings.jsx';
 import {applyPreferences,prefs,pronounce} from './preferences.mjs';
 import {glideTab,printPage} from './interactions.mjs';
 import {OfflineLibrary} from '../offline/library.jsx';
+import {GlobalSearch} from './search.jsx';
 let audioLibrary;
 
 // The established hash router, storage and authentication stay in charge of navigation.
 // One owner per DOM subtree. Unmount React before the old reader or quiz takes over.
 let bar,screen,active,revision=0;
+let searchReturn;
+
+function openSearch(){
+  if(!account?.signedIn()||modal.open)return;
+  const trigger=document.querySelector('header [data-action=search]');
+  const origin=location.href;
+  modal.classList.remove('profile-dialog');
+  modal.classList.add('global-search');
+  const host=document.createElement('div');
+  modal.replaceChildren(host);
+  const root=createRoot(host);
+  host.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!event.isComposing){
+      event.preventDefault();
+      modal.close();
+    }
+  });
+  function cleanup(){
+    if(host.parentNode===modal&&modal.open)return;
+    modal.removeEventListener('close',cleanup);
+    root.unmount();
+    if(host.parentNode===modal){
+      modal.classList.remove('global-search');
+      if(location.href===origin)(trigger?.isConnected?trigger:document.querySelector('header [data-action=search]'))?.focus({preventScroll:true});
+    }
+  }
+  modal.addEventListener('close',cleanup);
+  function remember(){
+    searchReturn={id:crypto.randomUUID(),owner:account.identity()};
+    history.replaceState({...history.state,rungSearch:searchReturn.id},'');
+  }
+  flushSync(()=>root.render(<GlobalSearch close={()=>modal.close()} remember={remember}/>));
+  modal.showModal();
+  host.querySelector('input').focus({preventScroll:true});
+}
+window.addEventListener('popstate',event=>{
+  if(!searchReturn||event.state?.rungSearch!==searchReturn.id)return;
+  requestAnimationFrame(()=>{
+    if(searchReturn?.owner===globalThis.rungAccount?.identity?.())openSearch();
+  });
+});
 
 function draw(){
   const {Page,props}=active;
@@ -65,18 +107,39 @@ if(!window.CSSScopeRule){
   startNavigation();
   globalThis.rungUI=Object.assign(navigationState,{
     grammarBook,
+    search:openSearch,
+    focusDrillTopic(){
+      const part=location.hash.split('/')[2];
+      if(!part)return;
+      let topic;
+      try{topic=decodeURIComponent(part)}catch{return}
+      const target=[...main.querySelectorAll('.drill-topics [data-topic]')].find(button=>button.dataset.topic===topic);
+      target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});
+    },
+    focusPersonalWord(){
+      const [,,mode,value]=location.hash.split('/');
+      const input=main.querySelector('#v-search');
+      if(mode!=='kata'||!value||!input)return;
+      try{input.value=decodeURIComponent(value).slice(0,90)}catch{return}
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.focus({preventScroll:true});input.scrollIntoView({block:'center'});
+    },
     prefs,pronounce,applyPreferences,print:printPage,
     profile(trigger){
       const box=trigger?.getBoundingClientRect();
       if(box)modal.style.setProperty('--dialog-origin',Math.max(10,Math.min(95,box.x/innerWidth*100))+'% 0%');
+      modal.classList.remove('global-search');
       modal.classList.add('profile-dialog');
       const host=document.createElement('div');
       modal.replaceChildren(host);
       const root=createRoot(host);
-      modal.addEventListener('close',()=>{
+      function cleanup(){
+        if(host.parentNode===modal&&modal.open)return;
+        modal.removeEventListener('close',cleanup);
         root.unmount();
         if(host.parentNode===modal)modal.classList.remove('profile-dialog');
-      },{once:true});
+      }
+      modal.addEventListener('close',cleanup);
       flushSync(()=>root.render(<Profile close={()=>modal.close()}/>));
       modal.showModal();
       modal.querySelector('[name=nickname]').focus();

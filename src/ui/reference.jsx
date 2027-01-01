@@ -193,7 +193,7 @@ export function Bank({param,cat}){
 
 const stamp=time=>time?new Date(time).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
 const modeName=a=>(a.pack==='drill'?'Drilling':a.pack===listening.id?'Listening':practiceLabel(a.pack))+(a.training?' · '+modeLabel(a):'');
-function sessionRows(attempts){
+export function sessionRows(attempts){
   const rows=attempts.map(a=>({time:a.time,type:modeName(a),timedOut:a.timedOut,title:titleFor(a.pack,a),score:a.score+'%',to:'hasil/'+a.time}));
   for(const a of db.offlineHistory||[])rows.push({time:a.time,type:'Latihan luring',title:a.title,score:a.score+'%',to:'offline'});
   const exam=db.itpExam||{};

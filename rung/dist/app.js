@@ -562,7 +562,7 @@ function searchResults(q) {
   return study.search(q)+listening.search(q)+found.map(p=>`<a class="hit" href="#latihan/${p.id}">${tile(p)}<div class="grow"><strong>${p.title}</strong><p>Bank Soal · ${category(p.cat).name}</p></div>Latihan</a>`).join('')||'<p class="nothing">Tidak ada hasil. Coba kata kunci lain.</p>';
 }
 function openModal(type) {
-  modal.classList.remove('profile-dialog');
+  modal.classList.remove('profile-dialog','global-search');
   let title,content;
   if(type==='search'){
     title='Cari di Rung';
@@ -750,6 +750,8 @@ function render(keep=false,training){
     window.scrollTo(0,0);
     globalThis.rungUI?.restoreView();
     if(page==='belajar')materialIndex.reveal(location.hash.split('/')[2]);
+    if(page==='bank'&&param==='drill')globalThis.rungUI?.focusDrillTopic();
+    if(page==='kamus'&&param==='mine')globalThis.rungUI?.focusPersonalWord();
   }
   if(h&&!keep){
     const number=Number(location.hash.split('/')[2]);
@@ -828,6 +830,7 @@ document.addEventListener('click',e=>{
   const {action,save:id}=button.dataset;
   if(action==='close')modal.close();
   else if(action==='profile'&&globalThis.rungUI)rungUI.profile(button);
+  else if(action==='search'&&globalThis.rungUI)rungUI.search();
   else if(action)openModal(action);
   if(id){
     const was=db.saved.includes(id);
@@ -875,7 +878,10 @@ document.addEventListener('input',e=>{
     }
   }
   if(e.target.type!=='search'||!e.target.closest('label.search'))return;
-  if(modal.open)$('#hits').innerHTML=searchResults(e.target.value);
+  if(modal.open){
+    const hits=$('#hits');
+    if(hits)hits.innerHTML=searchResults(e.target.value);
+  }
   else {
     const [page,cat]=route();
     if(globalThis.rungUI)rungUI.view.query=e.target.value;
