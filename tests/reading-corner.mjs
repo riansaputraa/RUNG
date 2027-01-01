@@ -53,7 +53,7 @@ export async function readingCorner({p,route,wait,inspect,nav,toggle,progress}){
   await p.setViewportSize({width:390,height:844});await toggle('dark');
   await p.tap('.course-link');await wait('.course-focus');
   await click('.course a[href="#belajar"]');
-  await p.tap('.reading-link');await wait('.read-card');await shot('shelf');
+  await p.tap('.reading-link[href="#belajar/reading"]');await wait('.read-card');await shot('shelf');
   for(const theme of ['dark','light']){
     await toggle(theme);
     const color=await p.locator('.read-tools .seg [aria-pressed=true]').evaluate(n=>getComputedStyle(n).color);
@@ -98,7 +98,7 @@ export async function readingCorner({p,route,wait,inspect,nav,toggle,progress}){
   await wait('.read-flag[aria-pressed=true]');await inspect('r27-feedback',true);await shot('feedback');
   const next=()=>click('#answer [type=submit]');
   await click('.read-evidence a');await wait('#line-3[data-current=true]');
-  await nav('bank');await click('.bank-modes [href="#bank/paket"]');await click('.reading-link');
+  await nav('bank');await click('.bank-modes [href="#bank/paket"]');await click('.reading-link[href="#bank/reading"]');
   await wait('.read-flags');await absent('.drill-menu');
   await click('.read-tools .small-btn');assert.equal(await p.locator('.read-card').count(),1);
   await inspect('r27-bank',true);

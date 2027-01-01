@@ -37,6 +37,12 @@ Di layar 01, 39 dan 43, **Mulai belajar** membuka layar 02. Pilih [Parts of spee
 
 Di layar 02 dan 82, **Peta Belajar ↗** membuka layar 67. Tombol sejajar dengan filter pada desktop dan berada di kanan bawah filter pada layar sempit. Buka peta untuk melihat tingkat, kemajuan, dan langkah berikutnya.
 
+**1 Januari 2027 · R28** — Di Belajar (02), pilih **Listening Library** (104), lalu **Dengarkan** pada [A Parcel for Sam](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=278-3083) (105). Tombol **Latihan di Bank Soal** dan tautan Listening Library di Paket soal (47) membuka [106 Latihan listening](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=278-11664).
+
+- **Pemahaman** (107) membuka Mode Belajar (108) atau Mode Tes (110). Pilih A di Mode Belajar untuk melihat bukti (109).
+- **Dikte** (111) membuka Mode Belajar (112) atau Mode Tes (115). **Cek dikte** menampilkan [koreksi kata](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=278-7433) (113). Prototipe melompat ke contoh hasil (114). Di website, selesaikan semua bagian untuk melihat hasil.
+- **A Change of Plans** (88) memiliki contoh Mode Belajar (26), Mode Tes (116) dan pemulihan audio (25 → Coba lagi → 26). **Simpan & keluar** kembali ke daftar latihan listening. Lihat [panduan audio](R28-listening-library.md) untuk aturan putar, dikte dan penyimpanan.
+
 **Reading Corner** di Belajar membuka [93 Daftar bacaan](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-2144). Buka *The Last Line* (94), pilih *by heart* (95), lalu simpan ke [96 Kata saya](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-3240). Tautan di bawah kutipan membuka bacaan asal. Di website, tekan nomor paragraf untuk menyimpan posisi atau sorot frasa untuk membuka Kamus.
 
 Di **Bank Soal → Paket soal** (47), pilih Reading Corner (97), lalu [98 Pilih mode](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-3567). Prototipe mencontohkan satu soal per mode. Pilih B di Mode Belajar (99) untuk melihat [pembahasan dan bukti](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-3814) (100), lalu lanjut ke contoh hasil (101). Pilih A di Mode Tes (102) untuk melihat contoh hasil (103). Di website, selesaikan empat soal untuk mendapat hasil sesi. Mode Tes menahan pembahasan sampai sesi selesai.

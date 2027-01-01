@@ -7,6 +7,8 @@ import {navigationState,startNavigation} from './navigation.mjs';
 import {grammarBook} from './grammar.js';
 import {readingPack,readingBySlug} from './readings.mjs';
 import {citation} from './reading.jsx';
+import {createLibrary,dictationForm,dictationScore,comparison} from './listen.mjs';
+let audioLibrary;
 
 // The established hash router, storage and authentication stay in charge of navigation.
 // One owner per DOM subtree. Unmount React before the old reader or quiz takes over.
@@ -59,6 +61,8 @@ if(!window.CSSScopeRule){
     grammarBook,
     training,
     readingPack,readingBySlug,citation,
+    audio:()=>audioLibrary??=createLibrary(listening),
+    dictationForm,dictationScore,comparison,
     show,
     header(links,active){
       bar??=createRoot(document.getElementById('header'));

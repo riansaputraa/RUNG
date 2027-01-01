@@ -3,7 +3,7 @@ import {randomBytes} from 'node:crypto';
 import {chromium} from 'playwright-core';
 
 // Disposable local Auth, PostgREST and database. A fresh browser cannot rely on the account cache.
-export async function verify(site,url,mail){
+export async function withAccounts(url,mail,entry,check){
   const browser=await chromium.launch({channel:process.env.QA_BROWSER||'chrome'});
   const pw=randomBytes(18).toString('hex')+'!9aA';
   const errors=[];
@@ -11,7 +11,7 @@ export async function verify(site,url,mail){
     const p=await browser.newPage({viewport:{width,height:844},hasTouch:width<600,reducedMotion:'reduce'});
     p.setDefaultTimeout(15000);
     p.on('pageerror',e=>errors.push(e.message));
-    await p.goto(url+'/#belajar/reading/song');
+    await p.goto(url+'/#'+entry);
     await p.waitForURL(url+'/#akun');
     return p;
   }
@@ -38,6 +38,12 @@ export async function verify(site,url,mail){
     await button(p,'Daftar akun').waitFor();
   }
   try{
+    await check({device,go,login,logout});
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+}
+export async function verify(site,url,mail){
+  return withAccounts(url,mail,'belajar/reading/song',async({device,go,login,logout})=>{
     const hp=await device(390);
     await login(hp,'satu@example.test',true);
     await hp.tap('.hero .cta');await hp.tap('.reading-link');await hp.tap('[href="#belajar/reading/song"]');
@@ -72,7 +78,6 @@ export async function verify(site,url,mail){
     assert.equal(await hp.locator('.exam-records a').count(),1);
     await hp.tap('.exam-records a');await hp.waitForSelector('.results');
     assert.match(await hp.innerText('.finish'),/100%/);
-    assert.deepEqual(errors,[]);
     console.log('R27 akun lokal lulus. Dua akun, dua konteks Chrome, posisi, kutipan, penanda, draf, satu hasil.');
-  }finally{await browser.close()}
+  });
 }

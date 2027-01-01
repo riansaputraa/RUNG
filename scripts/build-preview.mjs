@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 const root=fileURLToPath(new URL('../rung/dist/',import.meta.url));
 export const previewDir=fileURLToPath(new URL('../tmp/rung-preview/',import.meta.url));
 const assets=['a-change-of-plans.mp3','itp-01.mp3','itp-check.mp3','jakarta.woff2','jakarta-LICENSE.txt',
+  'listen-parcel.mp3','listen-interview.mp3','listen-canopy.mp3','listen-shuttle.mp3',
   'lucide-LICENSE.txt','london.webp','profile.svg','rung.svg','topics.webp','RUNG-Susunan-Kalimat.pdf',
   'wordnet-ind.json','vocabulary-LICENSE.txt','dictionary.json','dictionary-reviews.json','dictionary-LICENSE.txt','collocations.json'];
 

@@ -33,7 +33,7 @@ const listening=(()=>{
     src:'./assets/a-change-of-plans.mp3',questions};
   const byKey=new Map(questions.map(q=>[q.id,q]));
   const resolve=key=>byKey.get(key);
-  const stamp=t=>`0:${String(Math.floor(t)).padStart(2,'0')}`;
+  const stamp=t=>`${Math.floor(t/60)}:${String(Math.floor(t)%60).padStart(2,'0')}`;
   const endOf=i=>lines[i+1]?.start??duration;
 
   // The ITP form uses its own single-pass recording and section timer.
@@ -46,10 +46,10 @@ const listening=(()=>{
     const exam=simulations.get(track);
     return {enabled:false,message:exam?'Audio simulasi '+exam+' belum tersedia.':'Jalur ini tidak memiliki simulasi audio.'};
   }
-  const action=()=>study.listening.drafts[id]?'Lanjut':study.listening.history.length?'Ulangi':'Mulai';
+  const action=()=>study.listening.drafts[id]?'Lanjut':study.listening.history.some(a=>a.pack===id)?'Ulangi':'Mulai';
   function description(){
     const draft=study.listening.drafts[id];
-    const last=study.listening.history[0];
+    const last=study.listening.history.find(a=>a.pack===id);
     const status=draft?draft.answers.length+'/'+questions.length+' terjawab':last?'Akurasi '+last.score+'%':questions.length+' soal';
     return `Percakapan kampus · ${Math.round(duration)} detik · ${status}`;
   }
@@ -68,11 +68,18 @@ const listening=(()=>{
   // Relative signal levels sampled from the dialogue, used as the seek bar.
   const levels=[6,89,69,74,71,74,55,51,47,39,41,7,69,48,43,89,59,59,50,30,53,77,79,59,53,51,48,5,73,43,59,68,20,46,73,76,82,43,24,58,68,64,56,34,23,69,5,68,82,45,49,12,77,67,51,40,68,74,58,36,7,54,5,68,67,31,20,62,78,54,68,58,55,8,63,72,5,79,72,56,47,51,19,22,76,65,38,5];
   function player(attempt){
+    const locked=attempt.training==='test'&&!attempt.time;
     const rules=policy(attempt.kind??'practice',currentTrack().id);
     if(!rules.enabled)return `<p>${rules.message}</p>`;
-    return `<section class="panel listen-player" aria-label="Pemutar percakapan">
+    const track=globalThis.rungUI?.audio?.().pack(attempt.pack);
+    const script=track?.lines||lines,length=track?.duration||duration;
+    const segment=track?.dictation&&!attempt.time?track.questions.find(q=>q.id===attempt.order[attempt.index]).cue:null;
+    const title=track&&track.id!==id?track.topic:'Mia & Ben';
+    return `<section class="panel listen-player" aria-label="Pemutar audio" data-pack="${track?.id||id}"
+        data-view="${attempt.time?'review':attempt.library?'library':'exercise'}" ${locked?'data-locked':''}
+        ${segment===null?'':'data-segment="'+segment+'"'}>
       <audio preload="auto"></audio>
-      <div class="listen-top">${ico(pack.icon,21)}<h2>Mia & Ben</h2><span>Percakapan kampus</span></div>
+      <div class="listen-top">${ico(pack.icon,21)}<h2>${escapeHTML(title)}</h2><span>${segment!==null?'Bagian '+(segment+1):track?.kind||'Percakapan kampus'}</span></div>
       <div class="listen-controls">
         <button type="button" class="listen-toggle" aria-label="Putar percakapan" disabled>${ico('play',23)}</button>
         <div class="listen-wave">
@@ -80,26 +87,27 @@ const listening=(()=>{
             <defs><mask id="dialogue-wave">${levels.map((h,i)=>`<rect x="${i*5}" y="${(100-h)/2}" width="3" height="${h}" rx="1.5" fill="white"/>`).join('')}</mask></defs>
             <g mask="url(#dialogue-wave)"><rect width="100%" height="100%" fill="#b9aceb"/><rect class="listened" height="100%"/></g>
           </svg>
-          <input type="range" min="0" max="${duration}" step="0.01" value="0" aria-label="Posisi audio" disabled>
+          ${locked?'':`<input type="range" min="0" max="${length}" step="0.01" value="0" aria-label="Posisi audio" disabled>`}
         </div>
       </div>
       <div class="listen-tools">
-        <span class="listen-clock">0:00 / ${stamp(Math.round(duration))}</span>
-        ${rules.replay?`<button type="button" class="listen-replay" disabled>${ico('rotate-ccw',16)} Dari awal</button>`:''}
-        <select aria-label="Kecepatan audio">${rules.rates.map(rate=>`<option value="${rate}" ${rate===1?'selected':''}>${String(rate).replace('.',',')}×</option>`).join('')}</select>
+        <span class="listen-clock">0:00 / ${stamp(Math.round(length))}</span>
+        ${rules.replay&&!locked?`<button type="button" class="listen-replay" disabled>${ico('rotate-ccw',16)} Dari awal</button>`:''}
+        ${locked?'<small>Sekali putar · 1×</small>':`<select aria-label="Kecepatan audio">${rules.rates.map(rate=>`<option value="${rate}" ${rate===1?'selected':''}>${String(rate).replace('.',',')}×</option>`).join('')}</select>`}
       </div>
       <div class="listen-notice" role="status"><span>Memuat audio…</span> <button type="button" hidden>Coba lagi</button></div>
-      ${rules.transcript&&(attempt.training!=='test'||attempt.time)?`<details class="listen-script">
-        <summary>${ico('text-quote',18)} Transkrip percakapan ${ico('chevron-down',17)}</summary>
-        ${lines.map(({start,speaker,text},i)=>`<button type="button" data-cue="${i}" disabled>
+      ${rules.transcript&&!locked&&segment===null?`<details class="listen-script" ${attempt.library?'open':''}>
+        <summary>${ico('text-quote',18)} Transkrip ${track?.kind==='Monolog'?'monolog':'percakapan'} ${ico('chevron-down',17)}</summary>
+        ${script.map(({start,speaker,text},i)=>`<button type="button" data-cue="${i}" disabled>
           <b>${ico('play',13)} ${stamp(start)}</b><span lang="en"><strong>${speaker}</strong>${escapeHTML(text)}</span>
         </button>`).join('')}
       </details>`:''}
     </section>`;
   }
-  function evidence(q){
-    const line=lines[q.cue];
-    return `<button type="button" class="listen-evidence" data-cue="${q.cue}">${ico('circle-play',19)} Dengarkan bukti · ${stamp(line.start)}</button>`;
+  function evidence(q,packId){
+    const line=(globalThis.rungUI?.audio?.().pack(packId)?.lines||lines)[q.cue];
+    return `${q.expected?'':`<p class="listen-quote" lang="en">“${escapeHTML(line.text)}”</p>`}
+      <button type="button" class="listen-evidence" data-cue="${q.cue}">${ico('circle-play',19)} Dengarkan bukti · ${stamp(line.start)}</button>`;
   }
   return {id,topic,pack,lines,duration,endOf,resolve,stamp,policy,action,description,banner,search,player,evidence};
 })();

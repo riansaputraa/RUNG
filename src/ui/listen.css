@@ -1,0 +1,44 @@
+@media screen{
+  .study-libraries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+  .modern .study-libraries .reading-link{margin-bottom:0}
+  .audio-link svg{color:var(--positive)}
+  .modern .audio-library .read-card{gap:10px}
+  .listen-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;margin-top:auto}
+  .modern .listen-actions .small-btn{padding:0 11px}
+  .audio-lesson .audio-reader{min-width:0;--ink:inherit;--muted:inherit;--line:inherit;--violet:inherit;--accent:var(--action);--soft:var(--tint)}
+  .audio-reader .listen-player{background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:var(--shadow);border-radius:var(--curve)}
+  .audio-reader :is(.listen-top h2,.listen-script button){color:var(--ink)}
+  .audio-reader :is(.listen-clock,.listen-top span,.listen-tools){color:var(--muted)}
+  .audio-reader .listen-script summary{color:var(--ink)}
+  .audio-reader .listen-script{border-color:var(--line)}
+  .audio-reader .listen-script button:is(:hover,.speaking){color:var(--violet);background:var(--tint)}
+  .audio-reader .listen-toggle{background:var(--action);color:var(--on-action)}
+  .audio-reader .listen-tools select{background:var(--solid);color:var(--ink);border-color:var(--line)}
+  main .listen-tools .listen-replay{color:var(--violet);background:transparent}
+  main .listen-script button{align-items:baseline}
+  main .listen-script button b{flex:0 0 auto;white-space:nowrap}
+  main .listen-script button span{min-width:0}
+  .audio-reader .listen-notice{color:var(--danger)}
+  main .listen-top{flex-wrap:wrap;gap:8px}
+  main .listen-tools{flex-wrap:wrap}
+  main .listen-tools :is(select,button),main .listen-script button,main .listen-evidence{min-height:44px}
+  main .listen-player[data-locked] .listen-wave{pointer-events:none}
+  main .dict-field{display:grid;gap:8px;margin-block:14px 6px;font-weight:700}
+  main .dict-field textarea{width:100%;max-width:100%;min-height:120px;padding:14px;border-radius:var(--control);border:1px solid var(--control-line);background:var(--solid);color:var(--ink);font:500 16px/1.55 var(--font);resize:vertical}
+  main .dict-field textarea:focus{outline:3px solid var(--focus);outline-offset:2px}
+  main .dict-compare{margin-block:10px;overflow-wrap:anywhere}
+  main .dict-diff{line-height:2.1}
+  main .dict-diff del,main .dict-diff ins{padding:3px 5px;border-radius:5px;font-weight:700}
+  main .dict-diff del{color:var(--danger);background:var(--danger-surface)}
+  main .dict-diff ins{color:var(--positive);background:var(--mint)}
+  main .listen-quote{padding-inline-start:12px;border-left:3px solid var(--violet);margin:14px 0}
+  @media(max-width:960px){
+    .modern .study-libraries .reading-link{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;padding:14px 16px}
+    .study-libraries .reading-link svg{grid-row:1/3}
+    .study-libraries .reading-link svg:last-child{grid-column:3}
+  }
+  @media(max-width:620px){
+    .study-libraries{grid-template-columns:minmax(0,1fr);gap:10px}
+    .audio-library .read-tools .seg{border-radius:22px}
+  }
+}

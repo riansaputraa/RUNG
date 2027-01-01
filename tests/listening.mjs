@@ -1,17 +1,8 @@
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright-core';
+import {runScenarios} from './theme-layout.mjs';
 
-const url=process.env.QA_URL||'http://127.0.0.1:4173/';
-const browser=await chromium.launch({channel:process.env.QA_BROWSER||'chrome'});
-
-async function scenario(width){
-  const mobile=width<500;
-  const p=await browser.newPage({viewport:{width,height:mobile?800:850},isMobile:mobile,hasTouch:mobile});
-  p.setDefaultTimeout(8500);
-  const errors=[];
-  p.on('pageerror',e=>errors.push(e.message));
-  const go=hash=>p.goto(new URL('#'+hash,url).href);
-  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('rung.study.v1')).listening);
+async function scenario({p,width,go,drop}){
+  const state=()=>p.evaluate(()=>study.listening);
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const ready=()=>p.locator('.listen-toggle:enabled').waitFor();
   const position=()=>p.locator('audio').evaluate(a=>a.currentTime);
@@ -28,13 +19,12 @@ async function scenario(width){
     await submit();
     await p.waitForFunction(key=>document.querySelector('#answer')?.dataset.question!==key,id);
   };
-  let fail=false;
-  await p.route('**/a-change-of-plans.mp3',route=>fail?route.abort():route.continue());
-
   await go('bank');
-  await p.fill('.controls input','listening');
+  await p.click('a[href="#bank/paket"]');
+  await p.fill('#bank-search','listening');
   await p.locator('#listings a[href="#latihan/listening"]').waitFor();
   await p.click('.listen-banner a');
+  await p.click('[data-training=learn]');
   await ready();
   await fit();
   const seconds=await p.locator('audio').evaluate(a=>a.duration);
@@ -57,7 +47,6 @@ async function scenario(width){
   await fit();
   await p.click('.listen-script summary');
   await select(0);
-  await submit();
   await feedback();
   assert.ok(await position()>23);
   await p.selectOption('.listen-tools select','1.5');
@@ -69,7 +58,7 @@ async function scenario(width){
   await fit();
 
   // Failure after a checked response and before submitting another choice.
-  fail=true;
+  drop(true);
   await p.reload();
   await p.locator('.listen-notice button').waitFor();
   assert.equal(await selected(),'0');
@@ -81,16 +70,16 @@ async function scenario(width){
   await advance();
   await p.locator('.listen-notice button').waitFor();
   await select(0);
-  fail=false;
+  drop(false);
   await p.click('.listen-notice button');
   await ready();
   assert.equal(await selected(),'0');
-  assert.deepEqual((await state()).drafts.listening.answers,[0]);
-  await submit();
+  assert.deepEqual((await state()).drafts.listening.answers,[0,0]);
   await feedback();
   await p.click('.listen-evidence');
   await playing(4.43);
   await p.click('.session-title a');
+  await p.click('.audio-library a[href="#bank/paket"]');
   await p.locator('.listen-banner').waitFor();
   assert.match(await p.locator('.listen-banner').innerText(),/Lanjut listening/);
   await p.click('.listen-banner a');
@@ -100,7 +89,6 @@ async function scenario(width){
   for(const [answer,start] of [[3,10.57],[2,16.92],[2,28.17]]){
     await ready();
     await select(answer);
-    await submit();
     await feedback();
     await p.click('.listen-evidence');
     await playing(start);
@@ -114,24 +102,20 @@ async function scenario(width){
   assert.equal(first.kind,'practice');
   assert.deepEqual(first.answers,[0,0,3,2,2]);
   await go('progres');
-  await p.click('.progress a[href^="#hasil/"]');
+  await p.click('.exam-records a[href^="#hasil/"]');
   await ready();
   await p.click('.review[data-number="1"] .listen-evidence');
   await playing(0);
   await fit();
   await go('kesalahan');
   await p.waitForURL('**/#progres');
-  await p.click('.progress a[href^="#hasil/"]');
+  await p.click('.exam-records a[href^="#hasil/"]');
   await ready();
   await p.locator('.review[open] .review-reason').first().waitFor();
   await p.click('.review[data-number="1"] .listen-evidence');
   await playing(0);
   assert.equal(await p.locator('[href^="#kesalahan"]').count(),0);
   assert.deepEqual((await state()).history,[first]);
-  assert.deepEqual(errors,[]);
-  await p.close();
   console.log('Lulus',width,'px · audio, transkrip, lima bukti, pemulihan jawaban dan pembahasan di riwayat.');
 }
-try{
-  for(const width of [360,1280])await scenario(width);
-}finally{await browser.close()}
+await runScenarios([360,1280],scenario);

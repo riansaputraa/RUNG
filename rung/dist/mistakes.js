@@ -26,7 +26,7 @@ const mistakeBook = (() => {
       for(let i=a.order.length-1;i>=0;i--){
         const [p,q]=lookup(a,i);
         const selected=a.answers[i];
-        if(!q||!Number.isInteger(selected)||!q.options[selected])continue;
+        if(!q||!Number.isInteger(selected)||!q.options?.[selected]||p.audioKey&&p.id!==listening.id)continue;
         if(!records.has(q.id))records.set(q.id,{q,p,tries:[],wrong:0,fixed:selected===q.answer});
         const item=records.get(q.id);
         if(selected!==q.answer)item.wrong++;

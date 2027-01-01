@@ -1,14 +1,14 @@
 # R07 · Latihan listening
 
-Buka **Bank Soal → Mulai listening** atau [langsung ke A Change of Plans](http://127.0.0.1:4173/#latihan/listening). Tautan juga ada di **Beranda → Belajar hari ini**. Paket dasar ini berisi percakapan Mia dan Ben tentang perubahan rencana latihan presentasi.
+Buka **Bank Soal → Paket soal → Mulai listening** atau **Listening Library → A Change of Plans → Pemahaman**. Rute `#latihan/listening` tetap berlaku. Percakapan dasar ini membahas perubahan rencana presentasi Mia dan Ben. Lihat [R28](R28-listening-library.md) untuk dikte, rekaman lain dan aturan Mode Tes.
 
 ## Mendengarkan dan memeriksa jawaban
 
-1. Putar percakapan. Pilih kecepatan 0,75×, 1×, 1,25× atau 1,5×. Geser posisi di gelombang suara atau gunakan tombol panah saat kontrol tersebut mendapat fokus. **Dari awal** memutar seluruh percakapan lagi.
+1. Pilih **Mode Belajar**. Putar percakapan dengan kecepatan 0,75×, 1×, 1,25× atau 1,5×. Geser posisi di gelombang suara atau gunakan tombol panah saat kontrol tersebut mendapat fokus. **Dari awal** memutar seluruh percakapan lagi.
 2. Buka **Transkrip percakapan** jika perlu. Pilih ucapan Mia atau Ben untuk mendengarkan bagian itu saja. Baris aktif mengikuti audio.
-3. Pilih jawaban dan tekan **Cek jawaban**. Baca pembahasan lalu tekan **Dengarkan bukti** untuk mendengar cuplikan yang relevan. Pemutaran berhenti sebelum giliran bicara berikutnya.
+3. Pilih jawaban. Pilihan pertama dicatat dan pembahasan langsung muncul. Tekan **Dengarkan bukti** untuk mendengar cuplikan yang relevan. Pemutaran berhenti sebelum giliran bicara berikutnya.
 4. Jika audio gagal dimuat, tekan **Coba lagi**. Tombol ini hanya memuat ulang audio. Pilihan yang belum diperiksa tetap tercentang selama halaman terbuka. Jawaban yang sudah diperiksa tersimpan di browser yang sama.
-5. Pilih **Simpan & keluar** untuk kembali nanti. Setelah soal kelima, tekan **Lihat hasil**. Buka kembali pembahasan dari **Progres** atau latih jawaban yang salah di **Review → Buku kesalahan → Percakapan kampus**.
+5. Pilih **Simpan & keluar** untuk kembali nanti. Setelah soal kelima, tekan **Lihat hasil**. Buka kembali pembahasan dari **Progres** atau ulangi soal yang salah dari hasil sesi.
 
 ## Sumber dan penanda waktu
 
@@ -24,10 +24,10 @@ Naskah dan soal orisinal RUNG, 26 Desember 2026. Kedua suara fiktif dibuat denga
 
 ## Progres dan jalur ujian
 
-Paket ini tersedia di keempat jalur R02 sebagai latihan umum. Draf dan riwayat berada di `rung.study.v1.listening`. Hasil masuk ke target harian, paket selesai, rata-rata latihan dan Buku Kesalahan. Kelima soal memiliki ID tersendiri dan tidak menambah bukti penguasaan 19 materi ataupun mengubah 10.000 variasi drilling.
+Paket ini tersedia sebagai latihan umum. Draf dan riwayat berada di `study.listening` milik akun. Kelima soal mempertahankan ID lama dan terpisah dari variasi drilling.
 
-Kontrol latihan bebas hanya berlaku untuk `practice`. [Simulasi TOEFL ITP Level 1](R12-simulasi-itp.md) menggunakan rekaman terpisah yang diputar sekali pada kecepatan normal. Simulasi TOEFL iBT dan IELTS belum tersedia. RUNG tidak mengubah hasil latihan menjadi skor ujian.
+Kontrol latihan bebas tersedia di materi dan Mode Belajar. [Simulasi TOEFL ITP Level 1](R12-simulasi-itp.md) menggunakan rekaman terpisah yang diputar sekali pada kecepatan normal. RUNG tidak mengubah hasil latihan menjadi skor ujian.
 
 ## Pengujian
 
-Dengan [server lokal](../README.md) aktif, jalankan `node --test scripts/test-listening.mjs` lalu `node tests/listening.mjs`. Tes kedua memakai Chrome dengan emulasi HP sentuh 360 × 800 dan tampilan laptop 1280 × 850. Tes memutar berkas asli, mencoba kelima cuplikan, memutus pemuatan MP3, memulihkan pilihan dan memeriksa riwayat setelah latihan ulang. Keduanya ikut dijalankan oleh `npm test`.
+Jalankan `node --test scripts/test-listening.mjs` lalu `node tests/listening.mjs`. Tes kedua memakai build React lokal dan akun simulasi di Chrome pada lebar 360 dan 1280 px. Tes memutar berkas asli, mencoba kelima cuplikan, memutus pemuatan MP3, memulihkan pilihan dan memeriksa pembahasan di riwayat. Keduanya ikut dijalankan oleh `npm test`.

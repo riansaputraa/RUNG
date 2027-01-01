@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R28 Listening Library](#r28-listening-library).
+**Prioritas berikutnya** — [R29 Mode gelap dan personalisasi](#r29-mode-gelap-dan-personalisasi).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R28”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R28”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R29”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R29”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -648,17 +648,26 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 - [Uji Chrome](tests/reading-corner.mjs) melalui `npm run test:r27` lulus 120 pemeriksaan tampilan pada 320, 360, 390, 430, 757 dan 1280 px di dua tema. Tombol Peta Belajar diakses lewat sentuhan dan keyboard. Uji otomatis mencocokkan 36 soal, opsi, indeks kunci, kalimat bukti dan 18 kosakata dengan teks. Untuk *The Last Line*, Mode Belajar mencatat jawaban pertama dan menjelaskan langsung. Mode Tes menyembunyikan pembahasan sampai selesai, termasuk untuk soal kosong. Dua hasil tetap terpisah setelah muat ulang.
 - [Uji akun](tests/reading-account.mjs) melalui `npm run test:r27:account` lulus dengan Supabase Auth, PostgREST dan PostgreSQL lokal. Dua akun terisolasi. Posisi, kutipan, tanda dibaca, penanda dan jawaban berpindah dari 390 ke 1280 px. Satu hasil kembali ke akun asal. Sorotan *by heart* dua kali menghasilkan satu entri. Pilihan arti Kamus untuk *song* menyimpan kutipan. Makna atau sumber yang berbeda tetap terpisah setelah penggabungan. Sebelas uji akun dan Peta serta regresi mode R26A lulus.
 - [Figma dan panduan](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui pada layar 02, 47, 82 dan 93–103 untuk tiga ukuran dan dua tema. Sebanyak 348 tujuan interaksi diperiksa. Contoh [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-2583), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-8585) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-469) dibandingkan dengan website.
-- Pratinjau sementara 4191 lulus pemeriksaan akses tanpa sesi untuk kedua rute dan kecocokan aset. Port 4190 sempat berhenti merespons dan kebijakan lingkungan memblokir restart. Belum diuji di HP fisik atau login Google pada 4191. R27 hanya lokal.
+- Pratinjau sementara 4191 lulus pemeriksaan akses tanpa sesi untuk kedua rute dan kecocokan aset. Port 4190 sempat berhenti merespons dan kebijakan lingkungan memblokir restart. Belum diuji di HP fisik atau login Google pada 4191.
+
+**1 Januari 2027 · R27 dirilis** — [226f2d0](https://github.com/riansaputraa/RUNG/commit/226f2d0a1cba9045d831ca5d184e2e35f69bafeb) terverifikasi di `origin/main`. [Build Vercel](https://rung-r17-preview-n2kxxxe7x-rung10.vercel.app/) memakai [alamat tetap RUNG](https://rung-r17-hp-rung10.vercel.app/). HTTP 200, 56 referensi aset cocok, 15 rute per ukuran meminta login di 390 dan 1280 px. Uji masuk menggunakan akun simulasi dan aset rilis dalam cache lulus 40 pemeriksaan dua tema, termasuk bacaan, Kamus, dua mode dan satu hasil per sesi. Empat JSON Kamus dimuat dari salinan build setelah waktu unduh habis. Hash keempatnya cocok dengan unduhan terpisah dari Vercel. Akun produksi dan HP fisik tidak digunakan.
 
 ### R28 Listening Library
 
-- [ ] **Temuan R26A** — Sediakan audio orisinal atau berizin beserta transkrip, penanda bukti, aturan pemutaran per format dan uji pemulihan audio.
+- [x] **Temuan R26A** — Sediakan audio orisinal atau berizin beserta transkrip, penanda bukti, aturan pemutaran per format dan uji pemulihan audio.
 
 **Hasil yang dicari** — Pelajar bisa berlatih memahami berbagai penutur dan menemukan bagian yang sulit didengar.
 
-- [ ] Perluas [latihan R07](docs/R07-listening.md) dengan percakapan dan monolog dari beragam aksen. Cantumkan sumber, izin audio, tingkat, konteks, dan durasi.
-- [ ] Sediakan transkrip bertanda waktu, pengaturan kecepatan, pemutaran per bagian, dan latihan dikte dengan perbandingan jawaban terhadap transkrip.
-- [ ] **Uji** — Kerjakan dikte, dengarkan ulang bagian yang salah, lalu lanjutkan setelah koneksi terputus. Pastikan kontrol latihan bebas tetap terpisah dari aturan audio simulasi.
+- [x] Perluas [latihan R07](docs/R07-listening.md) dengan percakapan dan monolog dari beragam aksen. Cantumkan sumber, izin audio, tingkat, konteks, dan durasi.
+- [x] Sediakan transkrip bertanda waktu, pengaturan kecepatan, pemutaran per bagian, dan latihan dikte dengan perbandingan jawaban terhadap transkrip.
+- [x] **Uji** — Kerjakan dikte, dengarkan ulang bagian yang salah, lalu lanjutkan setelah koneksi terputus. Pastikan kontrol latihan bebas tetap terpisah dari aturan audio simulasi.
+
+**1 Januari 2027 · R28 teruji lokal** — [Katalog, izin, aturan audio dan acuan format](docs/R28-listening-library.md). Belajar memuat tiga percakapan dan dua monolog. Empat MP3 baru memakai suara sintetis UK dan US Kokoro, ditinjau dengan mendengar seluruh berkas. A Change of Plans tetap memakai suara R07 dan ID lama. Bank Soal → Paket soal → Listening Library memuat 21 soal pemahaman dan 30 bagian dikte. Tidak ada klaim sertifikasi aksen atau skor resmi.
+
+- [Uji Chrome](tests/listening-library.mjs) melalui `npm run test:r28` lulus. Kelima MP3 dapat diputar. Durasi, awal 30 bagian, batas putar, penanda transkrip dan 21 kunci diperiksa. Koreksi kata, ulang kesalahan, gagal muat dan coba lagi, timer, larangan putar ulang setelah reload serta pemisahan simulasi ITP lulus. Ada 120 pemeriksaan tata letak dan warna pada 320, 360, 390, 430, 757 dan 1280 px, termasuk penanda waktu satu baris di HP.
+- [Uji dua akun](tests/listening-account.mjs) melalui `npm run test:r28:account` lulus dengan Supabase Auth, PostgreSQL dan PostgREST lokal. Audio yang sudah dimuat dapat diputar saat terputus. Draf, posisi dan kecepatan 0,75× berpindah dari 390 ke 1280 px setelah tersambung kembali. Akun lain tetap mulai dari nol pada 1×. Hasil 4/5 tercatat sekali dan tersedia di perangkat asal.
+- Build, akses langsung tanpa sesi di 4191, 12 uji unit akun/ITP/listening, [lima bukti R07](tests/listening.mjs) di 360 dan 1280 px, regresi mode R26A, 120 pemeriksaan R27 dan sinkronisasi dua akun Reading Corner lulus. Pengujian memakai emulasi Chrome dan layanan lokal. Belum diuji pada HP fisik atau akun produksi. R28 belum dirilis.
+- [Figma dan alur](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui pada 02, 25, 26, 47, 88 dan 104–116. Tiga ukuran, dua tema, 108 bingkai dan 354 tujuan interaksi diperiksa. Contoh transkrip HP, koreksi tablet dan katalog desktop dibandingkan dengan website. Grafik audio di 66 bingkai disesuaikan setelah impor.
 
 ## Prioritas 4 · Kenyamanan dan pengelolaan
 

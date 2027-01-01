@@ -1,0 +1,74 @@
+[
+  {
+    "slug":"parcel","title":"A Parcel for Sam","topic":"Layanan pos","kind":"Percakapan","level":"Dasar","accent":"UK",
+    "voices":{"Sam":"bm_george","Jo":"bf_emma"},
+    "lines":[
+      ["Sam","Good morning. Can I collect a parcel for my sister?"],
+      ["Jo","Yes, if you have her collection card and your own photo identification."],
+      ["Sam","I have the card, but my passport is at home."],
+      ["Jo","A driving licence is fine as long as it shows your photograph."],
+      ["Sam","Perfect. I have mine in my wallet. Where should I go?"],
+      ["Jo","Take both items to the blue counter beside the window."]
+    ],
+    "items":[
+      [0,"Why is Sam at the post office?",1,"To buy stamps","To pick up a parcel","To renew his passport","To return a wallet","Collect a parcel berarti mengambil paket. Paket itu milik saudaranya."],
+      [2,"What did Sam leave at home?",3,"The collection card","His wallet","His driving licence","His passport","Sam membawa kartu pengambilan. Paspor tertinggal di rumah."],
+      [3,"When is a driving licence acceptable?",0,"When it includes a photo","When it belongs to his sister","Only after lunch","Only with a passport","As long as menyatakan syarat. Surat izin mengemudi harus memuat foto."],
+      [5,"Where should Sam go next?",2,"Outside the building","To the information desk","To the counter by the window","Back to his house","Jo menunjuk loket biru di samping jendela."]
+    ]
+  },
+  {
+    "slug":"shuttle","title":"A Different Stop","topic":"Pengumuman kampus","kind":"Monolog","level":"Dasar","accent":"US",
+    "voices":{"Nora":"af_heart"},
+    "lines":[
+      ["Nora","Here is a quick update for students taking the evening shuttle."],
+      ["Nora","The road outside the library is closed for repairs."],
+      ["Nora","Tonight, the bus will leave from the west entrance of the gym."],
+      ["Nora","The first bus still leaves at six, and the last one leaves at nine."],
+      ["Nora","Please have your student card ready before you get on."]
+    ],
+    "items":[
+      [2,"What change is being announced?",2,"A new bus fare","An earlier departure","A different boarding point","A new library entrance","Tempat naik bus malam ini pindah ke pintu barat gedung olahraga."],
+      [1,"Why is the usual stop unavailable?",0,"Road repairs","A sports event","An exam","Heavy rain","Closed for repairs menjelaskan alasan penutupan jalan di depan perpustakaan."],
+      [3,"What time does the final shuttle leave?",3,"At six","At seven","At eight","At nine","Six mengacu pada bus pertama. Bus terakhir berangkat pukul sembilan."],
+      [4,"What should students prepare?",1,"A printed schedule","Their student card","A gym key","A library book","Penumpang diminta menyiapkan kartu mahasiswa sebelum naik."]
+    ]
+  },
+  {
+    "slug":"interview","title":"Room for an Interview","topic":"Proyek mahasiswa","kind":"Percakapan","level":"Menengah","accent":"US",
+    "voices":{"Leo":"am_michael","Rae":"af_heart"},
+    "lines":[
+      ["Leo","Did you manage to book the recording studio for our interview?"],
+      ["Rae","It was already taken, so I reserved a seminar room upstairs."],
+      ["Leo","The one above the cafeteria? We might pick up a lot of noise."],
+      ["Rae","That crossed my mind, but the cafeteria closes an hour before we start."],
+      ["Leo","In that case, could we arrive early and test the microphones?"],
+      ["Rae","Good idea. I will bring headphones so we can check the sound before our guest arrives."]
+    ],
+    "items":[
+      [1,"Why did Rae reserve a seminar room?",1,"The studio was too expensive","Someone else had booked the studio","The guest requested it","It has more microphones","Already taken berarti studio sudah dipesan orang lain."],
+      [2,"What concerns Leo about the room?",3,"Its size","Its distance from campus","The lack of seats","Noise from downstairs","Leo khawatir suara dari kafetaria di bawah akan ikut terekam."],
+      [3,"Why does Rae expect the room to be quiet?",2,"The interview has been cancelled","The walls are unusually thick","The cafeteria will be closed","The room is outside","Kafetaria tutup satu jam sebelum wawancara dimulai."],
+      [5,"Why will Rae bring headphones?",0,"To check the recording quality","To entertain their guest","To edit the final recording","To hear a lecture","Headphones dipakai untuk memeriksa suara sebelum tamu datang."]
+    ]
+  },
+  {
+    "slug":"canopy","title":"Measuring a Cooler Street","topic":"Metode penelitian","kind":"Monolog","level":"Lanjut","accent":"UK",
+    "voices":{"Alex":"bf_emma"},
+    "lines":[
+      ["Alex","Imagine that we want to measure how much shade from trees cools a city street."],
+      ["Alex","We might compare a shaded pavement at noon with a sunny one later in the afternoon."],
+      ["Alex","That comparison is misleading because both the location and the time have changed."],
+      ["Alex","Instead, we could place identical sensors at the same height on opposite sides of one street."],
+      ["Alex","Taking readings simultaneously would remove the difference in timing."],
+      ["Alex","We would still need to check whether the two surfaces were made of the same material."],
+      ["Alex","Even a carefully matched pair of sites cannot represent every street in a city."]
+    ],
+    "items":[
+      [0,"What is the main purpose of the proposed study?",2,"To count trees in a city","To identify the busiest street","To estimate the cooling effect of shade","To compare the prices of sensors","Tujuan penelitian adalah mengukur seberapa besar naungan pohon mendinginkan jalan."],
+      [2,"What is wrong with the initial comparison?",1,"It uses too many sensors","Two conditions vary at once","It ignores sunny areas","It measures only one site","Waktu dan lokasi berubah bersama sehingga pengaruh masing-masing sulit dipisahkan."],
+      [4,"Which problem would simultaneous readings address?",0,"Different measurement times","Unequal pavement materials","The cost of equipment","The number of streets sampled","Simultaneously berarti pada saat yang sama. Bahan permukaan masih perlu diperiksa."],
+      [6,"What limitation does the speaker acknowledge at the end?",3,"Matching sites makes comparison impossible","The sensors cannot be placed outdoors","All materials behave identically","One pair may not reflect the entire city","Satu pasang lokasi belum tentu mewakili semua jalan di kota."]
+    ]
+  }
+]

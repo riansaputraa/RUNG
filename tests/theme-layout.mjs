@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import {practiceModes} from './practice-modes.mjs';
 import {resolve,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 import {buildReact} from '../scripts/build-react.mjs';
 const readingOnly=process.argv[2]==='--reading';
-const base=readingOnly?'https://rung.test':process.argv[2]||'https://rung.test';
+const listeningOnly=process.argv[2]==='--listening';
+const base=readingOnly||listeningOnly?'https://rung.test':process.argv[2]||'https://rung.test';
 const site=resolve('tmp/look-qa');
 const remote=base!=='https://rung.test';
 if(!remote)await buildReact('http://127.0.0.1:57511','sb_publishable_local_test',site);
 assert.ok(base==='https://rung-r17-hp-rung10.vercel.app'||base==='https://rung.test'||/^https:\/\/rung-r17-preview-[a-z0-9]+-rung10\.vercel\.app$/.test(base));
 const browser=await chromium.launch({args:['--disable-quic'],channel:process.env.QA_BROWSER||'chrome'});
-async function check(width,theme,modes=false){
+async function check(width,theme,modes=false,scenario){
   const touch=width<1000;
   const p=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce',hasTouch:touch});
   const errors=[];
@@ -24,7 +26,7 @@ async function check(width,theme,modes=false){
   await p.route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url());
     if(u.origin===base&&req.method()==='GET'){
-      if(dropAudio&&u.pathname.endsWith('a-change-of-plans.mp3'))return r.abort();
+      if(dropAudio&&u.pathname.endsWith('.mp3'))return r.abort();
       if(remote)return r.continue();
       const file=resolve(site,u.pathname==='/'?'index.html':u.pathname.slice(1));
       assert.ok(file.startsWith(site+sep));
@@ -94,6 +96,11 @@ async function check(width,theme,modes=false){
             const r=bbox(n);
             if(!r.width||!r.height)continue;
             const css=getComputedStyle(n);
+            if(n.matches('.listen-script button b')){
+              const range=document.createRange();
+              range.selectNodeContents(n.lastChild);
+              if(range.getClientRects().length!==1)bad('timestamp-wrap',n,n.textContent);
+            }
             if(n.closest('.sentence thead')&&getComputedStyle(n.closest('thead')).clipPath!=='none')continue;
             if(css.visibility==='hidden'||css.clip!=='auto'||+css.opacity===0)continue;
             if((r.left< -1||r.right>innerWidth+1)&&!n.closest('[aria-hidden=true]'))bad('outside',n,[r.left,r.right]);
@@ -130,6 +137,19 @@ async function check(width,theme,modes=false){
     if(modal)await p.evaluate(()=>document.documentElement.dataset.theme=localStorage.getItem('rung.theme'));
   };
   try{
+    if(scenario){
+      await scenario({p,width,go,drop:value=>dropAudio=value});
+      assert.deepEqual(errors,[]);
+      return;
+    }
+    if(listeningOnly){
+      const {verifyAudio}=await import('./listening-library.mjs');
+      await verifyAudio({p,route,wait,inspect,nav,toggle,drop:value=>dropAudio=value});
+      assert.deepEqual(errors,[]);
+      assert.equal(failures.size,0);
+      console.log('Listening Library layout checks',checks);
+      return;
+    }
     if(readingOnly){
       const {readingCorner}=await import('./reading-corner.mjs');
       await readingCorner({p,route,wait,inspect,nav,toggle,progress:()=>saved.payload});
@@ -261,7 +281,11 @@ async function check(width,theme,modes=false){
     }
   }
 }
-try{
+export async function runScenarios(widths,scenario){
+  try{for(const width of widths)await check(width,'dark',false,scenario)}
+  finally{await browser.close()}
+}
+if(resolve(process.argv[1])===fileURLToPath(import.meta.url))try{
   if(process.env.QA_MODES_ONLY!=='1')await check(390,'dark');
-  if(!remote&&!readingOnly)await check(390,'dark',true);
+  if(!remote&&!readingOnly&&!listeningOnly)await check(390,'dark',true);
 }finally{await browser.close()}
