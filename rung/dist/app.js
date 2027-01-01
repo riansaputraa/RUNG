@@ -5,7 +5,9 @@ const escapeHTML = s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').r
 const ico = (name,size=20)=>`<svg aria-hidden="true" class="icon i-${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 const flame = `<svg aria-hidden="true" width="22" height="24" viewBox="0 0 24 26"><path fill="#ff812f" d="M12 1c2 6-4 8-6 11-1-1-1-3-1-4C-2 15 3 25 12 25c10 0 14-12 6-19 .3 2-.5 3-1 3C17 6 15 2 12 1Z"/><path fill="#ffcc38" d="M12 12c0 4-5 5-5 9 0 6 11 6 10-1 0-3-3-6-5-8"/></svg>`;
 const fixedPacks=[...availablePacks,listening.pack];
+const readingFor=id=>globalThis.rungUI?.readingPack?.(id);
 function byId(id){
+  if(id?.startsWith('read-'))return readingFor(id);
   if(id?.startsWith('ed_'))return editorial?.get(id);
   if(id===mistakeBook.id)return mistakeBook.pack;
   if(id===listening.id)return listening.pack;
@@ -48,6 +50,7 @@ function trackLessons(track=currentTrack()) {
     lessons.filter(l=>track.topics.includes(l.topic));
 }
 function packLabel(p) {
+  if(p.slug)return 'Reading Corner';
   return tracks.find(t=>t.id===p.track)?.name || category(p.cat).name;
 }
 function practiceLabel(id) {
@@ -229,6 +232,7 @@ function catalog(page,cat){
   return `<div class="catalog">${pageHead(title,body)}${manage}${page==='bank'?`${itpView.banner()}<div class="practice-banners">${drilling.banner()}${listening.banner()}</div>`:''}<div class="controls">${filters(cat,page)}${searchBar(query)}</div><div id="listings">${listings(page,cat,query)}</div></div>`;
 }
 function sourceLine(p){
+  if(p.slug)return `<a class="lesson-link" href="#belajar/reading/${p.slug}">${ico('book-open',17)} Buka bacaan</a>`;
   if(p.record)return `<div class="source">${ico('book-open',19)}<span>Sumber · ${escapeHTML(p.ref)} · v${p.record.revision}</span></div>`;
   if(p.mini) return `<div class="source">${ico('pen-line',19)}<strong>${p.ref} · Latihan ${packLabel(p)}</strong></div>`;
   const b=books[p.book];
@@ -243,6 +247,8 @@ function contentAudio(p,showTranscript){
 }
 function canReview(attempt){
   if(!Array.isArray(attempt?.order)||!attempt.order.length||typeof attempt.pack!=='string')return false;
+  const reading=readingFor(attempt.pack);
+  if(reading)return attempt.order.every(key=>reading.questions.some(q=>q.id===key));
   if(attempt.pack?.startsWith('ed_'))return attempt.order.length>0&&attempt.order.every(key=>editorial?.resolve(key)?.[0].id===attempt.pack);
   const focus=recommendations.get(attempt.pack);
   if(focus)return attempt.order.length>0&&attempt.order.every(key=>mistakeBook.resolve(key)?.[1].lesson===focus.lesson);
@@ -288,6 +294,8 @@ function progress(attempts){
 
 // Keep the question order with each attempt so a daily session can resume on a later day.
 function questionSet(id) {
+  const reading=readingFor(id);
+  if(reading)return reading.questions.map(q=>q.id);
   if(editorial?.get(id))return editorial.get(id).questions.map(q=>q.id);
   if(id===listening.id)return listening.pack.questions.map(q=>q.id);
   const from = p=>p.questions.map(q=>[p.id,q.slot]);
@@ -308,6 +316,8 @@ function titleFor(id,a){
   return id==='daily'?'Tantangan harian':byId(id).title;
 }
 function at(attempt,i){
+  const reading=readingFor(attempt.pack);
+  if(reading)return [reading,reading.questions.find(q=>q.id===attempt.order[i])];
   if(attempt.pack.startsWith('ed_'))return editorial.resolve(attempt.order[i]);
   if(attempt.pack===listening.id)return [listening.pack,listening.resolve(attempt.order[i])];
   if(attempt.pack===mistakeBook.id||recommendations.get(attempt.pack))return mistakeBook.resolve(attempt.order[i]);
@@ -319,11 +329,22 @@ function at(attempt,i){
 function questionText(q){
   return (q.context?`<span class="drill-context">${escapeHTML(q.context)}</span>`:'')+escapeHTML(q.prompt);
 }
+function readingFlag(q){
+  const active=!!db.reading?.[q.reading]?.flags?.[q.id];
+  return `<button class="btn soft read-flag" data-reading-flag="${q.id}" data-slug="${q.reading}" aria-pressed="${active}">
+    ${ico('flag',16)} <span>${active?'Ditandai':'Tandai'}</span></button>`;
+}
+function readingEvidence(q){
+  return `<blockquote class="read-evidence"><span lang="en">“${escapeHTML(q.evidence)}”</span>
+    <a href="#belajar/reading/${q.reading}/${q.paragraph}">Buka paragraf ${q.paragraph} ↗</a></blockquote>`;
+}
 function questionLesson(q){
+  if(q.reading)return readingEvidence(q)+readingFlag(q);
   const lesson=lessons.find(l=>l.id===q.lesson);
   return `<a href="#belajar/${lesson.id}">Pelajari ${lesson.title}</a>`;
 }
 function practiceSource(p,q,targeted,checked){
+  if(q.reading)return checked?'':sourceLine(p);
   if(p.id===listening.id)return '';
   if(p.record&&checked)return sourceLine(p);
   if(!checked)return `<a class="lesson-link" href="${p.record?materialIndex.legacy(p.id):'#belajar/'+q.lesson}">${ico('book-open',17)} Pelajari materi</a>`;
@@ -373,7 +394,7 @@ function workout(id,training){
   const lesson=audio?listening.topic:lessons.find(l=>l.id===q.lesson);
   const heading=focus?'Latihan fokus · '+lesson.title:retry?'Latihan ulang · '+lesson.topic:
     (audio?'Listening':check?'Cek penguasaan':drill?'Drilling':packLabel(p))+' · '+p.level;
-  const exitUrl=retry?'#progres':drill?(globalThis.rungUI?'#bank/drill':'#drilling'):
+  const exitUrl=q.reading?'#bank/reading':retry?'#progres':drill?(globalThis.rungUI?'#bank/drill':'#drilling'):
     (check||id==='daily')?'#bank/drill':(focus||audio)?'#bank/paket':'#bank/'+p.cat;
   const title=focus?(a.focus||'Perbaiki jawabanmu'):retry?lesson.title:drill?p.title:titleFor(id,a);
   const chosen=a.answers[i];
@@ -381,13 +402,13 @@ function workout(id,training){
   const checked=!test&&chosen!==undefined;
   const selected=checked?chosen:a.pending;
   const ok=correct(a,i);
-  const text=p.passage?`<details class="panel passage" open><summary>${ico('book-open-text')} Teks bacaan ${ico('chevron-down',18)}</summary><div lang="en">${p.passage.map(s=>`<p>${s}</p>`).join('')}</div></details>`:'';
+  const text=p.passage?`<details class="panel passage" open><summary>${ico('book-open-text')} Teks bacaan ${ico('chevron-down',18)}</summary><div lang="en">${p.passage.map((s,j)=>`<p>${q.reading?`<b>${j+1}.</b> `+escapeHTML(s):s}</p>`).join('')}</div></details>`:'';
   return `<div class="session ${audio?'listening-session':text?'reading':'narrow'}">
     <div class="session-title"><div><span class="purple">${heading}${a.training?' · '+rungUI.training.modeLabel(a):''}</span>${test?'<strong class="exam-timer" role="timer" aria-label="Sisa waktu" data-countdown></strong>':''}<h1>${escapeHTML(title)}</h1></div>
       <a class="btn soft" href="${exitUrl}">Simpan & keluar</a></div>
     <div class="meter"><span style="width:${a.answers.length*100/a.order.length}%"></span></div>
     <div class="work">${audio?listening.player(a):text}<article class="panel question">
-      <div class="section-head"><strong>Soal ${i+1} dari ${a.order.length}</strong>${targeted?ico('target'):bookmark('p-'+p.id)}</div>
+      <div class="section-head"><strong>Soal ${i+1} dari ${a.order.length}${q.reading?' · '+q.type:''}</strong>${q.reading?readingFlag(q):targeted?ico('target'):bookmark('p-'+p.id)}</div>
       ${contentAudio(p,checked)}
       ${q.topic==='proof'?'<p class="drill-hint">Pilih True jika pernyataan sesuai bacaan, False jika bertentangan, atau Not Given jika informasinya tidak cukup.</p>':''}
       <form id="answer" data-question="${q.id}"><fieldset ${checked?'disabled':''}><legend lang="en">${questionText(q)}</legend>
@@ -396,7 +417,7 @@ function workout(id,training){
           return `<label class="answer ${state}"><input type="radio" name="option" value="${n}" ${test?'':'required'} ${selected===n?'checked':''}><b>${'ABCD'[n]}</b><span lang="en">${escapeHTML(v)}</span>${state?ico(state==='right'?'circle-check':'circle-x'):''}</label>`
         }).join('')}
       </fieldset>
-      ${checked?`<div class="feedback ${ok?'right':'wrong'}" role="status"><strong>${ok?'Jawabanmu benar!':'Jawaban yang tepat adalah '+ 'ABCD'[q.answer]+'.'}</strong><p>${escapeHTML(q.why)}</p>${audio?listening.evidence(q):''}</div>`:''}
+      ${checked?`<div class="feedback ${ok?'right':'wrong'}" role="status"><strong>${ok?'Jawabanmu benar!':'Jawaban yang tepat adalah '+ 'ABCD'[q.answer]+'.'}</strong><p>${escapeHTML(q.why)}</p>${q.reading?readingEvidence(q):audio?listening.evidence(q):''}</div>`:''}
       <div class="question-actions">
         ${a.training==='learn'&&!checked?'<small>Pilih jawaban untuk melihat pembahasan.</small>':
           `<button type="submit" class="btn primary" ${!test&&selected===undefined?'disabled':''}>${test?(i+1===a.order.length?'Selesaikan tes':selected===undefined?'Lewati soal':'Berikutnya'):checked?(i+1===a.order.length?'Lihat hasil':'Soal berikutnya'):'Cek jawaban'}</button>`}
@@ -695,7 +716,7 @@ function render(keep=false,training){
     main.innerHTML=progress(attempts);
     dashboardView.mount(attempts);
   }
-  else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||recommendations.get(param)||lessonChecks.get(param)||fixedPacks.includes(byId(param))||editorial?.get(param)?.questions.length))main.innerHTML=workout(param,training);
+  else if(page==='latihan'&&(param==='daily'||param==='drill'||param===mistakeBook.id||recommendations.get(param)||lessonChecks.get(param)||readingFor(param)||fixedPacks.includes(byId(param))||editorial?.get(param)?.questions.length))main.innerHTML=workout(param,training);
   else if(page==='hasil'&&h)main.innerHTML=results(h);
   else if(page==='beranda')main.innerHTML=home();
   else main.innerHTML=`<section class="panel empty"><h1>Halaman tidak ditemukan</h1>
@@ -735,6 +756,18 @@ document.addEventListener('click',e=>{
   }
   if(modal.open&&e.target.closest('a'))modal.close();
   if(!button)return;
+  if(button.dataset.readingFlag){
+    const p=globalThis.rungUI?.readingBySlug(button.dataset.slug);
+    const q=p?.questions.find(item=>item.id===button.dataset.readingFlag);
+    if(!q)return;
+    const record=((db.reading??={})[p.slug]??={});
+    const flags=record.flags??={};
+    const active=flags[q.id]=!flags[q.id];
+    button.setAttribute('aria-pressed',String(active));
+    button.querySelector('span').textContent=active?'Ditandai':'Tandai';
+    save();
+    return;
+  }
   if(button.dataset.training)return render(false,button.dataset.training);
   if(button.hasAttribute('data-repeat-errors')){
     const a=allAttempts().find(a=>String(a.time)===route()[1]);

@@ -39,7 +39,7 @@ function mergeValue(base,local,remote,path,importing){
     return [...unique.values()].sort((a,b)=>b.time-a.time);
   }
   if(name==='saved'||parent==='days'||name==='custom'){
-    const key=name==='custom'?card=>card[0].toLowerCase():v=>v;
+    const key=name==='custom'?card=>card[6]?.key||card[0].toLowerCase():v=>v;
     return combineList(base||[],local,remote||[],key);
   }
   if(parent==='notes'&&remote&&local&&remote!==local){

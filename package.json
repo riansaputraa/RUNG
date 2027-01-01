@@ -12,6 +12,8 @@
     "test:r25": "node tests/local-account.mjs --react --r25",
     "test:kamus-theme": "node tests/kamus-theme.mjs",
     "test:theme-layout": "node tests/theme-layout.mjs",
+    "test:r27": "node tests/theme-layout.mjs --reading",
+    "test:r27:account": "node tests/local-account.mjs --react --r27",
     "test:r26a": "node scripts/audit-r26a.mjs && node --test scripts/test-drill.mjs scripts/test-itp.mjs && node tests/theme-layout.mjs",
     "test:pra25": "node tests/local-account.mjs --react --pra25",
     "test:activity": "node tests/local-account.mjs --react --activity",

@@ -54,8 +54,8 @@ const study = (() => {
     catch { toast('Penyimpanan browser tidak tersedia. Progres hanya berlaku sementara.'); }
   }
   const decks = () => [...vocabDecks, { id: 'mine', name: 'Kata buatanku', icon: 'pencil', cards: data.custom }];
-  const allWords = () => decks().flatMap(deck => deck.cards.map(([en, type, id, example, translation, level]) =>
-    ({ en, type, id, example, translation, level, deck, key: deck.id + '/' + en.toLowerCase() })
+  const allWords = () => decks().flatMap(deck => deck.cards.map(([en, type, id, example, translation, level, citation]) =>
+    ({ en, type, id, example, translation, level, citation, deck, key: deck.id + '/' + (citation?.key||en.toLowerCase()) })
   ));
   const lessonKey = item => 'lesson/' + item.id;
   const stateOf = key => recall.status(data.memory[key]);
@@ -410,11 +410,22 @@ const study = (() => {
     refresh();
     toast('Kata baru disimpan.');
   }
+  function saveReadingWord({term,quote,pack,n},meaning){
+    const normalized=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+    const key='reading/'+encodeURIComponent(JSON.stringify([pack.slug,n,quote,normalized(term),normalized(meaning)]));
+    if(data.custom.some(card=>card[6]?.key===key))return toast('Kutipan ini sudah ada di Kata saya.');
+    const citation={slug:pack.slug,paragraph:n,key};
+    data.custom.unshift([term,'Reading Corner',meaning,quote,'',null,citation]);
+    delete data.sessions.mine;
+    undo=null;
+    save();
+    toast('Kutipan tersimpan di Kata saya.');
+  }
   function removeWord(index) {
     const word = data.custom[index]?.[0];
     if (!word || !confirm('Hapus kata “' + word + '” dan riwayat hafalannya?')) return;
-    data.custom.splice(index, 1);
-    delete data.memory['mine/' + word.toLowerCase()];
+    const [removed]=data.custom.splice(index, 1);
+    delete data.memory['mine/' + (removed[6]?.key||word.toLowerCase())];
     delete data.sessions.mine;
     delete data.sessions.due;
     undo = null;
@@ -587,7 +598,7 @@ const study = (() => {
       return {pinned:noteSaved(l.id),note:data.notes[l.id],read:!!rec,
         status:!rec?'Belum dinilai':isDue(lessonKey(l))?'Ulangi hari ini':'Ulangi '+date(rec.due)};
     },
-    personalWords:()=>data.custom.map(([en,type,id,example])=>({en,type,id,example})),
+    saveReadingWord,personalWords:()=>data.custom.map(([en,type,id,example])=>({en,type,id,example})),
     reload(){data=readData();undo=null},
     dayKeys:day=>new Set(data.days[day]),activityDays:()=>Object.keys(data.days),dueWordKeys,get plans(){return data.plans},
     get checks(){return data.checks},get retries(){return data.retries},get listening(){return data.listening},

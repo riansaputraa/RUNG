@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R27 Reading Corner](#r27-reading-corner).
+**Prioritas berikutnya** — [R28 Listening Library](#r28-listening-library).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R27”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R27”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R28”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R28”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -630,17 +630,25 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 ### R27 Reading Corner
 
-- [ ] **Temuan R26A** — Beri penunjuk paragraf bukti untuk setiap jawaban dan bedakan identifikasi fakta, pendapat, judul serta inferensi pada bacaan Academic dan GT.
+- [x] **Temuan R26A** — Beri penunjuk paragraf bukti untuk setiap jawaban dan bedakan identifikasi fakta, pendapat, judul serta inferensi pada bacaan Academic dan GT.
 
 **Hasil yang dicari** — Pelajar membaca sesuai tingkat, memahami konteks, dan menyimpan kosakata tanpa kehilangan posisi baca.
 
-- [ ] Sediakan artikel bertingkat, cerita pendek, dan berita edukatif di Belajar. Catat sumber, izin penggunaan, tingkat, topik, dan perkiraan waktu baca.
-- [ ] Tambahkan soal pemahaman tentang gagasan utama, detail, dan kesimpulan. Hubungkan pembahasan dengan kalimat bukti. Simpan posisi baca dan soal yang ditandai.
+- [x] Sediakan artikel bertingkat, cerita pendek, dan berita edukatif di Belajar. Catat sumber, izin penggunaan, tingkat, topik, dan perkiraan waktu baca.
+- [x] Rapikan header daftar materi Belajar: ganti kartu besar Peta Belajar dengan tombol ringkas **Peta Belajar ↗** di kanan sejajar filter Semua, Grammar, Vocabulary, TOEFL, IELTS pada desktop. Di HP/tablet sempit, pindahkan tombol ke baris berikutnya dan rata kanan; filter tetap utuh dan tidak terpotong, lebar konten serta margin kiri-kanan konsisten. Tautan, level, materi berikutnya dan progres penguasaan tetap tersedia saat halaman Peta Belajar dibuka. Uji tema terang/gelap, lebar 320–1280 px, sentuhan dan keyboard; jangan ubah data progres atau alur materi.
+- [x] Tambahkan soal pemahaman tentang gagasan utama, detail, dan kesimpulan. Hubungkan pembahasan dengan kalimat bukti. Simpan posisi baca dan soal yang ditandai.
 
 #### O01 Kosakata dari bacaan
 
-- [ ] Izinkan pelajar menyorot kata atau frasa, melihat arti sesuai konteks di Kamus, dan menyimpan arti pilihan beserta kutipan, sumber, serta posisi ke **Kata saya**. Gunakan data yang sama untuk pengelolaan koleksi di [R32](#r32-kamus-personal-lanjutan).
-- [ ] **Uji** — Simpan *by heart* dua kali dari kutipan yang sama. Pastikan hanya ada satu entri. Buka kutipan dari Kata saya, kembali ke paragraf asal, lalu periksa posisi baca, jawaban, dan penanda soal setelah muat ulang.
+- [x] Izinkan pelajar menyorot kata atau frasa, melihat arti sesuai konteks di Kamus, dan menyimpan arti pilihan beserta kutipan, sumber, serta posisi ke **Kata saya**. Gunakan data yang sama untuk pengelolaan koleksi di [R32](#r32-kamus-personal-lanjutan).
+- [x] **Uji** — Simpan *by heart* dua kali dari kutipan yang sama. Pastikan hanya ada satu entri. Buka kutipan dari Kata saya, kembali ke paragraf asal, lalu periksa posisi baca, jawaban, dan penanda soal setelah muat ulang.
+
+**1 Januari 2027 · R27 dan O01 teruji lokal** — [Reading Corner](src/ui/readings.mjs) memuat 9 bacaan orisinal RUNG, masing-masing 3 paragraf. Cerita, artikel, dan berita tersedia di tingkat Dasar, Menengah, dan Lanjut. Metadata mencantumkan topik, waktu baca, sumber dan penggunaan. Tiga berita ditulis dari fakta [PBB](https://www.un.org/en/observances/education-day/background), [NASA OSIRIS-REx](https://science.nasa.gov/mission/osiris-rex/) dan [NASA DART](https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/). Academic dan General Training menandai konteks latihan. Durasi enam menit untuk empat soal adalah pengaturan RUNG. Build React lulus tanpa `reading.js` lokal, `drive-links.js` atau alamat Drive.
+
+- [Uji Chrome](tests/reading-corner.mjs) melalui `npm run test:r27` lulus 120 pemeriksaan tampilan pada 320, 360, 390, 430, 757 dan 1280 px di dua tema. Tombol Peta Belajar diakses lewat sentuhan dan keyboard. Uji otomatis mencocokkan 36 soal, opsi, indeks kunci, kalimat bukti dan 18 kosakata dengan teks. Untuk *The Last Line*, Mode Belajar mencatat jawaban pertama dan menjelaskan langsung. Mode Tes menyembunyikan pembahasan sampai selesai, termasuk untuk soal kosong. Dua hasil tetap terpisah setelah muat ulang.
+- [Uji akun](tests/reading-account.mjs) melalui `npm run test:r27:account` lulus dengan Supabase Auth, PostgREST dan PostgreSQL lokal. Dua akun terisolasi. Posisi, kutipan, tanda dibaca, penanda dan jawaban berpindah dari 390 ke 1280 px. Satu hasil kembali ke akun asal. Sorotan *by heart* dua kali menghasilkan satu entri. Pilihan arti Kamus untuk *song* menyimpan kutipan. Makna atau sumber yang berbeda tetap terpisah setelah penggabungan. Sebelas uji akun dan Peta serta regresi mode R26A lulus.
+- [Figma dan panduan](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui pada layar 02, 47, 82 dan 93–103 untuk tiga ukuran dan dua tema. Sebanyak 348 tujuan interaksi diperiksa. Contoh [HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-2583), [tablet](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-8585) dan [desktop](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-469) dibandingkan dengan website.
+- Pratinjau sementara 4191 lulus pemeriksaan akses tanpa sesi untuk kedua rute dan kecocokan aset. Port 4190 sempat berhenti merespons dan kebijakan lingkungan memblokir restart. Belum diuji di HP fisik atau login Google pada 4191. R27 hanya lokal.
 
 ### R28 Listening Library
 

@@ -36,11 +36,15 @@ const vocabulary = (() => {
     </button>`;
   }
   function personalRow(word,index,current,total) {
+    const p=globalThis.rungUI?.readingBySlug(word.citation?.slug);
+    const n=word.citation?.paragraph;
     return `<div class="v-personal">
       ${row(word,index,current)}
       <button class="study-btn study-square" type="button" data-study="remove/${total-index-1}"
         aria-label="Hapus kata ${escapeHTML(word.en)}" title="Hapus kata">${ico('x',17)}</button>
       ${word.example?`<small lang="en">${escapeHTML(word.example)}</small>`:''}
+      ${p&&Number.isInteger(n)&&p.passage[n-1]?`<small class="read-citation">
+        <a class="text-link" href="#belajar/reading/${p.slug}/${n}">${escapeHTML(p.title)} · Paragraf ${n} ↗</a></small>`:''}
     </div>`;
   }
   function actionLabel(book) {

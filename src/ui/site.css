@@ -340,9 +340,13 @@ html{scroll-padding-bottom:100px}
 }
 .modern :is(.exam-tabs,.lesson-tabs) a{display:inline-flex;align-items:center;min-height:44px;padding-inline:15px}
 .modern .lesson-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
-.modern .course-link{display:flex;gap:14px;justify-content:start;margin-bottom:18px;padding:16px 21px}
-.course-link .grow{overflow-wrap:anywhere}
-.course-link small{margin-top:3px}
+.modern .lesson-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.modern .lesson-toolbar .lesson-tabs{margin:0}
+.modern .course-link{margin-inline-start:auto;min-height:44px;white-space:nowrap}
+.modern .course-link span{font-size:18px}
+@media(max-width:820px){
+  .modern .lesson-toolbar{flex-direction:column;align-items:flex-start}
+}
 .course-link:hover,.course-levels a:hover,.course-list .item:hover{background:var(--tint)}
 .course-total,.course-levels a[aria-current],.course-intro>small:first-child,.course-intro a,.course-rule a,.course-next,.chapter-actions a:not(.cta),.check-prompt a{color:var(--violet)}
 .course-total,.course-rule a,.course-intro a{font-size:14px}
@@ -399,8 +403,6 @@ html{scroll-padding-bottom:100px}
   .course-bars{gap:2px}
   .course-bars i{height:4px}
   .course-level-title small{font-size:11px}
-  .modern .course-link{gap:10px;padding:14px}
-  .course-link .course-total span{display:none}
   .modern .course-list .item{gap:10px}
   .course .heading,.chapter-practice .heading{gap:10px}
   .course .heading .small-btn,.chapter-practice .heading .small-btn{width:auto;padding-inline:12px}

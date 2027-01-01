@@ -562,6 +562,13 @@ const wordLookup = (() => {
         form.scrollIntoView({block:'start'});
       }
       if(term){
+        const citation=globalThis.rungUI?.citation();
+        if(citation&&search.value.trim().toLowerCase()===citation.term.toLowerCase()&&
+          term.toLowerCase()===citation.term.toLowerCase()){
+          study.saveReadingWord(citation,meaning);
+          location.hash='kamus/mine';
+          return;
+        }
         window.addEventListener('hashchange',()=>{
           const target=document.querySelector('#study-create');
           if(!target)return;

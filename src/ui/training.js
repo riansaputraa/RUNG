@@ -12,7 +12,7 @@ function intro(id){
   const n=check?5:id==='daily'?10:byId(id).questions.length;
   const name=escapeHTML(titleFor(id,{}));
   return `<section class="narrow panel session-mode">
-    <a class="exam-link" href="#bank/${check||id==='daily'?'drill':'paket'}">Bank Soal</a>
+    <a class="exam-link" href="#bank/${check||id==='daily'?'drill':byId(id)?.slug?'reading':'paket'}">Bank Soal</a>
     <h1>${name}</h1>
     <p>${n} soal · Pilih cara berlatih</p>
     <button data-training="learn">${ico('book-open')}<span><strong>Mode Belajar</strong><small>Tanpa timer. Pilihan pertama dicatat dan langsung dibahas.</small></span></button>

@@ -3,7 +3,8 @@ import {practiceModes} from './practice-modes.mjs';
 import {resolve,sep} from 'node:path';
 import {chromium} from 'playwright-core';
 import {buildReact} from '../scripts/build-react.mjs';
-const base=process.argv[2]||'https://rung.test';
+const readingOnly=process.argv[2]==='--reading';
+const base=readingOnly?'https://rung.test':process.argv[2]||'https://rung.test';
 const site=resolve('tmp/look-qa');
 const remote=base!=='https://rung.test';
 if(!remote)await buildReact('http://127.0.0.1:57511','sb_publishable_local_test',site);
@@ -105,7 +106,8 @@ async function check(width,theme,modes=false){
             if(mode==='dark'&&n.childNodes.length&&[...n.childNodes].some(t=>t.nodeType===3&&t.textContent.trim())&&
               light(rgb(css.color))<130&&!n.matches('button:disabled'))bad('dark-ink',n,css.color);
           }
-          for(const n of content.querySelectorAll('.study-article,.s-panel,.exam-intro,.exam-audio,.exam-question,.question,.passage,.finish,.review,.exam-story,.exam-map,.exam-scores>div')){
+          // The edge-to-edge dictionary list puts its inset on each interactive row.
+          for(const n of content.querySelectorAll('.study-article,.s-panel:not(.v-group),.v-group .v-row,.exam-intro,.exam-audio,.exam-question,.question,.passage,.finish,.review,.exam-story,.exam-map,.exam-scores>div')){
             const style=getComputedStyle(n);
             if(n.offsetWidth&&(parseFloat(style.paddingInlineStart)<10||style.paddingInlineStart!==style.paddingInlineEnd))bad('inset',n,style.padding);
           }
@@ -128,6 +130,14 @@ async function check(width,theme,modes=false){
     if(modal)await p.evaluate(()=>document.documentElement.dataset.theme=localStorage.getItem('rung.theme'));
   };
   try{
+    if(readingOnly){
+      const {readingCorner}=await import('./reading-corner.mjs');
+      await readingCorner({p,route,wait,inspect,nav,toggle,progress:()=>saved.payload});
+      assert.deepEqual(errors,[]);
+      assert.equal(failures.size,0);
+      console.log('Reading Corner layout checks',checks);
+      return;
+    }
     if(modes){
       await practiceModes({p,route,wait,inspect,nav});
       assert.deepEqual(errors,[]);
@@ -253,5 +263,5 @@ async function check(width,theme,modes=false){
 }
 try{
   if(process.env.QA_MODES_ONLY!=='1')await check(390,'dark');
-  if(!remote)await check(390,'dark',true);
+  if(!remote&&!readingOnly)await check(390,'dark',true);
 }finally{await browser.close()}

@@ -35,6 +35,12 @@ Beranda terang tetap tersedia di [desktop 1280 px](https://www.figma.com/design/
 
 Di layar 01, 39 dan 43, **Mulai belajar** membuka layar 02. Pilih [Parts of speech di layar 40](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=169-147) dari daftar materi.
 
+Di layar 02 dan 82, **Peta Belajar ↗** membuka layar 67. Tombol sejajar dengan filter pada desktop dan berada di kanan bawah filter pada layar sempit. Buka peta untuk melihat tingkat, kemajuan, dan langkah berikutnya.
+
+**Reading Corner** di Belajar membuka [93 Daftar bacaan](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-2144). Buka *The Last Line* (94), pilih *by heart* (95), lalu simpan ke [96 Kata saya](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-3240). Tautan di bawah kutipan membuka bacaan asal. Di website, tekan nomor paragraf untuk menyimpan posisi atau sorot frasa untuk membuka Kamus.
+
+Di **Bank Soal → Paket soal** (47), pilih Reading Corner (97), lalu [98 Pilih mode](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-3567). Prototipe mencontohkan satu soal per mode. Pilih B di Mode Belajar (99) untuk melihat [pembahasan dan bukti](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-3814) (100), lalu lanjut ke contoh hasil (101). Pilih A di Mode Tes (102) untuk melihat contoh hasil (103). Di website, selesaikan empat soal untuk mendapat hasil sesi. Mode Tes menahan pembahasan sampai sesi selesai.
+
 Kalender Beranda membuka bulan berjalan sesuai waktu setempat. Gunakan panah untuk mundur atau maju, termasuk melintasi pergantian tahun. Tekan nama bulan untuk memilih bulan, isi tahun, lalu pilih **Buka**. Tekan **Hari ini** untuk kembali. Angka tanggal tetap terbaca pada hari aktif. Bingkai menandai hari ini, ikon kecil menunjukkan jenis kegiatan, dan tanggal mendatang tidak dihitung.
 
 **Streak saat ini** menghitung hari belajar berturut-turut. Jika hari ini belum belajar, rentetan sampai kemarin masih berlaku hingga tengah malam setempat. **Terpanjang** menunjukkan rekor sepanjang riwayat akun. **Hari aktif** menghitung tanggal belajar yang berbeda pada bulan yang dipilih. Saat melihat riwayat, pembaruan akun dan pergantian hari tidak memindahkan bulan yang sedang dibaca.

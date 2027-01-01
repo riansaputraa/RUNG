@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {Go,Heading,Icon} from './shared.jsx';
 import {CourseMap,CourseLink} from './course.jsx';
 import {grammarGroups} from './grammar.js';
+import {ReadingLink,Reader} from './reading.jsx';
 
 // Use the same local dates as the header. Older records may only contain a daily total.
 function activityFor(key){
@@ -167,6 +168,10 @@ function Pin({lesson,pinned}){
 }
 
 export function Learn({cat,param}){
+  if(param==='reading'){
+    const [,,slug,paragraph]=location.hash.split('/');
+    return <Reader slug={slug} paragraph={paragraph}/>;
+  }
   if(param==='peta')return <CourseMap number={location.hash.split('/')[2]}/>;
   return <LessonCatalog cat={cat}/>;
 }
@@ -189,6 +194,7 @@ function LessonCatalog({cat}){
     view.query=value;
     setQuery(value);
   }
+  const showReading=!cat&&'reading corner'.includes(query.trim().toLowerCase());
   return <div className="study-page">
     <Heading title={grammar?'Grammar Book':'Belajar'}>
       <label className="lesson-search"><Icon name="search" size={18}/>
@@ -197,11 +203,14 @@ function LessonCatalog({cat}){
       </label>
     </Heading>
     {editorial?.failed&&<p role="alert">Materi pengelola belum dimuat. <button className="small-btn" data-reload-catalog>Coba lagi</button></p>}
-    {!query.trim()&&!cat&&<CourseLink/>}
-    <div className="seg lesson-tabs">
-      {[{id:'',name:'Semua'},...categories].map(({id,name})=><a key={id} href={'#belajar'+(id?'/'+id:'')} aria-current={id===cat?'page':undefined}>{name}</a>)}
+    <div className="lesson-toolbar">
+      <div className="seg lesson-tabs">
+        {[{id:'',name:'Semua'},...categories].map(({id,name})=><a key={id} href={'#belajar'+(id?'/'+id:'')} aria-current={id===cat?'page':undefined}>{name}</a>)}
+      </div>
+      <CourseLink/>
     </div>
-    {!groups.length&&<div className="glass list">
+    {showReading&&<ReadingLink/>}
+    {!groups.length&&!showReading&&<div className="glass list">
       <p role="status">Materi tidak ditemukan. Coba kata lain atau pilih Semua.</p>
       <button className="small-btn" onClick={()=>search('')}>Kosongkan pencarian</button>
     </div>}

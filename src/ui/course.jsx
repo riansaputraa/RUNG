@@ -1,14 +1,8 @@
 import {Go,Heading,Icon} from './shared.jsx';
 
 export function CourseLink(){
-  const {target,mastered,steps,action}=study.coursePlan();
-  return <a className="glass course-link" href="#belajar/peta">
-    <span className="badge"><Icon name="rows-3" size={22}/></span>
-    <span className="grow"><strong>Peta belajar</strong>
-      <small>{target?target.level.name+' · '+action+' · '+target.lesson.title:'Semua bab dikuasai'}</small>
-    </span>
-    <span className="course-total">{mastered}/{steps.length} <span>dikuasai</span></span>
-    <Icon name="chevron-right"/>
+  return <a className="small-btn course-link" href="#belajar/peta">
+    Peta Belajar <span aria-hidden="true">↗</span>
   </a>;
 }
 

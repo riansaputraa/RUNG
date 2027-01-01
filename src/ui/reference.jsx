@@ -1,5 +1,6 @@
 import {useLayoutEffect,useState} from 'react';
 import {ChapterPractice} from './course.jsx';
+import {ReadingContext,ReadingLink,Shelf} from './reading.jsx';
 import {Classic,Go,Heading,Icon,Item} from './shared.jsx';
 
 import {Guided,SkillMenu,Tryouts,guidedTitle,exams,ModeChoice} from './practice.jsx';
@@ -43,6 +44,7 @@ export function Dictionary({param}){
         <a key={id} href={to} aria-current={tab===id?'page':undefined}><Icon name={icon} size={17}/>{title}</a>)}</div>
       <div className="print-slot">{deck?.words.length>0&&<a className="small-btn" href={print}><Icon name="printer" size={18}/>Cetak / PDF</a>}</div>
     </Heading>
+    {!deck&&<ReadingContext/>}
     {deck?<Classic className="inset" html={study.dictionaryBody(deck)}/>:<Lookup/>}
   </div>;
 }
@@ -174,7 +176,7 @@ export function Bank({param,cat}){
   const [, ,sub,skill]=location.hash.split('/');
   if(param==='bab'&&curriculum.get(sub))return <ChapterPractice unit={curriculum.get(sub)}/>;
   if(param==='sesi')return <Guided examId={sub} skill={skill}/>;
-  const mode=cat?'paket':modes.find(([key])=>key===param)?.[0]||'drill';
+  const mode=cat||param==='reading'?'paket':modes.find(([key])=>key===param)?.[0]||'drill';
   return <div className="bank">
     <Heading title="Bank Soal"><span className="date">{drillBank.items.size.toLocaleString('id-ID')} variasi drilling</span></Heading>
     <div className="bank-modes">{modes.map(([id,title,icon])=><a key={id} className="glass" href={'#bank/'+id}
@@ -182,7 +184,7 @@ export function Bank({param,cat}){
     {mode==='drill'&&<DrillMenu/>}
     {mode==='skill'&&<SkillMenu examId={Object.hasOwn(exams,sub)?sub:'itp'}/>}
     {mode==='tryout'&&<Tryouts/>}
-    {mode==='paket'&&<Catalog cat={cat}/>}
+    {param==='reading'?<Shelf practice/>:mode==='paket'&&<><ReadingLink practice/><Catalog cat={cat}/></>}
   </div>;
 }
 
