@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R32 Kamus personal lanjutan](#r32-kamus-personal-lanjutan).
+**Prioritas berikutnya** — [R33 Masukan dan pelaporan bug](#r33-masukan-dan-pelaporan-bug).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R32”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R32”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R33”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R33”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -742,14 +742,18 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 - Build dan regresi pengaturan gerak lulus. Animasi pencarian 200 ms, fokus keyboard dan pengurangan gerak sistem teruji. Opsi, kunci dan pembahasan tidak disalin ke indeks.
 - [Figma dan panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui pada layar 83, 122 dan 126–128. Tiga ukuran, dua tema dan tujuan membuka serta menutup dialog dan contoh hasil diperiksa. R31 disimpan lokal.
 
+**2 Januari 2027 · R31 dirilis** — [3b1c6ed](https://github.com/riansaputraa/RUNG/commit/3b1c6ed) terpasang pada [alamat tetap](https://rung-r17-hp-rung10.vercel.app/). Uji Chrome dengan akun simulasi lulus untuk login wajib, dua bagian indeks Kamus, borrow, meminjam, hasil dan fokus keyboard.
+
 ### R32 Kamus personal lanjutan
 
 **Hasil yang dicari** — Pelajar dapat mengelompokkan kosakata dan menyimpan beberapa arti dari kata yang sama dengan konteks masing-masing.
 
-- [ ] Tambahkan folder, sunting arti, contoh penggunaan, dan catatan di **Kata saya**. Pertahankan kutipan dan tautan asal dari [O01 di Reading Corner](#o01-kosakata-dari-bacaan).
-- [ ] Bedakan entri berdasarkan kata dan makna. Gabungkan kutipan untuk makna yang sama tanpa menghapus sumber. Migrasikan kata lama beserta progresnya dan pisahkan jadwal Review untuk arti berbeda.
-- [ ] Sediakan impor dan ekspor dengan pratinjau. Tandai duplikat dan kesalahan per baris sebelum menyimpan.
-- [ ] **Uji** — Simpan *bank* dengan arti lembaga keuangan dan tepi sungai, lalu tambahkan lagi kutipan untuk salah satu arti. Pastikan dua makna tetap terpisah. Ekspor, impor kembali, dan periksa folder, sumber, catatan, serta progres.
+- [x] Tambahkan folder, sunting arti, contoh penggunaan, dan catatan di **Kata saya**. Pertahankan kutipan dan tautan asal dari [O01 di Reading Corner](#o01-kosakata-dari-bacaan).
+- [x] Bedakan entri berdasarkan kata dan makna. Gabungkan kutipan untuk makna yang sama tanpa menghapus sumber. Migrasikan kata lama beserta progresnya dan pisahkan jadwal Review untuk arti berbeda.
+- [x] Sediakan impor dan ekspor dengan pratinjau. Tandai duplikat dan kesalahan per baris sebelum menyimpan.
+- [x] **Uji** — Simpan *bank* dengan arti lembaga keuangan dan tepi sungai, lalu tambahkan lagi kutipan untuk salah satu arti. Pastikan dua makna tetap terpisah. Ekspor, impor kembali, dan periksa folder, sumber, catatan, serta progres.
+
+**2 Januari 2027 · R32 teruji lokal** — [Panduan Kata Saya](docs/R32-kata-saya.md). Build, test:r32 dua akun dan test:r27 (120 pemeriksaan) lulus. Uji mencakup makna ganda, folder, sunting ID stabil, kutipan kembali ke paragraf, impor duplikat dan invalid, pemulihan jadwal serta dua tema pada 320–1280 px. Penyimpanan lama dipakai tanpa migrasi. Figma memperbarui 24 bingkai 08, 96, 129 dan 130 beserta tujuan tab, editor, impor dan sumber.
 
 ### R33 Masukan dan pelaporan bug
 

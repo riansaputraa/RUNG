@@ -41,9 +41,22 @@ function mergeValue(base,local,remote,path,importing){
     const unique=new Map([...(remote||[]),...local].map(a=>[id(a),a]));
     return [...unique.values()].sort((a,b)=>b.time-a.time);
   }
-  if(name==='saved'||parent==='days'||name==='custom'){
-    const key=name==='custom'?card=>card[6]?.key||card[0].toLowerCase():v=>v;
-    return combineList(base||[],local,remote||[],key);
+  if(name==='custom'){
+    const map=rows=>new Map((rows||[]).map(card=>[card[6]?.key||card[0].toLowerCase(),card]));
+    const before=map(base),mine=map(local),theirs=map(remote);
+    return [...new Set([...mine.keys(),...theirs.keys()])].flatMap(key=>{
+      const a=mine.get(key),b=theirs.get(key),old=before.get(key);
+      if(old&&(!a||!b))return [];
+      const winner=!a||same(a,old)?b:a;
+      if(!winner)return [];
+      if(!a||!b||!a[6]?.citations&&!b[6]?.citations)return [winner];
+      const copy=[...winner],citations=[...(a[6]?.citations||[]),...(b[6]?.citations||[])];
+      copy[6]={...copy[6],citations:[...new Map(citations.map(c=>[JSON.stringify([c.slug,c.paragraph,c.quote]),c])).values()]};
+      return [copy];
+    });
+  }
+  if(name==='saved'||parent==='days'){
+    return combineList(base||[],local,remote||[],v=>v);
   }
   if(parent==='notes'&&remote&&local&&remote!==local){
     return remote.endsWith('\n\n'+local)?remote:remote+'\n\n'+local;

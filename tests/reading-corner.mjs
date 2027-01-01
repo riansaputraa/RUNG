@@ -78,14 +78,14 @@ export async function readingCorner({p,route,wait,inspect,nav,toggle,progress}){
     await p.tap('.read-selection');await wait('.read-context');
     assert.match(await p.innerText('.read-context'),/di luar kepala/);
     assert.equal(await p.inputValue('.wb-query input'),'by heart');
-    await click('.read-context button');
+    if(await p.locator('.read-context button').count())await click('.read-context button');
     await click('.read-context a[href="#kamus/mine"]');await wait('.read-citation');
   };
   await select();await shot('mine');
   await click('.read-citation a');await wait('#line-1[data-current=true]');
   await select();await resume('.read-citation');
   assert.equal(await p.locator('.read-citation').count(),1);
-  assert.match(await p.innerText('.v-personal'),/school song by heart/);
+  assert.match(await p.innerText('.personal-card blockquote'),/school song by heart/);
   await inspect('r27-mine',true);
   await click('.read-citation a');await wait('#line-1[data-current=true]');
   await click('#line-3 button');await resume('#line-3[data-current=true]');
@@ -131,7 +131,7 @@ export async function readingCorner({p,route,wait,inspect,nav,toggle,progress}){
   const choice=p.locator('.wb-results [data-term="song" i]').first();
   const meaning=await choice.getAttribute('data-meaning');
   await choice.click();await wait('.read-citation');
-  const entry=p.locator('.v-personal').filter({hasText:meaning}).last();
+  const entry=p.locator('article.personal-card').filter({hasText:meaning}).last();
   assert.match(await entry.innerText(),/Mila knows the school song by heart/);
   await entry.locator('.read-citation a').click();
   await wait('#line-1[data-current=true]');
@@ -143,9 +143,10 @@ export async function readingCorner({p,route,wait,inspect,nav,toggle,progress}){
       quote:rungUI.readingBySlug(slug).paragraphs[0][0]},'itu');
     return JSON.parse(account.store.getItem('rung.study.v1')).custom;
   });
-  assert.equal(cards.length,5);
+  assert.equal(cards.length,4);
+  assert.equal(cards.find(card=>card[0]==='the')[6].citations.length,2);
   const a=empty(),b=empty();
   a.study.custom=cards.slice(0,3);b.study.custom=cards.slice(1);
-  assert.equal(mergeProgress(empty(),a,b).study.custom.length,5);
+  assert.equal(mergeProgress(empty(),a,b).study.custom.length,4);
   console.log('9 bacaan, 36 soal, 18 kosakata, kutipan, posisi, penanda, 2 sesi dan sinkronisasi koleksi lulus');
 }

@@ -54,7 +54,7 @@ export async function verify(site,url,mail){
     await hp.tap('.read-flag');await hp.tap('#answer label');await hp.waitForSelector('.feedback.right');
     await logout(hp);
     await login(hp,'dua@example.test',true);
-    await go(hp,'kamus/mine');await hp.waitForSelector('.v-library');
+    await go(hp,'kamus/mine');await hp.waitForSelector('.personal-page');
     assert.equal(await hp.locator('.read-citation').count(),0);
     await go(hp,'bank/reading');await hp.waitForSelector('.read-card');
     assert.equal(await hp.locator('.read-flags').count(),0);

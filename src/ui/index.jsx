@@ -13,6 +13,7 @@ import {applyPreferences,prefs,pronounce} from './preferences.mjs';
 import {glideTab,printPage} from './interactions.mjs';
 import {OfflineLibrary} from '../offline/library.jsx';
 import {GlobalSearch} from './search.jsx';
+import {applyWord,cardKey,citations,parseWords,sense,wordGroups} from './word-senses.mjs';
 let audioLibrary;
 
 // The established hash router, storage and authentication stay in charge of navigation.
@@ -107,6 +108,7 @@ if(!window.CSSScopeRule){
   startNavigation();
   globalThis.rungUI=Object.assign(navigationState,{
     grammarBook,
+    wordSenses:{applyWord,cardKey,citations,parseWords,sense,wordGroups},
     search:openSearch,
     focusDrillTopic(){
       const part=location.hash.split('/')[2];

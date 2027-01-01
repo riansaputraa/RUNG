@@ -149,9 +149,12 @@ export function citation(){
 
 export function ReadingContext(){
   const c=citation();
-  const [saved,setSaved]=useState(false);
+  const [justSaved,setSaved]=useState(false);
   if(!c)return null;
   const {term,meaning,quote,pack,n}=c;
+  const saved=justSaved||!!meaning&&study.personalLibrary().some(row=>
+    row.id===rungUI.wordSenses.sense(term,meaning)&&row.sources.some(source=>
+      source.slug===pack.slug&&source.paragraph===n&&source.quote===quote));
   return <section className="glass read-context">
     <a className="text-link" href={reader(pack,n)}>← {pack.title} · Paragraf {n}</a>
     <p lang="en">{quote}</p>

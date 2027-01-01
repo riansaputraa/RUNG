@@ -411,6 +411,15 @@ const study = (() => {
     toast('Kata baru disimpan.');
   }
   function saveReadingWord({term,quote,pack,n},meaning){
+    const api=globalThis.rungUI?.wordSenses;
+    if(api){
+      const id=api.sense(term,meaning);
+      const current=api.wordGroups(data.custom).find(row=>row.id===id);
+      const source={slug:pack.slug,paragraph:n,quote};
+      if(current?.sources.some(c=>c.slug===source.slug&&c.paragraph===n&&c.quote===quote))return toast('Kutipan ini sudah ada di Kata saya.');
+      data.custom=api.applyWord(data.custom,{word:term,meaning,example:'',folder:'',note:'',...current,sources:[source]},id);
+      save();toast('Kutipan tersimpan di Kata saya.');return;
+    }
     const normalized=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
     const key='reading/'+encodeURIComponent(JSON.stringify([pack.slug,n,quote,normalized(term),normalized(meaning)]));
     if(data.custom.some(card=>card[6]?.key===key))return toast('Kutipan ini sudah ada di Kata saya.');
@@ -420,6 +429,41 @@ const study = (() => {
     undo=null;
     save();
     toast('Kutipan tersimpan di Kata saya.');
+  }
+  const personalLibrary=()=>rungUI.wordSenses.wordGroups(data.custom,data.memory);
+  function editSense(entry,id){
+    const fields={word:70,meaning:100,example:180,folder:50,note:600};
+    for(const [key,length] of Object.entries(fields))entry[key]=String(entry[key]||'').trim().slice(0,length);
+    if(!entry.word||!entry.meaning)throw Error('Isi kata dan artinya.');
+    const api=rungUI.wordSenses;
+    if(!id&&personalLibrary().some(row=>row.id===api.sense(entry.word,entry.meaning)))throw Error('Makna ini sudah tersimpan.');
+    data.custom=api.applyWord(data.custom,entry,id);
+    save();
+  }
+  function importSenses(raw){
+    const api=rungUI.wordSenses;
+    const records=api.parseWords(raw,personalLibrary());
+    for(const {entry,id} of records.filter(row=>row.mode!=='error')){
+      const current=personalLibrary().find(row=>row.id===id);
+      data.custom=api.applyWord(data.custom,{...entry,...current,sources:entry.sources},id);
+      const cards=data.custom.filter(card=>api.sense(card[0],card[2])===id);
+      for(const review of entry.reviews){
+        const found=review.source&&cards.find(card=>api.citations(card).some(c=>c.slug===review.source.slug&&c.paragraph===review.source.paragraph&&c.quote===review.source.quote));
+        const key='mine/'+api.cardKey(found||cards[0]);
+        data.memory[key]??={level:review.level,due:review.due};
+      }
+    }
+    save();
+  }
+  function removeSense(id){
+    const api=rungUI.wordSenses;
+    data.custom=data.custom.filter(card=>{
+      if(api.sense(card[0],card[2])!==id)return true;
+      delete data.memory['mine/'+api.cardKey(card)];
+      return false;
+    });
+    delete data.sessions.mine;delete data.sessions.due;
+    save();
   }
   function removeWord(index) {
     const word = data.custom[index]?.[0];
@@ -599,7 +643,8 @@ const study = (() => {
       return {pinned:noteSaved(l.id),note:data.notes[l.id],read:!!rec,
         status:!rec?'Belum dinilai':isDue(lessonKey(l))?'Ulangi hari ini':'Ulangi '+date(rec.due)};
     },
-    saveReadingWord,personalWords:()=>data.custom.map(([en,type,id,example])=>({en,type,id,example})),
+    saveReadingWord,personalLibrary,editSense,removeSense,importSenses,
+    personalWords:()=>data.custom.map(([en,type,id,example])=>({en,type,id,example})),
     reload(){data=readData();undo=null},
     dayKeys:day=>new Set(data.days[day]),activityDays:()=>Object.keys(data.days),dueWordKeys,get plans(){return data.plans},
     get checks(){return data.checks},get retries(){return data.retries},get listening(){return data.listening},

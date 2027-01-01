@@ -2,6 +2,7 @@ import {useLayoutEffect,useState} from 'react';
 import {ChapterPractice} from './course.jsx';
 import {ReadingContext,ReadingLink,Shelf} from './reading.jsx';
 import {ListeningLink,AudioLibrary} from './listen.jsx';
+import {PersonalDictionary} from './personal-dictionary.jsx';
 import {Classic,Go,Heading,Icon,Item} from './shared.jsx';
 
 import {Guided,SkillMenu,Tryouts,guidedTitle,exams,ModeChoice} from './practice.jsx';
@@ -46,7 +47,7 @@ export function Dictionary({param}){
       <div className="print-slot">{deck?.words.length>0&&<a className="small-btn" href={print}><Icon name="printer" size={18}/>Cetak / PDF</a>}</div>
     </Heading>
     {!deck&&<ReadingContext/>}
-    {deck?<Classic className="inset" html={study.dictionaryBody(deck)}/>:<Lookup/>}
+    {tab==='mine'?<PersonalDictionary deck={deck}/>:deck?<Classic className="inset" html={study.dictionaryBody(deck)}/>:<Lookup/>}
   </div>;
 }
 
