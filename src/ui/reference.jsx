@@ -2,6 +2,7 @@ import {useLayoutEffect,useState} from 'react';
 import {ChapterPractice} from './course.jsx';
 import {ReadingContext,ReadingLink,Shelf} from './reading.jsx';
 import {ListeningLink,AudioLibrary} from './listen.jsx';
+import {PronunciationPractice,PronunciationPracticeLink} from './pronunciation.jsx';
 import {PersonalDictionary} from './personal-dictionary.jsx';
 import {Classic,Go,Heading,Icon,Item} from './shared.jsx';
 
@@ -178,7 +179,7 @@ export function Bank({param,cat}){
   const [, ,sub,skill]=location.hash.split('/');
   if(param==='bab'&&curriculum.get(sub))return <ChapterPractice unit={curriculum.get(sub)}/>;
   if(param==='sesi')return <Guided examId={sub} skill={skill}/>;
-  const mode=cat||param==='reading'||param==='listening'?'paket':modes.find(([key])=>key===param)?.[0]||'drill';
+  const mode=cat||['reading','listening','pelafalan'].includes(param)?'paket':modes.find(([key])=>key===param)?.[0]||'drill';
   return <div className="bank">
     <Heading title="Bank Soal"><span className="date">{drillBank.items.size.toLocaleString('id-ID')} variasi drilling</span></Heading>
     <div className="bank-modes">{modes.map(([id,title,icon])=><a key={id} className="glass" href={'#bank/'+id}
@@ -186,8 +187,8 @@ export function Bank({param,cat}){
     {mode==='drill'&&<DrillMenu/>}
     {mode==='skill'&&<SkillMenu examId={Object.hasOwn(exams,sub)?sub:'itp'}/>}
     {mode==='tryout'&&<Tryouts/>}
-    {param==='reading'?<Shelf practice/>:param==='listening'?<AudioLibrary practice/>:mode==='paket'&&<>
-      <div className="study-libraries"><ReadingLink practice/><ListeningLink practice/></div>
+    {param==='reading'?<Shelf practice/>:param==='listening'?<AudioLibrary practice/>:param==='pelafalan'?<PronunciationPractice/>:mode==='paket'&&<>
+      <div className="study-libraries"><ReadingLink practice/><ListeningLink practice/><PronunciationPracticeLink/></div>
       <Catalog cat={cat}/></>}
   </div>;
 }

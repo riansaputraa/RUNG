@@ -56,7 +56,8 @@ function packLabel(p) {
   return tracks.find(t=>t.id===p.track)?.name || category(p.cat).name;
 }
 function practiceLabel(id) {
-  if(audioFor(id))return audioFor(id).dictation?'Dikte':'Listening';
+  const audio=audioFor(id);
+  if(audio)return audio.pronunciation?'Pelafalan':audio.dictation?'Dikte':'Listening';
   if(recommendations.get(id))return 'Latihan fokus';
   if(id===listening.id)return 'Latihan listening';
   if(id===mistakeBook.id)return 'Latihan ulang';
@@ -397,8 +398,8 @@ function workout(id,training){
   const audio=p.audioKey||p.id===listening.id;
   const lesson=audio?listening.topic:lessons.find(l=>l.id===q.lesson);
   const heading=focus?'Latihan fokus · '+lesson.title:retry?'Latihan ulang · '+lesson.topic:
-    (audio?'Listening':check?'Cek penguasaan':drill?'Drilling':packLabel(p))+' · '+p.level;
-  const exitUrl=p.audioKey?'#bank/listening':q.reading?'#bank/reading':retry?'#progres':drill?(globalThis.rungUI?'#bank/drill':'#drilling'):
+    (p.pronunciation?'Pelafalan':audio?'Listening':check?'Cek penguasaan':drill?'Drilling':packLabel(p))+' · '+p.level;
+  const exitUrl=p.pronunciation?'#bank/pelafalan':p.audioKey?'#bank/listening':q.reading?'#bank/reading':retry?'#progres':drill?(globalThis.rungUI?'#bank/drill':'#drilling'):
     (check||id==='daily')?'#bank/drill':(focus||audio)?'#bank/paket':'#bank/'+p.cat;
   const title=focus?(a.focus||'Perbaiki jawabanmu'):retry?lesson.title:drill?p.title:titleFor(id,a);
   const chosen=a.answers[i];
@@ -416,7 +417,7 @@ function workout(id,training){
       ${globalThis.rungUI?`<button type="button" class="plain" data-report-kind="question" data-report-version="${escapeHTML(String(p.record?.revision??''))}">Laporkan soal</button>`:''}
       ${contentAudio(p,checked)}
       ${q.topic==='proof'?'<p class="drill-hint">Pilih True jika pernyataan sesuai bacaan, False jika bertentangan, atau Not Given jika informasinya tidak cukup.</p>':''}
-      <form id="answer" data-question="${q.id}">${p.dictation?rungUI.dictationForm(a,q,checked):`<fieldset ${checked?'disabled':''}><legend lang="en">${questionText(q)}</legend>
+      <form id="answer" data-question="${q.id}">${p.dictation?rungUI.dictationForm(a,q,checked):`<fieldset ${checked?'disabled':''}><legend lang="${p.pronunciation?'id':'en'}">${questionText(q)}</legend>
         ${q.options.map((v,n)=>{
           const state=checked?(n===q.answer?'right':n===chosen?'wrong':''):'';
           return `<label class="answer ${state}"><input type="radio" name="option" value="${n}" ${test?'':'required'} ${selected===n?'checked':''}><b>${'ABCD'[n]}</b><span lang="en">${escapeHTML(v)}</span>${state?ico(state==='right'?'circle-check':'circle-x'):''}</label>`
@@ -548,13 +549,13 @@ function results(a) {
   return `<div class="narrow results"><section class="panel finish">
     <div class="ring" style="--pct:${a.score}%"><b>${a.score}%</b></div>
     <h1>${count===a.answers.length?'Sempurna!':'Latihan selesai!'}</h1>
-    <p>${a.training?rungUI.training.modeLabel(a)+' · ':''}${a.timedOut?'Waktu habis · ':''}${practiceLabel(a.pack)} · ${escapeHTML(titleFor(a.pack,a))}${record?' · v'+record.revision:''}</p>
+    <p>${a.training?rungUI.training.modeLabel(a)+' · ':''}${a.timedOut?'Waktu habis · ':''}${audioFor(a.pack)?.pronunciation?'':practiceLabel(a.pack)+' · '}${escapeHTML(titleFor(a.pack,a))}${record?' · v'+record.revision:''}</p>
     <p>${count} dari ${a.answers.length} jawaban benar</p>
     <div class="ctas">${globalThis.rungUI&&count<a.answers.length&&(!record||activeVersion(a.pack))?'<button class="btn soft" data-repeat-errors>Ulangi yang salah atau kosong · '+(a.answers.length-count)+'</button>':''}${actions}</div>
   </section>
   ${a.pack==='drill'?'':'<div class="study-actions"><a class="btn soft" href="#bank">Bank Soal</a></div>'}
   <h2>Pembahasan</h2>
-  ${audioFor(a.pack)||a.order.some((_,i)=>at(a,i)[0].id===listening.id)?listening.player(a):''}
+  ${audioFor(a.pack)&&!audioFor(a.pack).pronunciation||a.order.some((_,i)=>at(a,i)[0].id===listening.id)?listening.player(a):''}
   ${a.answers.map((selected,i)=>{
     const [p,q]=at(a,i);
     const good=correct(a,i);
@@ -565,7 +566,7 @@ function results(a) {
       ${contentAudio(p,true)}
       <p class="review-answer ${good?'correct':'incorrect'}">${good?'Jawaban benar':selected===-1?'Tidak dijawab ·':'Jawabanmu salah ·'} <strong>${selected===-1?'Kosong':escapeHTML(q.options[selected])}</strong>${good?' · Pilihanmu tepat.':''}</p>
       ${good?'':`<p>Jawaban benar <strong>${escapeHTML(q.options[q.answer])}</strong></p>`}
-      <p class="review-reason">${escapeHTML(q.why)}</p>${p.audioKey||p.id===listening.id?listening.evidence(q,p.id):questionLesson(q)}</details>`
+      <p class="review-reason">${escapeHTML(q.why)}</p>${p.audioKey||p.id===listening.id?listening.evidence(q,p.id,true):questionLesson(q)}</details>`
   }).join('')}</div>`;
 }
 function searchResults(q) {

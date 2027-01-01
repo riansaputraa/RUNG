@@ -1,5 +1,6 @@
 import texts from './listening-texts.json' with {type:'json'};
 import times from './listening-times.json' with {type:'json'};
+import {pronunciationPacks} from './pronunciation-practice.mjs';
 
 // R07 keeps its original IDs. No preview-only recordings or exam data enter this index.
 export function createLibrary(original){
@@ -23,6 +24,7 @@ export function createLibrary(original){
       questions:p.lines.map(({text},cue)=>({id:id+'-'+(cue+1),lesson:'listening',cue,answer:0,
         prompt:'Tulis ucapan yang kamu dengar.',expected:text}))});
   }
+  for(const p of pronunciationPacks)packs.set(p.id,p);
   return {topics,pack:id=>packs.get(id),byKey:key=>topics.find(p=>p.audioKey===key)};
 }
 

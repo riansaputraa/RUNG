@@ -17,7 +17,7 @@ export async function buildReact(url,key,out=reactDir){
   buildPreview(out,{react:true});
   const lexiconVersion=buildSearch(out);
   const reportVersion=createHash('sha256').update(['app.js','itp-exam.js','listening.js','drill-bank.js','library.js']
-    .map(file=>read('rung/dist/'+file)).join('\n')).digest('hex').slice(0,16);
+    .map(file=>read('rung/dist/'+file)).concat(read('src/ui/pronunciation-practice.mjs')).join('\n')).digest('hex').slice(0,16);
   const bundle=await build({
     stdin:{contents:(online?'import "./src/account/index.jsx";':'')+'import "./src/ui/index.jsx";',resolveDir:process.cwd()},
     bundle:true,write:false,format:'iife',jsx:'automatic',minify:true,legalComments:'eof',target:'es2022',

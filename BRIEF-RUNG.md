@@ -788,10 +788,13 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 **Hasil yang dicari** — Pelajar bisa mendengar contoh, merekam pelafalannya, lalu mengenali bagian yang perlu diulang.
 
 - [x] Sediakan contoh bunyi, kata, dan kalimat di Belajar yang terhubung ke Kamus. Tampilkan IPA, tekanan suku kata, dan pasangan bunyi yang sering tertukar.
+- [x] Tambahkan 20 soal identifikasi pelafalan ke Bank Soal dalam Mode Belajar dan Mode Tes. Simpan satu hasil per sesi ke Progres dan pisahkan rekaman pribadi.
 - [x] Minta akses mikrofon saat pelajar memilih merekam. Sediakan putar ulang contoh dan rekaman secara bergantian, rekam ulang, hapus, serta pilihan berlatih tanpa mikrofon. Jelaskan tempat penyimpanan rekaman.
 - [x] **Uji** — Bandingkan *ship* dan *sheep*. Coba izin diterima, ditolak, serta perangkat tanpa mikrofon. Periksa pemutaran, penghapusan, dan kemampuan melanjutkan latihan.
 
-**2 Januari 2027 · R35 sebagian teruji lokal** — [Panduan](docs/R35-pelafalan.md). Delapan materi, 42 rekaman sintetis UK/US dan rekam-bandingkan di tab. Test:r35 lulus di Chrome untuk audio, simulasi izin dan perangkat mikrofon, putar-hapus dan dua tema pada 320–1280 px. Latihan terstruktur, hasil di Progres, uji keterpahaman penilai, dan penautan akhir layar Figma masih terbuka. R35 belum dirilis.
+**2 Januari 2027 · R35 teruji lokal** — [Panduan pelafalan](docs/R35-pelafalan.md). Delapan materi, 42 contoh sintetis UK/US, empat paket dengan 20 soal identifikasi. Build, test:r35 dan regresi Listening Library R28 (120 pemeriksaan tata letak) lulus. Chrome memutar empat cuplikan ship/sheep, menguji simulasi izin mikrofon, rekam-putar-hapus dan pelepasan mikrofon saat meninggalkan halaman. Dua akun terisolasi. Satu hasil per sesi tetap tercatat setelah reload dan pada perangkat browser kedua. Rekaman pelajar tidak ikut tersimpan di Progres atau statistik. [Figma](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=311-926) mengikuti Belajar, Peta belajar, Bank Soal, kedua mode, hasil dan Progres pada HP, tablet, dan desktop dalam dua tema. R35 tersimpan lokal.
+
+**Terhambat** Uji dengar buta dan penilaian keterpahaman belum bisa dijalankan di sesi ini. Lanjutkan dengan penilai dan sampel pelajar berizin. Uji mikrofon masih memakai aliran uji di Chrome.
 
 ### R36 Writing Practice
 

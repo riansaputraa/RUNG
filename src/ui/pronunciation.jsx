@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Heading,Icon} from './shared.jsx';
 import chapters from './pronunciation.json' with {type:'json'};
+import {pronunciationPacks} from './pronunciation-practice.mjs';
 
 export function PronunciationLink(){
   return <a className="reading-link glass" href="#belajar/pelafalan">
@@ -9,9 +10,30 @@ export function PronunciationLink(){
   </a>;
 }
 
+export function PronunciationPracticeLink(){
+  return <a className="reading-link glass" href="#bank/pelafalan">
+    <Icon name="audio-lines" size={21}/><strong>Latihan pelafalan</strong>
+    <small>Identifikasi bunyi · Tanpa mikrofon</small><Icon name="arrow" size={17}/>
+  </a>;
+}
+
+export function PronunciationPractice(){
+  return <section className="pronunciation-page">
+    <div className="section-head">
+      <div><h2>Latihan pelafalan</h2><p>Dengarkan bunyi, lalu pilih jawaban. Nilai dihitung dari jawaban identifikasi.</p></div>
+      <a className="small-btn" href="#belajar/pelafalan">Buka materi pelafalan</a>
+    </div>
+    <div className="pronunciation-list">{pronunciationPacks.map(pack=>
+      <a key={pack.id} className="glass pronunciation-card" href={'#latihan/'+pack.id}>
+        <small>{pack.level} · {pack.questions.length} soal</small>
+        <h2>{pack.shortTitle}</h2><p>{pack.description}</p>
+      </a>)}</div>
+  </section>;
+}
+
 function Recorder({example}){
   const [state,setState]=useState('idle'),[message,setMessage]=useState(''),[source,setSource]=useState('');
-  const active=useRef(null),clip=useRef(''),mounted=useRef(false),pending=useRef(false),playback=useRef(null);
+  const active=useRef(null),clip=useRef(''),mounted=useRef(false),pending=useRef(null),playback=useRef(null);
   function removeClip(){
     if(clip.current)URL.revokeObjectURL(clip.current);
     clip.current='';
@@ -23,13 +45,25 @@ function Recorder({example}){
   }
   useEffect(()=>{
     mounted.current=true;
-    return ()=>{
-      mounted.current=false;
+    function discard(){
+      pending.current=null;
+      playback.current?.pause();
       const run=active.current;
       active.current=null;
+      if(run)run.recorder.onstop=run.recorder.onerror=run.recorder.ondataavailable=null;
       if(run?.recorder.state==='recording')run.recorder.stop();
       release(run);
       removeClip();
+    }
+    function leave(){
+      discard();
+      setState('idle');setMessage('');setSource('');
+    }
+    window.addEventListener('pagehide',leave);
+    return ()=>{
+      mounted.current=false;
+      window.removeEventListener('pagehide',leave);
+      discard();
     };
   },[]);
   async function start(){
@@ -38,12 +72,16 @@ function Recorder({example}){
       setMessage('Perekam tidak tersedia. Kamu masih bisa mendengarkan dan menirukan contoh.');
       return;
     }
-    pending.current=true;
+    const ticket=Symbol();
+    pending.current=ticket;
     setState('waiting');setMessage('Menunggu izin mikrofon…');
     let stream;
     try{
       stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      if(!mounted.current){stream.getTracks().forEach(track=>track.stop());return}
+      if(!mounted.current||pending.current!==ticket){
+        stream.getTracks().forEach(track=>track.stop());
+        return;
+      }
       example.current?.pause();
       playback.current?.pause();
       const recorder=new MediaRecorder(stream);
@@ -52,8 +90,9 @@ function Recorder({example}){
       const parts=[];
       recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
       recorder.onerror=()=>{
-        active.current=null;release(run);
-        if(!mounted.current)return;
+        release(run);
+        if(active.current!==run||!mounted.current)return;
+        active.current=null;
         setState('idle');setMessage('Rekaman terhenti. Coba lagi atau lanjut tanpa merekam.');
       };
       recorder.onstop=()=>{
@@ -70,13 +109,13 @@ function Recorder({example}){
       setState('recording');setMessage('Merekam hingga 30 detik.');
     }catch(error){
       if(stream)stream.getTracks().forEach(track=>track.stop());
+      if(!mounted.current||pending.current!==ticket)return;
       active.current=null;
-      if(!mounted.current)return;
       setState('idle');
       setMessage(error.name==='NotAllowedError'?'Izin mikrofon ditolak. Kamu bisa tetap berlatih tanpa rekaman.':
         error.name==='NotFoundError'?'Mikrofon tidak ditemukan. Kamu bisa tetap berlatih tanpa rekaman.':
           'Perekam tidak bisa dimulai. Coba lagi atau lanjut tanpa merekam.');
-    }finally{pending.current=false}
+    }finally{if(pending.current===ticket)pending.current=null}
   }
   useEffect(()=>{
     const sound=example.current;
@@ -130,6 +169,7 @@ function Chapter({chapter}){
       <a className="small-btn" href={'#kamus/cari/'+encodeURIComponent(text.replace(/[.?]$/,''))}>Cari di Kamus</a>
     </section>
     <Recorder key={chapter.id+'-'+index} example={example}/>
+    <a className="small-btn" href="#bank/pelafalan">Latihan pelafalan di Bank Soal</a>
     {next&&<a className="small-btn" href={'#belajar/pelafalan/'+next.id}>Lanjut ke {next.title}</a>}
   </>;
 }
@@ -140,6 +180,7 @@ export function Pronunciation(){
     <a href={chapter?'#belajar/pelafalan':'#belajar'}>← {chapter?'Daftar pelafalan':'Belajar'}</a>
     {chapter?<Chapter key={chapter.id} chapter={chapter}/>:<>
       <Heading title="Pelafalan"/>
+      <a className="small-btn" href="#bank/pelafalan">Latihan pelafalan di Bank Soal</a>
       <div className="pronunciation-list">{chapters.map(c=><a className="glass pronunciation-card" key={c.id}
         href={'#belajar/pelafalan/'+c.id}><small>{c.level}</small><h2>{c.title}</h2></a>)}</div>
     </>}

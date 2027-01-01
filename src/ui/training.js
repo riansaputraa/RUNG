@@ -13,11 +13,11 @@ function intro(id){
   const name=escapeHTML(titleFor(id,{}));
   const audio=audioFor(id);
   return `<section class="narrow panel session-mode">
-    <a class="exam-link" href="#bank/${check||id==='daily'?'drill':audio?'listening':byId(id)?.slug?'reading':'paket'}">Bank Soal</a>
+    <a class="exam-link" href="#bank/${check||id==='daily'?'drill':audio?.pronunciation?'pelafalan':audio?'listening':byId(id)?.slug?'reading':'paket'}">Bank Soal</a>
     <h1>${name}</h1>
     <p>${n} soal · Pilih cara berlatih</p>
     <button data-training="learn">${ico('book-open')}<span><strong>Mode Belajar</strong><small>Tanpa timer. ${audio?'Audio boleh diulang. Jawaban':'Pilihan'} pertama dicatat dan langsung dibahas.</small></span></button>
-    <button data-training="test">${ico('clock-3')}<span><strong>Mode Tes</strong><small>${minutes(id,n)} menit · ${audio?(audio.dictation?'Setiap bagian':'Rekaman')+' diputar sekali pada 1×. ':''}Pembahasan setelah selesai. Waktu tetap berjalan saat keluar.</small></span></button>
+    <button data-training="test">${ico('clock-3')}<span><strong>Mode Tes</strong><small>${minutes(id,n)} menit · ${audio?(audio.pronunciation?'Audio tiap soal':audio.dictation?'Setiap bagian':'Rekaman')+' diputar sekali pada 1×. ':''}Pembahasan setelah selesai. Waktu tetap berjalan saat keluar.</small></span></button>
   </section>`;
 }
 function repeat(a){

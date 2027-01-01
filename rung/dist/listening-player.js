@@ -13,8 +13,10 @@ const listeningPlayer=(()=>{
     const endOf=i=>script[i+1]?.start??duration;
     const locked=root.hasAttribute('data-locked');
     const segment=root.hasAttribute('data-segment')?Number(root.dataset.segment):null;
-    const startAt=segment===null?0:script[segment].start;
-    const finishAt=segment===null?duration:endOf(segment);
+    const sample=pack.clips?.[segment];
+    const path=sample?.src||pack.src;
+    const startAt=sample||segment===null?0:script[segment].start;
+    let finishAt=sample?1:segment===null?duration:endOf(segment);
     const view=root.dataset.view;
     const owner=db;
     const draft=view==='exercise'?draftFor(id):null;
@@ -23,10 +25,10 @@ const listeningPlayer=(()=>{
     const blocked=()=>locked&&draft?.audioCursor?.[cursorKey]?.done;
     let chosenRate=cursor?.rate;
     let rate=locked?1:chosenRate||globalThis.rungUI?.prefs().speed||1;
-    if(lastPath!==pack.src){
+    if(lastPath!==path){
       if(source?.startsWith('blob:'))URL.revokeObjectURL(source);
       source=null;
-      lastPath=pack.src;
+      lastPath=path;
     }
     const audio=root.querySelector('audio');
     const toggle=root.querySelector('.listen-toggle');
@@ -69,7 +71,7 @@ const listeningPlayer=(()=>{
     function buttonState(){
       const active=!audio.paused;
       toggle.innerHTML=ico(active?'pause':'play',23);
-      toggle.setAttribute('aria-label',(active?'Jeda ':'Putar ')+(pack.kind==='Monolog'?'monolog':'percakapan'));
+      toggle.setAttribute('aria-label',(active?'Jeda ':'Putar ')+(sample?'cuplikan':pack.kind==='Monolog'?'monolog':'percakapan'));
       for(const button of main.querySelectorAll('[data-cue]')){
         const playing=active&&Number(button.dataset.cue)===clip;
         button.setAttribute('aria-pressed',String(playing));
@@ -127,13 +129,13 @@ const listeningPlayer=(()=>{
         // A local static server may ignore byte ranges. Load this short MP3
         // once as a seekable blob so every replay starts at the right word.
         if(!source&&location.protocol!=='file:'){
-          const response=await fetch(pack.src,{signal,priority:'high',cache:retrying?'reload':'default'});
+          const response=await fetch(path,{signal,priority:'high',cache:retrying?'reload':'default'});
           if(!response.ok)throw Error('Audio unavailable');
           const data=await response.blob();
           if(signal.aborted)return;
           source=URL.createObjectURL(data);
         }
-        audio.src=source||pack.src;
+        audio.src=source||path;
         audio.load();
       }catch{
         if(!signal.aborted)failed();
@@ -142,6 +144,7 @@ const listeningPlayer=(()=>{
     audio.onloadedmetadata=()=>{
       if(request.signal.aborted)return;
       clearTimeout(timeout);
+      if(sample&&Number.isFinite(audio.duration)&&audio.duration>0)finishAt=audio.duration;
       controls(true);
       if(slider)slider.max=finishAt-startAt;
       if(position)audio.currentTime=Math.min(Math.max(position,startAt),finishAt);
@@ -155,7 +158,7 @@ const listeningPlayer=(()=>{
       // Some media engines decode MP3 over HTTP but reject the same bytes as a blob.
       if(!request.signal.aborted&&source?.startsWith('blob:')&&audio.error?.code===4){
         URL.revokeObjectURL(source);
-        source=pack.src;
+        source=path;
         audio.src=source;
         audio.load();
       }else failed();

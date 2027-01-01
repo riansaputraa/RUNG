@@ -73,7 +73,7 @@ const listening=(()=>{
     if(!rules.enabled)return `<p>${rules.message}</p>`;
     const track=globalThis.rungUI?.audio?.().pack(attempt.pack);
     const script=track?.lines||lines,length=track?.duration||duration;
-    const segment=track?.dictation&&!attempt.time?track.questions.find(q=>q.id===attempt.order[attempt.index]).cue:null;
+    const segment=(track?.dictation||track?.segmented)&&!attempt.time?track.questions.find(q=>q.id===attempt.order[attempt.index]).cue:null;
     const title=track&&track.id!==id?track.topic:'Mia & Ben';
     return `<section class="panel listen-player" aria-label="Pemutar audio" data-pack="${track?.id||id}"
         data-view="${attempt.time?'review':attempt.library?'library':'exercise'}" ${locked?'data-locked':''}
@@ -81,7 +81,7 @@ const listening=(()=>{
       <audio preload="auto"></audio>
       <div class="listen-top">${ico(pack.icon,21)}<h2>${escapeHTML(title)}</h2><span>${segment!==null?'Bagian '+(segment+1):track?.kind||'Percakapan kampus'}</span></div>
       <div class="listen-controls">
-        <button type="button" class="listen-toggle" aria-label="Putar percakapan" disabled>${ico('play',23)}</button>
+        <button type="button" class="listen-toggle" aria-label="${track?.pronunciation?'Putar cuplikan':'Putar percakapan'}" disabled>${ico('play',23)}</button>
         <div class="listen-wave">
           <svg viewBox="0 0 ${levels.length*5} 100" preserveAspectRatio="none" aria-hidden="true">
             <defs><mask id="dialogue-wave">${levels.map((h,i)=>`<rect x="${i*5}" y="${(100-h)/2}" width="3" height="${h}" rx="1.5" fill="white"/>`).join('')}</mask></defs>
@@ -105,8 +105,14 @@ const listening=(()=>{
       </details>`:''}
     </section>`;
   }
-  function evidence(q,packId){
-    const line=(globalThis.rungUI?.audio?.().pack(packId)?.lines||lines)[q.cue];
+  function evidence(q,packId,review=false){
+    const track=globalThis.rungUI?.audio?.().pack(packId);
+    const audio=track?.clips?.[q.cue];
+    if(audio)return `<p class="listen-quote"><span lang="en">“${escapeHTML(audio.text)}”</span>
+      ${audio.ipa?escapeHTML(audio.ipa)+' · ':''}Inggris ${audio.accent==='uk'?'Britania':'Amerika'}</p>
+      ${review?`<audio class="pronunciation-evidence" controls preload="none" src="${audio.src}" aria-label="Putar bukti soal ${q.cue+1}"></audio>`:''}
+      <a href="#belajar/pelafalan/${audio.lesson}">Latih bunyi ini di Belajar</a>`;
+    const line=(track?.lines||lines)[q.cue];
     return `${q.expected?'':`<p class="listen-quote" lang="en">“${escapeHTML(line.text)}”</p>`}
       <button type="button" class="listen-evidence" data-cue="${q.cue}">${ico('circle-play',19)} Dengarkan bukti · ${stamp(line.start)}</button>`;
   }
