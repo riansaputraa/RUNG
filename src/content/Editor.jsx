@@ -83,7 +83,7 @@ function errorText(e){
   return 'Belum bisa menyimpan. Periksa isian dan koneksi, lalu coba lagi.';
 }
 
-export function Editor({api,lessons}){
+export function Editor({api,lessons,pack}){
   const [index,setIndex]=useState(null);
   const [doc,setDoc]=useState(null);
   const [item,setItem]=useState(null);
@@ -95,9 +95,13 @@ export function Editor({api,lessons}){
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
   const [confirmArchive,askArchive]=useState(false);
-  function load(){
+  function load(openLinked=true){
     setError('');
-    api.list().then(setIndex).catch(()=>setError('Daftar tidak bisa dimuat. Periksa koneksi dan akses pengelola.'));
+    api.list().then(next=>{
+      setIndex(next);
+      const entry=openLinked&&next.items.find(row=>row.document.id===pack);
+      if(entry)open(entry.document,entry,false,next);
+    }).catch(()=>setError('Daftar tidak bisa dimuat. Periksa koneksi dan akses pengelola.'));
   }
   useEffect(load,[]);
   useEffect(()=>{
@@ -106,8 +110,8 @@ export function Editor({api,lessons}){
     window.addEventListener('beforeunload',warn);
     return ()=>window.removeEventListener('beforeunload',warn);
   },[dirty]);
-  function open(document,entry=null,imported=false){
-    const check=validate(document,index,entry?.document.id);
+  function open(document,entry=null,imported=false,catalog=index){
+    const check=validate(document,catalog,entry?.document.id);
     const bad=check.rows.findIndex(r=>r.length);
     setDoc(document);setItem(entry);setNotes(entry?.notes||'');setDirty(imported);
     setMessage(imported?'Impor siap ditinjau. Belum ada perubahan di server.':'');
@@ -179,7 +183,9 @@ export function Editor({api,lessons}){
     <div className="ed-row ed-actions">
       <button className="ed-link" onClick={()=>{
         if(dirty&&!window.confirm('Tinggalkan suntingan yang belum disimpan?'))return;
-        setDoc(null);setDirty(false);setMessage('');load();
+        setDoc(null);setDirty(false);setMessage('');
+        if(pack)history.replaceState(null,'','#admin/konten');
+        load(false);
       }}>← Daftar paket</button>
       <span className={'ed-status '+(item?.status||'')}>{status(item)}</span>
       {dirty&&<small>Perubahan belum disimpan</small>}

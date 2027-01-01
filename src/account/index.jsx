@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {session} from './session.mjs';
 import {GoogleLogin,GoogleRedirect} from './GoogleLogin.jsx';
 import {Editor} from '../content/Editor.jsx';
+import {AdminNav} from '../ui/admin.jsx';
 import {SettingsTabs} from '../ui/settings.jsx';
 
 const account=session(SUPABASE_URL,SUPABASE_KEY);
@@ -256,7 +257,7 @@ function Panel({state}){
     <div className={'account-grid'+(settingsSection==='akun'?' settings-security':settingsSection==='privasi'?' settings-privacy':'')}>
     {user?<section className="panel account-box">
       <h2>{user.email}</h2>
-      {account.content.editor&&<a className="btn primary" href="#admin">Kelola konten</a>}
+      {account.content.editor&&<a className="btn primary" href="#admin">Dasbor pengelola</a>}
       {settingsSection!=='akun'&&<p role="status">{status}</p>}
       {dirty&&<p>Perubahan masih di perangkat ini. Buka RUNG dengan akun yang sama saat kembali online.</p>}
       {guest&&<div className="guest-choice">
@@ -283,6 +284,7 @@ function Panel({state}){
   </div></>;
 }
 function update(state){
+  account.analytics.identityChanged();
   const el=document.getElementById('account-status');
   if(el){
     el.hidden=!state.user||(!state.dirty&&['Tersinkron di akun','Menyinkronkan progres…'].includes(state.status));
@@ -296,6 +298,8 @@ globalThis.rungAccount={
   reports:account.reports,
   submitReport:account.submitReport,
   moderateReport:account.moderateReport,
+  trackUsage:account.analytics.record,
+  admin:account.admin,
   async readAvatar(){
     const {bucket,path}=account.avatar();
     const result=await bucket.download(path,{cache:'no-store'});
@@ -314,13 +318,14 @@ globalThis.rungAccount={
   async init(reload,lessons){
     await account.init(reload,update);
     if(account.snapshot().user)await account.content.init(lessons);
+    account.analytics.init();
   },
   signedIn:account.current,
   guestPending:()=>account.snapshot().guest,
   unmount(){root?.unmount();root=undefined;editorRoot?.unmount();editorRoot=undefined},
-  edit(node,lessons){
+  edit(node,lessons,pack){
     editorRoot=createRoot(node);
-    editorRoot.render(<Editor api={account.content} lessons={lessons}/>);
+    editorRoot.render(<><AdminNav active="konten"/><Editor api={account.content} lessons={lessons} pack={pack}/></>);
   },
   mount(node,section=''){settingsSection=section;root=createRoot(node);update(account.snapshot())}
 };

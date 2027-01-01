@@ -21,6 +21,7 @@
     "test:r31": "node tests/local-account.mjs --react --r31",
     "test:r32": "node tests/local-account.mjs --react --r32",
     "test:r33": "node tests/local-account.mjs --react --r33",
+    "test:r34": "node tests/local-account.mjs --react --r34",
     "test:r26a": "node scripts/audit-r26a.mjs && node --test scripts/test-drill.mjs scripts/test-itp.mjs && node tests/theme-layout.mjs",
     "test:pra25": "node tests/local-account.mjs --react --pra25",
     "test:activity": "node tests/local-account.mjs --react --activity",

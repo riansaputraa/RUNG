@@ -9,7 +9,13 @@ const itpView=(()=>{
   function advance(manual=false){
     const store=data(),d=store.draft;
     if(!itpExam.advance(store,Date.now(),manual))return false;
-    if(!store.draft&&d.answers.some(answer=>answer!==null))markActivity(store.history[0].time);
+    if(!store.draft&&d.answers.some(answer=>answer!==null)){
+      markActivity(store.history[0].time);
+      account?.trackUsage(d.answers.flatMap((answer,i)=>answer===null?[]:[{
+        kind:'attempt',event_key:String(d.started),content:items[i].id,
+        topic:i<50?'listening':i<90?'structure':'reading',track:'itp',wrong:items[i].answer!==answer
+      }]));
+    }
     save();
     if(!store.draft&&route()[0]==='simulasi')goResult(d);
     return true;

@@ -123,7 +123,40 @@ const wordLookup = (() => {
       return {english:headwords.size,phrases:[...headwords].filter(w=>w.includes(' ')).length,
         indonesian:translated.size,forms:inflections.size,collocations:pairs.length};
     }
+    let corrections=new Map(),editedTerms=new Map(),correctedPhrases=new Map();
+    const senseKey=(row,meaning)=>JSON.stringify([row.source,row.en[0],row.pos,row.synset||row.gloss||'',meaning]);
+    function corrected(row){
+      if(!corrections.size||row.source==='Pribadi')return row;
+      const versions=new Map();
+      const id=row.id.map(meaning=>{
+        const edit=corrections.get(senseKey(row,meaning));
+        if(!edit)return meaning;
+        versions.set(edit.replacement,{meaning,revision:edit.revision});
+        return edit.replacement;
+      });
+      return versions.size?{...row,id,versions}:row;
+    }
     const dictionary={data,stats:counts(),search,suggest,phrase,classes:[...classes].sort(),reviews};
+    dictionary.setCorrections=records=>{
+      corrections=new Map(records.map(entry=>[entry.sense,entry]));
+      editedTerms=new Map();correctedPhrases=new Map();
+      for(const entry of records){
+        let fields;
+        try{fields=JSON.parse(entry.sense)}catch{continue}
+        if(!Array.isArray(fields)||fields.length!==5||typeof fields[1]!=='string')continue;
+        const head=norm(fields[1]),replacement=norm(entry.replacement);
+        for(const row of terms.get(head)||[]){
+          if(!row.id.some(meaning=>senseKey(row,meaning)===entry.sense))continue;
+          const matches=editedTerms.get(replacement)||[];
+          editedTerms.set(replacement,[...matches,row]);
+        }
+        if(fields[2]==='Kolokasi')findPairs(head,false,n=>{
+          const row=basePhrase(n).row;
+          if(!row.id.some(meaning=>senseKey(row,meaning)===entry.sense))return;
+          correctedPhrases.set(replacement,[...(correctedPhrases.get(replacement)||[]),n]);
+        });
+      }
+    };
     // Attach once to the existing search maps. The basic index stays usable during the download.
     dictionary.addPhrases=corpus=>{
       if(!Array.isArray(corpus?.rows)||!corpus.rows.length||!Array.isArray(corpus.reverse)||
@@ -165,10 +198,14 @@ const wordLookup = (() => {
     };
     // Each phrase is stored once. Both languages have a sorted lookup order.
     // Keep only references for prefix results until a page is displayed.
-    function phrase(n){
+    function basePhrase(n){
       const [best,id,mask,contexts]=pairs[n];
       const row=reviewedPairs.get(n)||{en:[best],id:[id],pos:'Kolokasi',source:phraseSource(mask),contexts};
       return {row,best};
+    }
+    function phrase(n){
+      const {row,best}=basePhrase(n);
+      return {row:corrected(row),best};
     }
     function findPairs(q,prefix,consume){
       const seen=new Set();
@@ -200,6 +237,9 @@ const wordLookup = (() => {
       const hits=[],seen=new Set();
       function append(row,key){
         if(pos&&row.pos!==pos)return;
+        if(!row.versions)row=corrected(row);
+        if(key&&row.versions&&[...row.versions.values()].some(v=>norm(v.meaning)===key)
+          &&![...row.en,...row.id].some(word=>norm(word)===key))return;
         const best=matches(row,key);
         const signature=norm(best)+'|'+row.pos+'|'+row.id.map(norm).join('|')+'|'+(row.source==='Pribadi');
         if(seen.has(signature))return;
@@ -215,15 +255,24 @@ const wordLookup = (() => {
         return {hits,exact:hits.length};
       }
       for(const row of mine)if(own(row,t=>t===q))append(row,q);
+      for(const row of editedTerms.get(q)||[])append(row,q);
       for(const row of terms.get(q)||[])append(row,q);
       const includePairs=!pos||pos==='Kolokasi';
-      if(includePairs)findPairs(q,false,n=>hits.push(phrase(n)));
+      if(includePairs){
+        findPairs(q,false,n=>{
+          const hit=phrase(n);
+          if(hit.row.versions)append(hit.row,q);
+          else hits.push(hit);
+        });
+        for(const n of correctedPhrases.get(q)||[])append(phrase(n).row,q);
+      }
       // Keep personal words and course material first, then checked external senses.
       const rank=({row,best})=>row.source==='Pribadi'?0:row.source==='RUNG'?1:row.review?.en===best?2:3;
       hits.sort((a,b)=>rank(a)-rank(b));
       const exact=hits.length;
       if(onlyExact)return {hits,exact};
       for(const row of mine)if(own(row,t=>t.startsWith(q)))append(row,q);
+      for(const [key,found] of editedTerms)if(key!==q&&key.startsWith(q))for(const row of found)append(row,key);
       let lo=0,hi=keys.length;
       while(lo<hi){
         const mid=(lo+hi)>>1;
@@ -234,6 +283,8 @@ const wordLookup = (() => {
         if(keys[i]!==q)for(const row of terms.get(keys[i]))append(row,keys[i]);
       }
       if(includePairs)findPairs(q,true,n=>hits.push(n));
+      if(includePairs)for(const [key,found] of correctedPhrases)if(key!==q&&key.startsWith(q))
+        for(const n of found)append(phrase(n).row,key);
       return {hits,exact};
     }
     function suggest(q,pos){
@@ -275,8 +326,9 @@ const wordLookup = (() => {
 
   function result({row,best},q,data){
     const {id,gloss,pos,chapter,source}=row;
-    const review=row.review?.en===best?row.review:null;
     const key=norm(best),meaning=id.find(w=>norm(w)===q)||id[0];
+    const edited=row.versions?.get(meaning);
+    const review=!edited&&row.review?.en===best?row.review:null;
     const aliases=row.en.filter(w=>w!==best);
     const conjugated=variants(data,key,row);
     const level=row.level||data.levels[key+'|'+pos];
@@ -295,7 +347,7 @@ const wordLookup = (() => {
       return sounds.every(Boolean)?sounds.join(' '):'';
     }
     const ipa=pronunciation(best,0);
-    const example=review?.example||(row.example?[row.example,row.translation]:data.examples[key+'|'+norm(meaning)]);
+    const example=edited?null:review?.example||(row.example?[row.example,row.translation]:data.examples[key+'|'+norm(meaning)]);
     const verbs=row.forms?.length===4?row.forms.map(([w])=>w):
       conjugated.length>=3&&(verbType(pos)||pos==='Idiom')?[best,...conjugated.slice(0,3)]:null;
     const display=verbs||[best,...conjugated];
@@ -304,7 +356,7 @@ const wordLookup = (() => {
     const say=found?q:best;
     return `<article class="wb-result">
       <div><small>${[pos||'Padanan',level,source].filter(Boolean).map(esc).join(' · ')}</small>
-        ${source==='Pribadi'?'':review?
+        ${source==='Pribadi'?'':edited?`<span class="wb-reviewed">Dikoreksi pengelola · v${edited.revision}</span>`:review?
           `<span class="wb-reviewed">${ico('badge-check',15)}${review.status==='corrected'?'Dikoreksi AI':'Ditinjau AI'}</span>`:
           '<span class="wb-unchecked">Belum ditinjau</span>'}
         <h3 lang="en">${esc(best)} ${ipa?`<i>/${esc(ipa)}/</i>`:''}</h3>
@@ -332,8 +384,7 @@ const wordLookup = (() => {
     </article>`;
   }
 
-  // R33 handoff. Export only the chosen public sense and the student's own
-  // description. No account, personal vocabulary, history or automatic upload.
+  // Reports carry the selected public sense and the learner's description.
   function reportForm(button,{best,row},query,version,onClose){
     const card=button.closest('.wb-result');
     const root=card.closest('.wb-results');
@@ -383,12 +434,13 @@ const wordLookup = (() => {
         return;
       }
       const {source,pos,synset,gloss}=row;
-      const contentId=JSON.stringify([source,best,pos,synset||gloss||'',sense.value]);
-      const report={type:'dictionary-sense',version,contentId,source,en:best,pos,meaning:sense.value,note:note.value.trim()};
+      const edited=row.versions?.get(sense.value);
+      const contentId=JSON.stringify([source,row.en[0],pos,synset||gloss||'',edited?.meaning||sense.value]);
+      const report={type:'dictionary-sense',version:edited?'R34-'+edited.revision:version,contentId,source,en:best,pos,meaning:sense.value,note:note.value.trim()};
       if(e.submitter?.value==='send'){
         if(sending||submitted)return;
         const button=e.submitter;
-        pendingReport??={id:crypto.randomUUID(),kind:report.type,version:String(version).slice(0,100),
+        pendingReport??={id:crypto.randomUUID(),kind:report.type,version:String(report.version).slice(0,100),
           content_id:contentId.slice(0,700),context:{term:best,meaning:sense.value,source,pos},note:report.note};
         sending=true;button.disabled=true;note.disabled=true;sense.disabled=true;
         status.textContent='Mengirim…';
@@ -437,7 +489,7 @@ const wordLookup = (() => {
     };
     search.oninput=()=>remember();
     form.onsubmit=e=>e.preventDefault();
-    let words;
+    let words,corrections;
     const retry=()=>{
       remember();
       render(true);
@@ -481,12 +533,26 @@ const wordLookup = (() => {
       }
       describe();
       select.add(new Option('Kolokasi','Kolokasi'));
+      if(corrections)words.setCorrections(corrections);
       // A learner may already be typing a report or exploring a later result page.
       if(output.querySelector('.wb-report'))refreshAfterReport=true;
       else if(!select.value)lookup(false,true);
     }
     let refreshAfterReport=false,rendered='';
-    let hits=[],page=0,query='',timer,more=[],expanded=false;
+    let hits=[],page=0,query='',timer,missTimer,more=[],expanded=false;
+    const reportedMisses=new Set();
+    function scheduleMiss(){
+      clearTimeout(missTimer);
+      if(!query||hits.length||!words.stats.collocations||reportedMisses.size>=40)return;
+      const key=query+'|'+select.value;
+      if(reportedMisses.has(key))return;
+      missTimer=setTimeout(()=>{
+        if(!root.isConnected||!document.hasFocus()||norm(search.value)+'|'+select.value!==key)return;
+        reportedMisses.add(key);
+        globalThis.rungAccount?.trackUsage([{kind:'miss',event_key:crypto.randomUUID(),
+          content:query.includes(' ')?'phrase':'word',topic:'',track:'general',wrong:false}]);
+      },1100);
+    }
     function show(refresh=false){
       remember(page,expanded);
       const start=page*20,part=hits.slice(start,start+20);
@@ -528,6 +594,7 @@ const wordLookup = (() => {
       const tips=found.exact?[]:words.suggest(query,select.value);
       suggestions.innerHTML=tips.length?'Maksudmu '+tips.map(w=>`<button data-fix="${esc(w)}">${esc(w)}</button>`).join(''):'';
       show(keep);
+      scheduleMiss();
     }
     search.oninput=()=>{remember();clearTimeout(timer);timer=setTimeout(lookup,130)};
     select.onchange=lookup;
@@ -605,6 +672,13 @@ const wordLookup = (() => {
     if(words.stats.collocations)describe();
     else loadPhrases();
     lookup(true);
+    globalThis.rungAccount?.admin('rung_lexicon_corrections').then(rows=>{
+      if(!root.isConnected||!Array.isArray(rows))return;
+      corrections=rows;
+      words.setCorrections(rows);
+      if(output.querySelector('.wb-report'))refreshAfterReport=true;
+      else lookup(false,true);
+    }).catch(()=>{});
     globalThis.rungUI?.restoreView();
   }
   function page(){

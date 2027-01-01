@@ -14,6 +14,7 @@ import {glideTab,printPage} from './interactions.mjs';
 import {OfflineLibrary} from '../offline/library.jsx';
 import {GlobalSearch} from './search.jsx';
 import {ReportForm,Reports} from './reports.jsx';
+import {Admin} from './admin.jsx';
 import {applyWord,cardKey,citations,parseWords,sense,wordGroups} from './word-senses.mjs';
 let audioLibrary;
 
@@ -68,7 +69,7 @@ function draw(){
   glideTab();
 }
 
-const pages={beranda:Home,belajar:Learn,kamus:Dictionary,bank:Bank,progres:Progress,pengaturan:Settings,offline:OfflineLibrary,laporan:Reports};
+const pages={beranda:Home,belajar:Learn,kamus:Dictionary,bank:Bank,progres:Progress,pengaturan:Settings,offline:OfflineLibrary,laporan:Reports,admin:Admin};
 function show(page,param,cat){
   const detail=location.hash.split('/');
   const classic=(page==='belajar'&&lessons.some(l=>l.id===param))||
@@ -76,7 +77,8 @@ function show(page,param,cat){
     (page==='kamus'&&(param==='cetak'||(param==='mine'&&['hafal','cetak'].includes(detail[2]))||
       (param==='bab'&&detail[3]==='hafal')));
   const linkedAccount=page==='pengaturan'&&['akun','privasi'].includes(param);
-  const Page=!classic&&!linkedAccount&&Object.hasOwn(pages,page)&&pages[page];
+  const legacyEditor=page==='admin'&&param==='konten';
+  const Page=!classic&&!linkedAccount&&!legacyEditor&&Object.hasOwn(pages,page)&&pages[page];
   if(!Page){
     if(screen)screen.unmount();
     screen=active=null;

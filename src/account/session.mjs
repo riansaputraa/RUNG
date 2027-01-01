@@ -1,6 +1,7 @@
 import {createClient} from '@supabase/supabase-js';
 import {contentCatalog} from '../content/catalog.mjs';
 import {watchActivity} from './activity.mjs';
+import {usage} from './usage.mjs';
 import {empty,guestData,hasGuest,keys,exchange,mergeProgress,same} from './progress.mjs';
 import {clearDownloads,pendingOffline,verifyOfflineAccess} from '../offline/storage.mjs';
 
@@ -319,7 +320,15 @@ export function session(url,key){
     if(result.error)throw result.error;
     return result.data;
   }
-  return {store,init,sync,transfer,snapshot,current,logout,exportProgress,deleteAccount,watch,avatar,reports,submitReport,moderateReport,content:contentCatalog(client),
+  const analytics=usage(client,current,()=>user?.id);
+  async function admin(name,params){
+    if(!current())throw Error('identity');
+    const actor=user.id;
+    const {data,error}=await client.rpc(name,params);
+    if(error||!current()||user.id!==actor)throw error||Error('identity');
+    return data;
+  }
+  return {store,init,sync,transfer,snapshot,current,logout,exportProgress,deleteAccount,watch,avatar,reports,submitReport,moderateReport,analytics,admin,content:contentCatalog(client),
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     accessError:()=>accessError,
     signIn:(email,password)=>client.auth.signInWithPassword({email,password}),

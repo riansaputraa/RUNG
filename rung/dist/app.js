@@ -497,6 +497,15 @@ function completePractice(a,show=true){
     if(draftFor(id)!==a)return;
     const count=a.answers.filter((_,n)=>correct(a,n)).length;
     const result={...a,kind:'practice',score:Math.round(100*count/a.order.length),time:a.timedOut?a.end:Date.now()};
+    const observations=a.order.flatMap((_,i)=>{
+      if(!(a.answers[i]>=0))return [];
+      const [pack,q]=at(a,i)||[];
+      if(!q)return [];
+      const track=q.track||pack?.track||a.track;
+      return [{kind:'attempt',event_key:String(a.started||result.time),content:q.id,
+        topic:q.lesson||pack?.lesson||'',track:['itp','ibt','ielts'].includes(track)?track:'general',wrong:!correct(a,i)}];
+    });
+    if(observations.length)account?.trackUsage(observations);
     if(a.answers.some(n=>n>=0))(db.practiceDays??={})[dateKey(0,result.time)]=true;
     if(drill||practiceStore(id)!==db)save();
     if(drill)drilling.finish(result);
@@ -660,6 +669,18 @@ function render(keep=false,training){
   account?.unmount();
   if(modal.open)modal.close();
   const [page,param]=route();
+  const reading=page==='belajar'&&param==='reading'&&globalThis.rungUI?.readingBySlug(anchor);
+  const audio=page==='belajar'&&param==='listening'&&globalThis.rungUI?.audio().byKey(anchor);
+  const managed=(page==='baca'||page==='belajar'&&anchor?.startsWith('ed_'))&&
+    editorial?.published.find(p=>p.id===(page==='baca'?param:anchor));
+  const material=managed||(page==='belajar'&&lessons.find(l=>l.id===param))||
+    (reading&&{id:'read-'+reading.slug,lesson:'reading'})||
+    (audio&&{id:audio.id,lesson:'listening'});
+  if(material&&account?.signedIn()){
+    const content=material.id,track=material.track||currentTrack().id;
+    account.trackUsage([{kind:'lesson',event_key:new Date().toISOString().slice(0,10),
+      content,topic:material.lesson||content,track,wrong:false}]);
+  }
   if(page==='kamus' && param==='topik'){
     const chapter=workbook.related(location.hash.split('/')[2]);
     history.replaceState(null,'',chapter?'#kamus/bab/'+chapter.number:'#kamus/bab');
@@ -709,7 +730,7 @@ function render(keep=false,training){
     main.innerHTML=editorial?.editor?intro+'<div id="editor-view"></div>':
       empty('Akses pengelola diperlukan',account?'Masuk dengan akun pengelola untuk menyunting konten.':'Pengelolaan konten tersedia di RUNG versi akun.',
         account?'<a class="btn primary" href="#akun">Buka akun</a>':'<a class="btn primary" href="#bank">Bank Soal</a>');
-    if(editorial?.editor)account.edit($('#editor-view'),lessons);
+    if(editorial?.editor)account.edit($('#editor-view'),lessons,location.hash.split('/')[2]);
   }
   else if(page==='akun'||page==='pengaturan'){
     const settings=page==='pengaturan';

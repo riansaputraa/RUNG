@@ -61,7 +61,7 @@ function Moderator({row,update}){
     <p role="status">{message}</p>
   </form>;
 }
-export function Reports({param}){
+export function Reports({param,embedded=false}){
   const moderate=param==='kelola'&&!!editorial?.editor;
   const [rows,setRows]=useState(null),[status,setStatus]=useState(''),[group,setGroup]=useState('');
   const [revision,refresh]=useState(0),[error,report]=useState(false);
@@ -94,6 +94,7 @@ export function Reports({param}){
         {Object.entries(row.context||{}).filter(([k,v])=>Object.hasOwn(contextLabels,k)&&['string','number'].includes(typeof v)).map(([k,v])=>
           <div key={k}><dt>{contextLabels[k]}</dt><dd>{v}</dd></div>)}</dl></details>
       {moderate&&<Moderator row={row} update={next=>setRows(all=>all.map(r=>r.id===next.id?next:r))}/>}
+      {embedded&&moderate&&<a className="small-btn" href={'#admin/tinjauan/report/'+row.id}>Buka tinjauan</a>}
     </article>)}
   </div>;
 }

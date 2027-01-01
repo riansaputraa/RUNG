@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R34 Dasbor admin lanjutan](#r34-dasbor-admin-lanjutan).
+**Prioritas berikutnya** — [R35 Pronunciation Practice](#r35-pronunciation-practice).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R34”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R34”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R35”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R35”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -773,9 +773,11 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Hasil yang dicari** — Pengelola tahu materi mana yang paling membutuhkan pemeriksaan dan dapat menelusuri hasil koreksinya.
 
-- [ ] Perluas [pengelolaan konten R14](docs/R14-pengelolaan-konten.md) dengan statistik penggunaan, soal yang sering salah beserta jumlah percobaan, dan pencarian Kamus tanpa hasil. Sediakan filter waktu, topik, dan jalur belajar.
-- [ ] Satukan laporan R33 dan antrean tinjauan R20–R21. Tampilkan sumber, versi, penanggung jawab, status, serta alasan perubahan. Hubungkan koreksi dengan pratinjau dan penerbitan versi baru.
-- [ ] **Uji** — Cocokkan angka dengan data contoh yang diketahui. Proses satu koreksi sampai terbit. Pastikan riwayat lama tetap merujuk ke versi asal dan akun pelajar tidak dapat membuka dasbor admin.
+- [x] Perluas [pengelolaan konten R14](docs/R14-pengelolaan-konten.md) dengan statistik penggunaan, soal yang sering salah beserta jumlah percobaan, dan pencarian Kamus tanpa hasil. Sediakan filter waktu, topik, dan jalur belajar.
+- [x] Satukan laporan R33 dan antrean tinjauan R20–R21. Tampilkan sumber, versi, penanggung jawab, status, serta alasan perubahan. Hubungkan koreksi dengan pratinjau dan penerbitan versi baru.
+- [x] **Uji** — Cocokkan angka dengan data contoh yang diketahui. Proses satu koreksi sampai terbit. Pastikan riwayat lama tetap merujuk ke versi asal dan akun pelajar tidak dapat membuka dasbor admin.
+
+**2 Januari 2027 · R34 dirilis** — [Panduan dasbor](docs/R34-dasbor-pengelola.md). Build dan test:r34 lulus di Chrome dengan Auth/PostgreSQL lokal. Cakupan mencakup penolakan akses pengunjung/pelajar, dua akun unik, hitungan per percobaan, deduplikasi pencarian, laporan, pratinjau dan terbit koreksi Kamus, terbit paket versi kedua serta pembahasan versi pertama dari riwayat. Data R20 lulus 273 pemeriksaan. Uji browser lama R20 memakai build tanpa layanan akun sehingga berhenti di login wajib. Supabase produksi menerapkan migrasi tambahan dengan lima tabel privat ber-RLS dan tanpa akses tabel langsung. [Alamat tetap Vercel](https://rung-r17-hp-rung10.vercel.app/#admin) lulus alur 390/1280 px pada akun simulasi dalam dua tema. Supabase belum memiliki pengelola produksi saat pemeriksaan. Tidak ada akun asli yang diubah. [Figma 135–138](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=307-8) disinkronkan untuk dua tema dan tiga ukuran.
 
 ## Prioritas 5 · Praktik dan ujian
 
