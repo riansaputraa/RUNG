@@ -28,8 +28,16 @@ export function deletionHandler(createClient,url,publicKey,serverKey){
       if(status.data!=='recent')return reply(403,'reauth_required');
       // Never attach the caller's session to the privileged client.
       const admin=createClient(url,serverKey,{auth});
+      const removed=await admin.storage.from('rung-avatars').remove([user.id+'/avatar.jpg']);
+      // Older installations may not have enabled the private bucket yet.
+      if(removed.error&&!(await avatarBucketMissing(admin)))return reply(503,'unavailable');
       const result=await admin.auth.admin.deleteUser(user.id);
       return result.error?reply(503,'unavailable'):reply(200,'deleted');
     }catch{return reply(503,'unavailable')}
   };
+}
+
+async function avatarBucketMissing(admin){
+  const {error,data}=await admin.storage.getBucket('rung-avatars');
+  return !data&&String(error?.statusCode??error?.status)==='404';
 }

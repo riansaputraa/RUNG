@@ -8,6 +8,9 @@ import {grammarBook} from './grammar.js';
 import {readingPack,readingBySlug} from './readings.mjs';
 import {citation} from './reading.jsx';
 import {createLibrary,dictationForm,dictationScore,comparison} from './listen.mjs';
+import {Profile,Settings} from './settings.jsx';
+import {applyPreferences,prefs,pronounce} from './preferences.mjs';
+import {glideTab,printPage} from './interactions.mjs';
 let audioLibrary;
 
 // The established hash router, storage and authentication stay in charge of navigation.
@@ -17,16 +20,18 @@ let bar,screen,active,revision=0;
 function draw(){
   const {Page,props}=active;
   flushSync(()=>screen.render(<Page key={revision} {...props}/>));
+  glideTab();
 }
 
-const pages={beranda:Home,belajar:Learn,kamus:Dictionary,bank:Bank,progres:Progress};
+const pages={beranda:Home,belajar:Learn,kamus:Dictionary,bank:Bank,progres:Progress,pengaturan:Settings};
 function show(page,param,cat){
   const detail=location.hash.split('/');
   const classic=(page==='belajar'&&lessons.some(l=>l.id===param))||
     (page==='bank'&&param==='hafalan'&&lessons.some(l=>l.id===detail[2]))||
     (page==='kamus'&&(param==='cetak'||(param==='mine'&&['hafal','cetak'].includes(detail[2]))||
       (param==='bab'&&detail[3]==='hafal')));
-  const Page=!classic&&Object.hasOwn(pages,page)&&pages[page];
+  const linkedAccount=page==='pengaturan'&&['akun','privasi'].includes(param);
+  const Page=!classic&&!linkedAccount&&Object.hasOwn(pages,page)&&pages[page];
   if(!Page){
     if(screen)screen.unmount();
     screen=active=null;
@@ -59,6 +64,22 @@ if(!window.CSSScopeRule){
   startNavigation();
   globalThis.rungUI=Object.assign(navigationState,{
     grammarBook,
+    prefs,pronounce,applyPreferences,print:printPage,
+    profile(trigger){
+      const box=trigger?.getBoundingClientRect();
+      if(box)modal.style.setProperty('--dialog-origin',Math.max(10,Math.min(95,box.x/innerWidth*100))+'% 0%');
+      modal.classList.add('profile-dialog');
+      const host=document.createElement('div');
+      modal.replaceChildren(host);
+      const root=createRoot(host);
+      modal.addEventListener('close',()=>{
+        root.unmount();
+        if(host.parentNode===modal)modal.classList.remove('profile-dialog');
+      },{once:true});
+      flushSync(()=>root.render(<Profile close={()=>modal.close()}/>));
+      modal.showModal();
+      modal.querySelector('[name=nickname]').focus();
+    },
     training,
     readingPack,readingBySlug,citation,
     audio:()=>audioLibrary??=createLibrary(listening),

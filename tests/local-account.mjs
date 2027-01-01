@@ -4,6 +4,7 @@ import {mkdtempSync,writeFileSync,readFileSync,unlinkSync,rmSync} from 'node:fs'
 import {join,resolve,extname,sep} from 'node:path';
 import {tmpdir} from 'node:os';
 import {randomBytes,createHmac} from 'node:crypto';
+import {avatarStorage} from './avatar-storage.mjs';
 import {createClient} from '@supabase/supabase-js';
 import {deletionHandler} from '../supabase/functions/rung-delete-account/handler.mjs';
 import {createServer,request} from 'node:http';
@@ -17,6 +18,7 @@ const privacy=process.argv.includes('--r23')&&!demo;
 const course=process.argv.includes('--r25')&&!demo;
 const reading=process.argv.includes('--r27')&&!demo;
 const audio=process.argv.includes('--r28')&&!demo;
+const personalization=process.argv.includes('--r29')&&!demo;
 const activity=process.argv.includes('--activity')&&!demo;
 const links=process.argv.includes('--links')&&!demo;
 // The disposable project has no Google credentials. Never load Google during email tests.
@@ -34,6 +36,7 @@ const opts={windowsHide:true,encoding:'utf8'};
 const run=(exe,args,options={})=>execFileSync(join(pg,exe+'.exe'),args,{...opts,...options});
 const env={...process.env,PGHOST:host,PGPORT:String(port+1),PGUSER:'postgres',PGPASSWORD:password,PGDATABASE:'postgres'};
 const sql=input=>run('psql',['-X','-q','-v','ON_ERROR_STOP=1'],{env,input});
+const scalar=input=>run('psql',['-X','-qtA','-v','ON_ERROR_STOP=1'],{env,input}).trim();
 const uri=user=>`postgres://${user}:${password}@${host}:${port+1}/postgres?sslmode=disable`;
 const inbox=new Map(),children=[];
 const matrix=process.argv.includes('--r24');
@@ -47,6 +50,17 @@ function localService(){
   return payload+'.'+createHmac('sha256',secret).update(payload).digest('base64url');
 }
 const handler=(privacy||demo)&&deletionHandler(createClient,url,'sb_publishable_local_test',localService());
+let storageFixture;
+function identify(token){
+  try{
+    const [head,payload,signature]=token.slice(7).split('.');
+    if(signature!==createHmac('sha256',secret).update(head+'.'+payload).digest('base64url'))return;
+    const claims=JSON.parse(Buffer.from(payload,'base64url'));
+    if(claims.exp<Date.now()/1000)return;
+    if(claims.role==='service_role')return claims;
+    if(claims.role==='authenticated'&&/^[a-f0-9-]{36}$/.test(claims.sub))return claims;
+  }catch{}
+}
 async function serveFunction(req,res){
   const chunks=[];
   for await(const part of req)chunks.push(part);
@@ -89,8 +103,9 @@ const gateway=createServer((req,res)=>{
   if(req.headers.host!==host+':'+port){res.writeHead(403);return res.end()}
   if(req.url==='/template')return res.end('<p>RungTest {{ .Token }}</p>');
   if(handler&&req.url==='/functions/v1/rung-delete-account')return serveFunction(req,res);
+  if(storageFixture&&req.url.startsWith('/storage/v1/'))return storageFixture(req,res);
   const match=req.url.match(/^\/(auth|rest)\/v1(\/.*)$/);
-  if((matrix||demo||links||privacy||activity||course||reading||audio||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
+  if((matrix||demo||links||privacy||activity||course||reading||audio||personalization||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
   if(!match){res.writeHead(404);return res.end()}
   const proxy=request({hostname:host,port:port+(match[1]==='auth'?2:3),path:match[2],
     method:req.method,headers:req.headers},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});
@@ -174,6 +189,11 @@ try{
   sql(readFileSync('supabase/migrations/202612260001_r11_progress.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612260002_r14_content.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612290001_r23_access.sql','utf8'));
+  if(privacy||demo||personalization){
+    storageFixture=avatarStorage(scalar,identify);
+    sql(readFileSync('supabase/migrations/202701010001_r29_avatars.sql','utf8'));
+    dbTest.avatarCount=()=>Number(scalar('select count(*) from storage.objects'));
+  }
   if(activity){
     sql(readFileSync('tests/activity-realtime.sql','utf8'));
     sql(readFileSync('supabase/migrations/202612300001_r24a_activity.sql','utf8'));
@@ -200,7 +220,7 @@ try{
     // Serve the generated build and API together to avoid relying on a hosted project.
     if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
     else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
-    const {verify}=await import(audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
+    const {verify}=await import(personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
     await verify(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);
       const code=inbox.get(email);

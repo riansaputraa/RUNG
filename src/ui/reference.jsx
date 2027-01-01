@@ -28,7 +28,7 @@ function Lookup(){
       </details>
     </div>
     <div className="wb-samples wb-suggest"/>
-    <p role="status">Memuat kamus…</p>
+    <p className="loading-placeholder" role="status">Memuat kamus…</p>
     <div className="wb-results"/>
   </div>;
 }

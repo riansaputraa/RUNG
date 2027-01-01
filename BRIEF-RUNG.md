@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R29 Mode gelap dan personalisasi](#r29-mode-gelap-dan-personalisasi).
+**Prioritas berikutnya** — [R30 Mode offline dan PWA](#r30-mode-offline-dan-pwa).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R29”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R29”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R30”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R30”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -677,9 +677,28 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Hasil yang dicari** — Pelajar bisa menyesuaikan tampilan dan suara agar nyaman belajar dalam waktu lama.
 
-- [ ] Tambahkan pilihan tema terang, gelap, atau mengikuti perangkat di profil. Sediakan ukuran huruf, jarak antarbaris, serta preferensi suara dan kecepatan audio latihan.
-- [ ] Simpan pilihan untuk tamu dan akun. Sediakan pratinjau dan tombol untuk kembali ke pengaturan awal. Pertahankan tata letak cetak dan aturan audio ujian.
-- [ ] **Uji** — Gunakan teks terbesar di layar HP pada kedua tema. Periksa keterbacaan tabel, grafik, transkrip, penanda jawaban, dan fokus papan ketik. Muat ulang dan ganti akun untuk memeriksa pemisahan preferensi.
+- [x] Sederhanakan modal **Profil Belajar** menjadi foto profil (unggah/ganti/hapus dengan pratinjau avatar), nama panggilan, dan Simpan; pindahkan Akun dan sinkronisasi ke Pengaturan. Hapus kontrol Target soal per hari dan Materi dan latihan tersimpan dari modal profil saja, tanpa menghapus riwayat atau data belajar. Validasi tipe/ukuran gambar, simpan foto per akun dengan akses sesuai pemilik, sediakan avatar default, dan pastikan foto/nama tidak tertukar saat berganti akun.
+- [x] Sediakan menu **Pengaturan** terpisah yang ringkas. Usulan struktur: Akun & keamanan (email, ubah password, keluar dengan alur autentikasi yang sudah ada); Tampilan (terang/gelap/sistem, ukuran huruf, jarak antarbaris, efek animasi aktif/nonaktif); Audio (preferensi aksen UK/US dan kecepatan latihan, tidak mengubah aturan audio ujian); Privasi & data (status sinkronisasi progres dan akses pengelolaan data akun). Gunakan pengaturan yang sudah ada, bukan duplikasi; jangan mengubah daftar/login atau menghapus akun/data tanpa konfirmasi yang jelas.
+- [x] Jaga siklus hidup avatar dan audio: bila memakai Supabase Storage, bucket profil privat dan akses kepemilikan per akun; saat ganti/hapus avatar, bersihkan objek lama melalui Storage API. Integrasikan pembersihan avatar sebelum penghapusan Auth permanen R23 (uji akun disposable di `tests/r23.mjs`), karena [pengguna pemilik objek Storage tidak bisa dihapus](https://supabase.com/docs/guides/auth/managing-user-data#deleting-users). [Hapus objek lewat Storage API](https://supabase.com/docs/guides/storage/management/delete-objects), bukan menghapus metadata SQL. Preferensi suara UK/US untuk latihan mengikuti ketersediaan voice perangkat dengan fallback yang jelas, bukan mengubah rekaman tetap Mode Tes/Tryout.
+- [x] **Uji profil/pengaturan** — Ubah nama dan foto, muat ulang serta masuk di sesi/perangkat lain, ganti akun, tangani gambar invalid/gagal unggah, dan kembali ke avatar default. Pastikan tidak ada akses foto/data akun lain, profil dan Pengaturan mengikuti tema, lebar 320–1280 px, tanpa overflow serta margin simetris.
+- [x] Simpan pilihan untuk tamu dan akun. Sediakan pratinjau dan tombol untuk kembali ke pengaturan awal. Pertahankan tata letak cetak dan aturan audio ujian.
+- [x] Tambahkan microinteraction RUNG mengikuti pilihan pengguna dari [reels Vindoor Digital Agency](https://www.instagram.com/reel/DhjkjDvx_Ak/) (31 Desember 2026). Terapkan efek berikut dengan gaya Liquid Glass RUNG, bukan menyalin visual sumber:
+  - **01 Toggle Squash** — transisi elastis halus pada pilihan tema terang/gelap; posisi dan status switch tetap jelas.
+  - **04 Tab Pill Glide** — indikator tab meluncur pada Kamus, Bank Soal dan pemilih Mode Belajar/Tes; tab tetap di posisi semula tanpa menggeser konten.
+  - **05 Skeleton Handoff** — placeholder berpindah halus ke konten nyata ketika materi, Kamus, atau soal dimuat; pertahankan tinggi/lebar konten untuk mencegah layout shift. Ada status error dan kosong.
+  - **06 Button to Progress** — tombol cetak PDF, simpan hasil atau unduh materi berubah menjadi indikator proses; gunakan persentase hanya jika progres dapat diukur, tampilkan selesai atau gagal berdasarkan hasil aktual dan cegah submit ganda.
+  - **07 Origin Aware Menu** — menu pengaturan/profil terbuka dari posisi tombol pemicu, bisa ditutup dengan klik luar dan Escape, fokus tetap dapat dinavigasi.
+  - **08 Search Expand** — ikon pencarian berubah menjadi kolom input dengan animasi ringan; integrasikan pencarian global di [R31](#r31-pencarian-global). Jangan geser konten/header, fokus masuk ke input.
+- [x] **Uji microinteraction** — Semua animasi mengikuti tema, ringan (umumnya 150–300 ms), bekerja dengan sentuhan dan keyboard, menjaga target sentuh serta margin kiri-kanan, tidak menghambat navigasi atau timer ujian, menghormati `prefers-reduced-motion` dan menyediakan kondisi tanpa animasi. Periksa seluruh enam efek pada HP/tablet/desktop di tema terang dan gelap.
+- [x] **Uji** — Gunakan teks terbesar di layar HP pada kedua tema. Periksa keterbacaan tabel, grafik, transkrip, penanda jawaban, dan fokus papan ketik. Muat ulang dan ganti akun untuk memeriksa pemisahan preferensi.
+
+**1 Januari 2027 · R29 teruji lokal** — [Panduan profil, preferensi dan urutan rilis](docs/R29-pengaturan.md). Foto JPEG berukuran 256 px disimpan di satu objek privat per akun. Migrasi memakai kebijakan pemilik untuk baca, unggah, ubah dan hapus. Fungsi R23 membersihkan objek lewat Storage API sebelum menghapus Auth.
+
+- `npm run test:r29` lulus di dua konteks Chrome dengan Auth, PostgREST dan PostgreSQL lokal. Penyimpanan foto memakai tiruan HTTP Storage dengan kebijakan SQL nyata. Uji mencakup file salah, kegagalan unggah, penggantian dan penghapusan foto, akses akun berbeda, reload, tema sistem untuk tamu, ukuran terbesar dan jarak longgar pada HP emulasi, navigasi keyboard, PDF, laju listening dan Mode Tes 1×.
+- `npm run test:r23` lulus penghapusan foto akun uji, penghapusan Auth, pemisahan akun lain dan pemulihan basis data cadangan. Build, 10 uji unit akun dan ITP, uji mode dan 120 pemeriksaan R28 lulus.
+- `node tests/settings-motion.mjs` lulus pada 390, 757 dan 1280 px di dua tema. Uji mencakup indikator tab, pemilih mode ITP, jeda saat Kamus dimuat, tombol cetak dengan status aktual, buka/tutup dialog, fokus pencarian, pengaturan tanpa animasi dan preferensi pengurangan gerak sistem. Deskripsi enam efek pada brief dipakai sebagai rujukan karena video Instagram tidak dapat diakses. Pencarian global tetap dijadwalkan di R31.
+- [Figma](docs/R02-jalur-belajar.md#desain-website-di-figma) memuat 36 bingkai Profil, Pengaturan dan Pencarian dalam tiga ukuran dan dua tema. Tautan dari header dan antara tab diperbarui. Tampilan terang dan gelap dibandingkan dengan website.
+- Migrasi, fungsi R23 dan build R29 tersedia di repo lokal. Storage Supabase produksi, perangkat fisik, dan suara bawaan tiap perangkat masih perlu dicek saat rilis.
 
 ### R30 Mode offline dan PWA
 

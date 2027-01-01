@@ -3,9 +3,10 @@ import {createRoot} from 'react-dom/client';
 import {session} from './session.mjs';
 import {GoogleLogin,GoogleRedirect} from './GoogleLogin.jsx';
 import {Editor} from '../content/Editor.jsx';
+import {SettingsTabs} from '../ui/settings.jsx';
 
 const account=session(SUPABASE_URL,SUPABASE_KEY);
-let root,editorRoot;
+let root,editorRoot,settingsSection='';
 const accessTitles={
   password:'Masuk ke RUNG',recover:'Pulihkan akses',
   signup:'Daftar ke RUNG',confirm:'Konfirmasi emailmu',code:'Periksa emailmu'
@@ -251,11 +252,11 @@ function Panel({state}){
   if(user&&mode==='delete')return <DeleteAccount state={state} cancel={()=>{
     setMode('password');requestAnimationFrame(()=>document.getElementById('open-delete')?.focus());
   }}/>;
-  return <div className="account-grid">
+  return <>{settingsSection&&<SettingsTabs current={settingsSection}/>}<div className="account-grid">
     {user?<section className="panel account-box">
       <h2>{user.email}</h2>
       {account.content.editor&&<a className="btn primary" href="#admin">Kelola konten</a>}
-      <p role="status">{status}</p>
+      {settingsSection!=='akun'&&<p role="status">{status}</p>}
       {dirty&&<p>Perubahan masih di perangkat ini. Buka RUNG dengan akun yang sama saat kembali online.</p>}
       {guest&&<div className="guest-choice">
         <h3>Bawa progres tamu ke akun ini?</h3>
@@ -264,11 +265,11 @@ function Panel({state}){
         <button className="btn soft" disabled={working} onClick={account.separate}>Tetap pisahkan</button>
       </div>}
       {error&&<p role="alert">{error}</p>}
-      <button className="btn soft" disabled={busy||working} onClick={()=>perform(account.sync)}>Sinkronkan sekarang</button>
-      <PasswordSettings email={user.email}/>
-      <button className="purple" disabled={busy||working} onClick={()=>perform(account.logout)}>Keluar dari akun</button>
+      {settingsSection!=='akun'&&<button className="btn soft" disabled={busy||working} onClick={()=>perform(account.sync)}>Sinkronkan sekarang</button>}
+      {settingsSection!=='privasi'&&<><PasswordSettings email={user.email}/>
+      <button className="purple" disabled={busy||working} onClick={()=>perform(account.logout)}>Keluar dari akun</button></>}
     </section>:<Access mode={mode} setMode={setMode} showGoogle={showGoogle}/>}
-    <aside className="account-info">
+    {settingsSection!=='akun'&&<aside className="account-info">
       <h2>{user?'Progres belajar':'Belajar di perangkat lain'}</h2>
       <p>{user?'Masuk dengan email yang sama di perangkat lain. Gunakan Sinkronkan sekarang untuk mengambil perubahan terbaru.':
         'Gunakan alamat email yang sama di HP dan laptop agar progres belajarmu tetap terhubung.'}</p>
@@ -277,18 +278,32 @@ function Panel({state}){
         <ExportProgress state={state}/>
         <button id="open-delete" className="btn account-danger" disabled={working} onClick={()=>setMode('delete')}>Hapus akun</button>
       </>}
-    </aside>
-  </div>;
+    </aside>}
+  </div></>;
 }
 function update(state){
   const el=document.getElementById('account-status');
   if(el){
     el.hidden=!state.user||(!state.dirty&&['Tersinkron di akun','Menyinkronkan progres…'].includes(state.status));
     el.textContent=state.status;
+    if(globalThis.rungUI)el.href='#pengaturan/privasi';
   }
   root?.render(<Panel state={state}/>);
 }
 globalThis.rungAccount={
+  identity:()=>account.snapshot().user?.id,
+  async readAvatar(){
+    const {bucket,path}=account.avatar();
+    const result=await bucket.download(path,{cache:'no-store'});
+    if(result.error)throw result.error;
+    return result.data;
+  },
+  async writeAvatar(photo){
+    const {bucket,path}=account.avatar();
+    const result=photo?await bucket.upload(path,photo,{upsert:true,contentType:'image/jpeg',cacheControl:'0'}):
+      await bucket.remove([path]);
+    if(result.error)throw result.error;
+  },
   store:account.store,
   watchActivity:account.watch,
   content:account.content,
@@ -303,5 +318,5 @@ globalThis.rungAccount={
     editorRoot=createRoot(node);
     editorRoot.render(<Editor api={account.content} lessons={lessons}/>);
   },
-  mount(node){root=createRoot(node);update(account.snapshot())}
+  mount(node,section=''){settingsSection=section;root=createRoot(node);update(account.snapshot())}
 };

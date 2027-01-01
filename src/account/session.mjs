@@ -264,7 +264,11 @@ export function session(url,key){
     if(data?.code!=='deleted')throw Error('unavailable');
     await endSession();
   }
-  return {store,init,sync,transfer,snapshot,current,logout,exportProgress,deleteAccount,watch,content:contentCatalog(client),
+  function avatar(){
+    if(!current())throw Error('identity');
+    return {bucket:client.storage.from('rung-avatars'),path:user.id+'/avatar.jpg'};
+  }
+  return {store,init,sync,transfer,snapshot,current,logout,exportProgress,deleteAccount,watch,avatar,content:contentCatalog(client),
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     accessError:()=>accessError,
     signIn:(email,password)=>client.auth.signInWithPassword({email,password}),

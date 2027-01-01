@@ -545,6 +545,7 @@ const wordLookup = (() => {
         search.focus();
       }
       if(say){
+        if(globalThis.rungUI)return rungUI.pronounce(say);
         const voice=new SpeechSynthesisUtterance(say);
         voice.lang='en-US';
         voice.rate=.85;
@@ -607,7 +608,7 @@ const wordLookup = (() => {
         </details>
       </div>
       <div class="wb-samples wb-suggest"></div>
-      <p role="status">Memuat kamus…</p>
+      <p class="loading-placeholder" role="status">Memuat kamus…</p>
       <div class="wb-results"></div>
     </div>`;
   }

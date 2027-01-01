@@ -436,6 +436,7 @@ const study = (() => {
     const s = activeSession(currentDeck());
     const w = reviewPool().find(w => w.key === s.order[s.index]);
     if (!w) return;
+    if(globalThis.rungUI)return rungUI.pronounce(w.en);
     const voice = new SpeechSynthesisUtterance(w.en);
     voice.lang = 'en-US';
     voice.rate = 0.85;
@@ -520,7 +521,7 @@ const study = (() => {
   function handle(button) {
     const [action, value] = button.dataset.study.split('/');
     switch (action) {
-      case 'print-sentence': window.print(); break;
+      case 'print-sentence': globalThis.rungUI?rungUI.print(button):window.print(); break;
       case 'memorize': {
         const deck = currentDeck();
         const index = Number(value);
@@ -532,7 +533,7 @@ const study = (() => {
         else location.hash = target;
         break;
       }
-      case 'print-words': window.print(); break;
+      case 'print-words': globalThis.rungUI?rungUI.print(button):window.print(); break;
       case 'pin': {
         const already = noteSaved(value);
         if(already)materialIndex.removePins(value);

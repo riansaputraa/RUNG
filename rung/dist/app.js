@@ -562,6 +562,7 @@ function searchResults(q) {
   return study.search(q)+listening.search(q)+found.map(p=>`<a class="hit" href="#latihan/${p.id}">${tile(p)}<div class="grow"><strong>${p.title}</strong><p>Bank Soal · ${category(p.cat).name}</p></div>Latihan</a>`).join('')||'<p class="nothing">Tidak ada hasil. Coba kata kunci lain.</p>';
 }
 function openModal(type) {
+  modal.classList.remove('profile-dialog');
   let title,content;
   if(type==='search'){
     title='Cari di Rung';
@@ -603,7 +604,7 @@ function dataInfo(){
     <h2>Di akunmu</h2>
       <p>Email digunakan untuk masuk melalui Supabase. Progres akun disalin ke perangkat ini dan disinkronkan ke server. Riwayat latihan pengelola menyertakan versi soal yang dikerjakan.</p>
       <p>Jika ada progres tamu dari versi lama, gabungkan hanya jika itu milikmu. Di perangkat bersama, tunggu status Tersinkron di akun sebelum keluar. Keluar tidak menghapus data di server.</p>
-      <a class="btn soft" href="#akun">Akun dan sinkronisasi</a>
+      <a class="btn soft" href="${globalThis.rungUI?'#pengaturan/privasi':'#akun'}">Akun dan sinkronisasi</a>
     <a class="btn primary" href="#progres">Lihat progres</a>
   </article>`;
 }
@@ -616,6 +617,13 @@ function render(keep=false,training){
   if(!main.isConnected)return;
   // Authorize every hash transition before resolving any route or restoring drafts.
   if(!account?.signedIn()){
+    if(globalThis.rungUI&&/^#pengaturan(?:\/audio)?$/.test(location.hash)){
+      account?.unmount();
+      rungUI.header([],null);
+      rungUI.show('pengaturan',location.hash.split('/')[1]||'','');
+      document.title='Pengaturan · Rung';
+      return;
+    }
     if(location.hash!=='#akun')history.replaceState(null,'',location.pathname+'#akun');
     if(modal.open)modal.close();
     if(!account){
@@ -623,6 +631,7 @@ function render(keep=false,training){
       return;
     }
     if($('#account-view'))return;
+    globalThis.rungUI?.show('akun','','');
     globalThis.rungUI?.header([],null);
     main.className='wrap classic';
     main.innerHTML='<section class="account-page"><h1>Akun dan sinkronisasi</h1><div id="account-view"></div></section>';
@@ -700,11 +709,11 @@ function render(keep=false,training){
         account?'<a class="btn primary" href="#akun">Buka akun</a>':'<a class="btn primary" href="#bank">Bank Soal</a>');
     if(editorial?.editor)account.edit($('#editor-view'),lessons);
   }
-  else if(page==='akun'){
-    main.innerHTML=`<section class="account-page"><h1>Akun dan sinkronisasi</h1>
+  else if(page==='akun'||page==='pengaturan'){
+    main.innerHTML=`<section class="account-page"><h1>${page==='pengaturan'?'Pengaturan':'Akun dan sinkronisasi'}</h1>
       <div id="account-view"></div>
       <a class="data-link" href="#data">Cara RUNG menyimpan data</a></section>`;
-    if(account)account.mount($('#account-view'));
+    if(account)account.mount($('#account-view'),page==='pengaturan'?param:'');
   }
   else if(['belajar','kamus'].includes(page))main.innerHTML=study.page(page,param);
   else if(page==='bank'&&param==='hafalan')main.innerHTML=study.page('belajar',location.hash.split('/')[2]);
@@ -790,6 +799,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(button.hasAttribute('data-reload-catalog')){
+    button.setAttribute('aria-busy','true');
     button.disabled=true;
     button.textContent='Memuat katalog…';
     editorial.refresh().then(()=>{
@@ -815,6 +825,7 @@ document.addEventListener('click',e=>{
   }
   const {action,save:id}=button.dataset;
   if(action==='close')modal.close();
+  else if(action==='profile'&&globalThis.rungUI)rungUI.profile(button);
   else if(action)openModal(action);
   if(id){
     const was=db.saved.includes(id);
@@ -889,12 +900,14 @@ document.addEventListener('submit',e=>{
 });
 function loadProgress(){
   loadLearn();
+  globalThis.rungUI?.applyPreferences();
   study.reload();
   drilling.reload();
 }
 async function startRung(){
+  globalThis.rungUI?.applyPreferences();
   if(account){
-    main.innerHTML='<p role="status">Memuat progres…</p>';
+    main.innerHTML='<p class="loading-placeholder" role="status">Memuat progres…</p>';
     try{
       await account.init(()=>{
         loadProgress();
@@ -902,7 +915,7 @@ async function startRung(){
           header('beranda');
           return;
         }
-        if(!['akun','admin','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
+        if(!['akun','pengaturan','admin','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
           !document.activeElement.matches('input,textarea,select'))render(true);
       },lessons);
       if(account.signedIn())loadProgress();

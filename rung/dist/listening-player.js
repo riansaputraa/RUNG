@@ -21,7 +21,8 @@ const listeningPlayer=(()=>{
     const cursorKey=segment===null?'full':'cue-'+segment;
     const cursor=draft?.audioCursor?.[cursorKey]||(view==='library'&&db.audioPositions?.[id]);
     const blocked=()=>locked&&draft?.audioCursor?.[cursorKey]?.done;
-    let rate=locked?1:cursor?.rate||1;
+    let chosenRate=cursor?.rate;
+    let rate=locked?1:chosenRate||globalThis.rungUI?.prefs().speed||1;
     if(lastPath!==pack.src){
       if(source?.startsWith('blob:'))URL.revokeObjectURL(source);
       source=null;
@@ -37,11 +38,12 @@ const listeningPlayer=(()=>{
     const retry=notice.querySelector('button');
     const lines=[...root.querySelectorAll('[data-cue]')];
     let request,timeout,frame,clip=null,ready=false,position=cursor?.position??startAt,retrying=false;
-    let checkpoint=position;
+    let checkpoint=position,interacted=false;
     if(speed)speed.value=String(rate);
     function persist(done=false){
-      if(owner!==db||view==='review'||!ready||blocked())return;
-      const state={position:done&&!locked?startAt:Math.min(finishAt,Math.max(startAt,audio.currentTime)),rate,done};
+      if(owner!==db||view==='review'||!ready||blocked()||!interacted)return;
+      const state={position:done&&!locked?startAt:Math.min(finishAt,Math.max(startAt,audio.currentTime)),done};
+      if(!locked&&chosenRate)state.rate=chosenRate;
       checkpoint=state.position;
       if(draft&&draftFor(id)===draft){
         (draft.audioCursor??={})[cursorKey]=state;
@@ -158,7 +160,7 @@ const listeningPlayer=(()=>{
         audio.load();
       }else failed();
     };
-    audio.onplay=()=>{buttonState();tick()};
+    audio.onplay=()=>{interacted=true;buttonState();tick()};
     audio.onpause=()=>{buttonState();update();persist(audio.currentTime>=finishAt)};
     audio.onended=()=>{finish();clip=null;buttonState();update()};
     audio.ontimeupdate=tick;
@@ -199,13 +201,14 @@ const listeningPlayer=(()=>{
     };
     if(replay)replay.onclick=()=>start(startAt);
     if(slider)slider.oninput=()=>{
+      interacted=true;
       clip=null;
       audio.currentTime=startAt+Number(slider.value);
       buttonState();
       update();
       persist();
     };
-    if(speed)speed.onchange=()=>{rate=audio.playbackRate=Number(speed.value);persist()};
+    if(speed)speed.onchange=()=>{interacted=true;chosenRate=rate=audio.playbackRate=Number(speed.value);persist()};
     retry.onclick=()=>{retrying=true;load()};
     dispose=()=>{
       window.removeEventListener('pagehide',leave);

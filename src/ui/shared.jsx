@@ -1,4 +1,6 @@
 import {useEffect,useState} from 'react';
+import {Avatar} from './settings.jsx';
+import {prefs,setPreferences} from './preferences.mjs';
 
 // Only icon paths bundled with RUNG are inserted into the SVG.
 const symbols={
@@ -36,19 +38,19 @@ export function Item({to,icon,tone='',title,detail,side,...props}){
 export function Header({links,active}){
   const [dark,setDark]=useState(document.documentElement.dataset.theme==='dark');
   useEffect(()=>{
-    const color=getComputedStyle(document.documentElement).getPropertyValue('--base').trim();
-    document.querySelector('meta[name="theme-color"]').content=color;
-  },[dark]);
+    const update=()=>setDark(document.documentElement.dataset.theme==='dark');
+    update();
+    window.addEventListener('rung-preferences',update);
+    return ()=>window.removeEventListener('rung-preferences',update);
+  },[]);
   function toggle(){
     const theme=dark?'light':'dark';
-    document.documentElement.dataset.theme=theme;
-    setDark(!dark);
-    try{localStorage.setItem('rung.theme',theme)}catch{/* Keep the selection for this page. */}
+    setPreferences({...prefs(),theme});
   }
-  const themeButton=<button className="round" onClick={toggle} aria-label={dark?'Mode terang':'Mode gelap'}><Icon name={dark?'sun':'moon'}/></button>;
+  const themeButton=<button className="round theme-switch" onClick={toggle} aria-label={dark?'Mode terang':'Mode gelap'}><Icon key={String(dark)} name={dark?'sun':'moon'}/></button>;
   if(!links.length)return <>
     <a className="logo" href="#akun"><img width="37" height="37" src="./assets/rung.svg" alt=""/>Rung</a>
-    <div className="tools">{themeButton}</div>
+    <div className="tools">{themeButton}<a className="round" href="#pengaturan" aria-label="Pengaturan"><Icon name="settings"/></a></div>
   </>;
   const count=streak();
   return <>
@@ -61,7 +63,7 @@ export function Header({links,active}){
       {themeButton}
       <a className="streak" href="#progres" aria-label={count+' hari berturut-turut'}>
         <span className="fire" dangerouslySetInnerHTML={{__html:flame}}/><span>{count} hari</span></a>
-      <button className="round" data-action="profile" aria-label="Profil belajar"><img alt="" src="./assets/profile.svg" width="38" height="38"/></button>
+      <button className="round" data-action="profile" aria-label="Profil belajar"><Avatar/></button>
     </div>
   </>;
 }

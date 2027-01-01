@@ -101,6 +101,10 @@ export async function verify(site,url,mail,db){
     await other.goto(url+'/#akun');
     await login(other,first);
     const records=db.records();
+    const ownerPhoto=await first.api.storage.from('rung-avatars').upload(first.id+'/avatar.jpg',
+      new Blob(['fixture'],{type:'image/jpeg'}));
+    assert.equal(ownerPhoto.error,null);
+    assert.equal(db.avatarCount(),1);
     db.backup();
     console.log('Lulus R23 — ekspor JSON per pemilik, dua tab, keluar, ganti akun dan pemisahan tamu.');
     await button('Hapus akun').click();
@@ -117,6 +121,7 @@ export async function verify(site,url,mail,db){
     const response=p.waitForResponse(r=>r.url().endsWith('/functions/v1/rung-delete-account'));
     await remove.click();
     assert.equal((await response).status(),200);
+    assert.equal(db.avatarCount(),0);
     await noCache(p);
     assert.match(await p.evaluate(()=>localStorage.getItem('rung.study.v1')),/tamu-terpisah/);
     await other.getByRole('button',{name:'Sinkronkan sekarang'}).click();
