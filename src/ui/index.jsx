@@ -13,6 +13,7 @@ import {applyPreferences,prefs,pronounce} from './preferences.mjs';
 import {glideTab,printPage} from './interactions.mjs';
 import {OfflineLibrary} from '../offline/library.jsx';
 import {GlobalSearch} from './search.jsx';
+import {ReportForm,Reports} from './reports.jsx';
 import {applyWord,cardKey,citations,parseWords,sense,wordGroups} from './word-senses.mjs';
 let audioLibrary;
 
@@ -25,7 +26,7 @@ function openSearch(){
   if(!account?.signedIn()||modal.open)return;
   const trigger=document.querySelector('header [data-action=search]');
   const origin=location.href;
-  modal.classList.remove('profile-dialog');
+  modal.classList.remove('profile-dialog','report-dialog');
   modal.classList.add('global-search');
   const host=document.createElement('div');
   modal.replaceChildren(host);
@@ -41,7 +42,7 @@ function openSearch(){
     modal.removeEventListener('close',cleanup);
     root.unmount();
     if(host.parentNode===modal){
-      modal.classList.remove('global-search');
+      modal.classList.remove('global-search','report-dialog');
       if(location.href===origin)(trigger?.isConnected?trigger:document.querySelector('header [data-action=search]'))?.focus({preventScroll:true});
     }
   }
@@ -67,7 +68,7 @@ function draw(){
   glideTab();
 }
 
-const pages={beranda:Home,belajar:Learn,kamus:Dictionary,bank:Bank,progres:Progress,pengaturan:Settings,offline:OfflineLibrary};
+const pages={beranda:Home,belajar:Learn,kamus:Dictionary,bank:Bank,progres:Progress,pengaturan:Settings,offline:OfflineLibrary,laporan:Reports};
 function show(page,param,cat){
   const detail=location.hash.split('/');
   const classic=(page==='belajar'&&lessons.some(l=>l.id===param))||
@@ -108,6 +109,34 @@ if(!window.CSSScopeRule){
   startNavigation();
   globalThis.rungUI=Object.assign(navigationState,{
     grammarBook,
+    report(trigger){
+      if(!account?.signedIn()||modal.open)return;
+      const kind=trigger.dataset.reportKind;
+      const [page]=route();
+      const qa=trigger.closest('.question,.exam-question')?.querySelector('[data-question]');
+      const player=trigger.closest('.listen-player,.exam-live,.exam-audio,.ed-audio');
+      const audio=player?.querySelector('audio')||main.querySelector('#exam-audio');
+      const seconds=audio?.currentTime??(player?.matches('.exam-live')?itpPlayer.cursor():0);
+      const time=Number.isFinite(seconds)?Math.floor(seconds):0;
+      const contentId=kind==='question'?qa?.dataset.question:
+        kind==='audio'?(player?.dataset.pack||'itp-01'):page;
+      if(!kind||!contentId)return;
+      modal.classList.remove('global-search','profile-dialog');
+      modal.classList.add('report-dialog');
+      const host=document.createElement('div');modal.replaceChildren(host);
+      const root=createRoot(host);
+      function cleanup(){
+        if(host.parentNode===modal&&modal.open)return;
+        modal.removeEventListener('close',cleanup);root.unmount();
+        if(host.parentNode===modal){modal.classList.remove('report-dialog');trigger.focus({preventScroll:true})}
+      }
+      modal.addEventListener('close',cleanup);
+      const close=()=>modal.close();
+      const version=trigger.dataset.reportVersion?'revisi '+trigger.dataset.reportVersion:RUNG_REPORT_VERSION;
+      flushSync(()=>root.render(<ReportForm kind={kind} contentId={contentId} version={version} time={time} close={close}/>));
+      modal.showModal();
+      host.querySelector('textarea')?.focus({preventScroll:true});
+    },
     wordSenses:{applyWord,cardKey,citations,parseWords,sense,wordGroups},
     search:openSearch,
     focusDrillTopic(){
@@ -130,7 +159,7 @@ if(!window.CSSScopeRule){
     profile(trigger){
       const box=trigger?.getBoundingClientRect();
       if(box)modal.style.setProperty('--dialog-origin',Math.max(10,Math.min(95,box.x/innerWidth*100))+'% 0%');
-      modal.classList.remove('global-search');
+      modal.classList.remove('global-search','report-dialog');
       modal.classList.add('profile-dialog');
       const host=document.createElement('div');
       modal.replaceChildren(host);
@@ -152,6 +181,8 @@ if(!window.CSSScopeRule){
     dictationForm,dictationScore,comparison,
     show,
     header(links,active){
+      const footer=document.getElementById('rung-feedback');
+      if(footer)footer.hidden=!links.length;
       bar??=createRoot(document.getElementById('header'));
       flushSync(()=>bar.render(<Header links={links} active={active}/>));
     },

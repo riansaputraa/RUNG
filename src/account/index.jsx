@@ -293,6 +293,9 @@ function update(state){
 }
 globalThis.rungAccount={
   identity:()=>account.snapshot().user?.id,
+  reports:account.reports,
+  submitReport:account.submitReport,
+  moderateReport:account.moderateReport,
   async readAvatar(){
     const {bucket,path}=account.avatar();
     const result=await bucket.download(path,{cache:'no-store'});

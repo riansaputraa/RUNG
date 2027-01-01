@@ -52,10 +52,11 @@ const itpView=(()=>{
             <li>Jawaban disimpan otomatis. Nilai dan pembahasan terbuka setelah ujian selesai.</li>
           </ul>
         </section>
-        <aside class="panel exam-audio">
+        <aside class="panel exam-audio" data-pack="itp-check">
           <h2>${ico('headphones',23)} Cek suara</h2>
           <p>Gunakan headphone dan atur volume sebelum memulai.</p>
           <audio controls preload="metadata" src="./assets/itp-check.mp3" aria-label="Contoh suara"></audio>
+          ${globalThis.rungUI?'<button type="button" class="exam-link" data-report-kind="audio">Laporkan audio</button>':''}
           <p class="exam-load" role="status"></p>
           <button class="btn primary" data-exam="begin" ${ready?'':'disabled'}>Mulai simulasi ${ico('chevron-right',17)}</button>
           <small>Paket latihan mandiri. Hasil dilaporkan sebagai jumlah benar dan akurasi.</small>
@@ -96,11 +97,12 @@ const itpView=(()=>{
         ${learn?'<strong>Mode Belajar</strong>':`<div class="exam-timer" role="timer" aria-label="Sisa waktu bagian ini">${ico('clock-3',20)} <b>${remaining(d)}</b></div>`}</div>
       <div class="exam-meter"><span style="width:${100*(size-state.blank)/size}%"></span></div>
       ${audio?`<div class="exam-live">${ico('audio-lines',23)}<strong>Rekaman · <span id="exam-playing"></span></strong>
-        <span class="exam-load" role="status"></span></div>`:''}
+        <span class="exam-load" role="status"></span>${globalThis.rungUI?'<button type="button" class="exam-link" data-report-kind="audio">Laporkan audio</button>':''}</div>`:''}
       <div class="exam-layout ${q.passage?'with-reading':''}">
         ${q.passage?passage(q):''}
         <article class="panel exam-question">
           <div class="exam-line"><strong>Soal ${number} dari ${size}</strong>
+            ${globalThis.rungUI?'<button type="button" class="exam-link" data-report-kind="question">Laporkan soal</button>':''}
             <button class="exam-flag" data-exam="flag" aria-pressed="${marked}">${ico('flag',16)} Ragu</button>
           </div>
           <p>${audio?'Part '+q.part+' · ':''}${instruction}</p>

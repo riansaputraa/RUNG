@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R33 Masukan dan pelaporan bug](#r33-masukan-dan-pelaporan-bug).
+**Prioritas berikutnya** — [R34 Dasbor admin lanjutan](#r34-dasbor-admin-lanjutan).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R33”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R33”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R34”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R34”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -755,15 +755,19 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **2 Januari 2027 · R32 teruji lokal** — [Panduan Kata Saya](docs/R32-kata-saya.md). Build, test:r32 dua akun dan test:r27 (120 pemeriksaan) lulus. Uji mencakup makna ganda, folder, sunting ID stabil, kutipan kembali ke paragraf, impor duplikat dan invalid, pemulihan jadwal serta dua tema pada 320–1280 px. Penyimpanan lama dipakai tanpa migrasi. Figma memperbarui 24 bingkai 08, 96, 129 dan 130 beserta tujuan tab, editor, impor dan sumber.
 
+**2 Januari 2027 · R32 dirilis** — [8042421](https://github.com/riansaputraa/RUNG/commit/8042421) tersedia pada [alamat tetap Vercel](https://rung-r17-hp-rung10.vercel.app/). Chrome dengan sesi simulasi lulus untuk login wajib, folder, dua makna bank dan kutipan dari Reading Corner pada dua ukuran dan dua tema.
+
 ### R33 Masukan dan pelaporan bug
 
 **Hasil yang dicari** — Pelajar bisa melaporkan masalah dari halaman tempat masalah ditemukan tanpa kehilangan sesi.
 
-- [ ] Sediakan tombol lapor pada soal, arti Kamus, audio, dan halaman. Bawa ID dan versi konten, arti terpilih dari R20, atau waktu audio yang relevan. Tampilkan informasi yang akan dikirim dan izinkan pelajar mengoreksinya.
-- [ ] Berikan nomor laporan dan status penanganan. Izinkan pengelola mengelompokkan laporan serupa, meminta rincian, dan mencatat hasil perbaikan. Jaga agar catatan pribadi tidak ikut terkirim otomatis.
-- [ ] **Uji** — Laporkan arti yang keliru dan audio yang terputus. Ulangi pengiriman setelah koneksi gagal, pastikan laporan tidak ganda, lalu cek bahwa pelajar bisa melanjutkan sesi dan melihat penyelesaiannya.
+- [x] Sediakan tombol lapor pada soal, arti Kamus, audio, dan halaman. Bawa ID dan versi konten, arti terpilih dari R20, atau waktu audio yang relevan. Tampilkan informasi yang akan dikirim dan izinkan pelajar mengoreksinya.
+- [x] Berikan nomor laporan dan status penanganan. Izinkan pengelola mengelompokkan laporan serupa, meminta rincian, dan mencatat hasil perbaikan. Jaga agar catatan pribadi tidak ikut terkirim otomatis.
+- [x] **Uji** — Laporkan arti yang keliru dan audio yang terputus. Ulangi pengiriman setelah koneksi gagal, pastikan laporan tidak ganda, lalu cek bahwa pelajar bisa melanjutkan sesi dan melihat penyelesaiannya.
 
 **28 Desember 2026 · Masukan R20** — Tombol **Laporkan arti** membuka [draf Kamus](docs/R20-akurasi-kamus.md#draf-laporan-r33) yang dapat diunduh. Hubungkan data tersebut ke pengiriman, nomor dan status laporan saat R33. Checklist keseluruhan tetap terbuka.
+
+**2 Januari 2027 · R33 teruji dan dirilis** — [Panduan laporan](docs/R33-laporan.md). Build dan test:r33 lulus. Chrome pada 320–1280 px menguji dua tema, dua pelajar dan satu pengelola. Arti terpilih dan waktu audio dapat dikoreksi. Respons pengiriman yang terputus menghasilkan satu laporan setelah dicoba lagi. Status dan catatan pengelola terlihat oleh pelapor dan sesi latihan dapat diteruskan. Migrasi tambahan diterapkan pada Supabase RUNG. Pemeriksaan produksi mengonfirmasi RLS aktif, tiga kebijakan dan akses anonim ditolak. Pratinjau dan [alamat tetap Vercel](https://rung-r17-hp-rung10.vercel.app/) lulus alur login wajib, laporan audio, nomor dan daftar dengan layanan laporan simulasi di Chrome. Uji pengiriman akun sungguhan di produksi dan perangkat fisik belum dilakukan. [Figma](docs/R02-jalur-belajar.md#desain-website-di-figma) memperbarui layar 16, 105 dan 131–134 pada tiga ukuran dan dua tema. Tautan dari pemutar, formulir, penerimaan, daftar pribadi dan pengelola diperiksa.
 
 ### R34 Dasbor admin lanjutan
 

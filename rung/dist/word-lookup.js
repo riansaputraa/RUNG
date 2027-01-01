@@ -354,8 +354,9 @@ const wordLookup = (() => {
       <label>Apa yang perlu diperbaiki?
         <textarea name="note" required maxlength="700" rows="2" placeholder="Jelaskan konteks atau usulkan terjemahan"></textarea>
       </label>
-      <p>Unduh draf untuk dibagikan ke pengelola. Laporan belum dikirim. Hindari data pribadi.</p>
-      <div><button type="submit" class="study-btn">Unduh draf</button>
+      <p>${globalThis.rungAccount?.submitReport?'Periksa arti dan catatan sebelum mengirim.':'Unduh draf untuk dibagikan ke pengelola.'} Hindari data pribadi.</p>
+      <div>${globalThis.rungAccount?.submitReport?'<button type="submit" class="study-btn solid" value="send">Kirim laporan</button>':''}
+        <button type="submit" class="study-btn" value="download">Unduh draf</button>
         <button type="button" class="study-btn" data-close-report>Tutup</button></div>
       <p role="status"></p>`;
     card.after(form);
@@ -373,7 +374,8 @@ const wordLookup = (() => {
     const {note,sense}=form.elements;
     const status=form.querySelector('[role=status]');
     form.oninput=()=>{status.textContent=''};
-    form.onsubmit=e=>{
+    let pendingReport,sending=false,submitted=false;
+    form.onsubmit=async e=>{
       e.preventDefault();
       if(!note.value.trim()){
         status.textContent='Tulis usulan atau konteks kata ini.';
@@ -383,6 +385,24 @@ const wordLookup = (() => {
       const {source,pos,synset,gloss}=row;
       const contentId=JSON.stringify([source,best,pos,synset||gloss||'',sense.value]);
       const report={type:'dictionary-sense',version,contentId,source,en:best,pos,meaning:sense.value,note:note.value.trim()};
+      if(e.submitter?.value==='send'){
+        if(sending||submitted)return;
+        const button=e.submitter;
+        pendingReport??={id:crypto.randomUUID(),kind:report.type,version:String(version).slice(0,100),
+          content_id:contentId.slice(0,700),context:{term:best,meaning:sense.value,source,pos},note:report.note};
+        sending=true;button.disabled=true;note.disabled=true;sense.disabled=true;
+        status.textContent='Mengirim…';
+        try{
+          const receipt=await rungAccount.submitReport(pendingReport);
+          submitted=true;status.textContent='Laporan diterima. RUNG-'+receipt.id+' ';
+          const link=document.createElement('a');link.href='#laporan';link.textContent='Lihat status laporan';
+          status.append(link);
+        }catch{
+          status.textContent='Pengiriman belum terkonfirmasi. Coba lagi dengan nomor yang sama.';
+          button.textContent='Coba lagi';button.disabled=false;
+        }finally{sending=false}
+        return;
+      }
       const file=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
       const a=document.createElement('a');
       a.href=URL.createObjectURL(file);

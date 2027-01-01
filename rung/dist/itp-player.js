@@ -79,5 +79,5 @@ const itpPlayer=(()=>{
   sound.addEventListener('error',()=>{if(url)failed=true});
   sound.addEventListener('pause',()=>{if(owner&&!sound.ended)blocked=true});
   sound.addEventListener('playing',()=>{blocked=false});
-  return {mount,status,prepare,retry,follow};
+  return {mount,status,prepare,retry,follow,cursor:()=>sound.currentTime};
 })();

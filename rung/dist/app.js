@@ -245,7 +245,8 @@ function sourceLine(p){
 function contentAudio(p,showTranscript){
   const doc=p.record?.document;
   if(!doc?.audio)return '';
-  return `<div class="ed-audio"><audio controls preload="none" aria-label="Audio materi" src="${escapeHTML(doc.audio)}"></audio>
+  return `<div class="ed-audio" data-pack="${escapeHTML(p.id)}"><audio controls preload="none" aria-label="Audio materi" src="${escapeHTML(doc.audio)}"></audio>
+    ${globalThis.rungUI?`<button type="button" class="plain" data-report-kind="audio" data-report-version="${escapeHTML(String(p.record.revision))}">Laporkan audio</button>`:''}
     ${showTranscript?`<details><summary>Transkrip</summary><p>${escapeHTML(doc.transcript)}</p></details>`:''}</div>`;
 }
 function canReview(attempt){
@@ -412,6 +413,7 @@ function workout(id,training){
     <div class="meter"><span style="width:${a.answers.length*100/a.order.length}%"></span></div>
     <div class="work">${audio?listening.player(a):text}<article class="panel question">
       <div class="section-head"><strong>Soal ${i+1} dari ${a.order.length}${q.reading?' · '+q.type:''}</strong>${q.reading?readingFlag(q):targeted?ico('target'):bookmark('p-'+p.id)}</div>
+      ${globalThis.rungUI?`<button type="button" class="plain" data-report-kind="question" data-report-version="${escapeHTML(String(p.record?.revision??''))}">Laporkan soal</button>`:''}
       ${contentAudio(p,checked)}
       ${q.topic==='proof'?'<p class="drill-hint">Pilih True jika pernyataan sesuai bacaan, False jika bertentangan, atau Not Given jika informasinya tidak cukup.</p>':''}
       <form id="answer" data-question="${q.id}">${p.dictation?rungUI.dictationForm(a,q,checked):`<fieldset ${checked?'disabled':''}><legend lang="en">${questionText(q)}</legend>
@@ -562,7 +564,7 @@ function searchResults(q) {
   return study.search(q)+listening.search(q)+found.map(p=>`<a class="hit" href="#latihan/${p.id}">${tile(p)}<div class="grow"><strong>${p.title}</strong><p>Bank Soal · ${category(p.cat).name}</p></div>Latihan</a>`).join('')||'<p class="nothing">Tidak ada hasil. Coba kata kunci lain.</p>';
 }
 function openModal(type) {
-  modal.classList.remove('profile-dialog','global-search');
+  modal.classList.remove('profile-dialog','global-search','report-dialog');
   let title,content;
   if(type==='search'){
     title='Cari di Rung';
@@ -777,6 +779,7 @@ document.addEventListener('click',e=>{
   }
   if(modal.open&&e.target.closest('a'))modal.close();
   if(!button)return;
+  if(button.dataset.reportKind)return globalThis.rungUI?.report(button);
   if(button.dataset.readingFlag){
     const p=globalThis.rungUI?.readingBySlug(button.dataset.slug);
     const q=p?.questions.find(item=>item.id===button.dataset.readingFlag);

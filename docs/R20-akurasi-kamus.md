@@ -53,6 +53,6 @@ Setiap koreksi memiliki satu kategori utama. [Data tinjauan](../rung/dist/assets
 
 ## Draf laporan R33
 
-Tekan **Laporkan arti**, pilih padanan yang bermasalah, tulis konteks atau usulan, lalu pilih **Unduh draf**. Tombol **Tutup** atau Escape mengembalikan fokus ke kartu asal. Simpan draf sebelum menutup formulir atau mengganti pencarian.
+Tekan **Laporkan arti**, pilih padanan yang bermasalah, tulis konteks atau usulan, lalu pilih **Kirim laporan** untuk mendapatkan nomor pelacakan. Gunakan **Unduh draf** untuk menyimpan salinan lokal. Tombol **Tutup** atau Escape mengembalikan fokus ke kartu asal.
 
-Berkas `rung-laporan-arti.json` berisi `type` bernilai `dictionary-sense`, `version`, `contentId`, `source`, `en`, `pos`, `meaning` dan `note`. ID mengikat sumber, istilah, kelas, nomor makna atau definisi dan arti yang dipilih. Isi catatan hanya berasal dari teks yang diketik di formulir. [R33](../BRIEF-RUNG.md#r33-masukan-dan-pelaporan-bug) akan menangani pengiriman, nomor laporan dan status. Unduhan saat ini tetap lokal.
+Berkas `rung-laporan-arti.json` berisi `type` bernilai `dictionary-sense`, `version`, `contentId`, `source`, `en`, `pos`, `meaning` dan `note`. ID mengikat sumber, istilah, kelas, nomor makna atau definisi dan arti yang dipilih. Isi catatan hanya berasal dari teks yang diketik di formulir. Pantau status lewat [Laporan saya](R33-laporan.md).

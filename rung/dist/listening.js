@@ -91,6 +91,7 @@ const listening=(()=>{
         </div>
       </div>
       <div class="listen-tools">
+        ${globalThis.rungUI?'<button type="button" class="plain" data-report-kind="audio">Laporkan audio</button>':''}
         <span class="listen-clock">0:00 / ${stamp(Math.round(length))}</span>
         ${rules.replay&&!locked?`<button type="button" class="listen-replay" disabled>${ico('rotate-ccw',16)} Dari awal</button>`:''}
         ${locked?'<small>Sekali putar · 1×</small>':`<select aria-label="Kecepatan audio">${rules.rates.map(rate=>`<option value="${rate}" ${rate===1?'selected':''}>${String(rate).replace('.',',')}×</option>`).join('')}</select>`}

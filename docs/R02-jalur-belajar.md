@@ -133,3 +133,5 @@ Di [Mulai di sini](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node
 Jalankan [website lokal](../README.md). Gunakan `npm run test:pra25` untuk alur akun dan navigasi, `npm run test:pra25 -- --history` untuk memeriksa pencatatan dua sesi, dan `npm run test:r24` untuk enam profil perangkat. Tes membuat layanan akun lokal sementara.
 
 **2 Januari 2027 · R32** — Dari Kamus pilih [Kata Saya (96)](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=272-3240), lalu sunting makna (129) atau buka [pratinjau impor (130)](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=300-2407). Tautan kutipan kembali ke Reading Corner.
+
+**2 Januari 2027 · R33** — Dari [laporan arti (16)](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=118-7611) atau [laporan audio (131)](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=302-1678), buka nomor penerimaan (132) dan [Laporan saya (133)](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=302-2092). Pengelola dapat membuka Kelola laporan (134). Layar ada untuk HP, tablet dan desktop dalam dua tema.

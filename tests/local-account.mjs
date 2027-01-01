@@ -22,6 +22,7 @@ const personalization=process.argv.includes('--r29')&&!demo;
 const offline=process.argv.includes('--r30')&&!demo;
 const search=process.argv.includes('--r31')&&!demo;
 const personal=process.argv.includes('--r32')&&!demo;
+const reports=process.argv.includes('--r33')&&!demo;
 const activity=process.argv.includes('--activity')&&!demo;
 const links=process.argv.includes('--links')&&!demo;
 // The disposable project has no Google credentials. Never load Google during email tests.
@@ -45,7 +46,7 @@ const inbox=new Map(),children=[];
 const matrix=process.argv.includes('--r24');
 const fixtures=['satu@example.test','dua@example.test'];
 if(matrix)fixtures.push(...['android','iphone','ipad','tablet','laptop','edge'].map(id=>id+'@example.test'));
-if(privacy)fixtures.push('tiga@example.test');
+if(privacy||reports)fixtures.push('tiga@example.test');
 // Short-lived service credential for the disposable loopback Auth server only.
 function localService(){
   const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -108,7 +109,7 @@ const gateway=createServer((req,res)=>{
   if(handler&&req.url==='/functions/v1/rung-delete-account')return serveFunction(req,res);
   if(storageFixture&&req.url.startsWith('/storage/v1/'))return storageFixture(req,res);
   const match=req.url.match(/^\/(auth|rest)\/v1(\/.*)$/);
-  if((matrix||demo||links||privacy||activity||course||reading||audio||personalization||offline||search||personal||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
+  if((matrix||demo||links||privacy||activity||course||reading||audio||personalization||offline||search||personal||reports||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
   if(!match){res.writeHead(404);return res.end()}
   const proxy=request({hostname:host,port:port+(match[1]==='auth'?2:3),path:match[2],
     method:req.method,headers:req.headers},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});
@@ -193,6 +194,7 @@ try{
   sql(readFileSync('supabase/migrations/202612260001_r11_progress.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612260002_r14_content.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612290001_r23_access.sql','utf8'));
+  if(reports)sql(readFileSync('supabase/migrations/202701020001_r33_reports.sql','utf8'));
   if(privacy||demo||personalization){
     storageFixture=avatarStorage(scalar,identify);
     sql(readFileSync('supabase/migrations/202701010001_r29_avatars.sql','utf8'));
@@ -224,7 +226,7 @@ try{
     // Serve the generated build and API together to avoid relying on a hosted project.
     if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
     else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
-    const {verify}=await import(personal?'./personal-dictionary.mjs':search?'./search-account.mjs':offline?'./offline-account.mjs':personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
+    const {verify}=await import(reports?'./reports-account.mjs':personal?'./personal-dictionary.mjs':search?'./search-account.mjs':offline?'./offline-account.mjs':personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
     await verify(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);
       const code=inbox.get(email);

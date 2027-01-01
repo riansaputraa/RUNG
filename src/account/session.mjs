@@ -293,7 +293,33 @@ export function session(url,key){
     if(!current())throw Error('identity');
     return {bucket:client.storage.from('rung-avatars'),path:user.id+'/avatar.jpg'};
   }
-  return {store,init,sync,transfer,snapshot,current,logout,exportProgress,deleteAccount,watch,avatar,content:contentCatalog(client),
+  async function reports(moderate=false){
+    if(!current())throw Error('identity');
+    const records=client.from('rung_reports').select('*').order('created_at',{ascending:false}).limit(100);
+    if(!moderate)records.eq('owner',user.id);
+    const {data,error}=await records;
+    if(error)throw error;
+    return data;
+  }
+  async function submitReport(payload){
+    if(!current())throw Error('identity');
+    const owner=user.id;
+    try{
+      const result=await client.from('rung_reports').insert(payload).select('id,status').single();
+      if(!result.error&&current()&&user.id===owner)return result.data;
+    }catch{/* A lost response can follow a successful insert. */}
+    if(!current()||user.id!==owner)throw Error('identity');
+    const result=await client.from('rung_reports').select('id,status').eq('id',payload.id).eq('owner',owner).maybeSingle();
+    if(result.error||!result.data||!current()||user.id!==owner)throw Error('report');
+    return result.data;
+  }
+  async function moderateReport(id,changes){
+    if(!current())throw Error('identity');
+    const result=await client.from('rung_reports').update(changes).eq('id',id).select().single();
+    if(result.error)throw result.error;
+    return result.data;
+  }
+  return {store,init,sync,transfer,snapshot,current,logout,exportProgress,deleteAccount,watch,avatar,reports,submitReport,moderateReport,content:contentCatalog(client),
     separate(){persist({...shared(),separate:true});guest=false;notify(snapshot())},
     accessError:()=>accessError,
     signIn:(email,password)=>client.auth.signInWithPassword({email,password}),
