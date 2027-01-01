@@ -12,6 +12,7 @@ export function applyPreferences(){
   if(!window.CSSScopeRule)return;
   const p=prefs(),root=document.documentElement;
   root.dataset.theme=p.theme==='system'?(systemDark.matches?'dark':'light'):p.theme;
+  try{localStorage.setItem('rung.offline.theme',root.dataset.theme)}catch{}
   root.dataset.spacing=p.spacing;
   root.dataset.motion=p.motion?'on':'off';
   root.style.setProperty('--text-scale',p.size/100);

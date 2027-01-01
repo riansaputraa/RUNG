@@ -2,6 +2,7 @@ import {createClient} from '@supabase/supabase-js';
 import {contentCatalog} from '../content/catalog.mjs';
 import {watchActivity} from './activity.mjs';
 import {empty,guestData,hasGuest,keys,exchange,mergeProgress,same} from './progress.mjs';
+import {clearDownloads,pendingOffline,verifyOfflineAccess} from '../offline/storage.mjs';
 
 export function session(url,key){
   const callback=new URLSearchParams(location.search);
@@ -71,6 +72,25 @@ export function session(url,key){
       queue();
     }
   };
+  function collectOffline(){
+    if(!current())return;
+    const queued=pendingOffline(user.id);
+    if(queued.length){
+      const latest=shared(),learn=latest.data.learn;
+      const results=new Map((learn.offlineHistory||[]).map(result=>[result.id,result]));
+      const days={...learn.activeDays};
+      for(const [,result] of queued){
+        results.set(result.id,result);
+        const date=new Date(result.time);
+        const day=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+        days[day]=true;
+      }
+      const offlineHistory=[...results.values()].sort((a,b)=>b.time-a.time);
+      persist({...latest,data:{...latest.data,learn:{...learn,activeDays:days,offlineHistory}}});
+      if(current())for(const [key] of queued)localStorage.removeItem(key);
+      reload();
+    }
+  }
   async function send(){
     const start=shared();
     try{
@@ -109,6 +129,7 @@ export function session(url,key){
     if(!user||stopped)return;
     if(pending)return pending;
     clearTimeout(timer);
+    collectOffline();
     if(!navigator.onLine){showPending();return}
     pending=send().finally(()=>{pending=null;notify(snapshot())});
     report('Menyinkronkan progres…');
@@ -166,7 +187,10 @@ export function session(url,key){
         await client.auth.signOut({scope:'local'});
         user=undefined;
         accessError='Sesi berakhir. Silakan masuk kembali.';
-      }else user=checked.data.user;
+      }else {
+        user=checked.data.user;
+        try{verifyOfflineAccess(storageKey,user.id)}catch{/* Storage may be unavailable. */}
+      }
     }
     client.auth.onAuthStateChange((event,session)=>{
       // Local sign-out emits SIGNED_OUT before the SDK sends /logout. Let
@@ -221,7 +245,7 @@ export function session(url,key){
   }
   async function logout(){
     if(pending)await pending;
-    if(dirty()||state.transfer)await sync();
+    if(dirty()||state.transfer||pendingOffline(user?.id).length)await sync();
     if(!current())return;
     if((dirty()||state.transfer)&&!window.confirm('Progres belum tersinkron. Keluar akan membuang perubahan di perangkat ini. Pilih Batal untuk mengekspor progres terlebih dahulu. Tetap keluar?'))return;
     await endSession();
@@ -230,6 +254,7 @@ export function session(url,key){
     if(!current()||signingOut)return;
     signingOut=true;
     stopActivity?.();
+    try{await clearDownloads(user.id)}catch{/* Identity checks still lock the downloads. */}
     // Even if Auth is unreachable or the user has already been removed,
     // no account cache or refresh token should remain on a shared device.
     try{await client.auth.signOut({scope:'local'})}finally{

@@ -4,6 +4,16 @@ import {empty,guestData,hasGuest,mergeProgress,same,exchange} from '../src/accou
 
 const a={pack:'present',order:[['present',0]],time:100,started:50,answers:[1]};
 const b={pack:'parts',order:[['parts',0]],time:200,started:150,answers:[2]};
+test('Hasil luring dua perangkat bergabung menurut ID',()=>{
+  const one={id:'one',title:'Parts of speech',score:100,time:100};
+  const two={id:'two',title:'Noun phrases',score:0,time:200};
+  const base=empty(),local=empty(),remote=empty();
+  base.learn.offlineHistory=[one];
+  local.learn.offlineHistory=[two,one];
+  remote.learn.offlineHistory=[{id:'three',title:'The Last Line',score:100,time:300},one];
+  const merged=mergeProgress(base,local,remote);
+  assert.deepEqual(merged.learn.offlineHistory.map(result=>result.id),['three','two','one']);
+});
 test('Tiga penyimpanan tamu ikut pindah. Saran, email dan data lain diabaikan',()=>{
   const read=new Set();
   const data=guestData({getItem(key){read.add(key);return null}});

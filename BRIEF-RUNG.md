@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R30 Mode offline dan PWA](#r30-mode-offline-dan-pwa).
+**Prioritas berikutnya** — [R31 Pencarian global](#r31-pencarian-global).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R30”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R30”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R31”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R31”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -709,13 +709,21 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **1 Januari 2027 · R29A teruji lokal** — Uji Chrome melalui `node tests/settings-layout.mjs` lulus 16 pemeriksaan pada 320, 390, 757 dan 1280 px dalam dua tema dengan akun simulasi. Kedua tab sejajar dengan Tampilan. Kartu Privasi berjajar dari tepi atas di desktop dan bertumpuk di HP. Uji email panjang serta buka dan batal konfirmasi penghapusan via keyboard lulus. Dua belas bingkai Figma diperbarui dengan ID dan tujuan tab yang sama. R29A disimpan lokal.
 
+**1 Januari 2027 · R29A dirilis** — [105cad8](https://github.com/riansaputraa/RUNG/commit/105cad8) terverifikasi di main. [Alamat tetap Vercel](https://rung-r17-hp-rung10.vercel.app/) memuat R29A. Delapan pemeriksaan tata letak Akun dan Privasi lulus pada 390 dan 1280 px dalam dua tema. Uji masuk dan tampilan memakai akun simulasi.
+
 ### R30 Mode offline dan PWA
 
 **Hasil yang dicari** — Pelajar bisa memasang RUNG di perangkat dan mengakses materi pilihan tanpa koneksi.
 
-- [ ] Sediakan petunjuk pemasangan sesuai perangkat. Tawarkan unduhan per bab, bacaan, atau audio yang boleh disimpan. Tampilkan ukuran, status unduhan, dan pilihan menghapus berkas.
-- [ ] Tampilkan materi yang tersedia saat luring dan progres yang menunggu sinkronisasi. Tangani pembaruan konten serta perubahan di dua perangkat mengikuti R11 dan R23.
-- [ ] **Uji** — Unduh materi, aktifkan mode pesawat, buka ulang RUNG, lalu kerjakan latihan. Sambungkan kembali dan pastikan hasil muncul sekali. Periksa data akun setelah keluar pada perangkat bersama.
+- [x] Sediakan petunjuk pemasangan sesuai perangkat. Tawarkan unduhan per bab, bacaan, atau audio yang boleh disimpan. Tampilkan ukuran, status unduhan, dan pilihan menghapus berkas.
+- [x] Tampilkan materi yang tersedia saat luring dan progres yang menunggu sinkronisasi. Tangani pembaruan konten serta perubahan di dua perangkat mengikuti R11 dan R23.
+- [x] **Uji** — Unduh materi, aktifkan mode pesawat, buka ulang RUNG, lalu kerjakan latihan. Sambungkan kembali dan pastikan hasil muncul sekali. Periksa data akun setelah keluar pada perangkat bersama.
+
+**1 Januari 2027 · R30 teruji lokal** — [Panduan pemasangan dan unduhan](docs/R30-unduhan.md). Bab, bacaan, dan audio tersimpan per akun. Shell publik tersedia saat koneksi putus dan akses unduhan memerlukan sesi yang berlaku. Hasil latihan luring kembali ke akun ketika RUNG dibuka online.
+
+- npm run test:r30 lulus di Chrome dengan Supabase Auth, PostgREST dan PostgreSQL lokal. Pemeriksaan pemasangan memakai profil biasa. Uji tiga jenis unduhan, offline reload, putar MP3, hapus berkas, sinkron hasil tepat sekali pada dua sesi, akun kedua kosong, dan pembersihan IndexedDB saat keluar lulus. Tata letak diperiksa 320, 390, 757 dan 1280 px pada kedua tema.
+- Build ulang, tujuh uji unit akun termasuk penggabungan hasil luring per ID, dan regresi R23 lulus. Cache service worker berisi tujuh berkas publik. Tidak menyimpan halaman akun, token atau kunci Mode Tes. Belum diuji pada HP fisik dan Safari.
+- [Figma dan panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui pada layar 02 dan 123–125, tiga ukuran, dua tema dan 42 tujuan klik. R30 disimpan lokal.
 
 ### R31 Pencarian global
 

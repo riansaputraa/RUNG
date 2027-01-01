@@ -22,7 +22,8 @@ export function buildPreview(out=previewDir,{account=false,react=false}={}){
   assert.doesNotMatch(html,/data-local|\.\/(reading|drive-links)\.js/);
   const expected=new Set(['index.html','assets',...files]);
   if(account)expected.add('account.js');
-  if(react)for(const file of ['react-ui.js','react-ui.css','react-base.css'])expected.add(file);
+  if(react)for(const file of ['react-ui.js','react-ui.css','react-base.css','offline.html','offline.css',
+    'offline-page.js','rung-worker.js','rung.webmanifest','assets/rung-192.png','assets/rung-512.png'])expected.add(file);
   if(existsSync(out)){
     for(const entry of readdirSync(out,{recursive:true,withFileTypes:true})){
       const path=relative(out,join(entry.parentPath,entry.name)).replaceAll('\\','/');

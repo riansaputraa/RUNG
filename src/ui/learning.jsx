@@ -4,6 +4,7 @@ import {CourseMap,CourseLink} from './course.jsx';
 import {grammarGroups} from './grammar.js';
 import {ReadingLink,Reader} from './reading.jsx';
 import {ListeningLink,AudioLibrary} from './listen.jsx';
+import {OfflineLink} from '../offline/library.jsx';
 
 // Use the same local dates as the header. Older records may only contain a daily total.
 function activityFor(key){
@@ -214,6 +215,7 @@ function LessonCatalog({cat}){
     </div>
     {(showReading||showAudio)&&<div className="study-libraries">
       {showReading&&<ReadingLink/>}{showAudio&&<ListeningLink/>}
+      {!query.trim()&&!cat&&<OfflineLink/>}
     </div>}
     {!groups.length&&!showReading&&!showAudio&&<div className="glass list">
       <p role="status">Materi tidak ditemukan. Coba kata lain atau pilih Semua.</p>

@@ -19,6 +19,7 @@ const course=process.argv.includes('--r25')&&!demo;
 const reading=process.argv.includes('--r27')&&!demo;
 const audio=process.argv.includes('--r28')&&!demo;
 const personalization=process.argv.includes('--r29')&&!demo;
+const offline=process.argv.includes('--r30')&&!demo;
 const activity=process.argv.includes('--activity')&&!demo;
 const links=process.argv.includes('--links')&&!demo;
 // The disposable project has no Google credentials. Never load Google during email tests.
@@ -105,7 +106,7 @@ const gateway=createServer((req,res)=>{
   if(handler&&req.url==='/functions/v1/rung-delete-account')return serveFunction(req,res);
   if(storageFixture&&req.url.startsWith('/storage/v1/'))return storageFixture(req,res);
   const match=req.url.match(/^\/(auth|rest)\/v1(\/.*)$/);
-  if((matrix||demo||links||privacy||activity||course||reading||audio||personalization||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
+  if((matrix||demo||links||privacy||activity||course||reading||audio||personalization||offline||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
   if(!match){res.writeHead(404);return res.end()}
   const proxy=request({hostname:host,port:port+(match[1]==='auth'?2:3),path:match[2],
     method:req.method,headers:req.headers},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});
@@ -127,7 +128,8 @@ function demoSite(req,res){
   const path=new URL(req.url,url).pathname;
   const file=resolve(site,path==='/'?'index.html':path.slice(1));
   const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml',
-    '.mp3':'audio/mpeg','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.json':'application/json'}[extname(file)];
+    '.mp3':'audio/mpeg','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.json':'application/json',
+    '.webmanifest':'application/manifest+json'}[extname(file)];
   if(type&&file.startsWith(site+sep)){
     try{
       const content=readFileSync(file);
@@ -220,7 +222,7 @@ try{
     // Serve the generated build and API together to avoid relying on a hosted project.
     if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
     else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
-    const {verify}=await import(personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
+    const {verify}=await import(offline?'./offline-account.mjs':personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
     await verify(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);
       const code=inbox.get(email);

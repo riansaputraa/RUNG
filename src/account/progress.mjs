@@ -32,6 +32,9 @@ function mergeValue(base,local,remote,path,importing){
   const name=path.at(-1), parent=path.at(-2);
   if(local===undefined)return undefined;
   if(remote===undefined&&base===undefined)return local;
+  if(name==='offlineHistory'){
+    return [...new Map([...(remote||[]),...local].map(result=>[result.id,result])).values()].sort((a,b)=>b.time-a.time);
+  }
   if(name==='history'){
     const id=a=>(a.training&&a.started)||['simulation','guided'].includes(a.kind)
       ?[a.pack,a.started].join('/'):JSON.stringify([a.time,a.pack,a.order]);

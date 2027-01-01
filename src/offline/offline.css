@@ -1,0 +1,29 @@
+@media screen{
+  .offline-shell{--ink:#f8f6ff;--muted:#c9c4e0;--surface:#242747;--line:#515676;--action:#6243d5;--base:#191b35}
+  [data-theme=light] .offline-shell{--ink:#181837;--muted:#4f4d70;--surface:#fcfbff;--line:#cbc7df;--action:#5837ca;--base:#eeebfc}
+  body:has(>#offline-root){margin:0;background:#191b35}
+  html[data-theme=light] body:has(>#offline-root){background:#eeebfc}
+  body>#offline-root,body>header.offline-shell{width:min(calc(100% - 32px),760px);margin:20px auto;color:var(--ink);font:500 16px/1.62 system-ui,sans-serif}
+  body>header.offline-shell{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  body>header.offline-shell>a{margin-inline-start:auto}
+  #offline-root h1,#offline-root h2{line-height:1.2;overflow-wrap:anywhere}
+  #offline-root p{color:var(--muted)}
+  .offline-shell a{color:inherit;text-decoration:underline;text-underline-offset:4px}
+  .offline-shell :is(button,select){font:inherit;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);color:var(--ink);background:var(--surface);cursor:pointer}
+  .offline-shell input{display:block;width:min(100%,30rem);box-sizing:border-box;font:inherit;min-height:44px;margin-block:6px 12px;padding:6px 10px;color:var(--ink);background:var(--base);border:1px solid var(--line);border-radius:12px}
+  .offline-shell button:hover{border-color:var(--ink)}
+  .offline-shell button:disabled{opacity:.62;cursor:wait}
+  .offline-shell :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+  .offline-shell audio{width:100%;display:block}
+  .offline-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);padding:16px;min-width:0;overflow-wrap:anywhere}
+  .offline-shell .offline-action{background:var(--action);color:white;border-color:transparent}
+  .offline-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .offline-assets{display:grid;gap:12px;margin-block:12px}
+  .offline-assets h2{margin:0;font-size:1.1rem}
+  .offline-assets p{margin-block:8px}
+  .offline-list{max-width:760px;margin-inline:auto}
+  .offline-list h2{margin-block-start:16px}
+  .offline-list .offline-card h2{margin:0}
+  .offline-list .seg [aria-pressed=true]{background:var(--action);color:var(--on-action)}
+  .offline-card [role=status]{min-height:1.6em}
+}

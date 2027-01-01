@@ -195,6 +195,7 @@ const stamp=time=>time?new Date(time).toLocaleString('id-ID',{dateStyle:'medium'
 const modeName=a=>(a.pack==='drill'?'Drilling':a.pack===listening.id?'Listening':practiceLabel(a.pack))+(a.training?' · '+modeLabel(a):'');
 function sessionRows(attempts){
   const rows=attempts.map(a=>({time:a.time,type:modeName(a),timedOut:a.timedOut,title:titleFor(a.pack,a),score:a.score+'%',to:'hasil/'+a.time}));
+  for(const a of db.offlineHistory||[])rows.push({time:a.time,type:'Latihan luring',title:a.title,score:a.score+'%',to:'offline'});
   const exam=db.itpExam||{};
   for(const a of [...(exam.history||[]),...(exam.draft?[exam.draft]:[])]){
     const indices=a.only==null?[0,1,2]:[a.only];

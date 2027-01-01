@@ -1,6 +1,6 @@
 import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {copyFileSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildPreview} from './build-preview.mjs';
@@ -20,6 +20,19 @@ export async function buildReact(url,key,out=reactDir){
   });
   buildPreview(out,{react:true});
   writeFileSync(join(out,'react-ui.js'),bundle.outputFiles[0].contents);
+  const offlineFiles=['offline.html','offline.css','rung.webmanifest'];
+  for(const file of offlineFiles)copyFileSync('src/offline/'+file,join(out,file));
+  for(const size of [192,512]){
+    const file='assets/rung-'+size+'.png';
+    copyFileSync('rung/dist/'+file,join(out,file));
+    offlineFiles.push(file);
+  }
+  const offline=await build({entryPoints:['src/offline/page.jsx'],bundle:true,write:false,minify:true,
+    jsx:'automatic',target:'es2022',define:{'process.env.NODE_ENV':'"production"'}});
+  writeFileSync(join(out,'offline-page.js'),offline.outputFiles[0].contents);
+  const version=createHash('sha256');
+  for(const file of [...offlineFiles,'offline-page.js','assets/rung.svg'])version.update(readFileSync(join(out,file)));
+  writeFileSync(join(out,'rung-worker.js'),read('src/offline/worker.js').replace('RUNG_SHELL_VERSION',JSON.stringify(version.digest('hex').slice(0,20))));
   // Keep the old reader, drills and printable sheets independent of glass components.
   const old=read(join(out,'style.css'));
   const boundary=old.indexOf('*{box-sizing');
@@ -27,7 +40,7 @@ export async function buildReact(url,key,out=reactDir){
   writeFileSync(join(out,'react-base.css'),old.slice(0,boundary)+'@scope (:root, .classic) to (.modern) {\n'+old.slice(boundary)+'\n}');
   const glass=read('design/r17a/glass.css').replace(/^@import .*$/m,'');
   const css=[read('design/r17a/tokens.css'),'@scope (:root) to (.classic, dialog, #toast, #account-status) {',
-    glass,'}',read('src/ui/site.css'),read('src/ui/modules.css'),read('src/ui/reading.css'),read('src/ui/listen.css'),read('src/ui/settings.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
+    glass,'}',read('src/ui/site.css'),read('src/ui/modules.css'),read('src/ui/reading.css'),read('src/ui/listen.css'),read('src/ui/settings.css'),read('src/offline/offline.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
   writeFileSync(join(out,'react-ui.css'),css);
   const index=join(out,'index.html');
   // Resolve the preference before styles load, even on a slow connection.
@@ -39,7 +52,7 @@ export async function buildReact(url,key,out=reactDir){
     }
   </script>`;
   writeFileSync(index,read(index)
-    .replace('<link rel="icon"',theme+'\n  <link rel="icon"')
+    .replace('<link rel="icon"',theme+'\n  <link rel="manifest" href="./rung.webmanifest">\n  <link rel="apple-touch-icon" href="./assets/rung-192.png">\n  <link rel="icon"')
     .replace('href="./style.css"','href="./react-base.css"')
     .replace('</head>','  <link rel="stylesheet" href="./react-ui.css">\n</head>')
     .replace('<script defer src="./drill.js">','<script defer src="./react-ui.js"></script>\n  <script defer src="./drill.js">')

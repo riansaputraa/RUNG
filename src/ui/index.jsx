@@ -11,6 +11,7 @@ import {createLibrary,dictationForm,dictationScore,comparison} from './listen.mj
 import {Profile,Settings} from './settings.jsx';
 import {applyPreferences,prefs,pronounce} from './preferences.mjs';
 import {glideTab,printPage} from './interactions.mjs';
+import {OfflineLibrary} from '../offline/library.jsx';
 let audioLibrary;
 
 // The established hash router, storage and authentication stay in charge of navigation.
@@ -23,7 +24,7 @@ function draw(){
   glideTab();
 }
 
-const pages={beranda:Home,belajar:Learn,kamus:Dictionary,bank:Bank,progres:Progress,pengaturan:Settings};
+const pages={beranda:Home,belajar:Learn,kamus:Dictionary,bank:Bank,progres:Progress,pengaturan:Settings,offline:OfflineLibrary};
 function show(page,param,cat){
   const detail=location.hash.split('/');
   const classic=(page==='belajar'&&lessons.some(l=>l.id===param))||
