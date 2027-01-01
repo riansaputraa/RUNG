@@ -4,6 +4,7 @@ import {CourseMap,CourseLink} from './course.jsx';
 import {grammarGroups} from './grammar.js';
 import {ReadingLink,Reader} from './reading.jsx';
 import {ListeningLink,AudioLibrary} from './listen.jsx';
+import {Pronunciation,PronunciationLink} from './pronunciation.jsx';
 import {OfflineLink} from '../offline/library.jsx';
 
 // Use the same local dates as the header. Older records may only contain a daily total.
@@ -171,6 +172,7 @@ function Pin({lesson,pinned}){
 
 export function Learn({cat,param}){
   if(param==='listening')return <AudioLibrary/>;
+  if(param==='pelafalan')return <Pronunciation/>;
   if(param==='reading'){
     const [,,slug,paragraph]=location.hash.split('/');
     return <Reader slug={slug} paragraph={paragraph}/>;
@@ -199,6 +201,7 @@ function LessonCatalog({cat}){
   }
   const showReading=!cat&&'reading corner'.includes(query.trim().toLowerCase());
   const showAudio=!cat&&'listening library'.includes(query.trim().toLowerCase());
+  const showPronunciation=!cat&&'pronunciation pelafalan'.includes(query.trim().toLowerCase());
   return <div className="study-page">
     <Heading title={grammar?'Grammar Book':'Belajar'}>
       <label className="lesson-search"><Icon name="search" size={18}/>
@@ -213,11 +216,12 @@ function LessonCatalog({cat}){
       </div>
       <CourseLink/>
     </div>
-    {(showReading||showAudio)&&<div className="study-libraries">
+    {(showReading||showAudio||showPronunciation)&&<div className="study-libraries">
       {showReading&&<ReadingLink/>}{showAudio&&<ListeningLink/>}
+      {showPronunciation&&<PronunciationLink/>}
       {!query.trim()&&!cat&&<OfflineLink/>}
     </div>}
-    {!groups.length&&!showReading&&!showAudio&&<div className="glass list">
+    {!groups.length&&!showReading&&!showAudio&&!showPronunciation&&<div className="glass list">
       <p role="status">Materi tidak ditemukan. Coba kata lain atau pilih Semua.</p>
       <button className="small-btn" onClick={()=>search('')}>Kosongkan pencarian</button>
     </div>}

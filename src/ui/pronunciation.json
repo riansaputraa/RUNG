@@ -1,0 +1,58 @@
+[
+  {
+    "id": "vowels", "title": "Vokal /ɪ/ dan /iː/", "level": "Dasar",
+    "en": "Contrast the vowels in ship and sheep. Both tongue positions are near the front, but /ɪ/ is usually more relaxed and slightly lower.",
+    "idText": "Untuk /iː/, angkat bagian depan lidah mendekati langit-langit dan renggangkan bibir sedikit. Untuk /ɪ/, turunkan lidah sedikit dan rilekskan bibir. Dengarkan kualitas vokalnya selain durasinya.",
+    "listen": "Ucapkan bunyi awal dan akhir yang sama. Ubah bagian tengah saja.",
+    "samples": [["ship", "/ʃɪp/", "kapal"], ["sheep", "/ʃiːp/", "domba"], ["The sheep is near the ship.", "", "Domba itu berada dekat kapal."]]
+  },
+  {
+    "id": "consonants", "title": "Konsonan /θ/ dan /t/", "level": "Dasar",
+    "en": "In thin, air passes the tongue and teeth. In tin, the tongue briefly blocks the air and releases it.",
+    "idText": "Untuk /θ/, letakkan ujung lidah ringan di antara gigi dan alirkan udara. Untuk /t/, sentuhkan lidah ke gusi di belakang gigi atas dan lepaskan sejenak.",
+    "listen": "Bandingkan aliran udara yang berlanjut pada /θ/ dengan letupan singkat pada /t/.",
+    "samples": [["thin", "/θɪn/", "tipis"], ["tin", "/tɪn/", "kaleng"]]
+  },
+  {
+    "id": "diphthongs", "title": "Diftong /eɪ/ dan /aɪ/", "level": "Dasar",
+    "en": "In late and light, the vowel glides toward a higher tongue position within one syllable.",
+    "idText": "Untuk /eɪ/, mulai dengan mulut setengah terbuka. Untuk /aɪ/, buka rahang lebih lebar terlebih dahulu. Keduanya bergerak menuju posisi yang lebih tinggi dalam satu suku kata.",
+    "listen": "Tahan konsonan awal dan akhir. Rasakan gerak rahang dari awal kedua vokal.",
+    "samples": [["late", "/leɪt/", "terlambat"], ["light", "/laɪt/", "cahaya"]]
+  },
+  {
+    "id": "endings", "title": "Akhiran -s dan -ed", "level": "Menengah",
+    "en": "Listen to the final sound of the base word. It determines which ending you hear.",
+    "idText": "Akhiran -s umumnya berbunyi /s/ setelah bunyi tak bersuara, /z/ setelah bunyi bersuara, dan /ɪz/ setelah desis. Akhiran -ed berbunyi /t/ setelah bunyi tak bersuara, /d/ setelah bunyi bersuara, serta /ɪd/ setelah /t/ atau /d/.",
+    "listen": "Periksa bunyi terakhir dan apakah akhiran menambah satu suku kata.",
+    "samples": [["walks", "/s/", "berjalan"], ["plays", "/z/", "bermain"], ["watches", "/ɪz/", "menonton"], ["walked", "/t/", "berjalan"], ["played", "/d/", "bermain"], ["wanted", "/ɪd/", "menginginkan"]]
+  },
+  {
+    "id": "stress", "title": "Tekanan kata dan schwa", "level": "Menengah",
+    "en": "Stressed syllables often stand out through pitch, duration and vowel quality. Unstressed vowels can reduce to schwa.",
+    "idText": "Tanda ˈ diletakkan sebelum suku kata bertekanan utama. Pada about, suku kata pertama sering memakai /ə/. Lidah dan rahang rileks untuk vokal pendek ini.",
+    "listen": "Ketuk jari pada suku kata kuat. Ulangi dalam satu aliran tanpa memberi semua suku kata tekanan yang sama.",
+    "samples": [["about", "/əˈbaʊt/", "tentang"], ["banana", "/bəˈnænə/", "pisang", "/bəˈnɑːnə/"]]
+  },
+  {
+    "id": "rhythm", "title": "Ritme dan tekanan kalimat", "level": "Menengah",
+    "en": "Prominence highlights information that matters in context. Other words may be shorter and less prominent.",
+    "idText": "Pilih satu kata yang membawa informasi baru atau membetulkan kesalahpahaman. Beri kata itu lebih banyak waktu atau perubahan nada agar menonjol.",
+    "listen": "Ulangi contoh dengan menonjolkan Tuesday, lalu morning. Perhatikan bagaimana fokus maknanya berpindah.",
+    "samples": [["We meet on Tuesday morning.", "", "Kami bertemu Selasa pagi."], ["I ordered the green one.", "", "Saya memesan yang hijau."]]
+  },
+  {
+    "id": "intonation", "title": "Intonasi dan maksud", "level": "Lanjut",
+    "en": "Pitch movement helps listeners distinguish a check, a statement and a continuation.",
+    "idText": "Gerak nada bergantung pada maksud dan situasi. Nada naik bisa membantu menunjukkan bahwa kita sedang mengecek informasi. Nada turun sering menandai bahwa satu gagasan sudah selesai.",
+    "listen": "Rekam dua cara menanggapi rapat yang dipindah, pertama sebagai pertanyaan dan kedua sebagai konfirmasi.",
+    "samples": [["Are we meeting on Friday?", "", "Apakah kita akan bertemu hari Jumat?"], ["We're meeting on Friday.", "", "Kita akan bertemu hari Jumat."]]
+  },
+  {
+    "id": "linking", "title": "Ujaran bersambung", "level": "Lanjut",
+    "en": "Final consonants and following vowels often connect across word boundaries in the same phrase.",
+    "idText": "Dalam pick it up, bunyi akhir sebuah kata dapat mengalir ke vokal berikutnya. Coba sambungkan perlahan dan tambah kecepatan saat setiap kata masih dapat dipahami.",
+    "listen": "Putar satu frasa, lalu tirukan segera. Bandingkan batas jeda dan kejelasan kata.",
+    "samples": [["Pick it up after class.", "", "Ambil itu setelah kelas."], ["Turn off the light.", "", "Matikan lampunya."]]
+  }
+]

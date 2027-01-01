@@ -787,9 +787,11 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Hasil yang dicari** — Pelajar bisa mendengar contoh, merekam pelafalannya, lalu mengenali bagian yang perlu diulang.
 
-- [ ] Sediakan contoh bunyi, kata, dan kalimat di Belajar yang terhubung ke Kamus. Tampilkan IPA, tekanan suku kata, dan pasangan bunyi yang sering tertukar.
-- [ ] Minta akses mikrofon saat pelajar memilih merekam. Sediakan putar ulang contoh dan rekaman secara bergantian, rekam ulang, hapus, serta pilihan berlatih tanpa mikrofon. Jelaskan tempat penyimpanan rekaman.
-- [ ] **Uji** — Bandingkan *ship* dan *sheep*. Coba izin diterima, ditolak, serta perangkat tanpa mikrofon. Periksa pemutaran, penghapusan, dan kemampuan melanjutkan latihan.
+- [x] Sediakan contoh bunyi, kata, dan kalimat di Belajar yang terhubung ke Kamus. Tampilkan IPA, tekanan suku kata, dan pasangan bunyi yang sering tertukar.
+- [x] Minta akses mikrofon saat pelajar memilih merekam. Sediakan putar ulang contoh dan rekaman secara bergantian, rekam ulang, hapus, serta pilihan berlatih tanpa mikrofon. Jelaskan tempat penyimpanan rekaman.
+- [x] **Uji** — Bandingkan *ship* dan *sheep*. Coba izin diterima, ditolak, serta perangkat tanpa mikrofon. Periksa pemutaran, penghapusan, dan kemampuan melanjutkan latihan.
+
+**2 Januari 2027 · R35 sebagian teruji lokal** — [Panduan](docs/R35-pelafalan.md). Delapan materi, 42 rekaman sintetis UK/US dan rekam-bandingkan di tab. Test:r35 lulus di Chrome untuk audio, simulasi izin dan perangkat mikrofon, putar-hapus dan dua tema pada 320–1280 px. Latihan terstruktur, hasil di Progres, uji keterpahaman penilai, dan penautan akhir layar Figma masih terbuka. R35 belum dirilis.
 
 ### R36 Writing Practice
 

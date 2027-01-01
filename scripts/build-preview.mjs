@@ -3,6 +3,7 @@ import {join,relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {searchFiles} from '../src/ui/search-key.mjs';
+import pronunciation from '../src/ui/pronunciation.json' with {type:'json'};
 
 const root=fileURLToPath(new URL('../rung/dist/',import.meta.url));
 export const previewDir=fileURLToPath(new URL('../tmp/rung-preview/',import.meta.url));
@@ -17,7 +18,9 @@ export function buildPreview(out=previewDir,{account=false,react=false}={}){
   const html=source.replace(/^[ \t]*<script defer data-local src="\.\/[\w-]+\.js"><\/script>\r?\n/gm,'');
   const scripts=[...html.matchAll(/<script defer src="\.\/([\w-]+\.js)"><\/script>/g)].map(m=>m[1]);
   const sheets=[...html.matchAll(/<link rel="stylesheet" href="\.\/([\w-]+\.css)">/g)].map(m=>m[1]);
-  const files=[...scripts,...sheets,...assets.map(name=>'assets/'+name)];
+  const speech=react?pronunciation.flatMap(chapter=>chapter.samples.flatMap((_,i)=>
+    ['us','uk'].map(accent=>`pron-${chapter.id}-${i+1}-${accent}.mp3`))):[];
+  const files=[...scripts,...sheets,...[...assets,...speech].map(name=>'assets/'+name)];
   assert.ok(scripts.includes('app.js')&&sheets.includes('style.css'));
   assert.ok(!scripts.includes('reading.js')&&!scripts.includes('drive-links.js'));
   assert.doesNotMatch(html,/data-local|\.\/(reading|drive-links)\.js/);

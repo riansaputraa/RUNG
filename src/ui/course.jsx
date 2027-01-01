@@ -56,6 +56,7 @@ export function CourseMap({number}){
       <aside className="course-rule glass">
         <h2>Penguasaan bab</h2>
         <p>Jawab benar minimal {mastery.required} dari {mastery.sample} soal berbeda terakhir. Ikuti urutan bab atau buka materi yang kamu butuhkan.</p>
+        <a className="small-btn" href="#belajar/pelafalan">Materi pelafalan</a>
         <a href={initial?.draft?'#tes-awal/soal':'#tes-awal'}><Icon name="clipboard-list" size={17}/>
           {initial?.draft?'Lanjut tes awal':initial?.history.length?'Hasil tes awal':'Coba tes awal'}</a>
       </aside>
