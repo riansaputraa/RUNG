@@ -4,7 +4,7 @@ export const examItems=section=>section.blocks.flatMap(block=>block.items);
 
 export function startMock(form,now,id){
   return {kind:'mockExam',training:'test',id,pack:form.id,version:form.version,started:now,
-    updated:now,index:0,end:now+form.sections[0].minutes*minute,answers:{},audio:{},timeouts:[]};
+    updated:now,index:0,itemStarted:now,end:now+form.sections[0].minutes*minute,answers:{},audio:{},timeouts:[]};
 }
 
 export function advanceMock(form,attempt,now,submit=false){
@@ -15,7 +15,7 @@ export function advanceMock(form,attempt,now,submit=false){
     const index=state.index+1;
     const next=form.sections[index];
     const timeouts=expired?[...state.timeouts,state.index]:state.timeouts;
-    state=next?{...state,index,item:0,timeouts,updated:now,end:boundary+next.minutes*minute}:
+    state=next?{...state,index,item:0,itemStarted:boundary,timeouts,updated:now,end:boundary+next.minutes*minute}:
       {...state,timeouts,updated:now,time:boundary};
     submit=false;
   }

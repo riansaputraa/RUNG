@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {withAccounts} from './reading-account.mjs';
-import {mockForms} from '../src/ui/mock-content.mjs';
+import {fullMockForms,mockForms} from '../src/ui/mock-content.mjs';
 
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
 async function finish(page,last=false){
@@ -16,7 +16,7 @@ export async function verify(site,url,mail){
       if(request.method()==='POST'&&request.url().includes('rung_observe'))telemetry.push(request.postData());
     });
     await login(page,'satu@example.test',true);
-    for(const form of mockForms){
+    for(const form of mockForms.filter(form=>form.pilot)){
       console.log('R38 run',form.id);
       await go(page,'bank');
       await page.getByRole('link',{name:'Tryout',exact:true}).click();
@@ -120,4 +120,92 @@ export async function verify(site,url,mail){
     assert.equal(await synced.count(),5);
     console.log('R38 four full pilot runs, five isolated results, actual audio, resume, expiry and four widths passed.');
   });
+}
+
+export async function verifyFull(site,url,mail){
+  await withAccounts(url,mail,'bank/tryout/itp-02-full',async({device,go,login})=>{
+    const page=await device(390);
+    await login(page,'satu@example.test',true);
+    for(const form of fullMockForms){
+      console.log('R38 full',form.id);
+      await go(page,'bank/tryout');
+      await page.locator(`[href="#bank/tryout/${form.id}"]`).click();
+      await page.getByText('Mode Tes · Paket latihan lengkap',{exact:true}).waitFor();
+      if(form.id.startsWith('ielts'))await page.getByText('40 tugas · maks. 30 menit',{exact:true}).waitFor();
+      await button(page,'Mulai Mode Tes').click();
+      for(const [index,section] of form.sections.entries()){
+        await page.locator('.mock-time h2').filter({hasText:section.name}).waitFor();
+        assert.equal(await page.getByText(/^Pembahasan dan bukti/).count(),0);
+        if(section.audio){
+          const audio=page.locator('.mock-audio audio');
+          await button(page,'Putar audio sekali').click();
+          await page.waitForFunction(()=>document.querySelector('.mock-audio audio')?.currentTime>0);
+          const duration=await audio.evaluate(a=>a.duration);
+          assert.ok(duration>600&&duration<=section.minutes*60,form.id+' '+duration);
+          assert.equal(await audio.getAttribute('controls'),null);
+          if(form.id.startsWith('ielts')){
+            await page.locator('.mock-item input[type=text]').first().fill('speaker');
+            await page.reload();
+            assert.equal(await page.locator('.mock-item input[type=text]').first().inputValue(),'speaker');
+            await button(page,'Sambung audio').click();
+            assert.ok(await audio.evaluate(a=>a.currentTime)>0);
+          }else{
+            await page.locator('.mock-item').first().getByRole('radio').first().check();
+          }
+        }
+        if(section.name==='Reading'){
+          const last=page.locator('.mock-item').last();
+          await last.getByRole('radio').first().check();
+          await page.reload();
+          assert.equal(await last.getByRole('radio').first().isChecked(),true);
+          assert.ok(await page.locator('.mock-exam').evaluate(node=>document.documentElement.scrollWidth<=innerWidth&&node.getBoundingClientRect().left>=0));
+        }
+        if(section.name==='Writing'){
+          await page.locator('textarea').first().fill('An original practice response.');
+        }
+        if(section.name==='Speaking'&&form.id.startsWith('ielts')){
+          await button(page,'Giliran berikutnya').click();
+          await page.getByText(/^Persiapan /).waitFor();
+          assert.equal(await button(page,'Giliran berikutnya').isDisabled(),true);
+          await page.reload();
+          await page.getByText(/^Persiapan /).waitFor();
+        }
+        await finish(page,index===form.sections.length-1);
+      }
+      await page.waitForURL('**/#progres/tryout/*');
+      await page.getByRole('heading',{name:'Hasil '+form.title}).waitFor();
+      const listening=sectionResult(page,'Listening');
+      await listening.getByText(form.id==='ibt-02-full'?'0/47 benar':form.id==='itp-02-full'?'1/50 benar':'1/40 benar',{exact:true}).waitFor();
+      assert.equal(await listening.getByText('Naskah audio',{exact:true}).count(),1);
+    }
+    await go(page,'progres');
+    const links=page.locator('.progress a[href^="#progres/tryout/"]');
+    await links.first().waitFor();
+    assert.equal(await links.count(),4);
+    const other=await device(1280);
+    await login(other,'dua@example.test',true);
+    await go(other,'progres');
+    await other.getByText('Hasil latihan dan tryout akan muncul di sini.').waitFor();
+    const fresh=await device(1280);
+    await login(fresh,'satu@example.test',false);
+    await go(fresh,'progres');
+    const synced=fresh.locator('.progress a[href^="#progres/tryout/"]');
+    await synced.first().waitFor();
+    assert.equal(await synced.count(),4);
+    await go(fresh,'bank/tryout/itp-02-full');
+    await button(fresh,'Mulai Mode Tes').click();
+    await fresh.locator('.mock-time h2').filter({hasText:'Listening'}).waitFor();
+    await fresh.clock.install();
+    await fresh.clock.fastForward(36*60*1000);
+    await fresh.locator('.mock-time h2').filter({hasText:'Structure & Written Expression'}).waitFor();
+    await finish(fresh);
+    await finish(fresh,true);
+    await fresh.waitForURL('**/#progres/tryout/*');
+    assert.equal(await fresh.getByText('Waktu bagian habis',{exact:true}).count(),1);
+    console.log('R38 full forms: four sessions, real MP3 playback, resume, expiry, two-account separation and sync passed.');
+  });
+}
+
+function sectionResult(page,name){
+  return page.locator('.mock-exam section').filter({has:page.getByRole('heading',{name,exact:true})});
 }

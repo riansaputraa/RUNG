@@ -26,7 +26,8 @@ const reports=process.argv.includes('--r33')&&!demo;
 const admin=process.argv.includes('--r34')&&!demo;
 const pronunciation=process.argv.includes('--r35')&&!demo;
 const speaking=process.argv.includes('--r37')&&!demo;
-const mockExam=process.argv.includes('--r38')&&!demo;
+const fullMockExam=process.argv.includes('--r38-full')&&!demo;
+const mockExam=(process.argv.includes('--r38')||fullMockExam)&&!demo;
 const writing=process.argv.includes('--r36')&&!demo;
 const activity=process.argv.includes('--activity')&&!demo;
 const links=process.argv.includes('--links')&&!demo;
@@ -232,8 +233,8 @@ try{
     // Serve the generated build and API together to avoid relying on a hosted project.
     if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
     else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
-    const {verify}=await import(mockExam?'./mock-exam-account.mjs':speaking?'./speaking-account.mjs':writing?'./writing-account.mjs':pronunciation?'./pronunciation-account.mjs':admin?'./admin-account.mjs':reports?'./reports-account.mjs':personal?'./personal-dictionary.mjs':search?'./search-account.mjs':offline?'./offline-account.mjs':personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
-    await verify(join(scratch,'site'),url,async email=>{
+    const {verify,verifyFull}=await import(mockExam?'./mock-exam-account.mjs':speaking?'./speaking-account.mjs':writing?'./writing-account.mjs':pronunciation?'./pronunciation-account.mjs':admin?'./admin-account.mjs':reports?'./reports-account.mjs':personal?'./personal-dictionary.mjs':search?'./search-account.mjs':offline?'./offline-account.mjs':personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
+    await (fullMockExam?verifyFull:verify)(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);
       const code=inbox.get(email);
       inbox.delete(email);

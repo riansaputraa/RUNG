@@ -43,9 +43,14 @@ function mergeValue(base,local,remote,path,importing){
     }
     const audio={...remote.audio};
     for(const [id,start] of Object.entries(local.audio))audio[id]=Math.min(audio[id]??start,start);
+    const a=local.item??0,b=remote.item??0;
+    const sameSection=local.index===remote.index;
+    const turn=sameSection&&a!==b?(a>b?local:remote):ahead;
+    const itemStarted=sameSection&&a===b
+      ?Math.min(local.itemStarted??remote.itemStarted??ahead.started,remote.itemStarted??local.itemStarted??ahead.started)
+      :turn.itemStarted;
     return {...ahead,updated:Math.max(local.updated,remote.updated),answers,audio,
-      end:local.index===remote.index?Math.min(local.end,remote.end):ahead.end,
-      item:local.index===remote.index?Math.max(local.item||0,remote.item||0):ahead.item};
+      end:sameSection?Math.min(local.end,remote.end):ahead.end,item:turn.item,itemStarted};
   }
   if(['writing','speaking'].includes(path.at(-3))&&parent==='drafts'){
     if(local===undefined)return remote?.id!==base?.id?remote:undefined;

@@ -12,6 +12,8 @@
 .mock-choice:has(input:checked){background:var(--tint);border-color:var(--violet)}
 .mock-choice input{flex:none;accent-color:var(--action)}
 .mock-passage{line-height:1.65;max-width:74ch}
+.mock-jump{display:grid;gap:8px;min-width:0}
+.mock-block h2{scroll-margin-block-start:108px}
 .mock-exam summary{min-height:44px;align-content:center;cursor:pointer;font-weight:650}
 .mock-review{min-width:0;overflow-wrap:anywhere}
 .mock-audio button:disabled{cursor:default;color:var(--muted)}

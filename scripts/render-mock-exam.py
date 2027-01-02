@@ -32,7 +32,8 @@ for name, lines in scripts.items():
         speech, rate = voice.create(sentence, voice=speaker, lang=lang, speed=0.94)
         if speech.size == 0 or not np.isfinite(speech).all() or np.max(np.abs(speech)) < 0.05:
             raise ValueError(f'Invalid speech in {name}: {sentence}')
-        parts.extend((speech, np.zeros(round(rate * (pause[0] if pause else 0.65)))))
+        gap = pause[0] if pause and pause[0] is not None else 0.65
+        parts.extend((speech.astype('<f4', copy=False), np.zeros(round(rate * gap), dtype='<f4')))
     track = np.concatenate(parts).astype('<f4')
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y',
                     '-f', 'f32le', '-ar', str(rate), '-ac', '1', '-i', 'pipe:0',

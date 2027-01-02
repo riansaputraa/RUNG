@@ -85,9 +85,9 @@ function Prompt({item,index,value,change}){
 
 function MockBlock({block,session,offset,onAnswer,onAudio,onlyItem}){
   return <section className="glass writing-card writing-stack mock-block">
-    <h2>{block.title}</h2>
+    <h2 id={'mock-block-'+block.items[0].id} tabIndex={-1}>{block.title}</h2>
     {block.text&&<div className="mock-passage" lang="en">{block.text.split('\n\n').map((paragraph,i)=><p key={i}>{paragraph}</p>)}</div>}
-    {block.table&&<table className="writing-chart"><caption>Kehadiran kelas per minggu</caption>
+    {block.table&&<table className="writing-chart"><caption>{block.tableCaption||'Kehadiran kelas per minggu'}</caption>
       <thead><tr>{block.table[0].map(value=><th scope="col" key={value}>{value}</th>)}</tr></thead>
       <tbody>{block.table.slice(1).map(([name,...cells])=><tr key={name}><th scope="row">{name}</th>
         {cells.map((value,i)=><td key={i}>{value}</td>)}</tr>)}</tbody>
@@ -145,9 +145,9 @@ function MockSession({form}){
   if(!stored)return <div className="writing-page mock-exam"><Go to={back} kind="small-btn">Daftar tryout</Go>
     <Heading title={form.title}/>
     <section className="glass writing-card writing-stack">
-      <div><strong>Mode Tes · Paket latihan ringkas</strong><p>{form.format}</p></div>
+      <div><strong>Mode Tes · {form.pilot?'Paket latihan ringkas':'Paket latihan lengkap'}</strong><p>{form.format}</p></div>
       <ol className="mock-sections">{form.sections.map(section=><li key={section.name}>
-        <strong>{section.name}</strong><span>{examItems(section).length} tugas · {section.minutes} menit</span>
+        <strong>{section.name}</strong><span>{examItems(section).length} tugas · {section.name==='Listening'&&form.id.startsWith('ielts')?'maks. ':''}{section.minutes} menit</span>
       </li>)}</ol>
       <p>Timer terus berjalan setelah dimulai. Bagian yang sudah ditutup tidak bisa diedit. Kunci dan pembahasan muncul setelah sesi selesai.</p>
       <p>Hasil objektif ditampilkan per bagian. Tugas menulis dan berbicara ditinjau sendiri.</p>
@@ -170,13 +170,13 @@ function MockSession({form}){
     const now=Date.now(),current=latest(),live=advanceMock(form,current,now);
     if(live!==current){update(live);return false}
     if(live.time||live.index!==stored.index||live.audio[asset])return false;
-    const end=asset==='ielts01-listening'?Math.min(live.end,now+Math.ceil(duration*1000)):live.end;
+    const end=asset.startsWith('ielts')?Math.min(live.end,now+Math.ceil(duration*1000)):live.end;
     update({...live,end,audio:{...live.audio,[asset]:now},updated:now});
     return true;
   }
   function nextItem(){
     const now=Date.now(),current=latest(),live=advanceMock(form,current,now);
-    update(live!==current||live.time?live:{...live,item:spokenIndex+1,updated:now});
+    update(live!==current||live.time?live:{...live,item:spokenIndex+1,itemStarted:now,updated:now});
   }
   function submit(){
     const current=latest();
@@ -184,6 +184,10 @@ function MockSession({form}){
     update({...advanceMock(form,current,Date.now(),true),item:0});
   }
   const itemTotal=examItems(section).length;
+  const spokenItem=speaking?examItems(section)[spokenIndex]:null;
+  const prepEnds=spokenItem?.prep?(stored.itemStarted??time)+spokenItem.prep*1000:0;
+  const spokenEnds=prepEnds+((spokenItem?.limit??0)*1000);
+  const preparing=prepEnds>time;
   if(stored.time)return null;
   return <div className="writing-page mock-exam">
     <Go to={back} kind="small-btn">Daftar tryout</Go><Heading title={form.title}/>
@@ -191,10 +195,29 @@ function MockSession({form}){
       <div><small>Mode Tes · Bagian {stored.index+1}/{form.sections.length}</small>
         <h2 ref={header} tabIndex={-1}>{section.name}</h2>
         {speaking&&<small>Giliran {spokenIndex+1}/{itemTotal}</small>}
+        {prepEnds>0&&<p role="timer" aria-label="Waktu giliran">
+          {preparing?'Persiapan '+clock(prepEnds-time):spokenEnds>time?'Berbicara '+clock(spokenEnds-time):'Waktu giliran habis'}
+        </p>}
       </div>
       <strong role="timer" aria-label="Waktu tersisa">{clock(stored.end-time)}</strong>
     </div>
-    <div key={stored.index} className="writing-stack">{section.blocks.map(block=>{
+    <div key={stored.index} className="writing-stack">
+      {!form.pilot&&!speaking&&section.blocks.length>1&&<label className="glass writing-card mock-jump">
+        Lompat ke kelompok soal
+        <select value="" onChange={event=>{
+          const heading=document.getElementById('mock-block-'+event.target.value);
+          heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});
+        }}>
+          <option value="" disabled>Pilih kelompok</option>
+          {section.blocks.map(block=><option key={block.title} value={block.items[0].id}>{block.title}</option>)}
+        </select>
+      </label>}
+      {section.audio&&<section className="glass writing-card writing-stack">
+        <h2>Rekaman Listening</h2>
+        <TestAudio asset={'mock-'+section.audio} label="audio" started={stored.audio[section.audio]}
+          start={duration=>play(section.audio,duration)}/>
+      </section>}
+      {section.blocks.map(block=>{
       const before=offset;
       offset+=block.items.length;
       if(speaking&&(spokenIndex<before||spokenIndex>=offset))return null;
@@ -204,7 +227,7 @@ function MockSession({form}){
     <div className="glass writing-card">
       {confirming&&<p>Setelah bagian ini ditutup, jawaban di bagian ini terkunci. Lanjutkan?</p>}
       <div className="writing-actions">
-        {speaking&&spokenIndex<itemTotal-1&&!confirming&&<button className="small-btn writing-primary" onClick={nextItem}>Giliran berikutnya</button>}
+        {speaking&&spokenIndex<itemTotal-1&&!confirming&&<button className="small-btn writing-primary" disabled={preparing} onClick={nextItem}>Giliran berikutnya</button>}
         {confirming?<><button className="small-btn writing-primary" onClick={submit}>Tutup bagian</button>
           <button className="small-btn" onClick={()=>setConfirming(false)}>Batalkan</button></>:
           <button className="small-btn" onClick={()=>setConfirming(true)}>
@@ -247,9 +270,9 @@ export function MockResult({id}){
           <p className="writing-final">{isBlank(attempt.answers[item.id])?'Terlewat':item.spoken?'Dijawab lisan':attempt.answers[item.id]}</p>
           <ul>{item.hints.map(hint=><li key={hint}>{hint}</li>)}</ul>
         </div>)}
-        {section.blocks.some(block=>block.audio)&&<details>
+        {(section.audio||section.blocks.some(block=>block.audio))&&<details>
           <summary>Naskah audio</summary>
-          {section.blocks.filter(block=>block.audio).map(block=><div key={block.audio}>
+          {(section.audio?[{audio:section.audio,title:section.name}]:section.blocks.filter(block=>block.audio)).map(block=><div key={block.audio}>
             <h3>{block.title}</h3><ol lang="en">{mockScripts[block.audio].map(([,line],i)=><li key={i}>{line}</li>)}</ol>
           </div>)}
         </details>}

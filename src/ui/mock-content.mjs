@@ -1,4 +1,7 @@
 import repeatLines from './speaking-repeat.json' with {type:'json'};
+import {fullItpListening,fullItpReading,fullItpStructure} from './itp-full.mjs';
+import {fullAcademicWriting,fullGeneralWriting,fullIeltsListening,fullIeltsReading,fullIeltsSpeaking} from './ielts-full.mjs';
+import {fullIbtListening,fullIbtReading} from './ibt-full.mjs';
 
 const choice=(prompt,options,key,evidence)=>({prompt,options:options.split('|'),key,evidence});
 const short=(prompt,key,evidence)=>({prompt,key:key.split('|'),evidence});
@@ -91,6 +94,10 @@ const itpListening=[
     choice('Why will the class stay on the boardwalk?','To keep from damaging the new plants|To reach the water gauge sooner|To stay away from traffic|To avoid sheltering insects',0,'The new plants “can easily be crushed”.')
   ])
 ].map((part,i)=>({...part,audio:'itp02-'+['a','b','c'][i]}));
+const fullItp=fullItpListening(itpListening,mockScripts);
+const fullItpTrack='itp02-full';
+mockScripts[fullItpTrack]=Object.values(fullItp.tracks).flat()
+  .map(([voice,line,pause])=>[voice,line,pause===12?20:pause]);
 
 const structure=block('Structure',[
   choice('The trail ____ to the east gate was repaired last month.','leads|is leading|leading|has led',2,'“Leading to the east gate” is a reduced relative clause modifying the trail. “Was repaired” is the finite verb.'),
@@ -161,6 +168,8 @@ const ibtListening=block('Listening to campus announcements and conversations',[
   choice('What would require a different experiment?','Which material gave healthier plants|Which tray had smaller grains|Whether gravel let water through|Whether the trays received water',0,'The lecturer explicitly says the design cannot establish which tray would grow healthier plants.')
 ],'Questions 1–4 follow brief exchanges. Questions 5–6 concern the ceramics class, 7–8 the building notice, and 9–10 the tray demonstration.','ibt01-listening');
 
+const ibt02Listening=fullIbtListening(ibtListening,mockScripts['ibt01-listening']);
+mockScripts[ibt02Listening.audio]=ibt02Listening.track;
 const sentences=[
   ['Please / leave / the key / at the desk','Please leave the key at the desk.'],
   ['never / the early bus / We / miss','We never miss the early bus.'],
@@ -239,6 +248,8 @@ const ieltsListening=block('Listening · Four parts',[
 ],`Type short answers using no more than three words and/or a number. Questions follow the recording in order. The recording includes a two-minute answer check.`,'ielts01-listening');
 
 const tfng=(prompt,key,evidence)=>choice(prompt,'True|False|Not Given',key,evidence);
+const ielts02Listening=fullIeltsListening(ieltsListening,mockScripts['ielts01-listening']);
+mockScripts[ielts02Listening.audio]=ielts02Listening.track;
 const acReading=[
   block('A · Designing quieter public rooms',[
     tfng('The municipal team first changed the furniture layout.',0,'Paragraph 2 describes moving the group tables before testing the curtains.'),
@@ -359,9 +370,9 @@ const ieltsSpeaking=[
   ])
 ].map(part=>({...part,items:part.items.map(item=>({...item,spoken:true}))}));
 
-const section=(name,minutes,blocks)=>({name,minutes,blocks});
-const form=(id,title,format,sections)=>({
-  id,title,format,version:1,pilot:true,
+const section=(name,minutes,blocks,audio)=>({name,minutes,blocks,audio});
+const form=(id,title,format,sections,pilot=true)=>({
+  id,title,format,version:1,pilot,
   sections:sections.map((s,i)=>({...s,blocks:s.blocks.map((b,j)=>({...b,
     items:b.items.map((item,k)=>({...item,id:`${i+1}.${j+1}.${k+1}`}))
   }))}))
@@ -382,4 +393,26 @@ export const mockForms=[
   ielts('ac','IELTS Academic · Formulir 01',acReading,academicWriting),
   ielts('gt','IELTS General Training · Formulir 01',gtReading,generalWriting)
 ];
+export const fullMockForms=[
+  form('itp-02-full','TOEFL ITP Level 1 · Paket 02 Lengkap','Paket orisinal · 140 soal · 115 menit',[
+    section('Listening',35,fullItp.sections.map(({audio,...part})=>part),fullItpTrack),
+    section('Structure & Written Expression',25,fullItpStructure(structure,expression)),
+    section('Reading',55,fullItpReading(wetland))
+  ],false),
+  form('ibt-02-full','TOEFL iBT · Formulir 02 Lengkap','Paket tetap nonadaptif · Baseline 2026 · 90 menit',[
+    section('Reading',30,fullIbtReading(complete,dailyReading,ibtAcademic)),
+    section('Listening',29,ibt02Listening.parts,ibt02Listening.audio),
+    section('Writing',23,[buildSentences,email,discussion]),
+    section('Speaking',8,[repeat,interview])
+  ],false),
+  ...[
+    ['ac','IELTS Academic',acReading,fullAcademicWriting],
+    ['gt','IELTS General Training',gtReading,fullGeneralWriting]
+  ].map(([track,title,reading,writing])=>form('ielts-'+track+'-02-full',title+' · Formulir 02 Lengkap',
+    'Komputer · Listening sekali putar dengan waktu periksa 2 menit',[
+      section('Listening',30,ielts02Listening.blocks,ielts02Listening.audio),section('Reading',60,fullIeltsReading(reading,track==='ac')),
+      section('Writing',60,writing),section('Speaking',12,fullIeltsSpeaking)
+    ],false))
+];
+mockForms.push(...fullMockForms);
 export const mockForm=id=>mockForms.find(form=>form.id===id);

@@ -25,6 +25,19 @@ Pada rute IELTS RUNG, jawaban diketik di layar dan rekaman Listening diputar sek
 
 Keempat paket baru berlabel **Paket latihan ringkas**. iBT mencakup contoh Complete the Words, Read in Daily Life, Read an Academic Passage, Choose a Response, Conversation, Announcement, Academic Talk, Build a Sentence, Write an Email, Academic Discussion, Listen and Repeat, dan Take an Interview. Bentuk antarmukanya disederhanakan dan belum meniru alur adaptif atau pewaktuan tiap tugas resmi. IELTS Academic dan General Training berbagi Listening/Speaking yang ditulis untuk R38. Reading/Writing dan riwayatnya terpisah. Rute panduan eksternal lama tetap tersedia.
 
+## Formulir dengan jumlah soal penuh
+
+| Formulir baru | Soal/tugas per bagian | Batas menit per bagian |
+| --- | --- | --- |
+| ITP Level 1 · Paket 02 Lengkap | 50 Listening (30 A, 10 B, 10 C), 40 Structure & Written Expression (15 + 25), 50 Reading | 35 / 25 / 55 |
+| iBT · Formulir 02 Lengkap | 50 Reading (20 Complete the Words, 12 Daily Life, 18 Academic Passage), 47 Listening (14 Response, 15 Conversation, 9 Announcement, 9 Academic Talk), 12 Writing, 11 Speaking | 30 / 29 / 23 / 8 |
+| IELTS Academic · Formulir 02 Lengkap | 40 Listening, 40 Reading (14/13/13 untuk tiga bacaan), 2 Writing (tabel dan esai), 3 bagian Speaking | Maks. 30 / 60 / 60 / 12 |
+| IELTS General Training · Formulir 02 Lengkap | 40 Listening, 40 Reading (13/13/14 untuk tiga bagian), 2 Writing (surat dan esai), 3 bagian Speaking | Maks. 30 / 60 / 60 / 12 |
+
+Keempat formulir punya ID dan versi tersendiri. Materi ringkas yang dipakai sebagai subset dikembangkan dengan dialog, pengumuman, kuliah pendek, bacaan tambahan, dan soal baru di [ITP](../src/ui/itp-full.mjs), [iBT](../src/ui/ibt-full.mjs), dan [IELTS](../src/ui/ielts-full.mjs). Formulir iBT memakai soal tetap dan memakai kembali tugas Writing/Speaking orisinal yang sudah tersedia. Academic dan General Training berbagi Listening dan Speaking, dengan konten dan hasil terpisah untuk Reading dan Writing.
+
+Audio sintetis paket lengkap diputar berurutan dalam satu trek per format. Durasi rekaman termasuk jeda jawaban adalah ITP 24:41, iBT 21:16, dan IELTS 11:09. Untuk IELTS, 2 menit pemeriksaan jawaban sudah masuk dalam rekaman dan waktu Listening berhenti pada akhir trek. Panjang materi audio dan pembagian waktu per tugas berbeda dari ujian resmi. Speaking IELTS memberi satu menit persiapan dan hitungan dua menit untuk giliran panjang. RUNG belum memiliki kalibrasi, uji keterpahaman oleh penilai independen, atau pengujian perangkat fisik untuk paket ini.
+
 ## Provenance aset dan hasil
 
 - [Sumber penulisan](../src/ui/mock-content.mjs) memuat semua bacaan, opsi, kunci, alasan, tugas terbuka, dan naskah baru. Setiap soal objektif punya alasan atau bukti. Situasi dan angka pada tabel adalah materi latihan fiktif, bukan klaim faktual.
@@ -37,4 +50,4 @@ Keempat paket baru berlabel **Paket latihan ringkas**. iBT mencakup contoh Compl
 
 `npm run test:r38` memeriksa validitas kunci dan opsi, bukti pembahasan, tenggat, deduplikasi, dan merge progres. Chrome menguji keempat paket dari Bank Soal dengan Auth/PostgREST/PostgreSQL sementara. Jalur mencakup pemutaran MP3, lanjut dari posisi audio setelah reload, simpan jawaban, penyelesaian empat sesi, simulasi kedaluwarsa tiga bagian, lima hasil unik, pemisahan akun, login wajib pada rute langsung, serta lebar 320/390/757/1280 pada dua tema. Bukti ini tidak mencakup kalibrasi kesulitan, validasi oleh penilai manusia, atau perangkat fisik.
 
-Paket standar masih memerlukan tambahan hingga 140 soal ITP per paket lain, cakupan Reading dan Listening iBT sesuai baseline, dan 40 soal Listening/Reading pada masing-masing formulir IELTS. Lanjutkan dari [matriks R26A](R26A-audit-ujian.md), lakukan audit dengar serta penilaian tingkat/pengecoh oleh penilai, dan verifikasi ulang sesi standar ketika materi lengkap. Riwayat peserta pilot tetap memakai versi awalnya.
+Jumlah per bagian sudah memenuhi kuota pada tabel. Lanjutkan dari [matriks R26A](R26A-audit-ujian.md) untuk menguji kesetaraan panjang audio, susunan waktu per tugas, tingkat, serta pengecoh dengan penilai independen. Riwayat peserta paket ringkas tetap memakai versi awalnya.

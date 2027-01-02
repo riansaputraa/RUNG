@@ -834,9 +834,9 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Hasil yang dicari** — Pelajar bisa berlatih dengan beberapa paket TOEFL ITP serta simulasi lengkap TOEFL iBT dan IELTS sesuai format pilihan.
 
-- [ ] Tambahkan paket ITP dengan konten baru mengikuti [R12](docs/R12-simulasi-itp.md). Tentukan format iBT dan jenis IELTS yang akan disediakan. Catat acuan resmi, tanggal pemeriksaan, bagian, durasi, dan aturan penilaian per format.
+- [x] Tambahkan paket ITP dengan konten baru mengikuti [R12](docs/R12-simulasi-itp.md). Tentukan format iBT dan jenis IELTS yang akan disediakan. Catat acuan resmi, tanggal pemeriksaan, bagian, durasi, dan aturan penilaian per format.
 - [ ] Siapkan soal, bacaan, audio, tugas menulis, dan tugas berbicara sesuai format. Periksa sumber dan izin. Pisahkan ringkasan latihan, umpan balik jawaban terbuka, dan estimasi skor yang memiliki dasar penilaian.
-- [ ] **Uji** — Selesaikan satu sesi penuh tiap format. Periksa timer, aturan audio, perpindahan bagian, pemulihan setelah muat ulang, dan waktu habis. Cocokkan hasil dengan jawaban serta pastikan riwayat antarpaket dan antarujian tidak tercampur.
+- [x] **Uji** — Selesaikan satu sesi penuh tiap format. Periksa timer, aturan audio, perpindahan bagian, pemulihan setelah muat ulang, dan waktu habis. Cocokkan hasil dengan jawaban serta pastikan riwayat antarpaket dan antarujian tidak tercampur.
 
 - [x] Siapkan empat paket latihan ringkas orisinal, termasuk ITP Paket 02 dan IELTS General Training. Catat cakupan, acuan 2 Januari 2027, asal audio, dan perbedaan terhadap format resmi di [dokumen R38](docs/R38-simulasi-ujian.md).
 - [x] Hubungkan Mode Tes ke Bank Soal dan Progres. Uji empat sesi paket ringkas, audio sekali putar dan pemulihan, kedaluwarsa, draft tulisan, kunci setelah selesai, serta sinkronisasi tanpa hasil ganda.
@@ -845,7 +845,11 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Figma · 2 Januari 2027** — Katalog Tryout 46 mempertahankan ID lama. Layar 166–171 mencakup empat formulir, contoh sesi Mode Tes dan hasil IELTS General Training pada HP, tablet dan desktop di kedua tema. Tautan katalog dan contoh alur GT diperiksa. [Katalog 46](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3263) · [Contoh sesi](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=326-4147)
 
-**Terhambat** Soal, variasi tipe, durasi, dan telaah independen belum mencapai cakupan formulir standar. Lengkapi matriks konten ITP 02, iBT Reading/Listening dan IELTS Academic/GT, validasi bukti dan audio, lalu jalankan sesi standar penuh sebelum menutup R38.
+**Bukti tambahan · 2 Januari 2027** — Empat formulir terpisah berisi 140 soal ITP, 120 soal/tugas iBT nonadaptif, serta masing-masing 85 soal/tugas IELTS Academic dan GT. `npm run test:r38:full` menguji penyelesaian empat sesi melalui Bank Soal, MP3 nyata, pemulihan jawaban, batas waktu dengan percepatan jam, dan hasil terpisah yang tersinkron. Enam tes model lulus setelah menambah verifikasi merge timer giliran IELTS. Detail cakupan dan durasi audio aktual ada di [dokumen R38](docs/R38-simulasi-ujian.md#formulir-dengan-jumlah-soal-penuh).
+
+**Figma formulir lengkap · 2 Januari 2027** — Katalog 46 diperbarui pada enam variasi perangkat dan tema. Empat formulir lengkap memakai layar 172–175. Layar 176 memperlihatkan pemilih kelompok soal di Mode Tes IELTS GT. Tautan katalog baru dan lama diperiksa. [Katalog 46](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3263) · [Formulir GT](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=329-6523) · [Mode Tes](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=329-6659)
+
+**Terhambat** Kalibrasi kesulitan, telaah bukti/pengecoh dan audio oleh penilai independen, serta uji perangkat fisik belum dilakukan. Durasi trek Listening dan waktu per tugas masih perlu penyelarasan untuk mendekati kesetaraan ujian resmi. Lanjutkan audit dengar dan validasi dengan sampel berizin sebelum centang kriteria tersebut.
 
 ## Prioritas 6 · Rilis
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {mockForms,mockScripts} from '../src/ui/mock-content.mjs';
+import {fullMockForms,mockForms,mockScripts} from '../src/ui/mock-content.mjs';
 import {advanceMock,answerMock,applyMock,examItems,scoreSection,startMock} from '../src/ui/mock-exam.mjs';
 import {empty,mergeProgress} from '../src/account/progress.mjs';
 
@@ -11,6 +11,7 @@ test('All forms use unique item IDs, valid keys, varied options and explicit evi
     const all=mock.sections.flatMap(examItems);
     assert.equal(new Set(all.map(item=>item.id)).size,all.length);
     for(const section of mock.sections){
+      if(section.audio)assert.ok(mockScripts[section.audio]?.length,section.audio);
       for(const block of section.blocks)if(block.audio)assert.ok(mockScripts[block.audio]?.length,block.audio);
       const choices=examItems(section).filter(item=>item.options);
       if(choices.length>=4)assert.ok(new Set(choices.map(item=>item.key)).size>=3);
@@ -30,6 +31,39 @@ test('All forms use unique item IDs, valid keys, varied options and explicit evi
   assert.deepEqual(examItems(ac.sections[0]),examItems(gt.sections[0]));
   assert.notDeepEqual(examItems(ac.sections[1]),examItems(gt.sections[1]));
   assert.notDeepEqual(examItems(ac.sections[2]),examItems(gt.sections[2]));
+});
+
+test('Full forms meet question and section quotas and have traceable listening evidence',()=>{
+  const expected={
+    'itp-02-full':[[35,50],[25,40],[55,50]],
+    'ibt-02-full':[[30,50],[29,47],[23,12],[8,11]],
+    'ielts-ac-02-full':[[30,40],[60,40],[60,2],[12,3]],
+    'ielts-gt-02-full':[[30,40],[60,40],[60,2],[12,3]]
+  };
+  assert.equal(fullMockForms.length,Object.keys(expected).length);
+  for(const form of fullMockForms){
+    assert.deepEqual(form.sections.map(section=>[section.minutes,examItems(section).length]),expected[form.id]);
+    const listening=form.sections.find(section=>section.name==='Listening');
+    const lines=mockScripts[listening.audio];
+    assert.ok(lines.length>=30,form.id);
+    assert.ok(lines.filter(([,line])=>line.trim().length>30).length>=25,form.id);
+    assert.ok(lines.every(row=>['uk','us'].includes(row[0])&&row[1].trim().length),form.id);
+    for(const section of form.sections){
+      const fingerprint=item=>JSON.stringify([item.prompt,item.options,item.key,item.cue]);
+      const items=examItems(section);
+      assert.equal(new Set(items.map(fingerprint)).size,items.length,form.id+' '+section.name);
+    }
+    if(form.id.startsWith('ielts')){
+      assert.deepEqual(listening.blocks.map(block=>block.items.length),[10,10,10,10]);
+      assert.equal(lines.at(-1)[2],120);
+      assert.deepEqual(form.sections[3].blocks.map(block=>block.items.length),[1,1,1]);
+    }
+  }
+  const [itp,ibt]=fullMockForms;
+  assert.deepEqual(itp.sections[0].blocks.map(block=>block.items.length),[30,10,10]);
+  assert.deepEqual(itp.sections[1].blocks.map(block=>block.items.length),[15,25]);
+  assert.deepEqual(ibt.sections[2].blocks.map(block=>block.items.length),[10,1,1]);
+  assert.deepEqual(ibt.sections[3].blocks.map(block=>block.items.length),[7,4]);
 });
 
 test('Section deadlines survive reload and late answers cannot change closed sections',()=>{
@@ -79,4 +113,18 @@ test('Account merge retains closed section, earliest audio start and one result'
   assert.equal(mergeProgress(base,mine,theirs).learn.mockExam.drafts[form.id],undefined);
   applyMock(theirs.learn.mockExam,{...finished,time:finished.time+1});
   assert.equal(mergeProgress(base,mine,theirs).learn.mockExam.history.length,1);
+});
+
+test('The IELTS speaking preparation clock follows the furthest turn across devices',()=>{
+  const ielts=fullMockForms.find(form=>form.id==='ielts-ac-02-full');
+  const base=empty();
+  let attempt=startMock(ielts,start,'speaking-test');
+  for(let i=0;i<3;i++)attempt=advanceMock(ielts,attempt,start+i+1,true);
+  base.learn.mockExam={drafts:{[ielts.id]:attempt},history:[]};
+  const left=structuredClone(base),right=structuredClone(base);
+  left.learn.mockExam.drafts[ielts.id]={...attempt,item:1,itemStarted:start+100,updated:start+100};
+  right.learn.mockExam.drafts[ielts.id]={...attempt,updated:start+200,answers:{'4.1.1':'spoken'}};
+  const merged=mergeProgress(base,left,right).learn.mockExam.drafts[ielts.id];
+  assert.equal(merged.item,1);
+  assert.equal(merged.itemStarted,start+100);
 });

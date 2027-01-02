@@ -72,8 +72,9 @@ export function Tryouts(){
   return <section className="glass list">
     <Item to="simulasi" title={draft?'Lanjutkan sesi TOEFL ITP':'TOEFL ITP Level 1 · Paket 01'} icon="graduation-cap"
       detail={draft?.only!=null?'Selesaikan latihan sebelum memulai tryout.':'140 soal RUNG · 115 menit · Koreksi otomatis'}/>
-    {mockForms.map(form=><Item key={form.id} to={'bank/tryout/'+form.id} icon="graduation-cap" title={form.title}
-      detail={db.mockExam?.drafts[form.id]?'Lanjutkan sesi':`Paket ringkas · ${form.sections.length} bagian · Mode Tes`}/>)}
+    {[...mockForms.filter(form=>!form.pilot),...mockForms.filter(form=>form.pilot)].map(form=><Item key={form.id}
+      to={'bank/tryout/'+form.id} icon="graduation-cap" title={form.title}
+      detail={db.mockExam?.drafts[form.id]?'Lanjutkan sesi':form.pilot?`Paket ringkas · ${form.sections.length} bagian · Mode Tes`:form.format}/>)}
     <Item to="bank/sesi/ibt" title="Panduan tryout TOEFL iBT" icon="book-open-text" detail="Contoh ETS · Evaluasi mandiri"/>
     <Item to="bank/sesi/ielts" title="Panduan tryout IELTS Academic" icon="globe-2" detail="Contoh British Council · Evaluasi mandiri"/>
   </section>;
