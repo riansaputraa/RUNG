@@ -3,6 +3,9 @@ import {ChapterPractice} from './course.jsx';
 import {ReadingContext,ReadingLink,Shelf} from './reading.jsx';
 import {ListeningLink,AudioLibrary} from './listen.jsx';
 import {PronunciationPractice,PronunciationPracticeLink} from './pronunciation.jsx';
+import {WritingPractice,WritingPracticeLink,WritingResult} from './writing.jsx';
+import {writingTask} from './writing-tasks.mjs';
+import {countWords} from './writing-revisions.mjs';
 import {PersonalDictionary} from './personal-dictionary.jsx';
 import {Classic,Go,Heading,Icon,Item} from './shared.jsx';
 
@@ -179,6 +182,7 @@ export function Bank({param,cat}){
   const [, ,sub,skill]=location.hash.split('/');
   if(param==='bab'&&curriculum.get(sub))return <ChapterPractice unit={curriculum.get(sub)}/>;
   if(param==='sesi')return <Guided examId={sub} skill={skill}/>;
+  if(param==='menulis')return <WritingPractice id={sub}/>;
   const mode=cat||['reading','listening','pelafalan'].includes(param)?'paket':modes.find(([key])=>key===param)?.[0]||'drill';
   return <div className="bank">
     <Heading title="Bank Soal"><span className="date">{drillBank.items.size.toLocaleString('id-ID')} variasi drilling</span></Heading>
@@ -188,7 +192,7 @@ export function Bank({param,cat}){
     {mode==='skill'&&<SkillMenu examId={Object.hasOwn(exams,sub)?sub:'itp'}/>}
     {mode==='tryout'&&<Tryouts/>}
     {param==='reading'?<Shelf practice/>:param==='listening'?<AudioLibrary practice/>:param==='pelafalan'?<PronunciationPractice/>:mode==='paket'&&<>
-      <div className="study-libraries"><ReadingLink practice/><ListeningLink practice/><PronunciationPracticeLink/></div>
+      <div className="study-libraries"><ReadingLink practice/><ListeningLink practice/><PronunciationPracticeLink/><WritingPracticeLink/></div>
       <Catalog cat={cat}/></>}
   </div>;
 }
@@ -197,6 +201,10 @@ const stamp=time=>time?new Date(time).toLocaleString('id-ID',{dateStyle:'medium'
 const modeName=a=>(a.pack==='drill'?'Drilling':a.pack===listening.id?'Listening':practiceLabel(a.pack))+(a.training?' · '+modeLabel(a):'');
 export function sessionRows(attempts){
   const rows=attempts.map(a=>({time:a.time,type:modeName(a),timedOut:a.timedOut,title:titleFor(a.pack,a),score:a.score+'%',to:'hasil/'+a.time}));
+  for(const a of db.writing?.history||[])rows.push({
+    time:a.time,type:'Latihan menulis · Tinjauan mandiri',title:writingTask(a.pack)?.title||'Latihan menulis',
+    score:countWords(a.text)+' kata',to:'progres/menulis/'+a.id
+  });
   for(const a of db.offlineHistory||[])rows.push({time:a.time,type:'Latihan luring',title:a.title,score:a.score+'%',to:'offline'});
   const exam=db.itpExam||{};
   for(const a of [...(exam.history||[]),...(exam.draft?[exam.draft]:[])]){
@@ -224,6 +232,7 @@ export function sessionRows(attempts){
 }
 
 export function Progress({attempts,param}){
+  if(param==='menulis')return <WritingResult id={location.hash.split('/')[2]}/>;
   const rows=sessionRows(attempts);
   const report=db.guided?.history.find(a=>String(a.started)===param);
   if(report)return <div className="guided">

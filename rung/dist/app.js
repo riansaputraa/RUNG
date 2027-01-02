@@ -949,7 +949,7 @@ async function startRung(){
           header('beranda');
           return;
         }
-        if(!['akun','pengaturan','admin','latihan','tes-awal'].includes(route()[0])&&!modal.open&&
+        if(!['akun','pengaturan','admin','latihan','tes-awal'].includes(route()[0])&&!location.hash.startsWith('#bank/menulis/')&&!modal.open&&
           !document.activeElement.matches('input,textarea,select'))render(true);
       },lessons);
       if(account.signedIn())loadProgress();

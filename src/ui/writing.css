@@ -1,0 +1,32 @@
+.writing-page,.writing-stack,.writing-response,.writing-compare{display:grid;gap:14px;min-width:0}
+.writing-page{width:min(100%,1080px);margin-inline:auto}
+.writing-page>a{justify-self:start}
+.writing-card{padding:clamp(14px,2.6vw,24px);min-width:0;overflow-wrap:anywhere}
+.writing-card :is(h2,h3){margin:0;font-size:1.12rem}
+.writing-card p{margin:8px 0}
+.writing-catalog,.writing-layout,.writing-pair{display:grid;gap:14px}
+.writing-catalog{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.writing-catalog a{display:grid;gap:8px;align-content:start}
+.writing-catalog a span{display:flex;align-items:center;gap:8px;color:var(--violet)}
+.writing-layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+.writing-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.writing-pair p,.writing-final{white-space:pre-wrap}
+.writing-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-block-start:12px}
+.writing-page .small-btn{min-height:44px;white-space:normal;text-align:left}
+.writing-page .small-btn[aria-pressed=true],.writing-primary{background:var(--action);color:white}
+.writing-page :is(textarea,select){box-sizing:border-box;max-width:100%;padding:10px 12px;background:var(--solid);
+  color:var(--ink);border:1px solid var(--control-line);border-radius:12px;font:inherit}
+.writing-page textarea{width:100%;resize:vertical}
+.writing-compare>label{display:grid;gap:5px;min-width:0}
+.writing-page select{width:100%;min-height:44px}
+.writing-criterion{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:start;margin-block-start:12px}
+.writing-criterion input{margin:5px 0 0;accent-color:var(--action);inline-size:18px;block-size:18px}
+.writing-criterion small{display:block;color:var(--muted)}
+.writing-chart{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9rem;text-align:right;margin-bottom:12px}
+.writing-chart caption,.writing-chart th:first-child{text-align:left}
+.writing-chart :is(td,th){padding:6px 4px;border-bottom:1px solid var(--control-line)}
+.writing-chart th:first-child{width:38%}
+.writing-suggestion{padding-block:12px;border-top:1px solid var(--control-line)}
+.writing-suggestion del,.writing-suggestion ins{background:var(--tint);padding:2px 6px;border-radius:6px;white-space:pre-wrap}
+.writing-status{min-height:24px;color:var(--muted)}
+@media(max-width:755px){.writing-layout,.writing-pair{grid-template-columns:minmax(0,1fr)}}

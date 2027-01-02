@@ -44,7 +44,7 @@ export async function buildReact(url,key,out=reactDir){
   writeFileSync(join(out,'react-base.css'),old.slice(0,boundary)+'@scope (:root, .classic) to (.modern) {\n'+old.slice(boundary)+'\n}');
   const glass=read('design/r17a/glass.css').replace(/^@import .*$/m,'');
   const css=[read('design/r17a/tokens.css'),'@scope (:root) to (.classic, dialog, #toast, #account-status) {',
-    glass,'}',read('src/ui/site.css'),read('src/ui/modules.css'),read('src/ui/reading.css'),read('src/ui/listen.css'),read('src/ui/settings.css'),read('src/offline/offline.css'),read('src/ui/search.css'),read('src/ui/personal-dictionary.css'),read('src/ui/reports.css'),read('src/ui/admin.css'),read('src/ui/pronunciation.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
+    glass,'}',read('src/ui/site.css'),read('src/ui/modules.css'),read('src/ui/reading.css'),read('src/ui/listen.css'),read('src/ui/settings.css'),read('src/offline/offline.css'),read('src/ui/search.css'),read('src/ui/personal-dictionary.css'),read('src/ui/reports.css'),read('src/ui/admin.css'),read('src/ui/pronunciation.css'),read('src/ui/writing.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
   writeFileSync(join(out,'react-ui.css'),css);
   const index=join(out,'index.html');
   // Resolve the preference before styles load, even on a slow connection.

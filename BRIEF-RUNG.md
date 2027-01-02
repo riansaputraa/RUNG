@@ -2,9 +2,9 @@
 
 **Tujuan produk** — Bantu pelajar menentukan apa yang perlu dipelajari hari ini, berlatih, memahami kesalahan, lalu melihat kemajuannya menuju ujian.
 
-**Prioritas berikutnya** — [R35 Pronunciation Practice](#r35-pronunciation-practice).
+**Prioritas berikutnya** — [R37 Speaking Practice](#r37-speaking-practice).
 
-**Cara mulai** — Kamu bisa menulis **“Kerjakan R35”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R35”**.
+**Cara mulai** — Kamu bisa menulis **“Kerjakan R37”**, **“Lanjutkan brief yang belum selesai”**, atau **“Tunjukkan sisa R37”**.
 
 **Sebelum berganti brief** — Codex akan memperbarui checklist, menguji perubahan, lalu melakukan commit dan push ke [GitHub RUNG](https://github.com/riansaputraa/RUNG) di branch `main`. Brief berikutnya dimulai setelah hasil sebelumnya terverifikasi di GitHub.
 
@@ -800,13 +800,15 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 ### R36 Writing Practice
 
-- [ ] **Temuan R26A** — Pisahkan rubrik iBT per tugas dan IELTS Academic/GT, termasuk surat, deskripsi visual serta bobot Task 2. Uji terhadap contoh yang dinilai penguji.
+- [x] **Temuan R26A** — Pisahkan rubrik iBT per tugas dan IELTS Academic/GT, termasuk surat, deskripsi visual serta bobot Task 2. Uji terhadap contoh yang dinilai penguji.
 
 **Hasil yang dicari** — Pelajar memahami alasan suatu koreksi dan bisa membandingkan tulisan sebelum serta sesudah revisi.
 
-- [ ] Susun tugas bertingkat dari menyusun kalimat, menulis paragraf, hingga esai. Jelaskan tujuan, contoh, dan kriteria penilaian untuk setiap tugas.
-- [ ] Simpan draf otomatis dan riwayat revisi. Tampilkan koreksi tata bahasa, pilihan kata, dan struktur tulisan dengan penjelasan serta pilihan menerima atau menolak saran.
-- [ ] **Uji** — Tulis paragraf dengan kesalahan subjek dan kata kerja, muat ulang saat mengetik, lalu terapkan satu koreksi. Bandingkan versi awal dan akhir serta pastikan perubahan bisa dibatalkan.
+- [x] Susun tugas bertingkat dari menyusun kalimat, menulis paragraf, hingga esai. Jelaskan tujuan, contoh, dan kriteria penilaian untuk setiap tugas.
+- [x] Simpan draf otomatis dan riwayat revisi. Tampilkan koreksi tata bahasa, pilihan kata, dan struktur tulisan dengan penjelasan serta pilihan menerima atau menolak saran.
+- [x] **Uji** — Tulis paragraf dengan kesalahan subjek dan kata kerja, muat ulang saat mengetik, lalu terapkan satu koreksi. Bandingkan versi awal dan akhir serta pastikan perubahan bisa dibatalkan.
+
+**2 Januari 2027 · R36 teruji lokal** — [Panduan R36](docs/R36-latihan-menulis.md). Sepuluh tugas orisinal dan panduan terpisah per format. Panduan diperiksa terhadap komentar penilai ETS dan IELTS. Build dan test:r36 lulus untuk draf pulih persis, perubahan are → is, tolak, batal, perbandingan versi, satu hasil setelah reload di dua browser, isolasi akun dan 24 pemeriksaan tampilan. Teks memakai payload progres milik akun dan tidak dikirim ke telemetri admin. [Figma](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=319-8) memuat alur Bank Soal, revisi, hasil dan Progres pada tiga ukuran dan dua tema. R36 tersimpan lokal.
 
 ### R37 Speaking Practice
 
