@@ -29,6 +29,8 @@ Tabel berikut mencatat pilihan jalur versi awal. Pemilih jalur lama sudah dihapu
 
 ## Desain website di Figma
 
+**2 Januari 2027 · Perapian UI** — Referensi terbaru dimulai dari [Beranda](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=334-2). [Tryout 46](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3263) mempertahankan alamat frame dan menampilkan formulir utama. Prototipe IELTS GT 03 membuka [pilihan jawaban HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=334-1211).
+
 Halaman **05 · React R17** mengikuti [build React](R17-react-supabase.md). Ketiga alur dimulai di layar 09 dalam mode gelap. Sesudah masuk, lihat Beranda di [desktop 1280 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-2923), [tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-8433) atau [HP 390 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-13268). Ikon matahari mengaktifkan mode terang. Ikon bulan mengembalikan mode gelap.
 
 Beranda terang tetap tersedia di [desktop 1280 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-2), [tablet 757 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-5852) dan [HP 390 px](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=106-11022). Menu aktif terdiri dari 01 Beranda, 02 Belajar, 03 Kamus, 05 Bank Soal dan 06 Progres. Layar 04 Review dan 41 Agenda sudah dihapus. Di layar 03, gunakan tab untuk membuka 07 Per tema dan 08 Kata saya. Setiap bingkai memperlihatkan area awal layar. Gunakan website untuk mencoba aktivitas belajar dan menyimpan progres.
