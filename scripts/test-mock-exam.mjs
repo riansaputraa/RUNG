@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {fullMockForms,mockForms,mockScripts} from '../src/ui/mock-content.mjs';
+import {expandedIeltsForms,fullMockForms,mockForms,mockScripts} from '../src/ui/mock-content.mjs';
 import {advanceMock,answerMock,applyMock,examItems,scoreSection,startMock} from '../src/ui/mock-exam.mjs';
 import {empty,mergeProgress} from '../src/account/progress.mjs';
 
@@ -27,10 +27,26 @@ test('All forms use unique item IDs, valid keys, varied options and explicit evi
       }
     }
   }
-  const [ac,gt]=mockForms.slice(-2);
+  const [ac,gt]=fullMockForms.slice(-2);
   assert.deepEqual(examItems(ac.sections[0]),examItems(gt.sections[0]));
   assert.notDeepEqual(examItems(ac.sections[1]),examItems(gt.sections[1]));
   assert.notDeepEqual(examItems(ac.sections[2]),examItems(gt.sections[2]));
+});
+
+test('Expanded IELTS preserves questions and prior recordings under distinct form IDs',()=>{
+  for(const form of expandedIeltsForms){
+    const old=fullMockForms.find(candidate=>candidate.id===form.id.replace('-03-','-02-'));
+    assert.ok(old);
+    const [listening]=form.sections;
+    assert.deepEqual(listening.blocks,old.sections[0].blocks);
+    const track=mockScripts[listening.audio],original=mockScripts[old.sections[0].audio];
+    assert.notEqual(listening.audio,old.sections[0].audio);
+    assert.equal(track.filter(([,line])=>/^Part [a-z]+\./i.test(line)).length,4);
+    assert.deepEqual(track.at(-1),original.at(-1));
+    let cursor=0;
+    for(const row of track)if(JSON.stringify(row)===JSON.stringify(original[cursor]))cursor++;
+    assert.equal(cursor,original.length);
+  }
 });
 
 test('Full forms meet question and section quotas and have traceable listening evidence',()=>{

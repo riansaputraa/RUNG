@@ -849,6 +849,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Figma formulir lengkap · 2 Januari 2027** — Katalog 46 diperbarui pada enam variasi perangkat dan tema. Empat formulir lengkap memakai layar 172–175. Layar 176 memperlihatkan pemilih kelompok soal di Mode Tes IELTS GT. Tautan katalog baru dan lama diperiksa. [Katalog 46](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3263) · [Formulir GT](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=329-6523) · [Mode Tes](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=329-6659)
 
+**IELTS Formulir 03 · 2 Januari 2027** — Konteks Listening diperluas pada empat bagian Academic dan General Training. Rekaman 15:38 mencakup dua menit pemeriksaan jawaban. Kedua formulir memiliki ID baru dan mempertahankan rekaman, draf, dan hasil Formulir 02. [Katalog Figma](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3263) diperbarui untuk HP, tablet dan desktop dalam kedua tema. [Contoh Formulir 03](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=332-131)
+
 **Terhambat** Kalibrasi kesulitan, telaah bukti/pengecoh dan audio oleh penilai independen, serta uji perangkat fisik belum dilakukan. Durasi trek Listening dan waktu per tugas masih perlu penyelarasan untuk mendekati kesetaraan ujian resmi. Lanjutkan audit dengar dan validasi dengan sampel berizin sebelum centang kriteria tersebut.
 
 ## Prioritas 6 · Rilis

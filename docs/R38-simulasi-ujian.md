@@ -40,6 +40,8 @@ Audio sintetis paket lengkap diputar berurutan dalam satu trek per format. Duras
 
 ## Provenance aset dan hasil
 
+**IELTS Formulir 03 · Listening diperluas.** Academic dan General Training punya ID baru. Formulir 02 dan hasilnya tetap dapat dibuka. Empat bagian tetap berisi 40 soal, dengan percakapan layanan, pengumuman kunjungan, diskusi proyek, dan paparan penelitian yang memiliki konteks tambahan. Sekitar 859 kata orisinal menambah durasi dari 11:09 menjadi 15:38. Naskah lama yang menjadi bukti jawaban tetap utuh dan berurutan. Rekaman hanya diputar sekali dengan pemulihan berdasarkan waktu sesi dan sudah mencakup dua menit pemeriksaan jawaban di layar. Durasi masih di bawah acuan IELTS sekitar 30 menit. [Naskah tambahan](../src/ui/ielts-listening-context.mjs) · [Figma Formulir 03](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=332-131)
+
 - [Sumber penulisan](../src/ui/mock-content.mjs) memuat semua bacaan, opsi, kunci, alasan, tugas terbuka, dan naskah baru. Setiap soal objektif punya alasan atau bukti. Situasi dan angka pada tabel adalah materi latihan fiktif, bukan klaim faktual.
 - Seluruh aset `mock-*.mp3` adalah ucapan sintesis dari teks RUNG, diproduksi dengan [Kokoro v1.0](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT), dan [skrip lokal](../scripts/render-mock-exam.py). Profil yang dipakai `af_heart` dan `bf_emma`. Dua aset Listen and Repeat awal berasal dari R37 dan memakai naskah orisinal RUNG serta generator yang sama. Build membawa MP3 keluaran sintesis. Bobot model tidak disertakan. Tidak ada audio ujian yang disalin.
 - Mode Tes menampilkan skor mentah soal objektif per bagian. Tugas tulis dan lisan diberi panduan telaah mandiri setelah selesai. Tugas lisan dijawab langsung dan hanya menyimpan status dijawab. Teks jawaban dan hasil tersimpan dalam progres akun. Bank Soal tidak mengirim isinya sebagai telemetri admin. Belum ada skor terkalibrasi, band IELTS, atau konversi skor TOEFL.
@@ -47,6 +49,8 @@ Audio sintetis paket lengkap diputar berurutan dalam satu trek per format. Duras
 - Pertahankan formulir yang sudah dipakai untuk membaca riwayatnya. Saat menambah atau mengganti susunan item setelah rilis, gunakan ID formulir baru dan biarkan form lama bisa dibaca dari Progres.
 
 ## Bukti dan pekerjaan tersisa
+
+`RUNG_IELTS_EXPANDED_ONLY=1` dengan `npm run test:r38:full` lulus tujuh tes model dan dua sesi Chrome untuk Formulir 03. Chrome mengukur MP3 938,0 detik dan memeriksa pemutaran, pemulihan audio dan jawaban, kedaluwarsa bagian, hasil unik setelah login ulang, dan isolasi akun. Build React lulus.
 
 `npm run test:r38` memeriksa validitas kunci dan opsi, bukti pembahasan, tenggat, deduplikasi, dan merge progres. Chrome menguji keempat paket dari Bank Soal dengan Auth/PostgREST/PostgreSQL sementara. Jalur mencakup pemutaran MP3, lanjut dari posisi audio setelah reload, simpan jawaban, penyelesaian empat sesi, simulasi kedaluwarsa tiga bagian, lima hasil unik, pemisahan akun, login wajib pada rute langsung, serta lebar 320/390/757/1280 pada dua tema. Bukti ini tidak mencakup kalibrasi kesulitan, validasi oleh penilai manusia, atau perangkat fisik.
 

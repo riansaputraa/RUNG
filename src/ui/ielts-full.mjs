@@ -1,3 +1,4 @@
+import {listeningContext} from './ielts-listening-context.mjs';
 import {block,choice,choices} from './itp-full.mjs';
 
 const short=(prompt,key,evidence)=>({prompt,key:key.split('|'),evidence});
@@ -61,17 +62,17 @@ const listeningSupport=[
   }
 ];
 
-export function fullIeltsListening(pilot,recording){
+export function fullIeltsListening(pilot,recording,expanded=false){
   const groups=[];
   for(const row of recording){
     if(/^Part [a-z]+\./i.test(row[1]))groups.push([]);
     if(!/^You now have two minutes/.test(row[1]))groups.at(-1)?.push(row);
   }
   if(groups.length!==4)throw new Error('IELTS Listening requires four scripted parts.');
-  const audio='ielts02-listening';
+  const audio=expanded?'ielts03-listening':'ielts02-listening';
   const track=groups.flatMap(([instruction,...script],i)=>[
     [instruction[0],instruction[1].replace(/Look at questions .*? now\./,'Look at the first five questions in this part now.'),25],
-    ...script,['uk','Now look at the remaining five questions in this part.',25],...listeningSupport[i].script,
+    ...(expanded?listeningContext[i]:[]),...script,['uk','Now look at the remaining five questions in this part.',25],...listeningSupport[i].script,
     ['uk','That is the end of this part.',10]
   ]);
   track.push(['uk','You now have two minutes to check your answers.',120]);

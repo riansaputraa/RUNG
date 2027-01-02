@@ -250,6 +250,8 @@ const ieltsListening=block('Listening · Four parts',[
 const tfng=(prompt,key,evidence)=>choice(prompt,'True|False|Not Given',key,evidence);
 const ielts02Listening=fullIeltsListening(ieltsListening,mockScripts['ielts01-listening']);
 mockScripts[ielts02Listening.audio]=ielts02Listening.track;
+const ielts03Listening=fullIeltsListening(ieltsListening,mockScripts['ielts01-listening'],true);
+mockScripts[ielts03Listening.audio]=ielts03Listening.track;
 const acReading=[
   block('A · Designing quieter public rooms',[
     tfng('The municipal team first changed the furniture layout.',0,'Paragraph 2 describes moving the group tables before testing the curtains.'),
@@ -414,5 +416,11 @@ export const fullMockForms=[
       section('Writing',60,writing),section('Speaking',12,fullIeltsSpeaking)
     ],false))
 ];
-mockForms.push(...fullMockForms);
+export const expandedIeltsForms=fullMockForms.filter(form=>form.id.startsWith('ielts-')).map(original=>({
+  ...original,
+  id:original.id.replace('-02-','-03-'),
+  title:original.title.replace('02 Lengkap','03 · Listening diperluas'),
+  sections:original.sections.map(section=>section.name==='Listening'?{...section,audio:ielts03Listening.audio}:section)
+}));
+mockForms.push(...expandedIeltsForms,...fullMockForms);
 export const mockForm=id=>mockForms.find(form=>form.id===id);

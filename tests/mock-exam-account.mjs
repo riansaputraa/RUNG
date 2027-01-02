@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {withAccounts} from './reading-account.mjs';
-import {fullMockForms,mockForms} from '../src/ui/mock-content.mjs';
+import {expandedIeltsForms,fullMockForms,mockForms} from '../src/ui/mock-content.mjs';
 
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
 async function finish(page,last=false){
@@ -123,10 +123,12 @@ export async function verify(site,url,mail){
 }
 
 export async function verifyFull(site,url,mail){
+  const expanded=process.env.RUNG_IELTS_EXPANDED_ONLY==='1';
+  const forms=expanded?expandedIeltsForms:fullMockForms;
   await withAccounts(url,mail,'bank/tryout/itp-02-full',async({device,go,login})=>{
     const page=await device(390);
     await login(page,'satu@example.test',true);
-    for(const form of fullMockForms){
+    for(const form of forms){
       console.log('R38 full',form.id);
       await go(page,'bank/tryout');
       await page.locator(`[href="#bank/tryout/${form.id}"]`).click();
@@ -142,6 +144,7 @@ export async function verifyFull(site,url,mail){
           await page.waitForFunction(()=>document.querySelector('.mock-audio audio')?.currentTime>0);
           const duration=await audio.evaluate(a=>a.duration);
           assert.ok(duration>600&&duration<=section.minutes*60,form.id+' '+duration);
+          if(expanded){assert.ok(duration>900);console.log('IELTS MP3',duration.toFixed(1),'seconds')}
           assert.equal(await audio.getAttribute('controls'),null);
           if(form.id.startsWith('ielts')){
             await page.locator('.mock-item input[type=text]').first().fill('speaker');
@@ -181,7 +184,7 @@ export async function verifyFull(site,url,mail){
     await go(page,'progres');
     const links=page.locator('.progress a[href^="#progres/tryout/"]');
     await links.first().waitFor();
-    assert.equal(await links.count(),4);
+    assert.equal(await links.count(),forms.length);
     const other=await device(1280);
     await login(other,'dua@example.test',true);
     await go(other,'progres');
@@ -191,18 +194,19 @@ export async function verifyFull(site,url,mail){
     await go(fresh,'progres');
     const synced=fresh.locator('.progress a[href^="#progres/tryout/"]');
     await synced.first().waitFor();
-    assert.equal(await synced.count(),4);
-    await go(fresh,'bank/tryout/itp-02-full');
+    assert.equal(await synced.count(),forms.length);
+    await go(fresh,'bank/tryout/'+forms[0].id);
     await button(fresh,'Mulai Mode Tes').click();
     await fresh.locator('.mock-time h2').filter({hasText:'Listening'}).waitFor();
     await fresh.clock.install();
     await fresh.clock.fastForward(36*60*1000);
-    await fresh.locator('.mock-time h2').filter({hasText:'Structure & Written Expression'}).waitFor();
+    await fresh.locator('.mock-time h2').filter({hasText:expanded?'Reading':'Structure & Written Expression'}).waitFor();
     await finish(fresh);
+    if(expanded)await finish(fresh);
     await finish(fresh,true);
     await fresh.waitForURL('**/#progres/tryout/*');
     assert.equal(await fresh.getByText('Waktu bagian habis',{exact:true}).count(),1);
-    console.log('R38 full forms: four sessions, real MP3 playback, resume, expiry, two-account separation and sync passed.');
+    console.log('R38 full forms: '+forms.length+' sessions, real MP3 playback, resume, expiry, two-account separation and sync passed.');
   });
 }
 
