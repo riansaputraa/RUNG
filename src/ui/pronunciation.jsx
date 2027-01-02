@@ -31,7 +31,7 @@ export function PronunciationPractice(){
   </section>;
 }
 
-export function Recorder({example,visible=true,session=false}){
+export function Recorder({example,visible=true,session=false,maxSeconds=30}){
   const [state,setState]=useState('idle'),[message,setMessage]=useState(''),[source,setSource]=useState('');
   const active=useRef(null),clip=useRef(''),mounted=useRef(false),pending=useRef(null),playback=useRef(null);
   function removeClip(){
@@ -46,11 +46,12 @@ export function Recorder({example,visible=true,session=false}){
   useEffect(()=>{
     if(visible)return;
     pending.current=null;
+    example.current?.pause();
     playback.current?.pause();
     const run=active.current;
     if(run?.recorder.state==='recording')run.recorder.stop();
     if(!run)setState('idle');
-  },[visible]);
+  },[visible,example]);
   useEffect(()=>{
     mounted.current=true;
     function discard(){
@@ -113,8 +114,8 @@ export function Recorder({example,visible=true,session=false}){
         setSource(clip.current);setMessage('Rekaman siap diputar.');
       };
       recorder.start();
-      run.timer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},30000);
-      setState('recording');setMessage('Merekam hingga 30 detik.');
+      run.timer=setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},maxSeconds*1000);
+      setState('recording');setMessage('Merekam hingga '+maxSeconds+' detik.');
     }catch(error){
       if(stream)stream.getTracks().forEach(track=>track.stop());
       if(!mounted.current||pending.current!==ticket)return;

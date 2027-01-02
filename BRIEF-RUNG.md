@@ -796,7 +796,7 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **2 Januari 2027 · R35 Beta di Vercel** — [Pelafalan Beta](https://rung-r17-hp-rung10.vercel.app/#belajar/pelafalan). Test:r35 lulus dengan Auth lokal dan mikrofon simulasi. Chrome di pratinjau dan alamat tetap lulus login wajib, label Beta, pemutaran contoh, Mode Belajar dan tampilan 390/1280 px dengan sesi simulasi. Lima dari enam langkah selesai. Figma memakai label Beta. Mikrofon fisik dan validasi penilai belum diuji.
 
-**Terhambat** Uji dengar buta dan penilaian keterpahaman belum bisa dijalankan di sesi ini. Lanjutkan dengan penilai dan sampel pelajar berizin. Uji mikrofon masih memakai aliran uji di Chrome.
+**Terhambat** Pelafalan Beta diterima Rian. Uji dengar buta dan validasi manusia dengan sampel berizin ditunda dan belum dicentang.
 
 ### R36 Writing Practice
 
@@ -819,10 +819,14 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 **Hasil yang dicari** — Pelajar berlatih menanggapi lawan bicara dalam percakapan dengan beberapa giliran.
 
 - [x] Siapkan skenario kegiatan harian, kampus, wawancara, dan pekerjaan. Cantumkan peran, tujuan percakapan, tingkat kesulitan, serta contoh tanggapan.
-- [ ] Gunakan kontrol rekaman R35. Sediakan kesempatan mengulang giliran, mendengar kembali percakapan, dan menilai relevansi jawaban, kelancaran, serta kejelasan berdasarkan panduan.
-- [ ] **Uji** — Selesaikan percakapan kampus dan wawancara. Hentikan sesi di tengah, lanjutkan, dan ulangi satu jawaban. Periksa urutan giliran, penghapusan rekaman, dan ringkasan latihan di Progres.
+- [x] Gunakan kontrol rekaman R35. Sediakan kesempatan mengulang giliran, mendengar kembali percakapan, dan menilai relevansi jawaban, kelancaran, serta kejelasan berdasarkan panduan.
+- [x] **Uji** — Selesaikan percakapan kampus dan wawancara. Hentikan sesi di tengah, lanjutkan, dan ulangi satu jawaban. Periksa urutan giliran, penghapusan rekaman, dan ringkasan latihan di Progres.
 
 **R37 teruji sebagian** — [Panduan](docs/R37-latihan-berbicara.md). Smoke Chrome lokal lulus untuk kampus, lanjut tanpa mikrofon, reload ke giliran kedua, rekam-putar-ulang dan hapus per giliran dengan audio simulasi, serta satu hasil di Progres. Format khusus, uji wawancara, mikrofon fisik dan Figma masih terbuka.
+
+**2 Januari 2027 · R37 teruji lokal** — Dua cuplikan orisinal Listen and Repeat, empat giliran Take an Interview dan tiga bagian IELTS. Chrome lokal lulus untuk kampus, wawancara, jalur iBT dan IELTS, dua akun, dua tema, putar ulang dan hapus rekaman simulasi, serta hasil tunggal setelah reload. [Prototipe](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=323-2530) memuat katalog, kampus, Listen and Repeat dan giliran panjang pada tiga ukuran dan dua tema.
+
+**Terhambat** Perbandingan antarpenilai membutuhkan sampel berizin dan penilai. Mikrofon fisik belum diuji.
 
 ### R38 Simulasi ujian lanjutan
 
