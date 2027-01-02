@@ -145,12 +145,12 @@ function MockSession({form}){
   if(!stored)return <div className="writing-page mock-exam"><Go to={back} kind="small-btn">Daftar tryout</Go>
     <Heading title={form.title}/>
     <section className="glass writing-card writing-stack">
-      <div><strong>Mode Tes · {form.pilot?'Paket latihan ringkas':'Paket latihan lengkap'}</strong><p>{form.format}</p></div>
+      <div><strong>Mode Tes · {form.pilot?'Paket latihan ringkas':'Paket latihan lengkap'}</strong><p>Beta · {form.format}</p></div>
       <ol className="mock-sections">{form.sections.map(section=><li key={section.name}>
         <strong>{section.name}</strong><span>{examItems(section).length} tugas · {section.name==='Listening'&&form.id.startsWith('ielts')?'maks. ':''}{section.minutes} menit</span>
       </li>)}</ol>
       <p>Timer terus berjalan setelah dimulai. Bagian yang sudah ditutup tidak bisa diedit. Kunci dan pembahasan muncul setelah sesi selesai.</p>
-      <p>Hasil objektif ditampilkan per bagian. Tugas menulis dan berbicara ditinjau sendiri.</p>
+      <p>Hasil berupa skor mentah, tanpa skor resmi. Tugas terbuka ditinjau sendiri. Durasi rekaman dan waktu per tugas dapat berbeda dari ujian resmi.</p>
       <div><button type="button" className="small-btn writing-primary" onClick={()=>{
         const existing=getStore()?.drafts[form.id];
         update(existing||startMock(form,Date.now(),crypto.randomUUID()));

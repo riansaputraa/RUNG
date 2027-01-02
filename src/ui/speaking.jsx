@@ -75,7 +75,7 @@ function Session({task}){
     <a href={route}>← Latihan berbicara</a>
     <Heading title={task.title}/>
     <p>{task.level} · Peranmu {task.role}. {task.goal}</p>
-    {(task.repeat||task.parts||task.id==='ibt-interview')&&<p>Latihan mandiri. Tinjauan hanya untuk refleksi, tanpa skor resmi.</p>}
+    <p>Beta · Tinjauan mandiri tanpa skor resmi. Penilaian oleh penguji belum divalidasi.</p>
     <p>Rekaman tinggal di tab ini selama latihan terbuka. Muat ulang atau keluar akan membuang semua klip. Posisi giliran tetap tersimpan.</p>
     {task.turns.map(([prompt],i)=><Turn key={prompt} task={task} i={i} visible={i===draft.index}/>)}
     {draft.index===last&&<fieldset className="glass writing-card">
@@ -96,7 +96,7 @@ function Session({task}){
 export function SpeakingPractice({id}){
   const task=speakingTasks.find(x=>x.id===id);
   if(task)return <Session key={id} task={task}/>;
-  return <div className="writing-page"><a href="#bank/paket">← Paket soal</a><Heading title="Latihan berbicara"/>
+  return <div className="writing-page"><a href="#bank/paket">← Paket soal</a><Heading title="Latihan berbicara Beta"/>
     <div className="writing-catalog">{speakingTasks.map(x=><a className="glass writing-card" key={x.id} href={route+'/'+x.id}>
       <small>{x.level}</small><h2>{x.title}</h2><span>{x.goal}</span></a>)}</div></div>;
 }
