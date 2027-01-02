@@ -1,6 +1,6 @@
 // Narrow Storage HTTP fixture backed by the actual R29 PostgreSQL policies.
-export function avatarStorage(sql,identify){
-  sql(`create schema storage;
+export function avatarStorage(sql,identify,{createSchema=true}={}){
+  if(createSchema)sql(`create schema storage;
     create table storage.buckets(id text primary key,name text,public boolean,file_size_limit int,allowed_mime_types text[]);
     create table storage.objects(bucket_id text references storage.buckets(id),name text,body bytea,primary key(bucket_id,name));
     alter table storage.objects enable row level security;

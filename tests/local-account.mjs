@@ -31,12 +31,15 @@ const mockExam=(process.argv.includes('--r38')||fullMockExam)&&!demo;
 const writing=process.argv.includes('--r36')&&!demo;
 const activity=process.argv.includes('--activity')&&!demo;
 const links=process.argv.includes('--links')&&!demo;
+const release=process.argv.includes('--r39')&&!demo;
 // The disposable project has no Google credentials. Never load Google during email tests.
 delete process.env.GOOGLE_WEB_CLIENT_ID;
 delete process.env.GOOGLE_OAUTH_ENABLED;
 const port=demo?(process.argv.includes('--content')?57461:57451):57441,host='127.0.0.1',url='http://'+host+':'+port;
 const scratch=mkdtempSync(join(tmpdir(),'rung-test-'));
 const site=join(scratch,'site');
+const fallbackSite=join(scratch,'rollback-site');
+let publicSite=site;
 const bin=process.env.RUNG_TEST_BIN||'tmp/r11-server';
 const pg=process.env.RUNG_PG_BIN||'C:/Program Files/PostgreSQL/18/bin';
 const auth=resolve(bin,'auth.exe'),rest=resolve(bin,'postgrest.exe');
@@ -47,6 +50,7 @@ const run=(exe,args,options={})=>execFileSync(join(pg,exe+'.exe'),args,{...opts,
 const env={...process.env,PGHOST:host,PGPORT:String(port+1),PGUSER:'postgres',PGPASSWORD:password,PGDATABASE:'postgres'};
 const sql=input=>run('psql',['-X','-q','-v','ON_ERROR_STOP=1'],{env,input});
 const scalar=input=>run('psql',['-X','-qtA','-v','ON_ERROR_STOP=1'],{env,input}).trim();
+const restoredScalar=input=>run('psql',['-X','-qtA','-v','ON_ERROR_STOP=1','-d','rung_restore'],{env,input}).trim();
 const uri=user=>`postgres://${user}:${password}@${host}:${port+1}/postgres?sslmode=disable`;
 const inbox=new Map(),children=[];
 const matrix=process.argv.includes('--r24');
@@ -93,6 +97,17 @@ const dbTest={
   },
   ageSession(){sql("update auth.sessions set created_at=now()-interval '16 minutes' where user_id=(select id from auth.users where email='dua@example.test')")}
 };
+const releaseFixture={
+  usePrevious(enabled){publicSite=enabled?fallbackSite:site},
+  backupWithoutObjects(){
+    run('pg_dump',['-Fc','-f',dump,'-d','postgres','--exclude-table-data=storage.objects'],{env});
+  },
+  records:dbTest.records,
+  restore:dbTest.restore,
+  useRestoredStorage(){
+    storageFixture=avatarStorage(restoredScalar,identify,{createSchema:false});
+  }
+};
 const smtp=new SMTPServer({disabledCommands:['AUTH','STARTTLS'],authOptional:true,disableReverseLookup:true,
   onRcptTo(address,session,done){
     done(fixtures.includes(address.address)?null:Error('Gunakan alamat uji'));
@@ -115,7 +130,7 @@ const gateway=createServer((req,res)=>{
   if(handler&&req.url==='/functions/v1/rung-delete-account')return serveFunction(req,res);
   if(storageFixture&&req.url.startsWith('/storage/v1/'))return storageFixture(req,res);
   const match=req.url.match(/^\/(auth|rest)\/v1(\/.*)$/);
-  if((matrix||demo||links||privacy||activity||course||reading||audio||personalization||offline||search||personal||reports||admin||pronunciation||writing||speaking||mockExam||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
+  if((matrix||demo||links||privacy||activity||course||reading||audio||personalization||offline||search||personal||reports||admin||pronunciation||writing||speaking||mockExam||release||process.argv.includes('--pra25'))&&!match&&['GET','HEAD'].includes(req.method))return demoSite(req,res);
   if(!match){res.writeHead(404);return res.end()}
   const proxy=request({hostname:host,port:port+(match[1]==='auth'?2:3),path:match[2],
     method:req.method,headers:req.headers},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});
@@ -135,14 +150,15 @@ function demoSite(req,res){
       <a class="btn primary" href="/kotak-uji">Muat ulang</a></main></html>`);
   }
   const path=new URL(req.url,url).pathname;
-  const file=resolve(site,path==='/'?'index.html':path.slice(1));
+  const file=resolve(publicSite,path==='/'?'index.html':path.slice(1));
   const type={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml',
     '.mp3':'audio/mpeg','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.json':'application/json',
-    '.webmanifest':'application/manifest+json'}[extname(file)];
-  if(type&&file.startsWith(site+sep)){
+    '.webmanifest':'application/manifest+json','.pdf':'application/pdf','.txt':'text/plain; charset=utf-8'}[extname(file)];
+  if(type&&file.startsWith(publicSite+sep)){
     try{
       const content=readFileSync(file);
       res.setHeader('Content-Type',type);
+      if(req.method==='HEAD'){res.setHeader('Content-Length',content.length);return res.end()}
       if(type==='audio/mpeg'){
         res.setHeader('Accept-Ranges','bytes');
         const match=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
@@ -200,14 +216,14 @@ try{
   sql(readFileSync('supabase/migrations/202612260001_r11_progress.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612260002_r14_content.sql','utf8'));
   sql(readFileSync('supabase/migrations/202612290001_r23_access.sql','utf8'));
-  if(reports||admin||pronunciation||writing||speaking)sql(readFileSync('supabase/migrations/202701020001_r33_reports.sql','utf8'));
-  if(admin||pronunciation||writing||speaking)sql(readFileSync('supabase/migrations/20270101184654_r34_admin.sql','utf8'));
-  if(privacy||demo||personalization){
+  if(reports||admin||pronunciation||writing||speaking||release)sql(readFileSync('supabase/migrations/202701020001_r33_reports.sql','utf8'));
+  if(admin||pronunciation||writing||speaking||release)sql(readFileSync('supabase/migrations/20270101184654_r34_admin.sql','utf8'));
+  if(privacy||demo||personalization||release){
     storageFixture=avatarStorage(scalar,identify);
     sql(readFileSync('supabase/migrations/202701010001_r29_avatars.sql','utf8'));
     dbTest.avatarCount=()=>Number(scalar('select count(*) from storage.objects'));
   }
-  if(activity){
+  if(activity||release){
     sql(readFileSync('tests/activity-realtime.sql','utf8'));
     sql(readFileSync('supabase/migrations/202612300001_r24a_activity.sql','utf8'));
   }
@@ -233,14 +249,20 @@ try{
     // Serve the generated build and API together to avoid relying on a hosted project.
     if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
     else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
-    const {verify,verifyFull}=await import(mockExam?'./mock-exam-account.mjs':speaking?'./speaking-account.mjs':writing?'./writing-account.mjs':pronunciation?'./pronunciation-account.mjs':admin?'./admin-account.mjs':reports?'./reports-account.mjs':personal?'./personal-dictionary.mjs':search?'./search-account.mjs':offline?'./offline-account.mjs':personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
+    if(release){
+      const previous=process.env.RUNG_R39_PREVIOUS;
+      if(!previous)throw Error('Isi RUNG_R39_PREVIOUS dengan salinan Git R36 bersih yang sudah menjalankan npm ci.');
+      const input=`import {buildReact} from './scripts/build-react.mjs'; await buildReact(${JSON.stringify(url)},'sb_publishable_local_test',${JSON.stringify(fallbackSite)});`;
+      execFileSync(process.execPath,['--input-type=module','--eval',input],{cwd:resolve(previous),stdio:'inherit'});
+    }
+    const {verify,verifyFull}=await import(release?'./launch-account.mjs':mockExam?'./mock-exam-account.mjs':speaking?'./speaking-account.mjs':writing?'./writing-account.mjs':pronunciation?'./pronunciation-account.mjs':admin?'./admin-account.mjs':reports?'./reports-account.mjs':personal?'./personal-dictionary.mjs':search?'./search-account.mjs':offline?'./offline-account.mjs':personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
     await (fullMockExam?verifyFull:verify)(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);
       const code=inbox.get(email);
       inbox.delete(email);
       if(!code)throw Error('Email uji tidak diterima');
       return code;
-    },activity?input=>run('psql',['-X','-qtA','-v','ON_ERROR_STOP=1'],{env,input}).trim():privacy?dbTest:links);
+    },release?releaseFixture:activity?input=>run('psql',['-X','-qtA','-v','ON_ERROR_STOP=1'],{env,input}).trim():privacy?dbTest:links);
   }
 }finally{
   for(const child of children)child.kill();

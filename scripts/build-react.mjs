@@ -70,6 +70,10 @@ export async function buildReact(url,key,out=reactDir){
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key}=process.env;
+  const release=process.argv.includes('--require-account')||process.env.VERCEL==='1';
+  if(release&&(!url||!key||new URL(url).protocol!=='https:')){
+    throw Error('Build rilis memerlukan SUPABASE_URL HTTPS dan SUPABASE_PUBLISHABLE_KEY.');
+  }
   await buildReact(url,key);
   console.log('RUNG React · '+(url?'Supabase':'tamu')+' · '+reactDir);
 }

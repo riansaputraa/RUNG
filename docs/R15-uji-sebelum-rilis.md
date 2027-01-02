@@ -1,5 +1,7 @@
 # R15 · Uji sebelum rilis
 
+Status kandidat berbasis akun serta prosedur pemulihan terbaru ada di [R39](R39-kesiapan-rilis.md). Bukti R15 di bawah mendokumentasikan pratinjau tamu dan penyaringan materi yang berlaku sebagai acuan izin.
+
 **26 Desember 2026 · Versi tamu siap secara teknis. Tunda rilis dengan akun.** Peninjauan lanjutan menemukan asal keempat aset visual. Paket yang diuji hanya mencakup materi yang lolos penyaringan R15. Publikasi merupakan keputusan terpisah. Belum ada perubahan pada layanan produksi.
 
 ## Yang perlu diputuskan sebelum rilis

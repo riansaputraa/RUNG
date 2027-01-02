@@ -858,9 +858,13 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 **Hasil yang dicari** — Pemilik RUNG bisa memutuskan siap atau tunda berdasarkan bukti dari versi yang akan diterbitkan.
 
 - [ ] Tinjau kembali [keputusan rilis R15](docs/R15-uji-sebelum-rilis.md). Catat cakupan tamu dan akun, izin materi dan aset, status paket adaptasi, serta hasil uji email, pemulihan akun, dan sinkronisasi pada konfigurasi tujuan.
-- [ ] Siapkan rencana domain, hosting, HTTPS, konfigurasi layanan, pemantauan kesalahan, pencadangan, dan cara kembali ke versi sebelumnya. Pisahkan lingkungan pengujian dan produksi.
+- [x] Siapkan rencana domain, hosting, HTTPS, konfigurasi layanan, pemantauan kesalahan, pencadangan, dan cara kembali ke versi sebelumnya. Pisahkan lingkungan pengujian dan produksi.
 - [ ] Ajak pengguna mencoba alur dari memilih jalur hingga meninjau progres. Catat titik kesulitan, prioritas perbaikan, dan hasil uji ulang di perangkat sasaran.
-- [ ] **Uji** — Bangun kandidat rilis dari salinan bersih. Periksa alur tamu, akun, dan admin, simulasi gangguan, serta pemulihan versi dan data. Catat versi, bukti uji, kendala tersisa, dan keputusan siap atau tunda. Publikasi tetap keputusan terpisah.
+- [x] **Uji** — Bangun kandidat rilis dari salinan bersih. Periksa alur tamu, akun, dan admin, simulasi gangguan, serta pemulihan versi dan data. Catat versi, bukti uji, kendala tersisa, dan keputusan siap atau tunda. Publikasi tetap keputusan terpisah.
+
+**Bukti · 2 Januari 2027** — Kandidat bersih lulus `test:r39`, `test:r30` dan `test:dictionary`. Pengujian mencakup login wajib pada 16 rute, pendaftaran dan pemulihan SMTP lokal, RLS dua akun, admin, unduhan dan sinkronisasi sekali, rollback web ke R36, serta pemulihan PostgreSQL dan avatar secara terpisah. [Runbook rilis dan skenario pilot](docs/R39-kesiapan-rilis.md) mencatat aset, pengukuran, rencana pemulihan dan keputusan tunda.
+
+**Terhambat** SMTP khusus produksi terkonfirmasi nonaktif. Siapkan pengirim dan uji konfirmasi serta pemulihan dengan alamat nonanggota tim, verifikasi Google pada konfigurasi tujuan, selesaikan tinjauan izin konten, lalu jalankan pilot dengan pengguna baru di perangkat fisik sebelum menetapkan rilis publik.
 
 ## Opsional · Setelah alur utama stabil
 

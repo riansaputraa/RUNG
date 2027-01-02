@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node --env-file-if-exists=.env.local scripts/build-react.mjs",
+    "build:release": "node --env-file-if-exists=.env.local scripts/build-react.mjs --require-account",
     "start:react": "npm run build && python scripts/serve-preview.py --react",
     "test:r17": "node tests/r17.mjs",
     "test:r17:account": "node tests/local-account.mjs --react",
@@ -26,6 +27,7 @@
     "test:r36": "node tests/local-account.mjs --react --r36",
     "test:r38": "node --test scripts/test-mock-exam.mjs && node tests/local-account.mjs --react --r38",
     "test:r38:full": "node --test scripts/test-mock-exam.mjs && node tests/local-account.mjs --react --r38-full",
+    "test:r39": "node tests/local-account.mjs --react --r39",
     "test:r26a": "node scripts/audit-r26a.mjs && node --test scripts/test-drill.mjs scripts/test-itp.mjs && node tests/theme-layout.mjs",
     "test:pra25": "node tests/local-account.mjs --react --pra25",
     "test:activity": "node tests/local-account.mjs --react --activity",
