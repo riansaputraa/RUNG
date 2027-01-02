@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import {runScenarios} from './theme-layout.mjs';
 
 await runScenarios([390],async({p,go})=>{
+  const capture=process.env.RUNG_CAPSULE_CAPTURE;
+  const capsule=()=>p.locator('.settings-tabs').evaluate(el=>{
+    const css=getComputedStyle(el),r=el.getBoundingClientRect();
+    return {border:css.borderTop,background:css.backgroundColor,radius:css.borderRadius,padding:css.padding,
+      gap:css.gap,width:Math.round(r.width),height:Math.round(r.height),left:Math.round(r.left)};
+  });
   const measure=()=>p.evaluate(()=>{
     const shell=document.querySelector('.settings-page');
     const box=element=>{const r=element.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom]};
@@ -9,11 +15,19 @@ await runScenarios([390],async({p,go})=>{
       cards:[...shell.querySelectorAll('.account-grid>.account-box,.account-grid>.account-info')].map(box),
       overflow:document.documentElement.scrollWidth>innerWidth};
   });
-  for(const width of [320,390,757,1280]){
+  for(const width of [320,390,660,1280]){
     await p.setViewportSize({width,height:844});
     for(const theme of ['dark','light']){
       await go('pengaturan');await p.locator('#setting-theme').selectOption(theme);
       const display=await measure();
+      const expected=await capsule();
+      assert.match(expected.border,/^1px solid/);
+      for(const [i,tab] of ['Audio','Akun & keamanan','Privasi & data','Tampilan'].entries()){
+        await p.getByRole('link',{name:tab,exact:true}).click();
+        await p.locator('.settings-tabs [aria-current]').filter({hasText:tab}).waitFor();
+        if(capture&&width!==320)await p.locator('.settings-page').screenshot({path:`tmp/capsule-${capture}-${width}-${theme}-${i}.png`});
+        if(capture!=='before')assert.deepEqual(await capsule(),expected,{tab,width,theme});
+      }
       for(const [name,count] of [['Akun & keamanan',1],['Privasi & data',2]]){
         const link=p.getByRole('link',{name,exact:true});
         await link.press('Enter');
@@ -39,5 +53,5 @@ await runScenarios([390],async({p,go})=>{
   const header=p.locator('.account-box h2');
   await header.evaluate(el=>el.textContent='panjang'.repeat(22)+'@example.test');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  console.log('R29A: 16 tata letak dan konfirmasi keyboard lulus.');
+  console.log('R29A: 32 kapsul tab, 16 tata letak dan konfirmasi keyboard lulus.');
 });

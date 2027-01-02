@@ -141,7 +141,7 @@ export function Settings({param}){
   </section>;
 }
 export function SettingsTabs({current,guest=false}){
-  return <div className="settings-tabs seg" role="navigation" aria-label="Bagian pengaturan">
+  return <div className="settings-tabs" role="navigation" aria-label="Bagian pengaturan">
     {[['tampilan','Tampilan','#pengaturan'],['audio','Audio','#pengaturan/audio'],
       ['akun','Akun & keamanan','#pengaturan/akun'],['privasi','Privasi & data','#pengaturan/privasi']]
       .filter(([id])=>!guest||id==='tampilan'||id==='audio')

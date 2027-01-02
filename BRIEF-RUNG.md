@@ -713,6 +713,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **2 Januari 2027 · R29A lanjutan** — Akun memuat identitas, kata sandi, keluar dan Dasbor pengelola untuk editor. Privasi memuat sinkronisasi dan tindakan data. Permintaan sinkronisasi dibatasi 15 detik dan status ganda dihilangkan. Chrome memeriksa peran editor dan pelajar, email panjang, kegagalan dan percobaan ulang. Bingkai Akun dan Privasi diperbarui pada HP, tablet dan desktop di dua tema. Tautan ke Tampilan, Audio, Akun dan Progres diperiksa. [Akun](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=282-2834) · [Privasi](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=334-1684).
 
+**2 Januari 2027 · Kapsul Pengaturan** — Keempat tab memakai satu gaya kapsul di layar modern dan layar akun. Border, latar glass, radius, jarak dan lebar terverifikasi pada 320, 390, 660 dan 1280 px dengan dua tema. Kapsul Akun dan Privasi disinkronkan di Figma. [Privasi HP](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=334-1684).
+
 ### R30 Mode offline dan PWA
 
 **Hasil yang dicari** — Pelajar bisa memasang RUNG di perangkat dan mengakses materi pilihan tanpa koneksi.
