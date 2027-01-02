@@ -66,12 +66,12 @@ function TestAudio({asset,label,started,start}){
 
 function Prompt({item,index,value,change}){
   const id='mock-response-'+item.id;
-  if(item.options)return <fieldset className="mock-item">
-    <legend>{index}. {item.prompt}</legend>
+  if(item.options)return <div className="mock-item" role="radiogroup" aria-labelledby={id}>
+    <p id={id} className="mock-prompt">{index}. {item.prompt}</p>
     {item.options.map((option,i)=><label key={i} className="mock-choice">
       <input type="radio" name={id} checked={value===i} onChange={()=>change(i)}/><span>{option}</span>
     </label>)}
-  </fieldset>;
+  </div>;
   if(item.spoken)return <div className="mock-item"><p><strong>{index}. {item.prompt}</strong></p>
     <p>Jawab dengan suara sendiri. RUNG menyimpan status giliran, tanpa merekam suara.</p>
     <label className="mock-choice"><input type="checkbox" checked={value==='spoken'} onChange={e=>change(e.target.checked?'spoken':'')}/>Saya sudah menjawab lisan</label>

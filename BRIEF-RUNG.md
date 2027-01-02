@@ -711,6 +711,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **1 Januari 2027 · R29A dirilis** — [105cad8](https://github.com/riansaputraa/RUNG/commit/105cad8) terverifikasi di main. [Alamat tetap Vercel](https://rung-r17-hp-rung10.vercel.app/) memuat R29A. Delapan pemeriksaan tata letak Akun dan Privasi lulus pada 390 dan 1280 px dalam dua tema. Uji masuk dan tampilan memakai akun simulasi.
 
+**2 Januari 2027 · R29A lanjutan** — Akun memuat identitas, kata sandi, keluar dan Dasbor pengelola untuk editor. Privasi memuat sinkronisasi dan tindakan data. Permintaan sinkronisasi dibatasi 15 detik dan status ganda dihilangkan. Chrome memeriksa peran editor dan pelajar, email panjang, kegagalan dan percobaan ulang. Bingkai Akun dan Privasi diperbarui pada HP, tablet dan desktop di dua tema. Tautan ke Tampilan, Audio, Akun dan Progres diperiksa. [Akun](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=282-2834) · [Privasi](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=334-1684).
+
 ### R30 Mode offline dan PWA
 
 **Hasil yang dicari** — Pelajar bisa memasang RUNG di perangkat dan mengakses materi pilihan tanpa koneksi.
@@ -726,6 +728,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 - [Figma dan panduan layar](docs/R02-jalur-belajar.md#desain-website-di-figma) diperbarui pada layar 02 dan 123–125, tiga ukuran, dua tema dan 42 tujuan klik. R30 disimpan lokal.
 
 **1 Januari 2027 · R30 dirilis** — [fec79f0](https://github.com/riansaputraa/RUNG/commit/fec79f0) terverifikasi di main dan [alamat tetap Vercel](https://rung-r17-hp-rung10.vercel.app/). Manifest, tujuh berkas shell, service worker, penolakan akses tanpa sesi, unduh, muat ulang luring dan sinkron satu hasil setelah kembali online lulus di Chrome dengan akun simulasi. Instalasi nyata pada HP dan akun produksi belum diuji.
+
+**2 Januari 2027 · PWA lintas layar** — Tambahkan area aman layar, penyesuaian dialog saat keyboard terbuka dan gaya cadangan untuk browser tanpa CSS `@scope`. Perbaikan mencegah lembar bab Kamus dan pertanyaan Tryout melebar di WebKit. Chrome lulus 1.260 pemeriksaan tata letak dari 320–1280 px. WebKit lulus 380 pemeriksaan dalam mode gaya cadangan. Keduanya memakai dua tema dan autentikasi simulasi. Uji R30 lulus untuk pemasangan yang ditawarkan browser, akses luring, audio, dua akun dan sinkronisasi hasil sekali. Empat sesi R38 penuh lulus termasuk audio, pemulihan draf dan batas waktu. Belum ada uji perubahan ini dengan PWA terpasang atau keyboard asli di HP fisik.
 
 ### R31 Pencarian global
 
@@ -828,7 +832,9 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **Beta di Vercel · 2 Januari 2027** — Build `0b7492d` tersedia di [Latihan berbicara Beta](https://rung-r17-hp-rung10.vercel.app/#bank/berbicara). Label beta, tinjauan mandiri dan batas penilaian tersinkron ke Figma. Uji lokal dan uji dua lebar Chrome di preview serta alias mengonfirmasi akses wajib login, rekam/hapus dengan mikrofon simulasi dan satu hasil Progres. Uji Vercel memakai autentikasi simulasi.
 
-**Terhambat** Perbandingan antarpenilai membutuhkan sampel berizin dan penilai. Mikrofon fisik belum diuji.
+**2 Januari 2027 · Beta diterima** — Rian mengonfirmasi mikrofon pada HP dan PC miliknya. Penilaian akademik independen ditunda.
+
+**Terhambat** Perbandingan antarpenilai membutuhkan sampel berizin dan penilai.
 
 ### R38 Simulasi ujian lanjutan
 

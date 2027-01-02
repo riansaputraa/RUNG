@@ -16,14 +16,12 @@
   .avatar-pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
   .avatar-pick:focus-within{outline:3px solid var(--focus)}
   .settings-page{max-width:760px;margin-inline:auto}
-  main.classic:has(>.account-page.settings-page){width:92%;padding-inline:0}
-  @media (721px <= width <= 1180px){
-    main.classic:has(>.account-page.settings-page){width:94%}
-  }
+  main.classic:has(>.account-page.settings-page){padding-inline:0}
   .account-page.settings-page .heading{margin-block:32px 23px}
   .account-page.settings-page .heading h1{margin:0;font-size:clamp(1.55rem,4vw,2.15rem)}
   .settings-page .settings-security{grid-template-columns:minmax(0,1fr)}
   .settings-page .settings-privacy{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);align-items:start}
+  body:has(.settings-privacy) #account-status{display:none}
   .settings-page .account-box h2{overflow-wrap:anywhere}
   @media(max-width:740px){
     .settings-page .settings-privacy{grid-template-columns:minmax(0,1fr)}

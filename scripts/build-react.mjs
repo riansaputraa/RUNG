@@ -3,12 +3,32 @@ import {createHash} from 'node:crypto';
 import {copyFileSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import postcss from 'postcss';
+import selectors from 'postcss-selector-parser';
 import {buildPreview} from './build-preview.mjs';
 import {accountDefines} from './build-account.mjs';
 import {buildSearch} from './build-search.mjs';
 
 const read=file=>readFileSync(file,'utf8');
 export const reactDir='tmp/rung-react';
+
+function scopedStyles(css,scope,targets){
+  const fallback=postcss.parse(css);
+  const gate=selectors().astSync(`:where(html[data-scope-fallback],html[data-scope-fallback] *):where(${targets})`).first;
+  fallback.walkRules(rule=>{
+    for(let parent=rule.parent;parent;parent=parent.parent){
+      if(parent.type==='atrule'&&parent.name.endsWith('keyframes'))return;
+    }
+    rule.selector=selectors(list=>list.each(selector=>{
+      const element=selector.nodes.find(node=>node.type==='pseudo'&&/^(:{2}|:(before|after|first-line|first-letter)$)/i.test(node.value));
+      for(const condition of gate.nodes){
+        if(element)selector.insertBefore(element,condition.clone());
+        else selector.append(condition.clone());
+      }
+    })).processSync(rule.selector);
+  });
+  return `@scope ${scope} {\n${css}\n}\n${fallback}`;
+}
 
 export async function buildReact(url,key,out=reactDir){
   // A partial configuration must fail before we touch the last valid build.
@@ -20,7 +40,7 @@ export async function buildReact(url,key,out=reactDir){
     .map(file=>read('rung/dist/'+file)).concat(read('src/ui/pronunciation-practice.mjs')).join('\n')).digest('hex').slice(0,16);
   const bundle=await build({
     stdin:{contents:(online?'import "./src/account/index.jsx";':'')+'import "./src/ui/index.jsx";',resolveDir:process.cwd()},
-    bundle:true,write:false,format:'iife',jsx:'automatic',minify:true,legalComments:'eof',target:'es2022',
+    bundle:true,write:false,format:'iife',jsx:'automatic',minify:true,legalComments:'eof',target:['es2022','safari15.4'],
     define:{...define,RUNG_LEXICON_VERSION:JSON.stringify(lexiconVersion),RUNG_REPORT_VERSION:JSON.stringify(reportVersion),'process.env.NODE_ENV':'"production"'}
   });
   writeFileSync(join(out,'react-ui.js'),bundle.outputFiles[0].contents);
@@ -32,7 +52,7 @@ export async function buildReact(url,key,out=reactDir){
     offlineFiles.push(file);
   }
   const offline=await build({entryPoints:['src/offline/page.jsx'],bundle:true,write:false,minify:true,
-    jsx:'automatic',target:'es2022',define:{'process.env.NODE_ENV':'"production"'}});
+    jsx:'automatic',target:['es2022','safari15.4'],define:{'process.env.NODE_ENV':'"production"'}});
   writeFileSync(join(out,'offline-page.js'),offline.outputFiles[0].contents);
   const version=createHash('sha256');
   for(const file of [...offlineFiles,'offline-page.js','assets/rung.svg'])version.update(readFileSync(join(out,file)));
@@ -41,19 +61,22 @@ export async function buildReact(url,key,out=reactDir){
   const old=read(join(out,'style.css'));
   const boundary=old.indexOf('*{box-sizing');
   if(boundary<0)throw Error('Periksa batas gaya dasar RUNG.');
-  writeFileSync(join(out,'react-base.css'),old.slice(0,boundary)+'@scope (:root, .classic) to (.modern) {\n'+old.slice(boundary)+'\n}');
+  writeFileSync(join(out,'react-base.css'),old.slice(0,boundary)+scopedStyles(old.slice(boundary),
+    '(:root, .classic) to (.modern)',':not(.modern,.modern *),.classic,.classic *'));
   const glass=read('design/r17a/glass.css').replace(/^@import .*$/m,'');
-  const css=[read('design/r17a/tokens.css'),'@scope (:root) to (.classic, dialog, #toast, #account-status) {',
-    glass,'}',read('src/ui/site.css'),read('src/ui/modules.css'),read('src/ui/reading.css'),read('src/ui/listen.css'),read('src/ui/settings.css'),read('src/offline/offline.css'),read('src/ui/search.css'),read('src/ui/personal-dictionary.css'),read('src/ui/reports.css'),read('src/ui/admin.css'),read('src/ui/pronunciation.css'),read('src/ui/writing.css'),read('src/ui/mock-exam.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
+  const css=[read('design/r17a/tokens.css'),
+    scopedStyles(glass,'(:root) to (.classic, dialog, #toast, #account-status)',
+      ':not(.classic,.classic *,dialog,dialog *,#toast,#toast *,#account-status,#account-status *)'),
+    ...['site','modules','reading','listen','settings','search','personal-dictionary','reports','admin','pronunciation','writing','mock-exam','viewport'].map(name=>read(`src/ui/${name}.css`)),
+    read('src/offline/offline.css')].join('\n').replaceAll('../../rung/dist/assets/','./assets/');
   writeFileSync(join(out,'react-ui.css'),css);
   const index=join(out,'index.html');
   // Resolve the preference before styles load, even on a slow connection.
   const theme=`<script>
-    if(window.CSSScopeRule){
-      let theme='dark';
-      try{if(localStorage.getItem('rung.theme')==='light')theme='light'}catch{}
-      document.documentElement.dataset.theme=theme;
-    }
+    if(!window.CSSScopeRule)document.documentElement.dataset.scopeFallback='';
+    let theme='dark';
+    try{if(localStorage.getItem('rung.theme')==='light')theme='light'}catch{}
+    document.documentElement.dataset.theme=theme;
   </script>`;
   writeFileSync(index,read(index)
     .replace('<link rel="icon"',theme+'\n  <link rel="manifest" href="./rung.webmanifest">\n  <link rel="apple-touch-icon" href="./assets/rung-192.png">\n  <link rel="icon"')

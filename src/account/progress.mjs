@@ -140,11 +140,12 @@ export function mergeProgress(base,local,remote,importing=false){
   return merged;
 }
 
-export async function exchange(client,owner,state,onRevision=()=>{}){
+export async function exchange(client,owner,state,onRevision=()=>{},signal){
   // Compare and swap. On insert races or a concurrent update, re-read before retrying.
   for(let retry=0;retry<4;retry++){
     const table=()=>client.from('rung_progress');
-    const {data,error}=await table().select('revision,payload').eq('user_id',owner).maybeSingle();
+    const lookup=table().select('revision,payload').eq('user_id',owner);
+    const {data,error}=await (signal?lookup.abortSignal(signal):lookup).maybeSingle();
     if(error)throw error;
     const remote=data?.payload||empty();
     const payload=mergeProgress(state.base,state.data,remote);
@@ -154,6 +155,7 @@ export async function exchange(client,owner,state,onRevision=()=>{}){
     }
     const query=data?table().update({revision:data.revision+1,payload})
       .eq('user_id',owner).eq('revision',data.revision):table().insert({user_id:owner,payload});
+    if(signal)query.abortSignal(signal);
     const saved=await query.select('revision').maybeSingle();
     if(saved.error?.code==='23505')continue;
     if(saved.error)throw saved.error;

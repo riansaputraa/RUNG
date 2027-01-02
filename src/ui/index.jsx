@@ -98,14 +98,25 @@ function show(page,param,cat){
 }
 
 import {training} from './training.js';
-// Browsers without scoped styles can still load their saved answers and sign in.
-if(!window.CSSScopeRule){
-  document.querySelector('link[href^="./react-base.css"]').href='./style.css';
-  document.querySelector('link[href^="./react-ui.css"]').remove();
-  document.body.classList.remove('page');
-  document.querySelector('.sky').remove();
-  document.getElementById('header').className='';
-  delete document.documentElement.dataset.theme;
+const visualViewport=window.visualViewport;
+if(visualViewport){
+  const root=document.documentElement;
+  function fitKeyboard(){
+    const editing=document.activeElement?.matches('textarea,input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit]),[contenteditable=true]');
+    const keyboard=editing&&visualViewport.scale===1&&innerHeight-visualViewport.height>100;
+    root.toggleAttribute('data-keyboard',keyboard);
+    if(keyboard){
+      root.style.setProperty('--visible-height',Math.round(visualViewport.height)+'px');
+      root.style.setProperty('--visible-top',Math.round(visualViewport.offsetTop)+'px');
+    }else{
+      root.style.removeProperty('--visible-height');
+      root.style.removeProperty('--visible-top');
+    }
+  }
+  visualViewport.addEventListener('resize',fitKeyboard);
+  visualViewport.addEventListener('scroll',fitKeyboard);
+  document.addEventListener('focusin',fitKeyboard);
+  document.addEventListener('focusout',()=>requestAnimationFrame(fitKeyboard));
 }
 {
   startNavigation();

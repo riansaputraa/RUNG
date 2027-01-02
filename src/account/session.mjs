@@ -94,13 +94,15 @@ export function session(url,key){
   }
   async function send(){
     const start=shared();
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
     try{
-      const session=await client.rpc('rung_session_status');
+      const session=await client.rpc('rung_session_status').abortSignal(controller.signal);
       if(!current())return;
       if(session.data==='inactive')return await endSession();
       if(session.error)throw session.error;
       let revision;
-      const saved=await exchange(client,user.id,start,value=>{revision=value});
+      const saved=await exchange(client,user.id,start,value=>{revision=value},controller.signal);
       if(!current())return;
       const latest=shared();
       // Another tab can finish a newer write while our request is in flight.
@@ -124,6 +126,8 @@ export function session(url,key){
       if(stopped)return;
       if(dirty())showPending();
       else report('Belum bisa memuat progres akun. Periksa koneksi lalu coba lagi.');
+    }finally{
+      clearTimeout(timeout);
     }
   }
   function sync(){

@@ -256,11 +256,11 @@ function Panel({state}){
   return <>{settingsSection&&<SettingsTabs current={settingsSection}/>}
     <div className={'account-grid'+(settingsSection==='akun'?' settings-security':settingsSection==='privasi'?' settings-privacy':'')}>
     {user?<section className="panel account-box">
-      <h2>{user.email}</h2>
-      {account.content.editor&&<a className="btn primary" href="#admin">Dasbor pengelola</a>}
+      <h2>{settingsSection==='privasi'?'Sinkronisasi progres':user.email}</h2>
+      {settingsSection!=='privasi'&&account.content.editor&&<a className="btn primary" href="#admin">Dasbor pengelola</a>}
       {settingsSection!=='akun'&&<p role="status">{status}</p>}
-      {dirty&&<p>Perubahan masih di perangkat ini. Buka RUNG dengan akun yang sama saat kembali online.</p>}
-      {guest&&<div className="guest-choice">
+      {settingsSection!=='akun'&&dirty&&<p>Perubahan masih di perangkat ini. Buka RUNG dengan akun yang sama saat kembali online.</p>}
+      {settingsSection!=='akun'&&guest&&<div className="guest-choice">
         <h3>Bawa progres tamu ke akun ini?</h3>
         <p>Gabungkan riwayat, catatan, kosakata dan target. Setelah tersimpan di akun, salinan tamu di sini akan dihapus. Pilih pisahkan jika perangkat ini dipakai bersama.</p>
         <button className="btn primary" disabled={busy||working} onClick={()=>perform(account.transfer)}>Gabungkan progres tamu</button>
@@ -272,7 +272,7 @@ function Panel({state}){
       <button className="purple" disabled={busy||working} onClick={()=>perform(account.logout)}>Keluar dari akun</button></>}
     </section>:<Access mode={mode} setMode={setMode} showGoogle={showGoogle}/>}
     {settingsSection!=='akun'&&<aside className="account-info">
-      <h2>{user?'Progres belajar':'Belajar di perangkat lain'}</h2>
+      <h2>{user?'Data akun':'Belajar di perangkat lain'}</h2>
       <p>{user?'Masuk dengan email yang sama di perangkat lain. Untuk mengambil perubahan dari perangkat lain, tekan Sinkronkan sekarang.':
         'Gunakan alamat email yang sama di HP dan laptop agar progres belajarmu tetap terhubung.'}</p>
       {user&&<a className="btn soft" href="#progres">Lihat progres</a>}

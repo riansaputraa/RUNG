@@ -14,3 +14,5 @@ Saat koneksi putus, buka RUNG dari ikon aplikasi atau muat ulang alamat RUNG. La
 - Shell berganti menurut versi berkas dan menghapus cache shell lama saat worker baru aktif. Tutup tab lama jika pembaruan masih menunggu. Unduhan per akun tetap tersedia sampai dihapus, diganti, atau keluar.
 
 `npm run test:r30` memakai Chrome dan akun uji lokal. Tes memeriksa pemasangan, muat ulang ketika offline, audio, hasil yang tampil sekali setelah reconnect, dan akun berbeda. Instalasi pada HP fisik dan Safari masih perlu verifikasi saat rilis.
+
+`node tests/pwa-responsive.mjs` memeriksa lebar 320–1280 px, orientasi mendatar, kedua tema, serta pengaturan akun editor dan pelajar dengan autentikasi simulasi. Untuk menguji gaya cadangan di mesin WebKit, instal browser dengan `npx playwright-core install webkit`, lalu jalankan `node tests/pwa-responsive.mjs --webkit --fallback`. Simulasi menonaktifkan `@scope` dan menjalankan alur nyata di frontend. Instalasi dan keyboard asli tetap perlu dicoba pada perangkat fisik.

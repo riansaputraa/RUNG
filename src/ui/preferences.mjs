@@ -9,7 +9,6 @@ export function prefs(){
   return Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,options[k].includes(value?.[k])?value[k]:v]));
 }
 export function applyPreferences(){
-  if(!window.CSSScopeRule)return;
   const p=prefs(),root=document.documentElement;
   root.dataset.theme=p.theme==='system'?(systemDark.matches?'dark':'light'):p.theme;
   try{localStorage.setItem('rung.offline.theme',root.dataset.theme)}catch{}
