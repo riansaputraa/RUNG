@@ -826,6 +826,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **2 Januari 2027 · R37 teruji lokal** — Dua cuplikan orisinal Listen and Repeat, empat giliran Take an Interview dan tiga bagian IELTS. Chrome lokal lulus untuk kampus, wawancara, jalur iBT dan IELTS, dua akun, dua tema, putar ulang dan hapus rekaman simulasi, serta hasil tunggal setelah reload. [Prototipe](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=323-2530) memuat katalog, kampus, Listen and Repeat dan giliran panjang pada tiga ukuran dan dua tema.
 
+**Beta di Vercel · 2 Januari 2027** — Build `0b7492d` tersedia di [Latihan berbicara Beta](https://rung-r17-hp-rung10.vercel.app/#bank/berbicara). Label beta, tinjauan mandiri dan batas penilaian tersinkron ke Figma. Uji lokal dan uji dua lebar Chrome di preview serta alias mengonfirmasi akses wajib login, rekam/hapus dengan mikrofon simulasi dan satu hasil Progres. Uji Vercel memakai autentikasi simulasi.
+
 **Terhambat** Perbandingan antarpenilai membutuhkan sampel berizin dan penilai. Mikrofon fisik belum diuji.
 
 ### R38 Simulasi ujian lanjutan
@@ -850,6 +852,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 **Figma formulir lengkap · 2 Januari 2027** — Katalog 46 diperbarui pada enam variasi perangkat dan tema. Empat formulir lengkap memakai layar 172–175. Layar 176 memperlihatkan pemilih kelompok soal di Mode Tes IELTS GT. Tautan katalog baru dan lama diperiksa. [Katalog 46](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3263) · [Formulir GT](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=329-6523) · [Mode Tes](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=329-6659)
 
 **IELTS Formulir 03 · 2 Januari 2027** — Konteks Listening diperluas pada empat bagian Academic dan General Training. Rekaman 15:38 mencakup dua menit pemeriksaan jawaban. Kedua formulir memiliki ID baru dan mempertahankan rekaman, draf, dan hasil Formulir 02. [Katalog Figma](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3263) diperbarui untuk HP, tablet dan desktop dalam kedua tema. [Contoh Formulir 03](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=332-131)
+
+**Beta di Vercel · 2 Januari 2027** — [Bank Soal → Tryout](https://rung-r17-hp-rung10.vercel.app/#bank/tryout) memakai deployment `dpl_9hnrZpkQLSWBSGWQXjeU1yYSBHAR`, commit aplikasi `0b7492d`, bundle `17104f914e66147d9316`. Build bersih dan audit 404 berkas lulus. Header `noindex, nofollow` terverifikasi dan dua berkas materi yang dikecualikan tetap 404. Chrome 390/1280 lulus untuk login wajib, MP3 IELTS GT 03, hasil 1/40 dan satu entri Progres dengan autentikasi simulasi. Uji pertama alias melewati batas waktu pada Beranda dan pengulangan lulus kedua lebar. Versi rollback R36 tercatat sebagai `dpl_D14nwRTc1V3Pm2jmHsBxxmBTte6M`. R39 tetap berstatus tunda.
 
 **Terhambat** Kalibrasi kesulitan, telaah bukti/pengecoh dan audio oleh penilai independen, serta uji perangkat fisik belum dilakukan. Durasi trek Listening dan waktu per tugas masih perlu penyelarasan untuk mendekati kesetaraan ujian resmi. Lanjutkan audit dengar dan validasi dengan sampel berizin sebelum centang kriteria tersebut.
 
