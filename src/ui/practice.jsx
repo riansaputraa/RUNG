@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
 import {Go,Heading,Icon,Item} from './shared.jsx';
+import {mockForms} from './mock-content.mjs';
 
 export function ModeChoice({value,set,minutes,external=false}){
   return <div className="practice-choice" role="group" aria-label="Cara berlatih">
@@ -69,10 +70,12 @@ const skillIcon=id=>({reading:'book-open',listening:'headphones',speaking:'volum
 export function Tryouts(){
   const draft=db.itpExam?.draft;
   return <section className="glass list">
-    <Item to="simulasi" title={draft?'Lanjutkan sesi TOEFL ITP':'TOEFL ITP · Level 1'} icon="graduation-cap"
+    <Item to="simulasi" title={draft?'Lanjutkan sesi TOEFL ITP':'TOEFL ITP Level 1 · Paket 01'} icon="graduation-cap"
       detail={draft?.only!=null?'Selesaikan latihan sebelum memulai tryout.':'140 soal RUNG · 115 menit · Koreksi otomatis'}/>
-    <Item to="bank/sesi/ibt" title="TOEFL iBT" icon="book-open-text" detail="Paket tetap ETS · Evaluasi mandiri, tanpa adaptasi"/>
-    <Item to="bank/sesi/ielts" title="IELTS Academic" icon="globe-2" detail="Panduan British Council · Evaluasi mandiri"/>
+    {mockForms.map(form=><Item key={form.id} to={'bank/tryout/'+form.id} icon="graduation-cap" title={form.title}
+      detail={db.mockExam?.drafts[form.id]?'Lanjutkan sesi':`Paket ringkas · ${form.sections.length} bagian · Mode Tes`}/>)}
+    <Item to="bank/sesi/ibt" title="Panduan tryout TOEFL iBT" icon="book-open-text" detail="Contoh ETS · Evaluasi mandiri"/>
+    <Item to="bank/sesi/ielts" title="Panduan tryout IELTS Academic" icon="globe-2" detail="Contoh British Council · Evaluasi mandiri"/>
   </section>;
 }
 export function Guided({examId,skill}){

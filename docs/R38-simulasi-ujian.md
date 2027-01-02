@@ -1,0 +1,40 @@
+# R38 · Simulasi ujian lanjutan
+
+## Acuan format
+
+Diperiksa 2 Januari 2027. Rujukan eksternal di bawah dipakai untuk struktur ujian dan penilaian. Soal, situasi, tabel, bacaan, dan naskah audio baru ditulis untuk RUNG.
+
+| Ujian | Acuan resmi | Soal/tugas dan durasi bagian resmi |
+| --- | --- | --- |
+| TOEFL ITP Level 1 | [ETS: Test Content](https://www.ets.org/toefl/itp/test-content.html), [R12](R12-simulasi-itp.md) | Listening 50/35 menit, Structure and Written Expression 40/25 menit, Reading 50/55 menit. Level 1 tidak memasukkan Speaking di ketiga bagian ini. |
+| TOEFL iBT sejak 21 Januari 2026 | [ETS: Test Content](https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026), [Writing](https://www.ets.org/toefl/test-takers/ibt/about/content/writing.html), [Speaking](https://www.ets.org/toefl/test-takers/ibt/about/content/speaking.html) | Baseline Reading 50/30 menit, Listening 47/29 menit, Writing 12/23 menit, Speaking 11/8 menit. Jumlah dan durasi tes resmi bisa berubah mengikuti adaptasi. |
+| IELTS Academic | [IELTS Academic](https://ielts.org/take-a-test/test-types/ielts-academic-test), [Writing Task 1 dan 2](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing/) | Listening 40 soal (sekitar 30 menit), Reading 40/60 menit, Writing 2/60 menit, Speaking 3 bagian/11–14 menit. Task 1 menjelaskan informasi visual. Task 2 berbobot dua kali dalam penilaian resmi. |
+| IELTS General Training | [IELTS General Training](https://ielts.org/take-a-test/test-types/ielts-general-training-test), [Writing Task 1 dan 2](https://ielts.org/take-a-test/test-types/ielts-general-training-test/ielts-general-training-format-writing/) | Listening dan Speaking memakai bentuk yang sama dengan Academic. Reading memakai situasi sosial, kerja, dan bacaan umum yang lebih panjang. Writing Task 1 berupa surat. Task 2 berbobot dua kali dalam penilaian resmi. |
+
+Pada rute IELTS RUNG, jawaban diketik di layar dan rekaman Listening diputar sekali. Naskah audio memasukkan 120 detik untuk memeriksa jawaban. Timer bagian berakhir ketika waktu rekaman itu habis setelah audio dimulai, atau ketika jatah bagian habis terlebih dahulu. Tidak ada fase transfer kertas. [British Council Indonesia](https://www.britishcouncilfoundation.id/en/exam/ielts/dates-fees-locations) · [IDP: IELTS on computer](https://ielts.idp.com/prepare/article-how-computer-delivered-ielts-works)
+
+## Cakupan lokal
+
+| Rute | Isi | Durasi maksimum per bagian, sesuai urutan |
+| --- | --- | --- |
+| Bank Soal → Tryout → TOEFL ITP Level 1 Paket 01 | Paket R12, 140 soal, tetap tersedia | 35 / 25 / 55 menit |
+| Paket 02 | 10 Listening (A/B/C), 16 Structure & Written Expression, 5 Reading | 7 / 12 / 8 menit |
+| iBT Formulir 01 | 12 Reading, 10 Listening, 12 Writing, 11 Speaking. Formulir tetap nonadaptif | 12 / 10 / 23 / 8 menit |
+| Academic Formulir 01 | 20 Listening, 16 Reading, 2 Writing dengan tabel orisinal dan esai, 3 giliran Speaking | 12 / 28 / 60 / 12 menit |
+| General Training Formulir 01 | 20 Listening, 15 Reading, 2 Writing dengan surat dan esai, 3 giliran Speaking | 12 / 28 / 60 / 12 menit |
+
+Keempat paket baru berlabel **Paket latihan ringkas**. iBT mencakup contoh Complete the Words, Read in Daily Life, Read an Academic Passage, Choose a Response, Conversation, Announcement, Academic Talk, Build a Sentence, Write an Email, Academic Discussion, Listen and Repeat, dan Take an Interview. Bentuk antarmukanya disederhanakan dan belum meniru alur adaptif atau pewaktuan tiap tugas resmi. IELTS Academic dan General Training berbagi Listening/Speaking yang ditulis untuk R38. Reading/Writing dan riwayatnya terpisah. Rute panduan eksternal lama tetap tersedia.
+
+## Provenance aset dan hasil
+
+- [Sumber penulisan](../src/ui/mock-content.mjs) memuat semua bacaan, opsi, kunci, alasan, tugas terbuka, dan naskah baru. Setiap soal objektif punya alasan atau bukti. Situasi dan angka pada tabel adalah materi latihan fiktif, bukan klaim faktual.
+- Seluruh aset `mock-*.mp3` adalah ucapan sintesis dari teks RUNG, diproduksi dengan [Kokoro v1.0](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT), dan [skrip lokal](../scripts/render-mock-exam.py). Profil yang dipakai `af_heart` dan `bf_emma`. Dua aset Listen and Repeat awal berasal dari R37 dan memakai naskah orisinal RUNG serta generator yang sama. Build membawa MP3 keluaran sintesis. Bobot model tidak disertakan. Tidak ada audio ujian yang disalin.
+- Mode Tes menampilkan skor mentah soal objektif per bagian. Tugas tulis dan lisan diberi panduan telaah mandiri setelah selesai. Tugas lisan dijawab langsung dan hanya menyimpan status dijawab. Teks jawaban dan hasil tersimpan dalam progres akun. Bank Soal tidak mengirim isinya sebagai telemetri admin. Belum ada skor terkalibrasi, band IELTS, atau konversi skor TOEFL.
+- Timer memakai batas waktu absolut dan terus berjalan saat tab tertutup. Selama Listening, pengguna bisa melanjutkan audio pada posisi waktu berjalan setelah memuat ulang. Tidak ada kontrol pengulangan. Kunci dan naskah diungkap oleh layar hasil setelah semua bagian tertutup. Aset dan kunci tersedia untuk build klien latihan sehingga implementasi ini bukan pengawas ujian.
+- Pertahankan formulir yang sudah dipakai untuk membaca riwayatnya. Saat menambah atau mengganti susunan item setelah rilis, gunakan ID formulir baru dan biarkan form lama bisa dibaca dari Progres.
+
+## Bukti dan pekerjaan tersisa
+
+`npm run test:r38` memeriksa validitas kunci dan opsi, bukti pembahasan, tenggat, deduplikasi, dan merge progres. Chrome menguji keempat paket dari Bank Soal dengan Auth/PostgREST/PostgreSQL sementara. Jalur mencakup pemutaran MP3, lanjut dari posisi audio setelah reload, simpan jawaban, penyelesaian empat sesi, simulasi kedaluwarsa tiga bagian, lima hasil unik, pemisahan akun, login wajib pada rute langsung, serta lebar 320/390/757/1280 pada dua tema. Bukti ini tidak mencakup kalibrasi kesulitan, validasi oleh penilai manusia, atau perangkat fisik.
+
+Paket standar masih memerlukan tambahan hingga 140 soal ITP per paket lain, cakupan Reading dan Listening iBT sesuai baseline, dan 40 soal Listening/Reading pada masing-masing formulir IELTS. Lanjutkan dari [matriks R26A](R26A-audit-ujian.md), lakukan audit dengar serta penilaian tingkat/pengecoh oleh penilai, dan verifikasi ulang sesi standar ketika materi lengkap. Riwayat peserta pilot tetap memakai versi awalnya.

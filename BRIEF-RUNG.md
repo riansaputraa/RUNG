@@ -838,6 +838,15 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 - [ ] Siapkan soal, bacaan, audio, tugas menulis, dan tugas berbicara sesuai format. Periksa sumber dan izin. Pisahkan ringkasan latihan, umpan balik jawaban terbuka, dan estimasi skor yang memiliki dasar penilaian.
 - [ ] **Uji** — Selesaikan satu sesi penuh tiap format. Periksa timer, aturan audio, perpindahan bagian, pemulihan setelah muat ulang, dan waktu habis. Cocokkan hasil dengan jawaban serta pastikan riwayat antarpaket dan antarujian tidak tercampur.
 
+- [x] Siapkan empat paket latihan ringkas orisinal, termasuk ITP Paket 02 dan IELTS General Training. Catat cakupan, acuan 2 Januari 2027, asal audio, dan perbedaan terhadap format resmi di [dokumen R38](docs/R38-simulasi-ujian.md).
+- [x] Hubungkan Mode Tes ke Bank Soal dan Progres. Uji empat sesi paket ringkas, audio sekali putar dan pemulihan, kedaluwarsa, draft tulisan, kunci setelah selesai, serta sinkronisasi tanpa hasil ganda.
+
+**Bukti lokal · 2 Januari 2027** — `npm run test:r38` lulus 4 tes model dan alur Chrome dengan dua akun Supabase lokal, 5 hasil unik, dua tema, dan lebar 320/390/757/1280. Build React lulus. Paket 01 R12 tetap tersedia. Uji ini mencakup paket ringkas; checklist sesi standar tetap terbuka.
+
+**Figma · 2 Januari 2027** — Katalog Tryout 46 mempertahankan ID lama. Layar 166–171 mencakup empat formulir, contoh sesi Mode Tes dan hasil IELTS General Training pada HP, tablet dan desktop di kedua tema. Tautan katalog dan contoh alur GT diperiksa. [Katalog 46](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=185-3263) · [Contoh sesi](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=326-4147)
+
+**Terhambat** Soal, variasi tipe, durasi, dan telaah independen belum mencapai cakupan formulir standar. Lengkapi matriks konten ITP 02, iBT Reading/Listening dan IELTS Academic/GT, validasi bukti dan audio, lalu jalankan sesi standar penuh sebelum menutup R38.
+
 ## Prioritas 6 · Rilis
 
 ### R39 Persiapan peluncuran publik

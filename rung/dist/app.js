@@ -949,7 +949,7 @@ async function startRung(){
           header('beranda');
           return;
         }
-        if(!['akun','pengaturan','admin','latihan','tes-awal'].includes(route()[0])&&!/^#bank\/(menulis|berbicara)\//.test(location.hash)&&!modal.open&&
+        if(!['akun','pengaturan','admin','latihan','tes-awal'].includes(route()[0])&&!/^#bank\/(menulis|berbicara|tryout)\//.test(location.hash)&&!modal.open&&
           !document.activeElement.matches('input,textarea,select'))render(true);
       },lessons);
       if(account.signedIn())loadProgress();

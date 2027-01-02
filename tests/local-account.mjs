@@ -26,6 +26,7 @@ const reports=process.argv.includes('--r33')&&!demo;
 const admin=process.argv.includes('--r34')&&!demo;
 const pronunciation=process.argv.includes('--r35')&&!demo;
 const speaking=process.argv.includes('--r37')&&!demo;
+const mockExam=process.argv.includes('--r38')&&!demo;
 const writing=process.argv.includes('--r36')&&!demo;
 const activity=process.argv.includes('--activity')&&!demo;
 const links=process.argv.includes('--links')&&!demo;
@@ -113,7 +114,7 @@ const gateway=createServer((req,res)=>{
   if(handler&&req.url==='/functions/v1/rung-delete-account')return serveFunction(req,res);
   if(storageFixture&&req.url.startsWith('/storage/v1/'))return storageFixture(req,res);
   const match=req.url.match(/^\/(auth|rest)\/v1(\/.*)$/);
-  if((matrix||demo||links||privacy||activity||course||reading||audio||personalization||offline||search||personal||reports||admin||pronunciation||writing||speaking||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
+  if((matrix||demo||links||privacy||activity||course||reading||audio||personalization||offline||search||personal||reports||admin||pronunciation||writing||speaking||mockExam||process.argv.includes('--pra25'))&&!match&&req.method==='GET')return demoSite(req,res);
   if(!match){res.writeHead(404);return res.end()}
   const proxy=request({hostname:host,port:port+(match[1]==='auth'?2:3),path:match[2],
     method:req.method,headers:req.headers},r=>{res.writeHead(r.statusCode,r.headers);r.pipe(res)});
@@ -231,7 +232,7 @@ try{
     // Serve the generated build and API together to avoid relying on a hosted project.
     if(process.argv.includes('--react'))await buildReact(url,'sb_publishable_local_test',site);
     else await buildAccount(url,'sb_publishable_local_test',site,{preview:true});
-    const {verify}=await import(speaking?'./speaking-account.mjs':writing?'./writing-account.mjs':pronunciation?'./pronunciation-account.mjs':admin?'./admin-account.mjs':reports?'./reports-account.mjs':personal?'./personal-dictionary.mjs':search?'./search-account.mjs':offline?'./offline-account.mjs':personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
+    const {verify}=await import(mockExam?'./mock-exam-account.mjs':speaking?'./speaking-account.mjs':writing?'./writing-account.mjs':pronunciation?'./pronunciation-account.mjs':admin?'./admin-account.mjs':reports?'./reports-account.mjs':personal?'./personal-dictionary.mjs':search?'./search-account.mjs':offline?'./offline-account.mjs':personalization?'./settings-account.mjs':audio?'./listening-account.mjs':reading?'./reading-account.mjs':course?'./r25.mjs':activity?'./activity.mjs':matrix?'./r24.mjs':process.argv.includes('--pra25')?'./pra25.mjs':privacy?'./r23.mjs':'./account-browser.mjs');
     await verify(join(scratch,'site'),url,async email=>{
       for(let i=0;i<100&&!inbox.has(email);i++)await wait(100);
       const code=inbox.get(email);

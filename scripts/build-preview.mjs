@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {searchFiles} from '../src/ui/search-key.mjs';
 import pronunciation from '../src/ui/pronunciation.json' with {type:'json'};
 import repeatLines from '../src/ui/speaking-repeat.json' with {type:'json'};
+import {mockScripts} from '../src/ui/mock-content.mjs';
 
 const root=fileURLToPath(new URL('../rung/dist/',import.meta.url));
 export const previewDir=fileURLToPath(new URL('../tmp/rung-preview/',import.meta.url));
@@ -22,6 +23,7 @@ export function buildPreview(out=previewDir,{account=false,react=false}={}){
   const speech=react?pronunciation.flatMap(chapter=>chapter.samples.flatMap((_,i)=>
     ['us','uk'].map(accent=>`pron-${chapter.id}-${i+1}-${accent}.mp3`))):[];
   if(react)for(const [i] of repeatLines.entries())speech.push('speak-repeat-'+(i+1)+'.mp3');
+  if(react)for(const name of Object.keys(mockScripts))speech.push('mock-'+name+'.mp3');
   const files=[...scripts,...sheets,...[...assets,...speech].map(name=>'assets/'+name)];
   assert.ok(scripts.includes('app.js')&&sheets.includes('style.css'));
   assert.ok(!scripts.includes('reading.js')&&!scripts.includes('drive-links.js'));
