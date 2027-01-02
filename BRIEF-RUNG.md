@@ -731,6 +731,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **2 Januari 2027 · PWA lintas layar** — Tambahkan area aman layar, penyesuaian dialog saat keyboard terbuka dan gaya cadangan untuk browser tanpa CSS `@scope`. Perbaikan mencegah lembar bab Kamus dan pertanyaan Tryout melebar di WebKit. Chrome lulus 1.260 pemeriksaan tata letak dari 320–1280 px. WebKit lulus 380 pemeriksaan dalam mode gaya cadangan. Keduanya memakai dua tema dan autentikasi simulasi. Uji R30 lulus untuk pemasangan yang ditawarkan browser, akses luring, audio, dua akun dan sinkronisasi hasil sekali. Empat sesi R38 penuh lulus termasuk audio, pemulihan draf dan batas waktu. Belum ada uji perubahan ini dengan PWA terpasang atau keyboard asli di HP fisik.
 
+**2 Januari 2027 · PWA dan Pengaturan dirilis** — [6b1e2f8](https://github.com/riansaputraa/RUNG/commit/6b1e2f8) di main. [Vercel](https://rung-r17-hp-rung10.vercel.app/) memakai deployment `dpl_6GyYddbgp1wdzQEeKHQppC82JJTy`, bundle `2ee980c1cd97aaab276a` dan header noindex. Preview dan alias masing-masing lulus 380 pemeriksaan Chrome dengan autentikasi simulasi pada 360, 375, 390, 430 dan 1280 px, termasuk Tryout aktif, Kamus dan kedua tab pengaturan. Vercel Toolbar dimatikan untuk preview proyek ini. Audit build bersih mencakup 404 berkas.
+
 ### R31 Pencarian global
 
 **Hasil yang dicari** — Pelajar menemukan materi, kata, soal, catatan, atau riwayat dari satu kolom pencarian.
