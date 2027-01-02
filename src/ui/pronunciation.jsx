@@ -5,14 +5,14 @@ import {pronunciationPacks} from './pronunciation-practice.mjs';
 
 export function PronunciationLink(){
   return <a className="reading-link glass" href="#belajar/pelafalan">
-    <Icon name="audio-lines" size={21}/><strong>Pelafalan</strong>
+    <Icon name="audio-lines" size={21}/><strong>Pelafalan Beta</strong>
     <small>{chapters.length} materi · Dengarkan dan tirukan</small><Icon name="arrow" size={17}/>
   </a>;
 }
 
 export function PronunciationPracticeLink(){
   return <a className="reading-link glass" href="#bank/pelafalan">
-    <Icon name="audio-lines" size={21}/><strong>Latihan pelafalan</strong>
+    <Icon name="audio-lines" size={21}/><strong>Latihan pelafalan Beta</strong>
     <small>Identifikasi bunyi · Tanpa mikrofon</small><Icon name="arrow" size={17}/>
   </a>;
 }
@@ -20,7 +20,7 @@ export function PronunciationPracticeLink(){
 export function PronunciationPractice(){
   return <section className="pronunciation-page">
     <div className="section-head">
-      <div><h2>Latihan pelafalan</h2><p>Dengarkan bunyi, lalu pilih jawaban. Nilai dihitung dari jawaban identifikasi.</p></div>
+      <div><h2>Latihan pelafalan Beta</h2><p>Contoh audio sintetis masih menunggu validasi penilai. Nilai hanya dihitung dari jawaban identifikasi.</p></div>
       <a className="small-btn" href="#belajar/pelafalan">Buka materi pelafalan</a>
     </div>
     <div className="pronunciation-list">{pronunciationPacks.map(pack=>
@@ -149,7 +149,7 @@ function Chapter({chapter}){
   const ipa=accent==='uk'&&ukIpa?ukIpa:usIpa;
   const next=chapters[chapters.indexOf(chapter)+1];
   return <>
-    <Heading title={chapter.title}><span>{chapter.level}</span></Heading>
+    <Heading title={chapter.title}><span>Beta · {chapter.level}</span></Heading>
     <section className="glass pronunciation-card">
       <h2>Perhatikan bunyinya</h2>
       <p lang="en">{chapter.en}</p><p>{chapter.idText}</p>
@@ -178,8 +178,9 @@ export function Pronunciation(){
   const chapter=chapters.find(c=>c.id===location.hash.split('/')[2]);
   return <div className="pronunciation-page">
     <a href={chapter?'#belajar/pelafalan':'#belajar'}>← {chapter?'Daftar pelafalan':'Belajar'}</a>
+    <p className="hint pronunciation-note">Pelafalan Beta. Contoh audio sintetis masih menunggu validasi penilai. Gunakan rekamanmu untuk membandingkan sendiri pelafalan.</p>
     {chapter?<Chapter key={chapter.id} chapter={chapter}/>:<>
-      <Heading title="Pelafalan"/>
+      <Heading title="Pelafalan Beta"/>
       <a className="small-btn" href="#bank/pelafalan">Latihan pelafalan di Bank Soal</a>
       <div className="pronunciation-list">{chapters.map(c=><a className="glass pronunciation-card" key={c.id}
         href={'#belajar/pelafalan/'+c.id}><small>{c.level}</small><h2>{c.title}</h2></a>)}</div>

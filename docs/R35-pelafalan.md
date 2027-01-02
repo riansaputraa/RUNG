@@ -1,4 +1,6 @@
-# R35 · Pelafalan
+# R35 · Pelafalan Beta
+
+Contoh audio sintetis masih menunggu validasi penilai. Persentase latihan berasal dari pilihan jawaban identifikasi bunyi. Rekam-bandingkan dipakai untuk latihan mandiri.
 
 Masuk ke RUNG lalu buka **Belajar → Pelafalan** atau tautan pendamping di **Peta belajar**. Pilih satu dari delapan materi dasar sampai lanjut. Dengarkan contoh Amerika atau Britania, tirukan bunyi, lalu buka Kamus untuk konteks makna.
 

@@ -551,6 +551,7 @@ function results(a) {
     <h1>${count===a.answers.length?'Sempurna!':'Latihan selesai!'}</h1>
     <p>${a.training?rungUI.training.modeLabel(a)+' · ':''}${a.timedOut?'Waktu habis · ':''}${audioFor(a.pack)?.pronunciation?'':practiceLabel(a.pack)+' · '}${escapeHTML(titleFor(a.pack,a))}${record?' · v'+record.revision:''}</p>
     <p>${count} dari ${a.answers.length} jawaban benar</p>
+    ${audioFor(a.pack)?.pronunciation?'<p>Persentase ini hanya mengukur jawaban identifikasi bunyi. Tidak ada skor pelafalan resmi.</p>':''}
     <div class="ctas">${globalThis.rungUI&&count<a.answers.length&&(!record||activeVersion(a.pack))?'<button class="btn soft" data-repeat-errors>Ulangi yang salah atau kosong · '+(a.answers.length-count)+'</button>':''}${actions}</div>
   </section>
   ${a.pack==='drill'?'':'<div class="study-actions"><a class="btn soft" href="#bank">Bank Soal</a></div>'}

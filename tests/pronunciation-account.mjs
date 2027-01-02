@@ -29,6 +29,7 @@ export async function verify(site,url,mail){
     await page.getByRole('link',{name:/Pelafalan/}).click();
     await page.getByRole('link',{name:/Vokal/}).click();
     const chapter=page.locator('.pronunciation-page');
+    await chapter.getByText(/Contoh audio sintetis masih menunggu validasi penilai/).waitFor();
     const example=page.getByLabel('Putar contoh pelafalan');
     const capture=page.getByRole('button',{name:'Mulai rekam'});
     const audio=async file=>{
@@ -97,6 +98,8 @@ export async function verify(site,url,mail){
     await go(page,'bank/paket');
     await page.getByRole('link',{name:/Latihan pelafalan/}).click();
     await page.getByRole('link',{name:/Pasangan bunyi/}).click();
+    await page.getByRole('heading',{name:'Pelafalan Beta · Pasangan bunyi'}).waitFor();
+    await page.getByText(/Hasil hanya mencerminkan jawaban identifikasi/).waitFor();
     await page.getByRole('button',{name:/Mode Belajar/}).click();
     const sound=page.getByRole('button',{name:'Putar cuplikan'});
     await sound.click();
@@ -110,6 +113,7 @@ export async function verify(site,url,mail){
       await page.getByRole('button',{name:i===5?'Lihat hasil':'Soal berikutnya',exact:true}).click();
     }
     await page.locator('.finish').getByText('83%').waitFor();
+    await page.locator('.finish').getByText(/Persentase ini hanya mengukur jawaban identifikasi bunyi/).waitFor();
     await page.getByRole('link',{name:'Lihat progres'}).click();
     const result=page.locator('.progress a[href^="#hasil/"]').filter({hasText:'Pasangan bunyi'});
     await result.waitFor();

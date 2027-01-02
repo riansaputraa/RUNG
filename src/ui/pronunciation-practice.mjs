@@ -51,7 +51,7 @@ const groups=[
 export const pronunciationPacks=groups.map(([key,title,level,description,items])=>{
   const id='pron-'+key;
   return {
-    id,title:'Pelafalan · '+title,shortTitle:title,level,description,pronunciation:true,segmented:true,
+    id,title:'Pelafalan Beta · '+title,shortTitle:title,level,description,pronunciation:true,segmented:true,
     kind:'Identifikasi bunyi',topic:'Pelafalan',audioKey:id,cat:'vocab',track:'general',
     clips:items.map(item=>item.clip),
     questions:items.map(({id:key,clip,...question},cue)=>({

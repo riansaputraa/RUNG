@@ -794,6 +794,8 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **2 Januari 2027 · R35 teruji lokal** — [Panduan pelafalan](docs/R35-pelafalan.md). Delapan materi, 42 contoh sintetis UK/US, empat paket dengan 20 soal identifikasi. Build, test:r35 dan regresi Listening Library R28 (120 pemeriksaan tata letak) lulus. Chrome memutar empat cuplikan ship/sheep, menguji simulasi izin mikrofon, rekam-putar-hapus dan pelepasan mikrofon saat meninggalkan halaman. Dua akun terisolasi. Satu hasil per sesi tetap tercatat setelah reload dan pada perangkat browser kedua. Rekaman pelajar tidak ikut tersimpan di Progres atau statistik. [Figma](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=311-926) mengikuti Belajar, Peta belajar, Bank Soal, kedua mode, hasil dan Progres pada HP, tablet, dan desktop dalam dua tema. R35 tersimpan lokal.
 
+**2 Januari 2027 · R35 Beta di Vercel** — [Pelafalan Beta](https://rung-r17-hp-rung10.vercel.app/#belajar/pelafalan). Test:r35 lulus dengan Auth lokal dan mikrofon simulasi. Chrome di pratinjau dan alamat tetap lulus login wajib, label Beta, pemutaran contoh, Mode Belajar dan tampilan 390/1280 px dengan sesi simulasi. Lima dari enam langkah selesai. Figma memakai label Beta. Mikrofon fisik dan validasi penilai belum diuji.
+
 **Terhambat** Uji dengar buta dan penilaian keterpahaman belum bisa dijalankan di sesi ini. Lanjutkan dengan penilai dan sampel pelajar berizin. Uji mikrofon masih memakai aliran uji di Chrome.
 
 ### R36 Writing Practice
