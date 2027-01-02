@@ -273,7 +273,7 @@ function Panel({state}){
     </section>:<Access mode={mode} setMode={setMode} showGoogle={showGoogle}/>}
     {settingsSection!=='akun'&&<aside className="account-info">
       <h2>{user?'Progres belajar':'Belajar di perangkat lain'}</h2>
-      <p>{user?'Masuk dengan email yang sama di perangkat lain. Gunakan Sinkronkan sekarang untuk mengambil perubahan terbaru.':
+      <p>{user?'Masuk dengan email yang sama di perangkat lain. Untuk mengambil perubahan dari perangkat lain, tekan Sinkronkan sekarang.':
         'Gunakan alamat email yang sama di HP dan laptop agar progres belajarmu tetap terhubung.'}</p>
       {user&&<a className="btn soft" href="#progres">Lihat progres</a>}
       {user&&<>

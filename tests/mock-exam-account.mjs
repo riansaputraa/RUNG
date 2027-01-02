@@ -20,6 +20,7 @@ export async function verify(site,url,mail){
       console.log('R38 run',form.id);
       await go(page,'bank');
       await page.getByRole('link',{name:'Tryout',exact:true}).click();
+      await page.locator('.tryout-archive summary').click();
       await page.locator(`[href="#bank/tryout/${form.id}"]`).click();
       await button(page,'Mulai Mode Tes').click();
       for(let i=0;i<form.sections.length;i++){
@@ -131,9 +132,13 @@ export async function verifyFull(site,url,mail){
     for(const form of forms){
       console.log('R38 full',form.id);
       await go(page,'bank/tryout');
-      await page.locator(`[href="#bank/tryout/${form.id}"]`).click();
+      const formLink=page.locator(`[href="#bank/tryout/${form.id}"]`);
+      if(!await formLink.isVisible())await page.locator('.tryout-archive summary').click();
+      await formLink.click();
       await page.getByText('Mode Tes · Paket latihan lengkap',{exact:true}).waitFor();
-      if(form.id.startsWith('ielts'))await page.getByText('40 tugas · maks. 30 menit',{exact:true}).waitFor();
+      if(form.id.startsWith('ielts')){
+        await page.getByText(expanded?'40 soal · Audio 15:38':'40 soal · Maks. 30 menit',{exact:true}).waitFor();
+      }
       await button(page,'Mulai Mode Tes').click();
       for(const [index,section] of form.sections.entries()){
         await page.locator('.mock-time h2').filter({hasText:section.name}).waitFor();
@@ -147,6 +152,23 @@ export async function verifyFull(site,url,mail){
           if(expanded){assert.ok(duration>900);console.log('IELTS MP3',duration.toFixed(1),'seconds')}
           assert.equal(await audio.getAttribute('controls'),null);
           if(form.id.startsWith('ielts')){
+            const question=page.locator('.mock-item').filter({hasText:'Why will the responses be numbered?'});
+            const choice=question.locator('.mock-choice').first();
+            for(const width of [320,390,757,1280]){
+              await page.setViewportSize({width,height:844});
+              for(const theme of ['light','dark']){
+                await page.evaluate(value=>document.documentElement.dataset.theme=value,theme);
+                assert.ok(await choice.evaluate(label=>{
+                  const control=label.querySelector('input').getBoundingClientRect();
+                  const option=label.querySelector('span').getBoundingClientRect();
+                  return control.width<=24&&control.height<=24&&option.width>=120
+                    &&option.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth+1;
+                }),width+' '+theme+' jawaban IELTS');
+              }
+            }
+            await page.setViewportSize({width:390,height:844});
+            await choice.click();
+            assert.equal(await choice.locator('input').isChecked(),true);
             await page.locator('.mock-item input[type=text]').first().fill('speaker');
             await page.reload();
             assert.equal(await page.locator('.mock-item input[type=text]').first().inputValue(),'speaker');

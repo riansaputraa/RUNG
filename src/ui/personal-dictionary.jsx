@@ -76,7 +76,7 @@ export function PersonalDictionary({deck}){
         catch{report('Impor belum tersimpan.')}
       }}>Simpan impor</button><button className="small-btn" onClick={()=>setPreview(null)}>Batal impor</button></div>
     </section>}
-    {!shown.length&&<p>{words.length?'Tidak ada kata dengan filter ini.':'Tambahkan kata atau simpan kutipan dari Reading Corner.'}</p>}
+    {!shown.length&&<p>{words.length?'Tidak ada kata dengan filter ini.':'Tambahkan kata atau simpan kutipan dari bacaan.'}</p>}
     {shown.map(word=><article key={word.id} className="glass personal-card">
       {editing===word.id?<WordForm entry={word} onSave={(entry,form)=>save(entry,form,word.id)} cancel={()=>setEditing(null)}/>:<>
         <h2 lang="en">{word.word}</h2>

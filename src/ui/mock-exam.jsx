@@ -147,10 +147,11 @@ function MockSession({form}){
     <section className="glass writing-card writing-stack">
       <div><strong>Mode Tes · {form.pilot?'Paket latihan ringkas':'Paket latihan lengkap'}</strong><p>Beta · {form.format}</p></div>
       <ol className="mock-sections">{form.sections.map(section=><li key={section.name}>
-        <strong>{section.name}</strong><span>{examItems(section).length} tugas · {section.name==='Listening'&&form.id.startsWith('ielts')?'maks. ':''}{section.minutes} menit</span>
+        <strong>{section.name}</strong><span>{examItems(section).length} {['Writing','Speaking'].includes(section.name)?'tugas':'soal'} · {section.name==='Listening'&&section.audio==='ielts03-listening'
+          ?'Audio 15:38':(section.name==='Listening'&&form.id.startsWith('ielts')?'Maks. ':'')+section.minutes+' menit'}</span>
       </li>)}</ol>
       <p>Timer terus berjalan setelah dimulai. Bagian yang sudah ditutup tidak bisa diedit. Kunci dan pembahasan muncul setelah sesi selesai.</p>
-      <p>Hasil berupa skor mentah, tanpa skor resmi. Tugas terbuka ditinjau sendiri. Durasi rekaman dan waktu per tugas dapat berbeda dari ujian resmi.</p>
+      <p>Lihat jumlah jawaban benar dan tinjau sendiri tugas menulis atau berbicara. Skor dan durasi latihan dapat berbeda dari ujian resmi.</p>
       <div><button type="button" className="small-btn writing-primary" onClick={()=>{
         const existing=getStore()?.drafts[form.id];
         update(existing||startMock(form,Date.now(),crypto.randomUUID()));
@@ -260,7 +261,7 @@ export function MockResult({id}){
         {rows.length>0&&<details open={rows.some(row=>!row.right)}>
           <summary>Pembahasan dan bukti · {rows.filter(row=>!row.right).length} salah atau terlewat</summary>
           {rows.map(({item,given,right})=><div className="mock-review" key={item.id}>
-            <strong>{item.prompt}</strong><p>{isBlank(given)?'Terlewat':right?'Benar':'Salah'} · Jawabanmu {isBlank(given)?'—':item.options?.[given]??given}</p>
+            <strong>{item.prompt}</strong><p>{isBlank(given)?'Belum dijawab':(right?'Benar':'Salah')+' · Jawabanmu '+(item.options?.[given]??given)}</p>
             <p>Kunci <strong>{keyText(item)}</strong></p><p>{item.evidence}</p>
           </div>)}
         </details>}

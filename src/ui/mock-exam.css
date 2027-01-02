@@ -10,7 +10,11 @@
 .mock-item input[type=text]{max-width:100%;padding:9px 12px;min-height:44px;background:var(--solid);color:var(--ink);border:1px solid var(--control-line);border-radius:10px;font:inherit}
 .mock-choice{display:flex;align-items:center;gap:10px;min-height:44px;padding:7px 10px;border:1px solid var(--control-line);border-radius:10px;cursor:pointer}
 .mock-choice:has(input:checked){background:var(--tint);border-color:var(--violet)}
-.mock-choice input{flex:none;accent-color:var(--action)}
+.mock-item .mock-choice input:is([type=radio],[type=checkbox]){
+  appearance:auto;flex:0 0 18px;width:18px;height:18px;min-width:0;min-height:0;padding:0;margin:0;
+  box-shadow:none;accent-color:var(--action)
+}
+.mock-choice span{min-width:0;overflow-wrap:anywhere}
 .mock-passage{line-height:1.65;max-width:74ch}
 .mock-jump{display:grid;gap:8px;min-width:0}
 .mock-block h2{scroll-margin-block-start:108px}

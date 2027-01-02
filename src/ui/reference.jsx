@@ -189,7 +189,7 @@ export function Bank({param,cat}){
   if(param==='tryout'&&sub)return <MockExam formId={sub}/>;
   const mode=cat||['reading','listening','pelafalan'].includes(param)?'paket':modes.find(([key])=>key===param)?.[0]||'drill';
   return <div className="bank">
-    <Heading title="Bank Soal"><span className="date">{drillBank.items.size.toLocaleString('id-ID')} variasi drilling</span></Heading>
+    <Heading title="Bank Soal">{mode==='drill'&&<span className="date">{drillBank.items.size.toLocaleString('id-ID')} variasi soal</span>}</Heading>
     <div className="bank-modes">{modes.map(([id,title,icon])=><a key={id} className="glass" href={'#bank/'+id}
       aria-current={mode===id?'page':undefined}><Icon name={icon} size={21}/>{title}</a>)}</div>
     {mode==='drill'&&<DrillMenu/>}
@@ -264,12 +264,12 @@ export function Progress({attempts,param}){
   const learn=attempts.filter(a=>a.training!=='test');
   const average=list=>Math.round(list.reduce((s,h)=>s+h.score,0)/list.length);
   const avg=learn.length?average(learn):null;
-  const stats=[['Sesi selesai',rows.filter(a=>!a.pending).length,'list-checks'],['Belum selesai',rows.filter(a=>a.pending).length,'clock-3'],['Rata-rata latihan',avg===null?'—':avg+'%','trophy']];
+  const stats=[['Sesi selesai',rows.filter(a=>!a.pending).length,'list-checks'],['Belum selesai',rows.filter(a=>a.pending).length,'clock-3'],['Rata-rata latihan',avg===null?'Belum ada nilai':avg+'%','trophy']];
   return <>
     <Heading title="Progres belajar"/>
     <div className="summaries">{stats.map(([label,value,icon])=>
       <div key={label} className="glass list"><Icon name={icon} size={24}/><div><small>{label}</small><h2>{value}</h2></div></div>)}</div>
-    <p className="hint">Latihan terbantu dan sesi lama · {learn.length}. Mode Tes · {tests.length}{tests.length?' sesi, rata-rata '+average(tests)+'%':''}. ITP dan evaluasi mandiri dicatat terpisah.</p>
+    {attempts.length>0&&<p className="hint">{learn.length>0&&'Latihan mandiri dan sesi lama: '+learn.length+'. '}{tests.length>0&&'Mode Tes: '+tests.length+' sesi, rata-rata '+average(tests)+'%.'}</p>}
     {attempts.length<histories().reduce((n,list)=>n+list.length,0)&&<p>Sebagian riwayat disimpan, tetapi paketnya tidak tersedia di versi ini.</p>}
     {attempts.length>0&&<section className="glass list trend">
       <h2>Akurasi latihan terakhir</h2>

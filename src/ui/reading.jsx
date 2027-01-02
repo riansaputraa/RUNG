@@ -14,7 +14,7 @@ const countFlags=p=>p.questions.filter(q=>state(p).flags?.[q.id]).length;
 
 export function ReadingLink({practice=false}){
   return <a className="reading-link glass" href={practice?'#bank/reading':'#belajar/reading'}>
-    <Icon name="book-open" size={21}/><strong>Reading Corner</strong>
+    <Icon name="book-open" size={21}/><strong>Bacaan</strong>
     <small>{practice?'Latihan pemahaman':readings.length+' bacaan · 3 tingkat'}</small>
     <Icon name="arrow" size={17}/>
   </a>;
@@ -27,7 +27,7 @@ export function Shelf({practice=false}){
   const items=readings.filter(p=>(!level||level===p.level)&&(!kind||kind===p.kind)&&(!flags||countFlags(p)));
   return <section className="reader">
     <a className="text-link" href={practice?'#bank/paket':'#belajar'}>← {practice?'Paket soal':'Belajar'}</a>
-    <Heading title={practice?'Latihan Reading Corner':'Reading Corner'}>
+    <Heading title={practice?'Latihan membaca':'Bacaan'}>
       <small>{items.length} dari {readings.length} bacaan</small>
     </Heading>
     <div className="read-tools">
@@ -95,7 +95,7 @@ function Article({pack:p,paragraph}){
     return ()=>{cancelAnimationFrame(frame);document.removeEventListener('selectionchange',selection)};
   },[p,paragraph]);
   return <section className="reader">
-    <a className="text-link" href="#belajar/reading">← Reading Corner</a>
+    <a className="text-link" href="#belajar/reading">← Bacaan</a>
     <div className="read-layout">
       <article className="glass read-body" data-kind={kinds.indexOf(p.kind)}>
         <div className="read-meta"><b>{p.level}</b><span>{p.kind}</span><span>{p.readTime} menit</span></div>

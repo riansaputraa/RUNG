@@ -69,14 +69,27 @@ export function SkillMenu({examId}){
 const skillIcon=id=>({reading:'book-open',listening:'headphones',speaking:'volume',writing:'pen-line',structure:'pen-line'}[id]);
 export function Tryouts(){
   const draft=db.itpExam?.draft;
+  const current=['itp-02-full','ibt-02-full','ielts-ac-03-full','ielts-gt-03-full'];
+  const drafts=db.mockExam?.drafts||{};
+  const featured=current.map(id=>mockForms.find(form=>form.id===id)).filter(Boolean);
+  const previous=mockForms.filter(form=>!current.includes(form.id)&&!drafts[form.id]);
+  const resumable=mockForms.filter(form=>!current.includes(form.id)&&drafts[form.id]);
+  const row=form=><Item key={form.id} to={'bank/tryout/'+form.id} icon="graduation-cap" title={form.title}
+    detail={drafts[form.id]?'Lanjutkan sesi':form.pilot?'Paket ringkas':form.id==='ibt-02-full'?'90 menit · Soal tetap':
+      form.id.includes('-03-')?'40 soal Listening · Audio 15:38':form.format}/>;
+  const legacy=<Item to="simulasi" title={draft?'Lanjutkan sesi TOEFL ITP':'TOEFL ITP Level 1 · Paket 01'} icon="graduation-cap"
+    detail={draft?.only!=null?'Selesaikan sesi yang sedang berjalan.':'140 soal · 115 menit'}/>;
   return <section className="glass list">
-    <Item to="simulasi" title={draft?'Lanjutkan sesi TOEFL ITP':'TOEFL ITP Level 1 · Paket 01'} icon="graduation-cap"
-      detail={draft?.only!=null?'Selesaikan latihan sebelum memulai tryout.':'140 soal RUNG · 115 menit · Koreksi otomatis'}/>
-    {[...mockForms.filter(form=>!form.pilot),...mockForms.filter(form=>form.pilot)].map(form=><Item key={form.id}
-      to={'bank/tryout/'+form.id} icon="graduation-cap" title={form.title}
-      detail={db.mockExam?.drafts[form.id]?'Lanjutkan sesi':form.pilot?`Paket ringkas · ${form.sections.length} bagian · Mode Tes`:form.format}/>)}
-    <Item to="bank/sesi/ibt" title="Panduan tryout TOEFL iBT" icon="book-open-text" detail="Contoh ETS · Evaluasi mandiri"/>
-    <Item to="bank/sesi/ielts" title="Panduan tryout IELTS Academic" icon="globe-2" detail="Contoh British Council · Evaluasi mandiri"/>
+    {draft&&legacy}
+    {resumable.map(row)}
+    {featured.map(row)}
+    <details className="tryout-archive">
+      <summary>Paket lainnya</summary>
+      {!draft&&legacy}
+      {previous.map(row)}
+      <Item to="bank/sesi/ibt" title="Panduan tryout TOEFL iBT" icon="book-open-text" detail="Contoh ETS"/>
+      <Item to="bank/sesi/ielts" title="Panduan tryout IELTS Academic" icon="globe-2" detail="Contoh British Council"/>
+    </details>
   </section>;
 }
 export function Guided({examId,skill}){

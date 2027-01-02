@@ -3,7 +3,7 @@ import {Classic,Heading,Icon} from './shared.jsx';
 
 export function ListeningLink({practice=false}){
   return <a className="reading-link glass audio-link" href={practice?'#bank/listening':'#belajar/listening'}>
-    <Icon name="headphones" size={21}/><strong>Listening Library</strong>
+    <Icon name="headphones" size={21}/><strong>Latihan menyimak</strong>
     <small>{practice?'Pemahaman & dikte':rungUI.audio().topics.length+' rekaman · UK & US'}</small>
     <Icon name="arrow" size={17}/>
   </a>;
@@ -27,7 +27,7 @@ export function AudioLibrary({practice=false}){
   if(chosen)items.sort((a,b)=>Number(b===chosen)-Number(a===chosen));
   return <section className="reader audio-library">
     <a className="text-link" href={practice?'#bank/paket':'#belajar'}>← {practice?'Paket soal':'Belajar'}</a>
-    <Heading title={practice?'Latihan listening':'Listening Library'}><small>{items.length} rekaman</small></Heading>
+    <Heading title={practice?'Soal menyimak':'Latihan menyimak'}><small>{items.length} rekaman</small></Heading>
     <div className="read-tools"><div className="seg" role="group" aria-label="Jenis audio">
       {['','Percakapan','Monolog'].map(k=><button key={k} aria-pressed={k===kind}
         onClick={()=>{rungUI.view.kind=k;setKind(k)}}>{k||'Semua'}</button>)}
@@ -47,7 +47,7 @@ export function AudioLibrary({practice=false}){
 }
 function AudioLesson({pack:p}){
   return <section className="reader audio-lesson">
-    <a className="text-link" href="#belajar/listening">← Listening Library</a>
+    <a className="text-link" href="#belajar/listening">← Latihan menyimak</a>
     <Heading title={p.title}><small>{p.level} · {listening.stamp(Math.round(p.duration))}</small></Heading>
     <div className="read-layout">
       <Classic className="audio-reader" html={listening.player({pack:p.id,library:true})}/>

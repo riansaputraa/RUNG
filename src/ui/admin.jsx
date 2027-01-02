@@ -63,7 +63,8 @@ function Dashboard(){
         <dt>{name}</dt><dd data-metric={id}>{count.format(data[id])}</dd>
       </div>)}</dl>
       <p className="admin-hint">Akun online tercatat aktif di tab depan dalam 2 menit terakhir. Filter berlaku untuk materi, soal, dan pencarian.</p>
-      <div className="admin-rankings">
+      {[data.lessons,data.popular,data.wrong].every(rows=>!rows.length)&&!Object.keys(data.misses).length?
+        <p role="status" className="admin-hint">Belum ada data untuk filter ini.</p>:<div className="admin-rankings">
         <Rankings title="Materi terpopuler" rows={data.lessons} kind="lessons"/>
         <Rankings title="Soal terpopuler" rows={data.popular} kind="popular"/>
         <Rankings title="Soal sering salah" rows={data.wrong} kind="wrong"/>
@@ -72,7 +73,7 @@ function Dashboard(){
             <dl className="admin-misses"><div><dt>Kata</dt><dd>{count.format(data.misses.word||0)}</dd></div>
               <div><dt>Frasa</dt><dd>{count.format(data.misses.phrase||0)}</dd></div></dl>}
         </section>
-      </div>
+      </div>}
     </>}
   </>;
 }

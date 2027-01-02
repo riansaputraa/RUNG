@@ -154,7 +154,6 @@ export function Home(){
       <section className="glass hero">
         <div className="scene"/><div className="copy">
           <h2>Belajar bahasa Inggris</h2>
-          <p>Pilih materi yang ingin kamu pelajari hari ini.</p>
           <Go to="belajar">Mulai belajar</Go>
         </div>
       </section>
@@ -199,8 +198,8 @@ function LessonCatalog({cat}){
     view.query=value;
     setQuery(value);
   }
-  const showReading=!cat&&'reading corner'.includes(query.trim().toLowerCase());
-  const showAudio=!cat&&'listening library'.includes(query.trim().toLowerCase());
+  const showReading=!cat&&['bacaan','reading corner'].some(name=>name.includes(query.trim().toLowerCase()));
+  const showAudio=!cat&&['latihan menyimak','listening library'].some(name=>name.includes(query.trim().toLowerCase()));
   const showPronunciation=!cat&&'pronunciation pelafalan'.includes(query.trim().toLowerCase());
   return <div className="study-page">
     <Heading title={grammar?'Grammar Book':'Belajar'}>
@@ -216,7 +215,7 @@ function LessonCatalog({cat}){
       </div>
       <CourseLink/>
     </div>
-    {(showReading||showAudio||showPronunciation)&&<div className="study-libraries">
+    {(showReading||showAudio||showPronunciation)&&<div className="study-libraries lesson-shortcuts" aria-label="Bahan belajar tambahan">
       {showReading&&<ReadingLink/>}{showAudio&&<ListeningLink/>}
       {showPronunciation&&<PronunciationLink/>}
       {!query.trim()&&!cat&&<OfflineLink/>}
