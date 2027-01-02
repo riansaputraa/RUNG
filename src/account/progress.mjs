@@ -30,7 +30,7 @@ function mergeValue(base,local,remote,path,importing){
   if(same(local,base))return remote;
   if(same(remote,base)||same(local,remote))return local;
   const name=path.at(-1), parent=path.at(-2);
-  if(path.at(-3)==='writing'&&parent==='drafts'){
+  if(['writing','speaking'].includes(path.at(-3))&&parent==='drafts'){
     if(local===undefined)return remote?.id!==base?.id?remote:undefined;
     if(remote===undefined)return local;
     // Choose a whole document so text, revisions, and undo refer to the same edit.
@@ -43,7 +43,7 @@ function mergeValue(base,local,remote,path,importing){
   }
   if(name==='history'){
     const id=a=>{
-      if(a.kind==='writing')return 'writing/'+a.id;
+      if(['writing','speaking'].includes(a.kind))return a.kind+'/'+a.id;
       if((a.training&&a.started)||['simulation','guided'].includes(a.kind))return [a.pack,a.started].join('/');
       return JSON.stringify([a.time,a.pack,a.order]);
     };
@@ -107,10 +107,10 @@ export function mergeProgress(base,local,remote,importing=false){
     (merged.learn.dates??={})[day]=counted(merged.learn)+Math.max(0,legacy(local.learn),legacy(remote.learn));
   }
   // A completed attempt wins over an older draft restored by another device.
-  for(const store of [merged.learn,merged.learn.itpExam,merged.learn.guided,merged.learn.writing,merged.study.checks,merged.study.listening,merged.study.retries,
+  for(const store of [merged.learn,merged.learn.itpExam,merged.learn.guided,merged.learn.writing,merged.learn.speaking,merged.study.checks,merged.study.listening,merged.study.retries,
     merged.drill,...Object.values(merged.study.placement||{})]){
     if(!store?.history?.length)continue;
-    const completed=d=>d?.started&&store.history.some(a=>d.kind==='writing'?a.id===d.id:a.started===d.started&&a.pack===d.pack);
+    const completed=d=>d?.started&&store.history.some(a=>['writing','speaking'].includes(d.kind)?a.id===d.id:a.started===d.started&&a.pack===d.pack);
     for(const [id,d] of Object.entries(store.drafts||{}))if(completed(d))delete store.drafts[id];
     if(completed(store.draft))store.draft=null;
   }

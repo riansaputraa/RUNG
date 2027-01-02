@@ -810,15 +810,19 @@ Di Vercel, 12 rute tetap meminta login tanpa sesi. Dengan sesi simulasi, grid lu
 
 **2 Januari 2027 · R36 teruji lokal** — [Panduan R36](docs/R36-latihan-menulis.md). Sepuluh tugas orisinal dan panduan terpisah per format. Panduan diperiksa terhadap komentar penilai ETS dan IELTS. Build dan test:r36 lulus untuk draf pulih persis, perubahan are → is, tolak, batal, perbandingan versi, satu hasil setelah reload di dua browser, isolasi akun dan 24 pemeriksaan tampilan. Teks memakai payload progres milik akun dan tidak dikirim ke telemetri admin. [Figma](https://www.figma.com/design/Ux7F4LxdwK8wMMUfLeBWlQ/RUNG?node-id=319-8) memuat alur Bank Soal, revisi, hasil dan Progres pada tiga ukuran dan dua tema. R36 tersimpan lokal.
 
+**R36 dirilis** — [Writing Practice](https://rung-r17-hp-rung10.vercel.app/#bank/menulis) lulus uji Chrome 390/1280 px dalam dua tema dengan autentikasi simulasi. [Commit rilis](https://github.com/riansaputraa/RUNG/commit/0b2b321).
+
 ### R37 Speaking Practice
 
 - [ ] **Temuan R26A** — Bedakan pengulangan dan wawancara iBT dari tiga bagian Speaking IELTS. Bandingkan hasil antarpenilai dengan contoh yang diizinkan.
 
 **Hasil yang dicari** — Pelajar berlatih menanggapi lawan bicara dalam percakapan dengan beberapa giliran.
 
-- [ ] Siapkan skenario kegiatan harian, kampus, wawancara, dan pekerjaan. Cantumkan peran, tujuan percakapan, tingkat kesulitan, serta contoh tanggapan.
+- [x] Siapkan skenario kegiatan harian, kampus, wawancara, dan pekerjaan. Cantumkan peran, tujuan percakapan, tingkat kesulitan, serta contoh tanggapan.
 - [ ] Gunakan kontrol rekaman R35. Sediakan kesempatan mengulang giliran, mendengar kembali percakapan, dan menilai relevansi jawaban, kelancaran, serta kejelasan berdasarkan panduan.
 - [ ] **Uji** — Selesaikan percakapan kampus dan wawancara. Hentikan sesi di tengah, lanjutkan, dan ulangi satu jawaban. Periksa urutan giliran, penghapusan rekaman, dan ringkasan latihan di Progres.
+
+**R37 teruji sebagian** — [Panduan](docs/R37-latihan-berbicara.md). Smoke Chrome lokal lulus untuk kampus, lanjut tanpa mikrofon, reload ke giliran kedua, rekam-putar-ulang dan hapus per giliran dengan audio simulasi, serta satu hasil di Progres. Format khusus, uji wawancara, mikrofon fisik dan Figma masih terbuka.
 
 ### R38 Simulasi ujian lanjutan
 

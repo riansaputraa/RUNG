@@ -6,6 +6,7 @@ import {PronunciationPractice,PronunciationPracticeLink} from './pronunciation.j
 import {WritingPractice,WritingPracticeLink,WritingResult} from './writing.jsx';
 import {writingTask} from './writing-tasks.mjs';
 import {countWords} from './writing-revisions.mjs';
+import {SpeakingPractice,speakingTasks} from './speaking.jsx';
 import {PersonalDictionary} from './personal-dictionary.jsx';
 import {Classic,Go,Heading,Icon,Item} from './shared.jsx';
 
@@ -183,6 +184,7 @@ export function Bank({param,cat}){
   if(param==='bab'&&curriculum.get(sub))return <ChapterPractice unit={curriculum.get(sub)}/>;
   if(param==='sesi')return <Guided examId={sub} skill={skill}/>;
   if(param==='menulis')return <WritingPractice id={sub}/>;
+  if(param==='berbicara')return <SpeakingPractice id={sub}/>;
   const mode=cat||['reading','listening','pelafalan'].includes(param)?'paket':modes.find(([key])=>key===param)?.[0]||'drill';
   return <div className="bank">
     <Heading title="Bank Soal"><span className="date">{drillBank.items.size.toLocaleString('id-ID')} variasi drilling</span></Heading>
@@ -192,7 +194,8 @@ export function Bank({param,cat}){
     {mode==='skill'&&<SkillMenu examId={Object.hasOwn(exams,sub)?sub:'itp'}/>}
     {mode==='tryout'&&<Tryouts/>}
     {param==='reading'?<Shelf practice/>:param==='listening'?<AudioLibrary practice/>:param==='pelafalan'?<PronunciationPractice/>:mode==='paket'&&<>
-      <div className="study-libraries"><ReadingLink practice/><ListeningLink practice/><PronunciationPracticeLink/><WritingPracticeLink/></div>
+      <div className="study-libraries"><ReadingLink practice/><ListeningLink practice/><PronunciationPracticeLink/><WritingPracticeLink/>
+        <a className="reading-link glass" href="#bank/berbicara"><Icon name="audio-lines"/><strong>Latihan berbicara</strong><small>Percakapan bergiliran</small></a></div>
       <Catalog cat={cat}/></>}
   </div>;
 }
@@ -201,6 +204,10 @@ const stamp=time=>time?new Date(time).toLocaleString('id-ID',{dateStyle:'medium'
 const modeName=a=>(a.pack==='drill'?'Drilling':a.pack===listening.id?'Listening':practiceLabel(a.pack))+(a.training?' · '+modeLabel(a):'');
 export function sessionRows(attempts){
   const rows=attempts.map(a=>({time:a.time,type:modeName(a),timedOut:a.timedOut,title:titleFor(a.pack,a),score:a.score+'%',to:'hasil/'+a.time}));
+  for(const a of db.speaking?.history||[])rows.push({
+    time:a.time,type:'Latihan berbicara · Tinjauan mandiri',title:speakingTasks.find(t=>t.id===a.pack)?.title||'Latihan berbicara',
+    score:a.checks.length+' kriteria ditinjau',to:'progres/berbicara/'+a.id
+  });
   for(const a of db.writing?.history||[])rows.push({
     time:a.time,type:'Latihan menulis · Tinjauan mandiri',title:writingTask(a.pack)?.title||'Latihan menulis',
     score:countWords(a.text)+' kata',to:'progres/menulis/'+a.id
@@ -233,6 +240,12 @@ export function sessionRows(attempts){
 
 export function Progress({attempts,param}){
   if(param==='menulis')return <WritingResult id={location.hash.split('/')[2]}/>;
+  if(param==='berbicara'){
+    const result=db.speaking?.history.find(x=>x.id===location.hash.split('/')[2]);
+    return <div className="writing-page"><Heading title={result?'Percakapan selesai':'Hasil belum tersedia'}/>
+      {result&&<p>{speakingTasks.find(t=>t.id===result.pack)?.title} · {result.checks.length} kriteria ditinjau mandiri.</p>}
+      <a href="#progres">Kembali ke Progres</a></div>;
+  }
   const rows=sessionRows(attempts);
   const report=db.guided?.history.find(a=>String(a.started)===param);
   if(report)return <div className="guided">

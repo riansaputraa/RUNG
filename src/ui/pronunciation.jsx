@@ -31,7 +31,7 @@ export function PronunciationPractice(){
   </section>;
 }
 
-function Recorder({example}){
+export function Recorder({example,visible=true,session=false}){
   const [state,setState]=useState('idle'),[message,setMessage]=useState(''),[source,setSource]=useState('');
   const active=useRef(null),clip=useRef(''),mounted=useRef(false),pending=useRef(null),playback=useRef(null);
   function removeClip(){
@@ -43,6 +43,14 @@ function Recorder({example}){
     clearTimeout(run.timer);
     run.stream.getTracks().forEach(track=>track.stop());
   }
+  useEffect(()=>{
+    if(visible)return;
+    pending.current=null;
+    playback.current?.pause();
+    const run=active.current;
+    if(run?.recorder.state==='recording')run.recorder.stop();
+    if(!run)setState('idle');
+  },[visible]);
   useEffect(()=>{
     mounted.current=true;
     function discard(){
@@ -125,7 +133,7 @@ function Recorder({example}){
   },[example]);
   return <section className="glass pronunciation-card">
     <h2>Rekam dan bandingkan</h2>
-    <p>Rekaman hanya ada di tab ini. Pindah contoh, menutup halaman, atau menekan Hapus akan membuangnya.</p>
+    <p>{session?'Rekaman dapat diputar ulang selama latihan ini terbuka.':'Rekaman hanya ada di tab ini. Pindah contoh, menutup halaman, atau menekan Hapus akan membuangnya.'}</p>
     <div className="pronunciation-actions">
       {state==='recording'?<button type="button" className="small-btn" onClick={()=>{
         const run=active.current;
